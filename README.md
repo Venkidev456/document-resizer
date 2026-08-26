@@ -61,6 +61,18 @@ Set `SITE_URL` when building for a deployed domain so generated canonical URLs a
 sitemap use the correct host. Optional advertising remains disabled until both AdSense
 variables are configured and a visitor accepts optional services.
 
+For the current Hostinger domain, build with `SITE_URL=https://kbsnap.in`. On PowerShell:
+
+```powershell
+$env:SITE_URL="https://kbsnap.in"; npm run build
+```
+
+Upload the contents of `dist/` to Hostinger's `public_html` directory. Keep the generated
+`_redirects`, `_headers`, `manifest.webmanifest`, `sw.js`, `ads.txt`, `robots.txt`, and
+`sitemap.xml` files at the site root. Configure both `kbsnap.in` and `www.kbsnap.in` to
+redirect to one HTTPS canonical host, then submit `https://kbsnap.in/sitemap.xml` in
+Google Search Console after DNS and SSL are active.
+
 Before a monetized production build, provide `SITE_URL`, `VITE_CMP_SCRIPT_URL`,
 `ADSENSE_PUBLISHER_ID`, and `ADSENSE_SELLER_ID`, then run `npm run verify:production-config`.
 The command intentionally fails when real deployment values are missing. The generated
