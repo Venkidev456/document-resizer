@@ -29,6 +29,12 @@ npm install
 npm run dev
 ```
 
+## Run browser tests
+
+```bash
+npm run test:e2e
+```
+
 ## Build for production
 
 ```bash
@@ -39,9 +45,28 @@ Outputs a static `dist/` folder — deploy it to any static host (Cloudflare Pag
 Vercel, Netlify, GitHub Pages) at zero server cost, since all processing happens
 client-side.
 
-## Not yet implemented
+## Implemented foundation
 
-- Live pinch-to-zoom (currently a zoom slider)
-- Web Worker offload for very large source images
-- Programmatic SEO landing pages per exam/document route
-- Offline/PWA service worker caching
+- Shared preset data in `src/data/presets.js`, including format and verification guidance.
+- Defensive JPEG compression in `src/processing/processingEngine.js` with explicit size validity.
+- Upload validation for image MIME types and source files over 20 MB.
+- Download protection when the generated file falls outside the selected byte range.
+- Deep-link resizer routes such as `/resizer/ssc-cgl-signature/` with route-specific titles.
+- Informational routes for about, privacy, terms, and contact content.
+- Build-time route generation for resizer and informational pages, including sitemap and robots output.
+- Playwright mobile browser coverage for deep links, upload, crop workspace, and processing.
+- Worker-backed processing for larger source files, quarter-turn rotation, and drag-and-drop upload.
+- Modern responsive workspace with mobile-first workflow steps, requirement metrics, and device-privacy status.
+- Normalized crop coordinates emitted by the cropper and reused by the processing engine.
+- Installable PWA manifest and service worker with offline app-shell fallback.
+- Authority-domain source links, independent-tool disclosures, canonical URLs, and Open Graph metadata on generated pages.
+- Privacy-choice banner and opt-in advertising boundary; no ad unit loads without explicit configuration and consent.
+
+## Next implementation slices
+
+- Longer exam-specific SEO content per route
+- Production consent-management and advertising integration
+- Production CMP integration and final deployment headers review
+
+Exam dimensions and file-size limits can change between notifications. Users should verify
+the selected requirement against the current official examination notice before uploading.

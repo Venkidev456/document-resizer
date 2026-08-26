@@ -1,0 +1,19 @@
+{
+  "name": "Document Resizer for Government Exams",
+  "short_name": "Document Resizer",
+  "description": "Prepare exam photographs and signatures locally on your device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3F4EE",
+  "theme_color": "#172033",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

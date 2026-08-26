@@ -1,0 +1,90 @@
+export function canvasToJpeg(canvas, quality) {
+  if (typeof canvas.convertToBlob === "function") {
+    return canvas.convertToBlob({ type: "image/jpeg", quality });
+  }
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("The browser could not encode this image as JPEG."));
+    }, "image/jpeg", quality);
+  });
+}
+
+export function processImageInWorker({ bitmap, crop, targetWidth, targetHeight, minKB, maxKB, rotation = 0 }) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("./image.worker.js", import.meta.url), { type: "module" });
+    worker.onmessage = (event) => {
+      worker.terminate();
+      if (event.data.error) reject(new Error(event.data.error));
+      else resolve({ ...event.data, blob: new Blob([event.data.buffer], { type: "image/jpeg" }) });
+    };
+    worker.onerror = (event) => {
+      worker.terminate();
+      reject(event.error || new Error("Worker processing failed."));
+    };
+    worker.postMessage({ bitmap, crop, targetWidth, targetHeight, minKB, maxKB, rotation }, [bitmap]);
+  });
+}
+
+export function validateImageFile(file, maxSizeMB = 20) {
+  if (!file) return "Choose an image to continue.";
+  if (!file.type.startsWith("image/")) return "Please choose a JPG, PNG, or other image file.";
+  if (file.size > maxSizeMB * 1024 * 1024) {
+    return `That image is larger than ${maxSizeMB} MB. Choose a smaller file.`;
+  }
+  return "";
+}
+
+export async function compressToTarget(canvas, minKB, maxKB, settings = {}) {
+  const minBytes = minKB * 1024;
+  const maxBytes = maxKB * 1024;
+  const maxIterations = settings.maxIterations || 12;
+  const tolerance = settings.tolerance || 0.01;
+  let qualityLow = 0.02;
+  let qualityHigh = 1;
+  let iterations = 0;
+  let best = null;
+  let bestQuality = qualityLow;
+  let bestDistance = Number.POSITIVE_INFINITY;
+
+  while (iterations < maxIterations && qualityHigh - qualityLow > tolerance) {
+    iterations += 1;
+    const quality = (qualityLow + qualityHigh) / 2;
+    const blob = await canvasToJpeg(canvas, quality);
+    const distance = blob.size < minBytes
+      ? minBytes - blob.size
+      : blob.size > maxBytes
+        ? blob.size - maxBytes
+        : 0;
+
+    if (distance < bestDistance || (distance === bestDistance && quality > bestQuality)) {
+      best = blob;
+      bestQuality = quality;
+      bestDistance = distance;
+    }
+
+    if (blob.size > maxBytes) qualityHigh = quality;
+    else if (blob.size < minBytes) qualityLow = quality;
+    else break;
+  }
+
+  if (!best) {
+    best = await canvasToJpeg(canvas, qualityLow);
+  }
+
+  return {
+    blob: best,
+    quality: bestQuality,
+    iterations,
+    sizeBytes: best.size,
+    sizeKB: best.size / 1024,
+    sizeValid: best.size >= minBytes && best.size <= maxBytes,
+  };
+}
+
+export function getSizeState(sizeKB, minKB, maxKB) {
+  if (sizeKB < minKB || sizeKB > maxKB) return "bad";
+  const warningBand = (maxKB - minKB) * 0.08;
+  if (sizeKB - minKB < warningBand || maxKB - sizeKB < warningBand) return "warn";
+  return "good";
+}
