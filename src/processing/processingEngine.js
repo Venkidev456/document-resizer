@@ -26,6 +26,30 @@ export function processImageInWorker({ bitmap, crop, targetWidth, targetHeight, 
   });
 }
 
+export function getRotatedDrawRect(targetWidth, targetHeight, rotation) {
+  const rotatedWidth = rotation % 180 === 0 ? targetWidth : targetHeight;
+  const rotatedHeight = rotation % 180 === 0 ? targetHeight : targetWidth;
+  const fitScale = Math.min(targetWidth / rotatedWidth, targetHeight / rotatedHeight);
+  return { width: rotatedWidth * fitScale, height: rotatedHeight * fitScale };
+}
+
+export function fillOpaqueBackground(context, width, height, color = "#FFFFFF") {
+  context.fillStyle = color;
+  context.fillRect(0, 0, width, height);
+}
+
+export function drawSlate(context, width, height, candidateName = "", dateOfPhoto = "") {
+  const slateHeight = Math.round(height * 0.22);
+  context.fillStyle = "#000000";
+  context.fillRect(0, 0, width, slateHeight);
+  context.fillStyle = "#FFFFFF";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `bold ${Math.round(slateHeight * 0.36)}px sans-serif`;
+  context.fillText(candidateName.toUpperCase(), width / 2, slateHeight * 0.34);
+  context.font = `${Math.round(slateHeight * 0.28)}px sans-serif`;
+  context.fillText(dateOfPhoto ? `DOP: ${dateOfPhoto}` : "", width / 2, slateHeight * 0.76);
+}
 export function validateImageFile(file, maxSizeMB = 20) {
   if (!file) return "Choose an image to continue.";
   if (!file.type.startsWith("image/")) return "Please choose a JPG, PNG, or other image file.";

@@ -81,4 +81,9 @@ const siteUrl = process.env.SITE_URL || "http://localhost:5173";
 const sitemapPaths = ["/", ...RESIZER_ROUTES.map((route) => route.path), ...Object.keys(INFO_ROUTES).map((path) => `${path}/`)];
 await writeFile(new URL("sitemap.xml", dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map((path) => `<url><loc>${siteUrl}${path}</loc></url>`).join("")}</urlset>`);
 await writeFile(new URL("robots.txt", dist), "User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n");
-await writeFile(new URL("ads.txt", dist), "# Add your authorized AdSense seller entry after Google approves the publisher account.\n");
+const sellerId = process.env.ADSENSE_SELLER_ID;
+const publisherId = process.env.ADSENSE_PUBLISHER_ID;
+const adsTxt = sellerId && publisherId
+  ? `google.com, ${publisherId}, DIRECT, ${sellerId}\n`
+  : "# Add the exact authorized Google seller line after publisher approval.\n";
+await writeFile(new URL("ads.txt", dist), adsTxt);

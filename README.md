@@ -61,6 +61,11 @@ Set `SITE_URL` when building for a deployed domain so generated canonical URLs a
 sitemap use the correct host. Optional advertising remains disabled until both AdSense
 variables are configured and a visitor accepts optional services.
 
+Before a monetized production build, provide `SITE_URL`, `VITE_CMP_SCRIPT_URL`,
+`ADSENSE_PUBLISHER_ID`, and `ADSENSE_SELLER_ID`, then run `npm run verify:production-config`.
+The command intentionally fails when real deployment values are missing. The generated
+`ads.txt` line must match the exact seller information supplied by Google.
+
 For Cloudflare Pages, deploy `dist/` and keep `public/_headers` and `public/_redirects`
 in the published output. For another static host, reproduce the cache and security
 headers from `public/_headers` in that host's configuration.
@@ -94,6 +99,7 @@ headers from `public/_headers` in that host's configuration.
 ## Next implementation slices
 
 - Increase automated source coverage beyond the current 51% baseline, especially for gesture UI.
+- Verify each preset against its current official exam notification PDF before publishing it as current guidance.
 - Production CMP integration and final deployment headers review
 
 Exam dimensions and file-size limits can change between notifications. Users should verify

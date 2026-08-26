@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPreset, PRESETS } from "../data/presets";
-import { canvasToJpeg, compressToTarget, getSizeState, validateImageFile } from "./processingEngine";
+import { canvasToJpeg, compressToTarget, drawSlate, fillOpaqueBackground, getRotatedDrawRect, getSizeState, processImageInWorker, validateImageFile } from "./processingEngine";
 
 function fakeCanvas(sizeForQuality) {
   return {
@@ -75,5 +75,54 @@ describe("validateImageFile", () => {
     expect(validateImageFile(new File(["text"], "notes.txt", { type: "text/plain" }))).toContain("image");
     const oversized = new File([new Uint8Array(3)], "photo.jpg", { type: "image/jpeg" });
     expect(validateImageFile(oversized, 0.000001)).toContain("larger");
+  });
+});
+
+describe("rendering helpers", () => {
+  it("fits a quarter-turn inside the target canvas", () => {
+    expect(getRotatedDrawRect(708, 236, 90)).toEqual({ width: 78.66666666666666, height: 236 });
+  });
+
+  it("fills transparent output with an opaque background", () => {
+    const context = { fillStyle: "", fillRect() { this.filled = true; } };
+    fillOpaqueBackground(context, 20, 10, "#FAFAFA");
+    expect(context.fillStyle).toBe("#FAFAFA");
+    expect(context.filled).toBe(true);
+  });
+
+  it("draws the optional candidate slate", () => {
+    const calls = [];
+    const context = { fillText: (...args) => calls.push(args), fillRect() {}, fillStyle: "", textAlign: "", textBaseline: "", font: "" };
+    drawSlate(context, 350, 350, "Asha Rao", "26/08/2026");
+    expect(calls[0][0]).toBe("ASHA RAO");
+    expect(calls[1][0]).toBe("DOP: 26/08/2026");
+    expect(calls[0][1]).toBe(175);
+    expect(calls[1][1]).toBe(175);
+    expect(calls[0][2]).toBeCloseTo(26.18);
+    expect(calls[1][2]).toBeCloseTo(58.52);
+  });
+});
+
+describe("processImageInWorker", () => {
+  it("reconstructs a JPEG from the worker transfer buffer", async () => {
+    const originalWorker = globalThis.Worker;
+    globalThis.Worker = class {
+      postMessage() { queueMicrotask(() => this.onmessage({ data: { buffer: new Uint8Array([1, 2]).buffer, sizeBytes: 2, sizeKB: 0.002, sizeValid: true, iterations: 1, width: 10, height: 5 } })); }
+      terminate() {}
+    };
+    const result = await processImageInWorker({ bitmap: {}, crop: {}, targetWidth: 10, targetHeight: 5, minKB: 1, maxKB: 2 });
+    expect(result.blob.type).toBe("image/jpeg");
+    expect(result.width).toBe(10);
+    globalThis.Worker = originalWorker;
+  });
+
+  it("rejects when the worker reports an error", async () => {
+    const originalWorker = globalThis.Worker;
+    globalThis.Worker = class {
+      postMessage() { queueMicrotask(() => this.onmessage({ data: { error: "worker failed" } })); }
+      terminate() {}
+    };
+    await expect(processImageInWorker({ bitmap: {}, crop: {}, targetWidth: 10, targetHeight: 5, minKB: 1, maxKB: 2 })).rejects.toThrow("worker failed");
+    globalThis.Worker = originalWorker;
   });
 });
