@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import DocumentResizer from "./DocumentResizer.jsx";
 import InfoPage from "./components/InfoPage";
 import ConsentBanner from "./components/ConsentBanner";
+import InstallPrompt from "./components/InstallPrompt.jsx";
 import { getRouteForPath } from "./data/routes.js";
 import "./index.css";
 
@@ -29,6 +30,7 @@ function App() {
     <>
       {route?.type === "info" ? <InfoPage content={route} /> : <DocumentResizer initialPresetId={route?.presetId} route={route} />}
       <ConsentBanner />
+      <InstallPrompt />
     </>
   );
 }

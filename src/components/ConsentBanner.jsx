@@ -7,6 +7,9 @@ export default function ConsentBanner() {
 
   useEffect(() => {
     setVisible(localStorage.getItem(CONSENT_KEY) === null);
+    const handleConsentReset = () => setVisible(true);
+    window.addEventListener("consentreset", handleConsentReset);
+    return () => window.removeEventListener("consentreset", handleConsentReset);
   }, []);
 
   function choose(value) {
@@ -34,4 +37,9 @@ export default function ConsentBanner() {
 export function getStoredConsent() {
   if (typeof localStorage === "undefined") return null;
   return localStorage.getItem(CONSENT_KEY);
+}
+
+export function resetConsent() {
+  if (typeof localStorage !== "undefined") localStorage.removeItem(CONSENT_KEY);
+  window.dispatchEvent(new Event("consentreset"));
 }

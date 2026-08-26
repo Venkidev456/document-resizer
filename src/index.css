@@ -44,8 +44,15 @@ select {
 }
 
 .brand-row {
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
+}
+
+.brand-logo {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  margin: 0 0 18px;
 }
 
 .header-actions {
@@ -65,7 +72,7 @@ select {
 }
 
 .language-control select {
-  min-height: 30px;
+  min-height: 48px;
   padding: 0 7px;
   border: 1px solid #C9D2C8;
   border-radius: 6px;
@@ -86,6 +93,7 @@ select {
   color: #286044;
   font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .app-header h1 {
@@ -102,6 +110,14 @@ select {
   color: #667085;
   font-size: 15px;
   line-height: 1.55;
+}
+
+.app-tagline {
+  margin: 10px 0 0;
+  color: #2A4B8D;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .preset-panel {
@@ -208,6 +224,11 @@ select {
   background: rgba(255, 255, 255, 0.72) !important;
 }
 
+.upload-panel:focus-visible {
+  outline: 3px solid rgba(42, 75, 141, 0.35);
+  outline-offset: 4px;
+}
+
 .upload-icon {
   width: 58px !important;
   height: 58px !important;
@@ -283,10 +304,30 @@ select {
 }
 
 @media (max-width: 430px) {
+  .brand-row {
+    align-items: stretch;
+    width: 100%;
+  }
+
   .header-actions {
-    align-items: flex-end;
-    flex-direction: column-reverse;
+    align-items: stretch;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
     gap: 6px;
+  }
+
+  .language-control {
+    flex: 0 1 110px;
+  }
+
+  .privacy-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+    max-width: none;
+    min-height: 48px;
+    padding: 7px 8px;
+    text-align: center;
   }
 
   .privacy-pill {
@@ -311,7 +352,7 @@ select {
 }
 
 .cropper-workspace {
-  width: min(100%, 420px);
+  width: min(100%, 560px);
   margin: 0 auto;
 }
 
@@ -322,6 +363,7 @@ select {
   border: 1px solid #12203D;
   border-radius: 8px;
   background: #111827;
+  max-width: 100%;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -364,6 +406,21 @@ select {
   font-size: 11px;
 }
 
+.crop-dimensions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: #667085;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+}
+
+.crop-dimensions span:last-child {
+  color: #2A4B8D;
+  text-align: right;
+}
+
 .cropper-controls input {
   min-width: 0;
   flex: 1;
@@ -377,7 +434,7 @@ select {
 }
 
 .cropper-controls button {
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 12px;
   border: 1px solid #DCD8CC;
   border-radius: 6px;
@@ -399,6 +456,65 @@ select {
   margin: 0 auto;
 }
 
+.info-footer .copyright,
+.app-shell .copyright {
+  color: #98A2B3;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+}
+
+.info-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.footer-links a {
+  color: #667085;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+  color: #2A4B8D;
+  text-decoration: underline;
+}
+
+.app-shell > footer {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-right: 16px !important;
+  padding-left: 16px !important;
+}
+
+.app-shell > footer p {
+  flex: 1 1 240px;
+}
+
+@media (max-width: 520px) {
+  .app-shell > footer {
+    gap: 10px;
+  }
+
+  .app-shell > footer .footer-links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 .info-header {
   padding: 28px 0 42px;
   border-bottom: 1px solid #DCD8CC;
@@ -410,6 +526,25 @@ select {
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.info-header .back-link {
+  display: block;
+}
+
+.info-brand-logo {
+  width: min(100%, 300px);
+  margin: 0;
+}
+
+.static-brand {
+  width: min(100% - 32px, 760px);
+  margin: 28px auto 0;
+}
+
+.static-brand img {
+  width: min(100%, 300px);
+  height: auto;
 }
 
 .eyebrow {
@@ -473,6 +608,56 @@ select {
   box-shadow: 0 16px 40px rgba(23, 32, 51, 0.18);
 }
 
+.install-prompt {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(calc(100% - 32px), 460px);
+  padding: 14px 16px;
+  border: 1px solid #B9CBD9;
+  border-radius: 12px;
+  background: #F7FBFF;
+  box-shadow: 0 16px 40px rgba(23, 32, 51, 0.16);
+}
+
+.install-prompt strong {
+  color: #172033;
+  font-size: 13px;
+}
+
+.install-prompt p {
+  margin: 4px 0 0;
+  color: #667085;
+  font-size: 11px;
+}
+
+.install-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.install-actions button {
+  min-height: 48px;
+  padding: 0 11px;
+  border: 1px solid #B9CBD9;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #172033;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.install-actions button:last-child {
+  border-color: #2A4B8D;
+  background: #2A4B8D;
+  color: #FFFFFF;
+}
+
 .consent-banner strong {
   color: #172033;
   font-size: 13px;
@@ -492,7 +677,7 @@ select {
 }
 
 .consent-actions button {
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 10px;
   border: 1px solid #C9D2C8;
   border-radius: 7px;
@@ -535,6 +720,19 @@ select {
     align-items: stretch;
     gap: 12px;
     width: calc(100% - 16px);
+  }
+
+  .install-prompt {
+    right: 8px;
+    bottom: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: calc(100% - 16px);
+  }
+
+  .install-actions button {
+    flex: 1;
   }
 
   .consent-actions button {

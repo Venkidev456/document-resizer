@@ -3,7 +3,7 @@ import { getRouteForPath, RESIZER_ROUTES } from "./routes";
 
 describe("resizer routes", () => {
   it("creates a route for every supported preset", () => {
-    expect(RESIZER_ROUTES).toHaveLength(9);
+    expect(RESIZER_ROUTES).toHaveLength(13);
     expect(RESIZER_ROUTES[0].path).toBe("/resizer/ssc-cgl-signature/");
   });
 

@@ -12,7 +12,7 @@ function fakeCanvas(sizeForQuality) {
 
 describe("preset data", () => {
   it("contains the supported document presets", () => {
-    expect(PRESETS).toHaveLength(9);
+    expect(PRESETS).toHaveLength(13);
     expect(getPreset("ssc-cgl-signature")).toMatchObject({
       wPx: 708,
       hPx: 236,

@@ -12,16 +12,19 @@ self.onmessage = async (event) => {
     context.save();
     context.translate(targetWidth / 2, targetHeight / 2);
     context.rotate((rotation * Math.PI) / 180);
+    const rotatedWidth = rotation % 180 === 0 ? targetWidth : targetHeight;
+    const rotatedHeight = rotation % 180 === 0 ? targetHeight : targetWidth;
+    const fitScale = Math.min(targetWidth / rotatedWidth, targetHeight / rotatedHeight);
     context.drawImage(
       bitmap,
       crop.x,
       crop.y,
       crop.width,
       crop.height,
-      -targetWidth / 2,
-      -targetHeight / 2,
-      targetWidth,
-      targetHeight,
+      -(rotatedWidth * fitScale) / 2,
+      -(rotatedHeight * fitScale) / 2,
+      rotatedWidth * fitScale,
+      rotatedHeight * fitScale,
     );
     context.restore();
     bitmap.close();

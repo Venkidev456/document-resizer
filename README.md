@@ -1,4 +1,8 @@
-# Document Resizer
+# KBFit
+
+**Fit Your KB in Seconds**
+
+**Fit Your KB in Seconds**
 
 A mobile-first, 100% client-side tool that crops and compresses candidate photos and
 signatures to match the exact pixel and file-size specs required by Indian government
@@ -21,6 +25,10 @@ range) runs in the browser via the Canvas API. No file is ever uploaded to a ser
 | NTA NEET UG 2026 | Postcard Photo | 1200×1800 | 10–200 KB |
 | IBPS / SBI Bank PO | Passport Photo | 200×230 | 20–50 KB |
 | IBPS / SBI Bank PO | Signature / Left Thumb | 140×60 | 10–20 KB |
+| SSC CHSL | Passport Photo | 413×531 | 20–50 KB |
+| SSC CHSL | Signature | 708×236 | 10–20 KB |
+| SSC MTS | Passport Photo | 413×531 | 20–50 KB |
+| SSC MTS | Signature | 708×236 | 10–20 KB |
 
 ## Run locally
 
@@ -28,6 +36,10 @@ range) runs in the browser via the Canvas API. No file is ever uploaded to a ser
 npm install
 npm run dev
 ```
+
+If an existing Vite process shows an invalid-hook-call error after dependency changes,
+stop that process and restart with `npm run dev -- --force`. The Vite configuration
+deduplicates React and ReactDOM and forces a fresh dependency optimization.
 
 ## Run browser tests
 
@@ -45,6 +57,14 @@ Outputs a static `dist/` folder — deploy it to any static host (Cloudflare Pag
 Vercel, Netlify, GitHub Pages) at zero server cost, since all processing happens
 client-side.
 
+Set `SITE_URL` when building for a deployed domain so generated canonical URLs and the
+sitemap use the correct host. Optional advertising remains disabled until both AdSense
+variables are configured and a visitor accepts optional services.
+
+For Cloudflare Pages, deploy `dist/` and keep `public/_headers` and `public/_redirects`
+in the published output. For another static host, reproduce the cache and security
+headers from `public/_headers` in that host's configuration.
+
 ## Implemented foundation
 
 - Shared preset data in `src/data/presets.js`, including format and verification guidance.
@@ -60,13 +80,35 @@ client-side.
 - Normalized crop coordinates emitted by the cropper and reused by the processing engine.
 - Installable PWA manifest and service worker with offline app-shell fallback.
 - Authority-domain source links, independent-tool disclosures, canonical URLs, and Open Graph metadata on generated pages.
+- Search-intent keywords, crawl directives, breadcrumbs, related-tool links, and `ads.txt` scaffolding in production output.
 - Privacy-choice banner and opt-in advertising boundary; no ad unit loads without explicit configuration and consent.
+- Complete primary workflow translations for English, Hindi, Marathi, Bengali, Tamil, Telugu, and Gujarati.
+- KBFit branding with the tagline “Fit Your KB in Seconds” and a compact mobile-safe private-processing badge.
+- Automated responsive checks for 360px mobile and 1440px desktop viewports.
+- Conditional install prompt using the browser's native PWA install event.
+- Automated offline app-shell reload coverage after service-worker control.
+- KBFit logo included in the interactive tool and every generated static route.
+- Keyboard-accessible upload target, ARIA processing state, live result status, and iOS PWA metadata.
+- Consistent internal footer navigation across tool and informational pages.
 
 ## Next implementation slices
 
-- Longer exam-specific SEO content per route
-- Production consent-management and advertising integration
+- Increase automated source coverage beyond the current 51% baseline, especially for gesture UI.
 - Production CMP integration and final deployment headers review
 
 Exam dimensions and file-size limits can change between notifications. Users should verify
 the selected requirement against the current official examination notice before uploading.
+
+Physical camera, installation, and offline checks still need to be performed on representative
+Android and iOS devices before a public launch.
+
+## Google AdSense readiness
+
+The code supports an optional, consent-gated ad slot, but this does not mean Google AdSense
+has approved the site. Ads remain disabled until `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT`,
+and explicit visitor consent are present. A live deployment still needs a valid publisher
+account, an approved consent-management platform where required, accurate privacy disclosures,
+and Google's review of the completed site and content.
+
+After approval, replace the generated `ads.txt` placeholder with the exact authorized seller
+entry supplied by Google. Do not invent an `ads.txt` publisher value.

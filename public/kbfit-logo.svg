@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-labelledby="title desc">
+  <title id="title">KBFit</title>
+  <desc id="desc">Exact KB and dimensions for government forms</desc>
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16A879"/>
+      <stop offset="1" stop-color="#087C65"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(18 12)" fill="none" stroke="url(#green)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="18" y="18" width="132" height="132" rx="24" stroke-width="9"/>
+    <path d="M18 56V18h38M150 112v38h-38M112 18h38v38M56 150H18v-38" stroke-width="9"/>
+    <path d="M33 48h62M33 102h62M64 30v92M95 30v92" stroke-width="6" opacity=".22"/>
+    <path d="M42 92l22-22 25 27 28-35" stroke="#FFFFFF" stroke-width="9"/>
+    <path d="M28 28l28 28M132 132l28 28M132 28l-22 22M28 132l22-22" stroke-width="7"/>
+  </g>
+  <text x="200" y="102" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="700" letter-spacing="-2">
+    <tspan fill="#152536">KB</tspan><tspan fill="#1A9B73">Fit</tspan>
+  </text>
+  <text x="202" y="143" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#3D4A57">Exact KB &amp; Dimensions for Govt. Forms</text>
+</svg>

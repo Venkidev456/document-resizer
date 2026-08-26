@@ -1,7 +1,7 @@
 {
-  "name": "Document Resizer for Government Exams",
-  "short_name": "Document Resizer",
-  "description": "Prepare exam photographs and signatures locally on your device.",
+  "name": "KBFit - Exam Upload Tool",
+  "short_name": "KBFit",
+  "description": "Fit Your KB in Seconds. Prepare exam photographs and signatures locally on your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "lang": "en-IN",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/kbfit-logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

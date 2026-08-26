@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Upload, Camera, Download, RotateCcw, RotateCw, Check, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Upload, Camera, Download, RotateCcw, Check, AlertTriangle, ShieldCheck } from "lucide-react";
 import { getPreset, PRESETS } from "./data/presets.js";
 import { compressToTarget, getSizeState, processImageInWorker, validateImageFile } from "./processing/processingEngine.js";
 import ImageCropper from "./components/ImageCropper.jsx";
-import { getCopy, LANGUAGES } from "./data/translations.js";
+import { getCopy, getStoredLanguage, LANGUAGES } from "./data/translations.js";
+import AdSlot from "./components/AdSlot.jsx";
 
 const COLORS = {
   ink: "#12203D",
@@ -21,7 +22,12 @@ const COLORS = {
   muted: "#6B7280",
 };
 
-const CROP_W = 240;
+const MIN_CROP_W = 280;
+const MAX_CROP_W = 560;
+
+function getCropWidth() {
+  return Math.min(MAX_CROP_W, Math.max(MIN_CROP_W, window.innerWidth - 32));
+}
 
 function useObjectUrl(blob) {
   const [url, setUrl] = useState(null);
@@ -59,14 +65,23 @@ export default function DocumentResizer({ initialPresetId, route }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [isDraggingFile, setIsDraggingFile] = useState(false);
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState(getStoredLanguage);
+  const [cropWidth, setCropWidth] = useState(getCropWidth);
   const copy = getCopy(language);
 
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
 
+  useEffect(() => {
+    function handleResize() {
+      setCropWidth(getCropWidth());
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const resultUrl = useObjectUrl(result?.blob);
-  const containerH = Math.round(CROP_W * (preset.hPx / preset.wPx));
+  const containerH = Math.round(cropWidth * (preset.hPx / preset.wPx));
 
   function startOver() {
     setStage("upload"); setImgSrc(null); setFile(null); setResult(null);
@@ -78,7 +93,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
   function handlePreset(id) {
     setPresetId(id);
     setResult(null);
-    if (imgSrc) { setStage("crop"); setPan({ x: 0, y: 0 }); setZoom(1); }
+    if (imgSrc) { setStage("crop"); setPan({ x: 0, y: 0 }); setZoom(1); setCropArea(null); }
     setRotation(0);
   }
 
@@ -108,7 +123,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
   }
 
   function coverScale(imgW, imgH) {
-    return Math.max(CROP_W / imgW, containerH / imgH);
+    return Math.max(cropWidth / imgW, containerH / imgH);
   }
 
   function clampPan(nextPan, z) {
@@ -116,7 +131,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
     if (!imgW) return nextPan;
     const total = coverScale(imgW, imgH) * z;
     const dispW = imgW * total, dispH = imgH * total;
-    const maxX = Math.max(0, (dispW - CROP_W) / 2);
+    const maxX = Math.max(0, (dispW - cropWidth) / 2);
     const maxY = Math.max(0, (dispH - containerH) / 2);
     return { x: Math.min(maxX, Math.max(-maxX, nextPan.x)), y: Math.min(maxY, Math.max(-maxY, nextPan.y)) };
   }
@@ -133,12 +148,12 @@ export default function DocumentResizer({ initialPresetId, route }) {
       const bitmap = await loadBitmap(file);
       const total = coverScale(imgNatural.w, imgNatural.h) * zoom;
       const dispW = imgNatural.w * total, dispH = imgNatural.h * total;
-      const dispX = (CROP_W - dispW) / 2 + pan.x;
+      const dispX = (cropWidth - dispW) / 2 + pan.x;
       const dispY = (containerH - dispH) / 2 + pan.y;
       const selectedCrop = cropArea || {
         x: (0 - dispX) / total,
         y: (0 - dispY) / total,
-        width: CROP_W / total,
+        width: cropWidth / total,
         height: containerH / total,
       };
       const srcW = selectedCrop.width;
@@ -146,7 +161,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
       const srcX = Math.max(0, Math.min(selectedCrop.x, imgNatural.w - srcW));
       const srcY = Math.max(0, Math.min(selectedCrop.y, imgNatural.h - srcH));
 
-      if (file.size > 1024 * 1024 && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined") {
+      if (file.size > 1024 * 1024 && !preset.needsSlate && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined") {
         const workerResult = await processImageInWorker({
           bitmap,
           crop: { x: srcX, y: srcY, width: srcW, height: srcH },
@@ -179,7 +194,10 @@ export default function DocumentResizer({ initialPresetId, route }) {
       ctx.save();
       ctx.translate(targetW / 2, targetH / 2);
       ctx.rotate((rotation * Math.PI) / 180);
-      ctx.drawImage(bitmap, srcX, srcY, srcW, srcH, -targetW / 2, -targetH / 2, targetW, targetH);
+      const rotatedW = rotation % 180 === 0 ? targetW : targetH;
+      const rotatedH = rotation % 180 === 0 ? targetH : targetW;
+      const fitScale = Math.min(targetW / rotatedW, targetH / rotatedH);
+      ctx.drawImage(bitmap, srcX, srcY, srcW, srcH, -(rotatedW * fitScale) / 2, -(rotatedH * fitScale) / 2, rotatedW * fitScale, rotatedH * fitScale);
       ctx.restore();
       if (typeof bitmap.close === "function") bitmap.close();
 
@@ -258,22 +276,21 @@ export default function DocumentResizer({ initialPresetId, route }) {
       `}</style>
 
       <header className="app-header px-4 pt-6 pb-4" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+        <img className="brand-logo" src="/kbfit-logo.svg" alt="KBFit - Exact KB and dimensions for government forms" />
         <div className="brand-row">
-          <p className="font-mono uppercase" style={{ color: COLORS.accent, fontSize: 11, letterSpacing: "0.12em" }}>
-            Government Exam Utility
-          </p>
           <div className="header-actions">
             <label className="language-control">{copy.language}
-              <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={copy.language}>
+              <select value={language} onChange={(event) => { setLanguage(event.target.value); localStorage.setItem("document-resizer-language", event.target.value); }} aria-label={copy.language}>
                 {LANGUAGES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
             </label>
-            <span className="privacy-pill"><ShieldCheck size={13} /> Device-only processing</span>
+            <span className="privacy-pill"><ShieldCheck size={13} /><span>{copy.privacy}</span></span>
           </div>
         </div>
         <h1 className="font-display text-2xl font-bold mt-1" style={{ color: COLORS.ink }}>
-          {route ? route.title : "Document Resizer"}
+          {route ? route.title : "KBFit"}
         </h1>
+        <p className="app-tagline">Fit Your KB in Seconds</p>
         <p className="app-lede">{copy.lede}</p>
 
         <div className="preset-panel mt-4">
@@ -314,11 +331,17 @@ export default function DocumentResizer({ initialPresetId, route }) {
 
         {stage === "upload" && (
           <div
+            role="group"
+            aria-label="Upload an image"
+            tabIndex="0"
             className="upload-panel flex flex-col items-center gap-3 py-10 rounded-2xl"
             style={{ border: `1.5px dashed ${isDraggingFile ? COLORS.accent : COLORS.line}`, background: isDraggingFile ? COLORS.accentSoft : COLORS.card }}
             onDragOver={(event) => { event.preventDefault(); setIsDraggingFile(true); }}
             onDragLeave={() => setIsDraggingFile(false)}
             onDrop={onDrop}
+            onKeyDown={(event) => {
+              if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) fileInputRef.current.click();
+            }}
           >
             <div className="upload-icon w-12 h-12 rounded-full flex items-center justify-center" style={{ background: COLORS.accentSoft }}>
               <Upload size={22} color={COLORS.accent} />
@@ -353,15 +376,17 @@ export default function DocumentResizer({ initialPresetId, route }) {
             <ImageCropper
               src={imgSrc}
               naturalSize={imgNatural}
-              width={CROP_W}
+              width={cropWidth}
               height={containerH}
+              targetWidth={preset.wPx}
+              targetHeight={preset.hPx}
               pan={pan}
               zoom={zoom}
               rotation={rotation}
               onLoad={onImgLoad}
               onPanChange={(nextPan) => setPan(nextPan)}
               onZoomChange={onZoomChange}
-              onReset={() => { setPan({ x: 0, y: 0 }); setZoom(1); }}
+              onReset={() => { setPan({ x: 0, y: 0 }); setZoom(1); setRotation(0); setCropArea(null); }}
               onRotate={() => setRotation((value) => (value + 90) % 360)}
               onChange={setCropArea}
             />
@@ -389,6 +414,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
               data-testid="process-button"
               onClick={processImage}
               disabled={processing}
+              aria-busy={processing ? "true" : "false"}
               className="w-full mt-4 rounded-lg py-3 text-sm font-semibold"
               style={{ background: COLORS.ink, color: "#fff", minHeight: 48, opacity: processing ? 0.6 : 1 }}
             >
@@ -399,7 +425,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
 
         {stage === "result" && result && (
           <div className="result-panel">
-            <div className="mx-auto rounded-md overflow-hidden" style={{ width: CROP_W, border: `1px solid ${COLORS.line}` }}>
+            <div className="mx-auto rounded-md overflow-hidden" style={{ width: cropWidth, maxWidth: "100%", border: `1px solid ${COLORS.line}` }}>
               <img src={resultUrl} alt="Processed document" style={{ width: "100%", display: "block" }} />
             </div>
 
@@ -428,7 +454,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
               <span>{preset.maxKB}KB</span>
             </div>
 
-            <div className="mt-3 flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: stateSoft }}>
+            <div className="mt-3 flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: stateSoft }} role="status" aria-live="polite" data-testid="size-gauge" data-state={sizeState}>
               {sizeState === "good" ? <Check size={16} color={stateColor} /> : <AlertTriangle size={16} color={stateColor} />}
               <span className="font-mono text-sm font-semibold" style={{ color: stateColor }}>
                 {result.sizeKB.toFixed(1)} KB — {
@@ -488,9 +514,18 @@ export default function DocumentResizer({ initialPresetId, route }) {
         )}
       </main>
 
+      <AdSlot />
+
       <footer className="px-4 py-5 flex items-center gap-2" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <ShieldCheck size={14} color={COLORS.muted} />
-        <p className="text-xs" style={{ color: COLORS.muted }}>Processed entirely on your device. Nothing is uploaded or stored.</p>
+        <p className="text-xs" style={{ color: COLORS.muted }}>{copy.footerPrivacy}</p>
+        <span className="copyright">© 2026 KBFit. All rights reserved.</span>
+        <nav className="footer-links" aria-label="Site links">
+          <a href="/about/">About</a>
+          <a href="/privacy-policy/">Privacy</a>
+          <a href="/terms-of-service/">Terms</a>
+          <a href="/contact/">Contact</a>
+        </nav>
       </footer>
     </div>
   );

@@ -24,6 +24,8 @@ export default function ImageCropper({
   naturalSize,
   width,
   height,
+  targetWidth,
+  targetHeight,
   pan,
   zoom,
   rotation,
@@ -124,7 +126,7 @@ export default function ImageCropper({
       <div
         data-testid="crop-canvas"
         className="cropper-frame"
-        style={{ width, height }}
+        style={{ width, aspectRatio: `${width} / ${height}` }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -148,6 +150,10 @@ export default function ImageCropper({
         </div>
         <div className="cropper-corners" aria-hidden="true" />
       </div>
+      <div className="crop-dimensions" aria-label="Image dimensions">
+        <span>Original {naturalSize.w || "-"} × {naturalSize.h || "-"} px</span>
+        <span>Output {targetWidth} × {targetHeight} px</span>
+      </div>
       <div className="cropper-controls">
         <label htmlFor="zoom-control">Zoom</label>
         <input
@@ -161,9 +167,9 @@ export default function ImageCropper({
           aria-label="Zoom document preview"
         />
         <output>{Math.round(zoom * 100)}%</output>
-        <button type="button" onClick={onReset}>Reset</button>
+        <button type="button" data-testid="reset-button" onClick={onReset} aria-label="Reset image position, zoom, and rotation">Reset</button>
         <button type="button" onClick={onRotate} aria-label="Rotate image 90 degrees">
-          Rotate
+          <span aria-hidden="true">↻</span> Rotate
         </button>
       </div>
     </div>

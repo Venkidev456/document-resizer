@@ -4,7 +4,7 @@ test("serves installable PWA metadata", async ({ request }) => {
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBe(true);
   expect(await manifest.json()).toMatchObject({
-    name: "Document Resizer for Government Exams",
+    name: "KBFit - Exam Upload Tool",
     display: "standalone",
     start_url: "/",
   });
@@ -34,6 +34,10 @@ test("opens an exam route with its preset selected", async ({ page }) => {
   await expect(page).toHaveTitle(/SSC CGL 2026 Signature Resizer/i);
   await expect(page.locator(".preset-panel select")).toHaveValue("ssc-cgl-signature");
   await expect(page.locator("#seo-content")).toContainText("Selected specification");
+  await expect(page.locator(".app-tagline")).toContainText("Fit Your KB in Seconds");
+  await expect(page.locator(".copyright")).toContainText("© 2026 KBFit");
+  await expect(page.locator(".brand-logo")).toHaveCount(1);
+  await expect(page.getByRole("navigation", { name: "Site links" })).toContainText("Privacy");
 });
 
 test("uploads an image and opens the mobile crop workspace", async ({ page }) => {
@@ -45,6 +49,14 @@ test("uploads an image and opens the mobile crop workspace", async ({ page }) =>
   });
 
   await expect(page.getByTestId("crop-canvas")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Source document preview" })).toBeVisible();
+  await expect(page.locator(".source-preview")).toHaveCount(0);
+  await expect(page.locator(".crop-dimensions")).toContainText("Original");
+  await expect(page.locator(".crop-dimensions")).toContainText("Output 708 × 236 px");
+  const cropFrame = page.getByTestId("crop-canvas");
+  const cropBox = await cropFrame.boundingBox();
+  expect(cropBox.width).toBeLessThanOrEqual(360);
+  expect(cropBox.height / cropBox.width).toBeCloseTo(236 / 708, 2);
   await expect(page.getByLabel("Zoom document preview")).toBeVisible();
   await page.getByTestId("process-button").click();
   await expect(page.locator("body")).toContainText(/KB|Something went wrong processing/i);
@@ -59,7 +71,12 @@ test("accepts a dropped image and exposes rotation controls", async ({ page }) =
   });
 
   await expect(page.getByRole("button", { name: "Rotate image 90 degrees" })).toBeVisible();
+  const zoom = page.getByLabel("Zoom document preview");
+  await zoom.fill("2");
   await page.getByRole("button", { name: "Rotate image 90 degrees" }).click();
+  await expect(page.getByTestId("reset-button")).toBeVisible();
+  await page.getByTestId("reset-button").click();
+  await expect(zoom).toHaveValue("1");
   await expect(page.getByTestId("crop-canvas")).toBeVisible();
 });
 
@@ -78,4 +95,83 @@ test("shows privacy choices and keeps optional services off by default", async (
   await banner.getByRole("button", { name: "Use essential only" }).click();
   await expect(banner).toBeHidden();
   await expect(page.locator(".ad-slot")).toHaveCount(0);
+});
+
+test("reopens privacy choices from the privacy page", async ({ page }) => {
+  await page.goto("/privacy-policy/");
+  await page.getByRole("button", { name: "Privacy choices" }).click();
+  await expect(page.getByRole("complementary", { name: "Privacy choices" })).toBeVisible();
+});
+
+test("keeps the mobile layout inside the viewport with touch-sized controls", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+
+  const layout = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    controlHeights: [...document.querySelectorAll("button, select")].map((element) => element.getBoundingClientRect().height),
+  }));
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(Math.min(...layout.controlHeights)).toBeGreaterThanOrEqual(40);
+  const privacy = page.locator(".privacy-pill");
+  expect(await privacy.evaluate((element) => getComputedStyle(element).whiteSpace)).toBe("nowrap");
+});
+
+test("uses the wider workspace without horizontal overflow on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/resizer/upsc-ias-photo/");
+
+  const layout = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    contentWidth: document.querySelector(".app-main")?.getBoundingClientRect().width,
+  }));
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.contentWidth).toBeLessThan(layout.viewportWidth);
+});
+
+test("reloads the app shell while offline after the first visit", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    if ("serviceWorker" in navigator) await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await context.setOffline(true);
+  await page.reload();
+
+  await expect(page.locator("h1")).toContainText("KBFit");
+  await expect(page.getByText("Drop your image here")).toBeVisible();
+});
+
+test("exposes accessible upload and status semantics", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("group", { name: "Upload an image" })).toBeVisible();
+  await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
+
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: "accessible-signature.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(fixtureSvg()),
+  });
+  const processButton = page.getByTestId("process-button");
+  await expect(processButton).toHaveAttribute("aria-busy", "false");
+  await processButton.click();
+  await expect(processButton).toHaveAttribute("aria-busy", "false");
+  const gauge = page.getByTestId("size-gauge");
+  if (await gauge.count()) await expect(gauge).toHaveAttribute("aria-live", "polite");
+});
+
+test("shows one KBFit logo on informational pages", async ({ page }) => {
+  await page.goto("/privacy-policy/");
+  await expect(page.locator(".info-brand-logo")).toHaveCount(1);
+  await expect(page.locator(".info-brand-logo")).toHaveAttribute("alt", /KBFit/);
+});
+
+test("includes the KBFit logo in the static exam page", async ({ request }) => {
+  const response = await request.get("/resizer/ssc-cgl-signature/");
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('src="/kbfit-logo.svg"');
 });
