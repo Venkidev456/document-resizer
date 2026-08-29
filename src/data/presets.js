@@ -9,6 +9,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 20,
     format: "JPEG",
+    category: "Central Exams",
     note: "Black or blue ink on white paper. Signature should fill at least 80% of the box.",
     sourceLabel: "Verify against the current SSC CGL notification.",
     sourceUrl: "https://ssc.gov.in/",
@@ -23,6 +24,7 @@ export const PRESETS = [
     minKB: 20,
     maxKB: 50,
     format: "JPEG",
+    category: "Central Exams",
     note: "White or light background. Face covers 70–80% of the frame. No spectacle glare or caps.",
     sourceLabel: "Verify against the current recruitment notification.",
     sourceUrl: "https://ssc.gov.in/",
@@ -37,6 +39,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 20,
     format: "JPEG",
+    category: "Central Exams",
     note: "Clear horizontal alignment, non-blurry. Black ink preferred.",
     sourceLabel: "Verify against the current recruitment notification.",
     sourceUrl: "https://ssc.gov.in/",
@@ -51,6 +54,7 @@ export const PRESETS = [
     minKB: 20,
     maxKB: 100,
     format: "JPEG",
+    category: "Central Exams",
     note: "White background. Include candidate name and Date of Photo on the slate below.",
     needsSlate: true,
     sourceLabel: "Verify against the current UPSC notification.",
@@ -66,6 +70,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 50,
     format: "JPEG",
+    category: "Central Exams",
     note: "Black ink on plain white background, centered and legible.",
     sourceLabel: "Verify against the current UPSC notification.",
     sourceUrl: "https://upsc.gov.in/",
@@ -80,6 +85,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 200,
     format: "JPEG",
+    category: "Central Exams",
     note: "White background. Both ears clearly visible. Zero glare on spectacles.",
     sourceLabel: "Verify against the current NTA notification.",
     sourceUrl: "https://jeemain.nta.nic.in/",
@@ -94,6 +100,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 200,
     format: "JPEG",
+    category: "Central Exams",
     note: "Large 4×6in format. Clear white background. Full head and shoulders visible.",
     sourceLabel: "Verify against the current NTA notification.",
     sourceUrl: "https://neet.nta.nic.in/",
@@ -108,6 +115,7 @@ export const PRESETS = [
     minKB: 20,
     maxKB: 50,
     format: "JPEG",
+    category: "Banking Exams",
     note: "Light, preferably white, background. Relaxed expression.",
     sourceLabel: "Verify against the current IBPS/SBI notification.",
     sourceUrl: "https://www.ibps.in/",
@@ -122,6 +130,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 20,
     format: "JPEG",
+    category: "Banking Exams",
     note: "White paper, black ink. Thumb impression clear, without smudging.",
     sourceLabel: "Verify against the current IBPS/SBI notification.",
     sourceUrl: "https://www.ibps.in/",
@@ -136,6 +145,7 @@ export const PRESETS = [
     minKB: 20,
     maxKB: 50,
     format: "JPEG",
+    category: "Central Exams",
     note: "Starting preset based on the shared SSC photo guidance: light background and a clear face. Verify the current CHSL notice.",
     sourceLabel: "Verify against the current SSC CHSL notification.",
     sourceUrl: "https://ssc.gov.in/",
@@ -150,6 +160,7 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 20,
     format: "JPEG",
+    category: "Central Exams",
     note: "Starting preset based on the shared SSC signature guidance: clear horizontal alignment and black ink preferred.",
     sourceLabel: "Verify against the current SSC CHSL notification.",
     sourceUrl: "https://ssc.gov.in/",
@@ -164,6 +175,7 @@ export const PRESETS = [
     minKB: 20,
     maxKB: 50,
     format: "JPEG",
+    category: "Central Exams",
     note: "Starting preset based on the shared SSC photo guidance: light background and a clear face. Verify the current MTS notice.",
     sourceLabel: "Verify against the current SSC MTS notification.",
     sourceUrl: "https://ssc.gov.in/",
@@ -178,12 +190,496 @@ export const PRESETS = [
     minKB: 10,
     maxKB: 20,
     format: "JPEG",
+    category: "Central Exams",
     note: "Starting preset based on the shared SSC signature guidance: clear horizontal alignment and black ink preferred.",
     sourceLabel: "Verify against the current SSC MTS notification.",
     sourceUrl: "https://ssc.gov.in/",
   },
+  // Additional exam coverage. Every entry below is a starting preset compiled from public
+  // exam-notification summaries and has not been individually re-verified against the
+  // primary notification PDF during this update. Confirm each value before relying on it.
+  {
+    id: "upsc-nda-na-photo", slug: "upsc-nda-na-photo", exam: "UPSC NDA & NA", document: "Passport Photo",
+    wPx: 350, hPx: 350, minKB: 20, maxKB: 300, format: "JPEG", category: "Central Exams",
+    note: "Square 1:1 photo. Wide KB target window compared to most other central exams.",
+    sourceLabel: "Verify against the current UPSC NDA/NA notification.", sourceUrl: "https://upsc.gov.in/",
+  },
+  {
+    id: "upsc-nda-na-signature", slug: "upsc-nda-na-signature", exam: "UPSC NDA & NA", document: "Signature",
+    wPx: 350, hPx: 350, minKB: 20, maxKB: 300, format: "JPEG", category: "Central Exams",
+    note: "Square 1:1 signature canvas. Black ink recommended.",
+    sourceLabel: "Verify against the current UPSC NDA/NA notification.", sourceUrl: "https://upsc.gov.in/",
+  },
+  {
+    id: "upsc-capf-photo", slug: "upsc-capf-photo", exam: "UPSC CAPF (Assistant Commandants)", document: "Passport Photo",
+    wPx: 350, hPx: 350, minKB: 20, maxKB: 300, format: "JPEG", category: "Central Exams",
+    note: "Square 1:1 photo, same convention as UPSC NDA/NA.",
+    sourceLabel: "Verify against the current UPSC CAPF notification.", sourceUrl: "https://upsc.gov.in/",
+  },
+  {
+    id: "upsc-capf-signature", slug: "upsc-capf-signature", exam: "UPSC CAPF (Assistant Commandants)", document: "Signature",
+    wPx: 350, hPx: 350, minKB: 20, maxKB: 300, format: "JPEG", category: "Central Exams",
+    note: "Square 1:1 signature canvas. Black ink recommended.",
+    sourceLabel: "Verify against the current UPSC CAPF notification.", sourceUrl: "https://upsc.gov.in/",
+  },
+  {
+    id: "ssc-steno-photo", slug: "ssc-steno-photo", exam: "SSC Stenographer Grade C & D", document: "Passport Photo",
+    wPx: 275, hPx: 354, minKB: 20, maxKB: 50, format: "JPEG", category: "Central Exams",
+    note: "Light background, clear face, non-blurry image.",
+    sourceLabel: "Verify against the current SSC Stenographer notification.", sourceUrl: "https://ssc.gov.in/",
+  },
+  {
+    id: "ssc-steno-signature", slug: "ssc-steno-signature", exam: "SSC Stenographer Grade C & D", document: "Signature",
+    wPx: 236, hPx: 79, minKB: 10, maxKB: 20, format: "JPEG", category: "Central Exams",
+    note: "Running handwriting only, no block letters.",
+    sourceLabel: "Verify against the current SSC Stenographer notification.", sourceUrl: "https://ssc.gov.in/",
+  },
+  {
+    id: "ssc-selection-post-photo", slug: "ssc-selection-post-photo", exam: "SSC Selection Post", document: "Passport Photo",
+    wPx: 275, hPx: 354, minKB: 20, maxKB: 50, format: "JPEG", category: "Central Exams",
+    note: "Light background, clear face, non-blurry image.",
+    sourceLabel: "Verify against the current SSC Selection Post notification.", sourceUrl: "https://ssc.gov.in/",
+  },
+  {
+    id: "ssc-selection-post-signature", slug: "ssc-selection-post-signature", exam: "SSC Selection Post", document: "Signature",
+    wPx: 236, hPx: 79, minKB: 10, maxKB: 20, format: "JPEG", category: "Central Exams",
+    note: "Running handwriting only, no block letters.",
+    sourceLabel: "Verify against the current SSC Selection Post notification.", sourceUrl: "https://ssc.gov.in/",
+  },
+  {
+    id: "ctet-photo", slug: "ctet-photo", exam: "CTET", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 100, format: "JPEG", category: "Admission & Others",
+    note: "Clear face, light background, recent photograph.",
+    sourceLabel: "Verify against the current CTET notification.", sourceUrl: "https://ctet.nic.in/",
+  },
+  {
+    id: "ctet-signature", slug: "ctet-signature", exam: "CTET", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 3, maxKB: 30, format: "JPEG", category: "Admission & Others",
+    note: "Black or blue ink, running handwriting.",
+    sourceLabel: "Verify against the current CTET notification.", sourceUrl: "https://ctet.nic.in/",
+  },
+  {
+    id: "india-post-gds-photo", slug: "india-post-gds-photo", exam: "India Post GDS", document: "Passport Photo",
+    wPx: 320, hPx: 400, minKB: 30, maxKB: 100, format: "JPEG", category: "Central Exams",
+    note: "Light background, face clearly visible.",
+    sourceLabel: "Verify against the current India Post GDS notification.", sourceUrl: "https://indiapostgdsonline.gov.in/",
+  },
+  {
+    id: "india-post-gds-signature", slug: "india-post-gds-signature", exam: "India Post GDS", document: "Signature",
+    wPx: 300, hPx: 120, minKB: 20, maxKB: 100, format: "JPEG", category: "Central Exams",
+    note: "Black or blue ink, running handwriting.",
+    sourceLabel: "Verify against the current India Post GDS notification.", sourceUrl: "https://indiapostgdsonline.gov.in/",
+  },
+  {
+    id: "rrb-alp-photo", slug: "rrb-alp-photo", exam: "RRB ALP", document: "Passport Photo",
+    wPx: 275, hPx: 354, minKB: 50, maxKB: 150, format: "JPEG", category: "Central Exams",
+    note: "Higher minimum KB than most exams; keep detail sharp.",
+    sourceLabel: "Verify against the current RRB ALP notification.", sourceUrl: "https://indianrailways.gov.in/",
+  },
+  {
+    id: "rrb-alp-signature", slug: "rrb-alp-signature", exam: "RRB ALP", document: "Signature",
+    wPx: 275, hPx: 157, minKB: 30, maxKB: 49, format: "JPEG", category: "Central Exams",
+    note: "Narrow KB window; test compression carefully.",
+    sourceLabel: "Verify against the current RRB ALP notification.", sourceUrl: "https://indianrailways.gov.in/",
+  },
+  {
+    id: "rrb-ntpc-photo", slug: "rrb-ntpc-photo", exam: "Railway RRB (NTPC)", document: "Passport Photo",
+    wPx: 240, hPx: 240, minKB: 30, maxKB: 70, format: "JPEG", category: "Central Exams",
+    note: "Square 1:1 photo canvas.",
+    sourceLabel: "Verify against the current RRB NTPC notification.", sourceUrl: "https://indianrailways.gov.in/",
+  },
+  {
+    id: "rrb-ntpc-signature", slug: "rrb-ntpc-signature", exam: "Railway RRB (NTPC)", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 30, maxKB: 70, format: "JPEG", category: "Central Exams",
+    note: "Same KB range applies to both photo and signature for this exam.",
+    sourceLabel: "Verify against the current RRB NTPC notification.", sourceUrl: "https://indianrailways.gov.in/",
+  },
+  {
+    id: "rrb-group-d-photo", slug: "rrb-group-d-photo", exam: "RRB Group D", document: "Passport Photo",
+    wPx: 240, hPx: 240, minKB: 20, maxKB: 50, format: "JPEG", category: "Central Exams",
+    note: "Square 1:1 photo canvas.",
+    sourceLabel: "Verify against the current RRB Group D notification.", sourceUrl: "https://indianrailways.gov.in/",
+  },
+  {
+    id: "rrb-group-d-signature", slug: "rrb-group-d-signature", exam: "RRB Group D", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 40, format: "JPEG", category: "Central Exams",
+    note: "Running handwriting, black or blue ink.",
+    sourceLabel: "Verify against the current RRB Group D notification.", sourceUrl: "https://indianrailways.gov.in/",
+  },
+  {
+    id: "rpf-constable-photo", slug: "rpf-constable-photo", exam: "RPF Constable", document: "Passport Photo",
+    wPx: 240, hPx: 240, minKB: 20, maxKB: 50, format: "JPEG", category: "Police Exams",
+    note: "Square 1:1 photo canvas.",
+    sourceLabel: "Verify against the current RPF Constable notification.", sourceUrl: "https://rpf.indianrailways.gov.in/",
+  },
+  {
+    id: "rpf-constable-signature", slug: "rpf-constable-signature", exam: "RPF Constable", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Police Exams",
+    note: "Running handwriting, black or blue ink.",
+    sourceLabel: "Verify against the current RPF Constable notification.", sourceUrl: "https://rpf.indianrailways.gov.in/",
+  },
+  {
+    id: "rpf-si-photo", slug: "rpf-si-photo", exam: "RPF Sub-Inspector", document: "Passport Photo",
+    wPx: 240, hPx: 240, minKB: 20, maxKB: 50, format: "JPEG", category: "Police Exams",
+    note: "Square 1:1 photo canvas, same convention as RPF Constable.",
+    sourceLabel: "Verify against the current RPF SI notification.", sourceUrl: "https://rpf.indianrailways.gov.in/",
+  },
+  {
+    id: "rpf-si-signature", slug: "rpf-si-signature", exam: "RPF Sub-Inspector", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Police Exams",
+    note: "Running handwriting, black or blue ink.",
+    sourceLabel: "Verify against the current RPF SI notification.", sourceUrl: "https://rpf.indianrailways.gov.in/",
+  },
+  {
+    id: "armed-forces-agniveer-photo", slug: "armed-forces-agniveer-photo", exam: "Indian Army Agniveer", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 50, format: "JPEG", category: "Central Exams",
+    note: "Portrait 350x450 canvas used across several Agniveer recruitment streams.",
+    sourceLabel: "Verify against the current Agniveer notification.", sourceUrl: "https://joinindianarmy.nic.in/",
+  },
+  {
+    id: "armed-forces-agniveer-signature", slug: "armed-forces-agniveer-signature", exam: "Indian Army Agniveer", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 10, maxKB: 20, format: "JPEG", category: "Central Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current Agniveer notification.", sourceUrl: "https://joinindianarmy.nic.in/",
+  },
+  {
+    id: "navy-agniveer-photo", slug: "navy-agniveer-photo", exam: "Indian Navy Agniveer SSR/MR", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 50, format: "JPEG", category: "Central Exams",
+    note: "Portrait 350x450 canvas.",
+    sourceLabel: "Verify against the current Navy Agniveer notification.", sourceUrl: "https://www.joinindiannavy.gov.in/",
+  },
+  {
+    id: "navy-agniveer-signature", slug: "navy-agniveer-signature", exam: "Indian Navy Agniveer SSR/MR", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 10, maxKB: 20, format: "JPEG", category: "Central Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current Navy Agniveer notification.", sourceUrl: "https://www.joinindiannavy.gov.in/",
+  },
+  {
+    id: "iaf-agniveer-vayu-photo", slug: "iaf-agniveer-vayu-photo", exam: "Indian Air Force Agniveer Vayu", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 50, format: "JPEG", category: "Central Exams",
+    note: "Portrait 350x450 canvas, same convention as other Agniveer streams.",
+    sourceLabel: "Verify against the current Agniveer Vayu notification.", sourceUrl: "https://agnipathvayu.cdac.in/",
+  },
+  {
+    id: "iaf-agniveer-vayu-signature", slug: "iaf-agniveer-vayu-signature", exam: "Indian Air Force Agniveer Vayu", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 10, maxKB: 20, format: "JPEG", category: "Central Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current Agniveer Vayu notification.", sourceUrl: "https://agnipathvayu.cdac.in/",
+  },
+  {
+    id: "aibe-law-photo", slug: "aibe-law-photo", exam: "All India Bar Examination (AIBE)", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 50, format: "JPEG", category: "Judiciary Exams",
+    note: "Portrait 350x450 canvas, light background.",
+    sourceLabel: "Verify against the current AIBE notification.", sourceUrl: "https://www.allindiabarexamination.com/",
+  },
+  {
+    id: "aibe-law-signature", slug: "aibe-law-signature", exam: "All India Bar Examination (AIBE)", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 10, maxKB: 20, format: "JPEG", category: "Judiciary Exams",
+    note: "Black or blue ink, running handwriting.",
+    sourceLabel: "Verify against the current AIBE notification.", sourceUrl: "https://www.allindiabarexamination.com/",
+  },
+  {
+    id: "gate-engineering-photo", slug: "gate-engineering-photo", exam: "GATE (Engineering)", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 20, maxKB: 200, format: "JPEG", category: "Admission & Others",
+    note: "Hosting IIT/IISc rotates each year; confirm the current year's portal.",
+    sourceLabel: "Verify against the current GATE notification.", sourceUrl: "https://www.gate.iitb.ac.in/",
+  },
+  {
+    id: "gate-engineering-signature", slug: "gate-engineering-signature", exam: "GATE (Engineering)", document: "Signature",
+    wPx: 280, hPx: 120, minKB: 10, maxKB: 50, format: "JPEG", category: "Admission & Others",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current GATE notification.", sourceUrl: "https://www.gate.iitb.ac.in/",
+  },
+  {
+    id: "ugc-net-photo", slug: "ugc-net-photo", exam: "UGC NET", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 200, format: "JPEG", category: "Central Exams",
+    note: "Clear face, at least 80% face coverage recommended.",
+    sourceLabel: "Verify against the current UGC NET notification.", sourceUrl: "https://ugcnet.nta.nic.in/",
+  },
+  {
+    id: "ugc-net-signature", slug: "ugc-net-signature", exam: "UGC NET", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 4, maxKB: 30, format: "JPEG", category: "Central Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current UGC NET notification.", sourceUrl: "https://ugcnet.nta.nic.in/",
+  },
+  {
+    id: "sbi-clerk-po-photo", slug: "sbi-clerk-po-photo", exam: "SBI Clerk / PO", document: "Passport Photo",
+    wPx: 200, hPx: 230, minKB: 20, maxKB: 50, format: "JPEG", category: "Banking Exams",
+    note: "Light background, relaxed expression.",
+    sourceLabel: "Verify against the current SBI recruitment notification.", sourceUrl: "https://sbi.co.in/web/careers",
+  },
+  {
+    id: "sbi-clerk-po-signature", slug: "sbi-clerk-po-signature", exam: "SBI Clerk / PO", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Banking Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current SBI recruitment notification.", sourceUrl: "https://sbi.co.in/web/careers",
+  },
+  {
+    id: "sbi-clerk-po-thumb", slug: "sbi-clerk-po-thumb", exam: "SBI Clerk / PO", document: "Left Thumb Impression",
+    wPx: 240, hPx: 240, minKB: 20, maxKB: 50, format: "JPEG", category: "Banking Exams",
+    note: "Clear impression on white paper without smudging.",
+    sourceLabel: "Verify against the current SBI recruitment notification.", sourceUrl: "https://sbi.co.in/web/careers",
+  },
+  {
+    id: "rbi-assistant-photo", slug: "rbi-assistant-photo", exam: "RBI Assistant / Grade B", document: "Passport Photo",
+    wPx: 200, hPx: 230, minKB: 20, maxKB: 50, format: "JPEG", category: "Banking Exams",
+    note: "Light background, relaxed expression.",
+    sourceLabel: "Verify against the current RBI recruitment notification.", sourceUrl: "https://opportunities.rbi.org.in/",
+  },
+  {
+    id: "rbi-assistant-signature", slug: "rbi-assistant-signature", exam: "RBI Assistant / Grade B", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Banking Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current RBI recruitment notification.", sourceUrl: "https://opportunities.rbi.org.in/",
+  },
+  {
+    id: "lic-aao-ado-photo", slug: "lic-aao-ado-photo", exam: "LIC AAO / ADO", document: "Passport Photo",
+    wPx: 200, hPx: 230, minKB: 20, maxKB: 50, format: "JPEG", category: "Banking Exams",
+    note: "Light background, relaxed expression.",
+    sourceLabel: "Verify against the current LIC recruitment notification.", sourceUrl: "https://licindia.in/web/guest/careers",
+  },
+  {
+    id: "lic-aao-ado-signature", slug: "lic-aao-ado-signature", exam: "LIC AAO / ADO", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Banking Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current LIC recruitment notification.", sourceUrl: "https://licindia.in/web/guest/careers",
+  },
+  {
+    id: "nabard-grade-a-photo", slug: "nabard-grade-a-photo", exam: "NABARD Grade A & B", document: "Passport Photo",
+    wPx: 200, hPx: 230, minKB: 20, maxKB: 50, format: "JPEG", category: "Banking Exams",
+    note: "Light background, relaxed expression.",
+    sourceLabel: "Verify against the current NABARD recruitment notification.", sourceUrl: "https://www.nabard.org/",
+  },
+  {
+    id: "nabard-grade-a-signature", slug: "nabard-grade-a-signature", exam: "NABARD Grade A & B", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Banking Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current NABARD recruitment notification.", sourceUrl: "https://www.nabard.org/",
+  },
+  {
+    id: "dsssb-delhi-photo", slug: "dsssb-delhi-photo", exam: "DSSSB (Delhi)", document: "Passport Photo",
+    wPx: 480, hPx: 672, minKB: 50, maxKB: 300, format: "JPEG", category: "State PSCs",
+    note: "Tall 5x7-style portrait ratio, larger than most other exams.",
+    sourceLabel: "Verify against the current DSSSB notification.", sourceUrl: "https://dsssb.delhi.gov.in/",
+  },
+  {
+    id: "dsssb-delhi-signature", slug: "dsssb-delhi-signature", exam: "DSSSB (Delhi)", document: "Signature",
+    wPx: 140, hPx: 110, minKB: 10, maxKB: 40, format: "JPEG", category: "State PSCs",
+    note: "Non-standard bounding box; do not reuse the 140x60 signature preset for this exam.",
+    sourceLabel: "Verify against the current DSSSB notification.", sourceUrl: "https://dsssb.delhi.gov.in/",
+  },
+  {
+    id: "wbcs-wbpsc-photo", slug: "wbcs-wbpsc-photo", exam: "WBCS (WBPSC)", document: "Passport Photo",
+    wPx: 138, hPx: 177, minKB: 20, maxKB: 100, format: "JPEG", category: "State PSCs",
+    note: "Compact canvas; keep the source image sharp before downscaling.",
+    sourceLabel: "Verify against the current WBPSC notification.", sourceUrl: "https://wbpsc.gov.in/",
+  },
+  {
+    id: "wbcs-wbpsc-signature", slug: "wbcs-wbpsc-signature", exam: "WBCS (WBPSC)", document: "Signature",
+    wPx: 138, hPx: 59, minKB: 10, maxKB: 20, format: "JPEG", category: "State PSCs",
+    note: "Black or blue ink, running handwriting.",
+    sourceLabel: "Verify against the current WBPSC notification.", sourceUrl: "https://wbpsc.gov.in/",
+  },
+  {
+    id: "uppsc-uttar-pradesh-photo", slug: "uppsc-uttar-pradesh-photo", exam: "UPPSC (Uttar Pradesh PSC)", document: "Passport Photo",
+    wPx: 180, hPx: 216, minKB: 20, maxKB: 50, format: "JPEG", category: "State PSCs",
+    note: "Light background, clear face.",
+    sourceLabel: "Verify against the current UPPSC notification.", sourceUrl: "https://uppsc.up.nic.in/",
+  },
+  {
+    id: "uppsc-uttar-pradesh-signature", slug: "uppsc-uttar-pradesh-signature", exam: "UPPSC (Uttar Pradesh PSC)", document: "Signature",
+    wPx: 216, hPx: 108, minKB: 10, maxKB: 30, format: "JPEG", category: "State PSCs",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current UPPSC notification.", sourceUrl: "https://uppsc.up.nic.in/",
+  },
+  {
+    id: "bpsc-bihar-photo", slug: "bpsc-bihar-photo", exam: "BPSC (Bihar PSC)", document: "Passport Photo",
+    wPx: 250, hPx: 250, minKB: 20, maxKB: 50, format: "JPEG", category: "State PSCs",
+    note: "Square 1:1 photo, 50–60% face-area coverage recommended.",
+    sourceLabel: "Verify against the current BPSC notification.", sourceUrl: "https://bpsc.bih.nic.in/",
+  },
+  {
+    id: "bpsc-bihar-signature", slug: "bpsc-bihar-signature", exam: "BPSC (Bihar PSC)", document: "Signature",
+    wPx: 220, hPx: 100, minKB: 10, maxKB: 20, format: "JPEG", category: "State PSCs",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current BPSC notification.", sourceUrl: "https://bpsc.bih.nic.in/",
+  },
+  {
+    id: "rpsc-rajasthan-photo", slug: "rpsc-rajasthan-photo", exam: "RPSC (Rajasthan PSC)", document: "Passport Photo",
+    wPx: 240, hPx: 320, minKB: 20, maxKB: 50, format: "JPEG", category: "State PSCs",
+    note: "Portrait 3:4 photo ratio.",
+    sourceLabel: "Verify against the current RPSC notification.", sourceUrl: "https://rpsc.rajasthan.gov.in/",
+  },
+  {
+    id: "rpsc-rajasthan-signature", slug: "rpsc-rajasthan-signature", exam: "RPSC (Rajasthan PSC)", document: "Signature",
+    wPx: 280, hPx: 80, minKB: 20, maxKB: 50, format: "JPEG", category: "State PSCs",
+    note: "Wide 3.5:1 signature canvas.",
+    sourceLabel: "Verify against the current RPSC notification.", sourceUrl: "https://rpsc.rajasthan.gov.in/",
+  },
+  {
+    id: "tnpsc-tamil-nadu-photo", slug: "tnpsc-tamil-nadu-photo", exam: "TNPSC (Tamil Nadu PSC)", document: "Passport Photo",
+    wPx: 275, hPx: 354, minKB: 20, maxKB: 50, format: "JPEG", category: "State PSCs",
+    note: "Light background, clear face.",
+    sourceLabel: "Verify against the current TNPSC notification.", sourceUrl: "https://www.tnpsc.gov.in/",
+  },
+  {
+    id: "tnpsc-tamil-nadu-signature", slug: "tnpsc-tamil-nadu-signature", exam: "TNPSC (Tamil Nadu PSC)", document: "Signature",
+    wPx: 275, hPx: 118, minKB: 10, maxKB: 20, format: "JPEG", category: "State PSCs",
+    note: "Blue ink commonly required; confirm current notification.",
+    sourceLabel: "Verify against the current TNPSC notification.", sourceUrl: "https://www.tnpsc.gov.in/",
+  },
+  {
+    id: "mppsc-mp-photo", slug: "mppsc-mp-photo", exam: "MPPSC (Madhya Pradesh)", document: "Passport Photo",
+    wPx: 275, hPx: 354, minKB: 25, maxKB: 200, format: "JPEG", category: "State PSCs",
+    note: "Wide KB target window.",
+    sourceLabel: "Verify against the current MPPSC notification.", sourceUrl: "https://mppsc.mp.gov.in/",
+  },
+  {
+    id: "mppsc-mp-signature", slug: "mppsc-mp-signature", exam: "MPPSC (Madhya Pradesh)", document: "Signature",
+    wPx: 275, hPx: 118, minKB: 25, maxKB: 200, format: "JPEG", category: "State PSCs",
+    note: "Same KB range as the photo for this exam.",
+    sourceLabel: "Verify against the current MPPSC notification.", sourceUrl: "https://mppsc.mp.gov.in/",
+  },
+  {
+    id: "delhi-judicial-services-photo", slug: "delhi-judicial-services-photo", exam: "Delhi Judicial Services", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 20, maxKB: 50, format: "JPEG", category: "Judiciary Exams",
+    note: "Light background, clear face.",
+    sourceLabel: "Verify against the current Delhi Judicial Services notification.", sourceUrl: "https://delhihighcourt.nic.in/",
+  },
+  {
+    id: "delhi-judicial-services-signature", slug: "delhi-judicial-services-signature", exam: "Delhi Judicial Services", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 10, maxKB: 20, format: "JPEG", category: "Judiciary Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current Delhi Judicial Services notification.", sourceUrl: "https://delhihighcourt.nic.in/",
+  },
+  {
+    id: "maharashtra-police-photo", slug: "maharashtra-police-photo", exam: "Maharashtra Police Constable", document: "Passport Photo",
+    wPx: 200, hPx: 240, minKB: 15, maxKB: 50, format: "JPEG", category: "Police Exams",
+    note: "Light background, clear face.",
+    sourceLabel: "Verify against the current Maharashtra Police notification.", sourceUrl: "https://mahapolice.gov.in/",
+  },
+  {
+    id: "maharashtra-police-signature", slug: "maharashtra-police-signature", exam: "Maharashtra Police Constable", document: "Signature",
+    wPx: 256, hPx: 64, minKB: 5, maxKB: 20, format: "JPEG", category: "Police Exams",
+    note: "Very wide 4:1 signature canvas; lower KB minimum than most exams.",
+    sourceLabel: "Verify against the current Maharashtra Police notification.", sourceUrl: "https://mahapolice.gov.in/",
+  },
+  {
+    id: "crpf-recruitment-photo", slug: "crpf-recruitment-photo", exam: "Central Reserve Police Force (CRPF)", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 50, maxKB: 100, format: "JPEG", category: "Police Exams",
+    note: "Higher minimum KB than most exams.",
+    sourceLabel: "Verify against the current CRPF notification.", sourceUrl: "https://crpf.gov.in/",
+  },
+  {
+    id: "crpf-recruitment-signature", slug: "crpf-recruitment-signature", exam: "Central Reserve Police Force (CRPF)", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 20, maxKB: 50, format: "JPEG", category: "Police Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current CRPF notification.", sourceUrl: "https://crpf.gov.in/",
+  },
+  {
+    id: "up-police-si-constable-photo", slug: "up-police-si-constable-photo", exam: "UP Police SI & Constable", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 20, maxKB: 50, format: "JPEG", category: "Police Exams",
+    note: "Light background, clear face.",
+    sourceLabel: "Verify against the current UP Police notification.", sourceUrl: "https://uppbpb.gov.in/",
+  },
+  {
+    id: "up-police-si-constable-signature", slug: "up-police-si-constable-signature", exam: "UP Police SI & Constable", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 5, maxKB: 20, format: "JPEG", category: "Police Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current UP Police notification.", sourceUrl: "https://uppbpb.gov.in/",
+  },
+  {
+    id: "delhi-police-constable-photo", slug: "delhi-police-constable-photo", exam: "Delhi Police Constable & SI", document: "Passport Photo",
+    wPx: 200, hPx: 240, minKB: 20, maxKB: 50, format: "JPEG", category: "Police Exams",
+    note: "Recruited through SSC; check the current SSC notification.",
+    sourceLabel: "Verify against the current SSC Delhi Police notification.", sourceUrl: "https://ssc.gov.in/",
+  },
+  {
+    id: "delhi-police-constable-signature", slug: "delhi-police-constable-signature", exam: "Delhi Police Constable & SI", document: "Signature",
+    wPx: 140, hPx: 60, minKB: 10, maxKB: 20, format: "JPEG", category: "Police Exams",
+    note: "Black or blue ink, running handwriting.",
+    sourceLabel: "Verify against the current SSC Delhi Police notification.", sourceUrl: "https://ssc.gov.in/",
+  },
+  {
+    id: "kerala-police-constable-photo", slug: "kerala-police-constable-photo", exam: "Kerala Police Constable (Kerala PSC)", document: "Passport Photo",
+    wPx: 150, hPx: 200, minKB: 20, maxKB: 30, format: "JPEG", category: "Police Exams",
+    note: "Light background, clear face.",
+    sourceLabel: "Verify against the current Kerala PSC notification.", sourceUrl: "https://www.keralapsc.gov.in/",
+  },
+  {
+    id: "kerala-police-constable-signature", slug: "kerala-police-constable-signature", exam: "Kerala Police Constable (Kerala PSC)", document: "Signature",
+    wPx: 150, hPx: 100, minKB: 20, maxKB: 30, format: "JPEG", category: "Police Exams",
+    note: "Black ink, running handwriting.",
+    sourceLabel: "Verify against the current Kerala PSC notification.", sourceUrl: "https://www.keralapsc.gov.in/",
+  },
+  {
+    id: "polytechnic-admissions-photo", slug: "polytechnic-admissions-photo", exam: "Polytechnic Admissions", document: "Passport Photo",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 50, format: "JPEG", category: "Admission & Others",
+    note: "Requirements vary by state technical education board; treat as a general starting point.",
+    sourceLabel: "Verify against your state's polytechnic admission notification.", sourceUrl: "https://www.aicte-india.org/",
+  },
+  {
+    id: "polytechnic-admissions-signature", slug: "polytechnic-admissions-signature", exam: "Polytechnic Admissions", document: "Signature",
+    wPx: 350, hPx: 150, minKB: 10, maxKB: 20, format: "JPEG", category: "Admission & Others",
+    note: "Black or blue ink, running handwriting.",
+    sourceLabel: "Verify against your state's polytechnic admission notification.", sourceUrl: "https://www.aicte-india.org/",
+  },
+  {
+    id: "custom-spec", slug: "custom-spec", exam: "Custom Specification", document: "Custom Photo / Signature",
+    wPx: 350, hPx: 450, minKB: 10, maxKB: 500, format: "JPEG", category: "Admission & Others", isCustom: true,
+    note: "Set your own pixel dimensions and file-size range for any exam not listed above.",
+    sourceLabel: "You are responsible for verifying these values against your target portal.", sourceUrl: "",
+  },
+];
+
+export const CATEGORIES = [
+  "Central Exams",
+  "State PSCs",
+  "Banking Exams",
+  "Police Exams",
+  "Judiciary Exams",
+  "Admission & Others",
 ];
 
 export function getPreset(id) {
   return PRESETS.find((preset) => preset.id === id) || PRESETS[0];
+}
+
+/** Classifies a preset's document label as a photo, signature, or thumb-impression document. */
+export function inferDocType(documentLabel) {
+  const label = (documentLabel || "").toLowerCase();
+  if (label.includes("thumb") && !label.includes("signature")) return "thumb";
+  if (label.includes("signature")) return "signature";
+  return "photo";
+}
+
+/** Groups presets by category, then by exam, so a picker can render a categorized, searchable list. */
+export function getPresetGroups(presets = PRESETS, query = "") {
+  const normalizedQuery = query.trim().toLowerCase();
+  const matches = (preset) => {
+    if (!normalizedQuery) return true;
+    const haystack = `${preset.exam} ${preset.document} ${preset.category || ""} ${preset.authority || ""}`.toLowerCase();
+    return haystack.includes(normalizedQuery);
+  };
+
+  const byCategory = new Map();
+  for (const preset of presets) {
+    if (!matches(preset)) continue;
+    const category = preset.category || "Other";
+    if (!byCategory.has(category)) byCategory.set(category, new Map());
+    const byExam = byCategory.get(category);
+    if (!byExam.has(preset.exam)) byExam.set(preset.exam, []);
+    byExam.get(preset.exam).push(preset);
+  }
+
+  return CATEGORIES.filter((category) => byCategory.has(category)).map((category) => ({
+    category,
+    exams: Array.from(byCategory.get(category).entries()).map(([exam, items]) => ({ exam, items })),
+  }));
+}
+
+/** Returns every preset that shares the same exam group as the given preset (its sibling document types). */
+export function getSiblingPresets(preset, presets = PRESETS) {
+  if (!preset) return [];
+  return presets.filter((candidate) => candidate.exam === preset.exam);
 }

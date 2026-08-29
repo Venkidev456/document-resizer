@@ -1,10 +1,15 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Upload, Camera, Download, RotateCcw, Check, AlertTriangle, ShieldCheck } from "lucide-react";
-import { getPreset, PRESETS } from "./data/presets.js";
-import { compressToTarget, getSizeState, processImageInWorker, validateImageFile } from "./processing/processingEngine.js";
+import { getPreset, inferDocType, PRESETS } from "./data/presets.js";
+import { applyBrightnessContrast, applySignatureCleanup, compressToTarget, getSizeState, processImageInWorker, validateImageFile } from "./processing/processingEngine.js";
 import ImageCropper from "./components/ImageCropper.jsx";
+import PresetPicker from "./components/PresetPicker.jsx";
+import DocTypeToggle from "./components/DocTypeToggle.jsx";
+import ComparisonSlider from "./components/ComparisonSlider.jsx";
 import { getCopy, getStoredLanguage, LANGUAGES } from "./data/translations.js";
 import AdSlot from "./components/AdSlot.jsx";
+
+const DEFAULT_ADJUSTMENTS = { brightness: 0, contrast: 0, cleanupEnabled: false, cleanupThreshold: 235 };
 
 const COLORS = {
   ink: "#12203D",
@@ -48,9 +53,20 @@ async function loadBitmap(file) {
   }
 }
 
+function canvasToPreviewBlob(canvas) {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.92);
+  });
+}
+
 export default function DocumentResizer({ initialPresetId, route }) {
   const [presetId, setPresetId] = useState(initialPresetId || PRESETS[0].id);
   const preset = getPreset(presetId);
+  const docType = inferDocType(preset.document);
+  const [customSpec, setCustomSpec] = useState({ wPx: preset.wPx, hPx: preset.hPx, minKB: preset.minKB, maxKB: preset.maxKB });
+  const activeSpec = preset.isCustom ? { ...preset, ...customSpec } : preset;
+  const [adjustments, setAdjustments] = useState(DEFAULT_ADJUSTMENTS);
+  const [stampMode, setStampMode] = useState("both");
   const [stage, setStage] = useState("upload");
   const [imgSrc, setImgSrc] = useState(null);
   const [imgNatural, setImgNatural] = useState({ w: 0, h: 0 });
@@ -81,20 +97,32 @@ export default function DocumentResizer({ initialPresetId, route }) {
   }, []);
 
   const resultUrl = useObjectUrl(result?.blob);
-  const containerH = Math.round(cropWidth * (preset.hPx / preset.wPx));
+  const beforeUrl = useObjectUrl(result?.beforeBlob);
+  const containerH = Math.round(cropWidth * (activeSpec.hPx / activeSpec.wPx));
 
   function startOver() {
     setStage("upload"); setImgSrc(null); setFile(null); setResult(null);
     setPan({ x: 0, y: 0 }); setZoom(1); setError(""); setName(""); setDop("");
     setCropArea(null);
     setRotation(0);
+    setAdjustments(DEFAULT_ADJUSTMENTS);
+    setStampMode("both");
   }
 
   function handlePreset(id) {
     setPresetId(id);
     setResult(null);
+    const nextPreset = getPreset(id);
+    setCustomSpec({ wPx: nextPreset.wPx, hPx: nextPreset.hPx, minKB: nextPreset.minKB, maxKB: nextPreset.maxKB });
+    setAdjustments(DEFAULT_ADJUSTMENTS);
     if (imgSrc) { setStage("crop"); setPan({ x: 0, y: 0 }); setZoom(1); setCropArea(null); }
     setRotation(0);
+  }
+
+  function handleCustomSpecChange(field, value) {
+    const numeric = Math.max(1, Number(value) || 0);
+    setCustomSpec((current) => ({ ...current, [field]: numeric }));
+    setResult(null);
   }
 
   function onFile(f) {
@@ -161,18 +189,21 @@ export default function DocumentResizer({ initialPresetId, route }) {
       const srcX = Math.max(0, Math.min(selectedCrop.x, imgNatural.w - srcW));
       const srcY = Math.max(0, Math.min(selectedCrop.y, imgNatural.h - srcH));
 
-      if (file.size > 1024 * 1024 && !preset.needsSlate && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined") {
+      const adjustmentsActive = adjustments.brightness !== 0 || adjustments.contrast !== 0 || adjustments.cleanupEnabled;
+
+      if (file.size > 1024 * 1024 && !activeSpec.needsSlate && !adjustmentsActive && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined") {
         const workerResult = await processImageInWorker({
           bitmap,
           crop: { x: srcX, y: srcY, width: srcW, height: srcH },
-          targetWidth: preset.wPx,
-          targetHeight: preset.hPx,
-          minKB: preset.minKB,
-          maxKB: preset.maxKB,
+          targetWidth: activeSpec.wPx,
+          targetHeight: activeSpec.hPx,
+          minKB: activeSpec.minKB,
+          maxKB: activeSpec.maxKB,
           rotation,
         });
         setResult({
           blob: workerResult.blob,
+          beforeBlob: null,
           w: workerResult.width,
           h: workerResult.height,
           sizeKB: workerResult.sizeKB,
@@ -185,7 +216,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
         return;
       }
 
-      let targetW = preset.wPx, targetH = preset.hPx;
+      let targetW = activeSpec.wPx, targetH = activeSpec.hPx;
       let canvas = document.createElement("canvas");
       canvas.width = targetW; canvas.height = targetH;
       let ctx = canvas.getContext("2d");
@@ -201,24 +232,35 @@ export default function DocumentResizer({ initialPresetId, route }) {
       ctx.restore();
       if (typeof bitmap.close === "function") bitmap.close();
 
-      if (preset.needsSlate && (name || dop)) {
+      const beforeBlob = await canvasToPreviewBlob(canvas);
+
+      if (adjustmentsActive) {
+        const imageData = ctx.getImageData(0, 0, targetW, targetH);
+        applyBrightnessContrast(imageData, adjustments.brightness, adjustments.contrast);
+        if (adjustments.cleanupEnabled) applySignatureCleanup(imageData, adjustments.cleanupThreshold);
+        ctx.putImageData(imageData, 0, 0);
+      }
+
+      if (activeSpec.needsSlate && stampMode !== "none" && (name || dop)) {
         const slateH = Math.round(targetH * 0.22);
         ctx.fillStyle = "#000000";
         ctx.fillRect(0, 0, targetW, slateH);
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
+        const showName = name && stampMode !== "dateOnly";
+        const showDate = dop && stampMode !== "nameOnly";
         ctx.font = `bold ${Math.round(slateH * 0.36)}px sans-serif`;
-        ctx.fillText((name || "").toUpperCase(), targetW / 2, slateH * 0.34);
+        ctx.fillText(showName ? name.toUpperCase() : "", targetW / 2, slateH * 0.34);
         ctx.font = `${Math.round(slateH * 0.28)}px sans-serif`;
-        ctx.fillText(dop ? `DOP: ${dop}` : "", targetW / 2, slateH * 0.76);
+        ctx.fillText(showDate ? `DOP: ${dop}` : "", targetW / 2, slateH * 0.76);
       }
 
-      let compression = await compressToTarget(canvas, preset.minKB, preset.maxKB);
+      let compression = await compressToTarget(canvas, activeSpec.minKB, activeSpec.maxKB);
       let { blob, iterations } = compression;
       let dimMismatch = false;
       let rounds = 0;
-      while (blob && blob.size > preset.maxKB * 1024 && rounds < 3) {
+      while (blob && blob.size > activeSpec.maxKB * 1024 && rounds < 3) {
         rounds++;
         const scaled = document.createElement("canvas");
         scaled.width = Math.round(canvas.width * 0.9);
@@ -227,7 +269,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
         sctx.drawImage(canvas, 0, 0, scaled.width, scaled.height);
         canvas = scaled;
         targetW = canvas.width; targetH = canvas.height;
-        const res = await compressToTarget(canvas, preset.minKB, preset.maxKB);
+        const res = await compressToTarget(canvas, activeSpec.minKB, activeSpec.maxKB);
         compression = res;
         blob = res.blob; iterations += res.iterations;
         dimMismatch = true;
@@ -236,6 +278,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
       if (!blob) throw new Error("compression failed");
       setResult({
         blob,
+        beforeBlob,
         w: targetW,
         h: targetH,
         sizeKB: compression.sizeKB,
@@ -252,15 +295,15 @@ export default function DocumentResizer({ initialPresetId, route }) {
     }
   }
 
-  const sizeState = result ? getSizeState(result.sizeKB, preset.minKB, preset.maxKB) : null;
+  const sizeState = result ? getSizeState(result.sizeKB, activeSpec.minKB, activeSpec.maxKB) : null;
 
   let gaugeMinPct = 0, gaugeMaxPct = 100, gaugeCurPct = 0;
   if (result) {
-    const trackMin = preset.minKB * 0.5;
-    const trackMax = preset.maxKB * 1.4;
+    const trackMin = activeSpec.minKB * 0.5;
+    const trackMax = activeSpec.maxKB * 1.4;
     const pct = (v) => Math.max(0, Math.min(100, ((v - trackMin) / (trackMax - trackMin)) * 100));
-    gaugeMinPct = pct(preset.minKB);
-    gaugeMaxPct = pct(preset.maxKB);
+    gaugeMinPct = pct(activeSpec.minKB);
+    gaugeMaxPct = pct(activeSpec.maxKB);
     gaugeCurPct = pct(result.sizeKB);
   }
 
@@ -294,25 +337,37 @@ export default function DocumentResizer({ initialPresetId, route }) {
         <p className="app-lede">{copy.lede}</p>
 
         <div className="preset-panel mt-4">
-          <label className="block text-xs font-medium mb-1" style={{ color: COLORS.muted }}>Exam &amp; document</label>
-          <select
-            value={presetId}
-            onChange={(e) => handlePreset(e.target.value)}
-            className="w-full rounded-lg px-3 py-3 text-sm font-medium"
-            style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, minHeight: 48 }}
-          >
-            {PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>{p.exam} — {p.document}</option>
-            ))}
-          </select>
+          <PresetPicker presets={PRESETS} value={presetId} onChange={handlePreset} label="Exam & document" />
+          <DocTypeToggle presets={PRESETS} preset={preset} onChange={handlePreset} />
         </div>
 
+        {preset.isCustom && (
+          <div className="custom-spec-panel mt-3 grid grid-cols-2 gap-2" data-testid="custom-spec-panel">
+            <label className="custom-spec-field text-xs" style={{ color: COLORS.muted }}>
+              Width (px)
+              <input type="number" min="1" value={customSpec.wPx} onChange={(e) => handleCustomSpecChange("wPx", e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm mt-1" style={{ border: `1px solid ${COLORS.line}`, minHeight: 44 }} />
+            </label>
+            <label className="custom-spec-field text-xs" style={{ color: COLORS.muted }}>
+              Height (px)
+              <input type="number" min="1" value={customSpec.hPx} onChange={(e) => handleCustomSpecChange("hPx", e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm mt-1" style={{ border: `1px solid ${COLORS.line}`, minHeight: 44 }} />
+            </label>
+            <label className="custom-spec-field text-xs" style={{ color: COLORS.muted }}>
+              Min KB
+              <input type="number" min="1" value={customSpec.minKB} onChange={(e) => handleCustomSpecChange("minKB", e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm mt-1" style={{ border: `1px solid ${COLORS.line}`, minHeight: 44 }} />
+            </label>
+            <label className="custom-spec-field text-xs" style={{ color: COLORS.muted }}>
+              Max KB
+              <input type="number" min="1" value={customSpec.maxKB} onChange={(e) => handleCustomSpecChange("maxKB", e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm mt-1" style={{ border: `1px solid ${COLORS.line}`, minHeight: 44 }} />
+            </label>
+          </div>
+        )}
+
         <div className="spec-strip mt-3 flex items-center gap-4 rounded-lg px-3 py-2" style={{ background: COLORS.accentSoft }}>
-          <div><span className="spec-label">Pixels</span><strong className="font-mono text-sm" style={{ color: COLORS.ink }}>{preset.wPx}×{preset.hPx}</strong></div>
+          <div><span className="spec-label">Pixels</span><strong className="font-mono text-sm" style={{ color: COLORS.ink }}>{activeSpec.wPx}×{activeSpec.hPx}</strong></div>
           <div style={{ width: 1, height: 16, background: COLORS.line }} />
-          <div><span className="spec-label">File size</span><strong className="font-mono text-sm" style={{ color: COLORS.ink }}>{preset.minKB}–{preset.maxKB} KB</strong></div>
+          <div><span className="spec-label">File size</span><strong className="font-mono text-sm" style={{ color: COLORS.ink }}>{activeSpec.minKB}–{activeSpec.maxKB} KB</strong></div>
           <div style={{ width: 1, height: 16, background: COLORS.line }} />
-          <div><span className="spec-label">Format</span><strong className="font-mono text-sm" style={{ color: COLORS.ink }}>{preset.format}</strong></div>
+          <div><span className="spec-label">Format</span><strong className="font-mono text-sm" style={{ color: COLORS.ink }}>{activeSpec.format}</strong></div>
         </div>
         <p className="preset-note text-xs mt-2 leading-snug" style={{ color: COLORS.muted }}>{preset.note}</p>
       </header>
@@ -323,6 +378,62 @@ export default function DocumentResizer({ initialPresetId, route }) {
           <span className={stage === "crop" ? "active" : stage === "result" ? "complete" : ""}>02 {copy.adjust}</span>
           <span className={stage === "result" ? "active" : ""}>03 {copy.download}</span>
         </nav>
+
+        {route?.type === "home" && (
+          <section className="seo-content-panel mt-4 rounded-2xl p-4 md:p-5" style={{ background: "#fff", border: `1px solid ${COLORS.line}` }}>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: COLORS.accent }}>SEO-ready utility</p>
+            <h2 className="font-display text-xl md:text-2xl font-bold mt-2" style={{ color: COLORS.ink }}>
+              Resize photos and signatures for SSC, UPSC, NEET, banking, and police forms.
+            </h2>
+            <p className="mt-3 text-sm leading-6" style={{ color: COLORS.muted }}>
+              KbSnap.in helps candidates prepare passport photos, signatures, and application documents to the exact pixel dimensions and file-size limits required by Indian government recruitment portals.
+            </p>
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl p-3" style={{ background: COLORS.accentSoft }}>
+                <strong className="block text-sm" style={{ color: COLORS.ink }}>Photo sizing</strong>
+                <span className="text-xs" style={{ color: COLORS.muted }}>Adjust faces, backgrounds, and cropping for exam application uploads.</span>
+              </div>
+              <div className="rounded-xl p-3" style={{ background: COLORS.accentSoft }}>
+                <strong className="block text-sm" style={{ color: COLORS.ink }}>Signature cleanup</strong>
+                <span className="text-xs" style={{ color: COLORS.muted }}>Keep signature lines dark, legible, and within the required box size.</span>
+              </div>
+              <div className="rounded-xl p-3" style={{ background: COLORS.accentSoft }}>
+                <strong className="block text-sm" style={{ color: COLORS.ink }}>Exact KB check</strong>
+                <span className="text-xs" style={{ color: COLORS.muted }}>Export a JPEG that stays inside the file-size range before submitting.</span>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div>
+                <h3 className="font-semibold text-base" style={{ color: COLORS.ink }}>Common requirements</h3>
+                <ul className="mt-2 space-y-2 text-sm" style={{ color: COLORS.muted, listStyle: "disc", paddingLeft: 18 }}>
+                  <li>Photo dimensions such as 275×354 px, 413×531 px, or 350×350 px.</li>
+                  <li>Signature dimensions like 140×60 px or 708×236 px.</li>
+                  <li>JPEG export with file sizes from 10 KB to 200 KB depending on the notice.</li>
+                  <li>Simple white or light backgrounds with no glare, shadows, or skewed borders.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold text-base" style={{ color: COLORS.ink }}>FAQs</h3>
+                <div className="mt-2 space-y-3 text-sm" style={{ color: COLORS.muted }}>
+                  <div>
+                    <strong className="block" style={{ color: COLORS.ink }}>Is this free?</strong>
+                    <span>Yes. The tool is free to use and works directly in your browser without uploading your image to a remote server.</span>
+                  </div>
+                  <div>
+                    <strong className="block" style={{ color: COLORS.ink }}>Should I trust the preset?</strong>
+                    <span>Use it as a preparation aid, but confirm the current official notice before the final PDF or portal submission.</span>
+                  </div>
+                  <div>
+                    <strong className="block" style={{ color: COLORS.ink }}>What file format is best?</strong>
+                    <span>Most recruitment portals accept JPG or JPEG. Keep the export optimized for clarity and size without stretching the background.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {error && (
           <div className="error-banner rounded-lg px-3 py-2 mb-4 text-sm" style={{ background: COLORS.badSoft, color: COLORS.bad }}>
             {error}
@@ -378,8 +489,8 @@ export default function DocumentResizer({ initialPresetId, route }) {
               naturalSize={imgNatural}
               width={cropWidth}
               height={containerH}
-              targetWidth={preset.wPx}
-              targetHeight={preset.hPx}
+              targetWidth={activeSpec.wPx}
+              targetHeight={activeSpec.hPx}
               pan={pan}
               zoom={zoom}
               rotation={rotation}
@@ -392,13 +503,13 @@ export default function DocumentResizer({ initialPresetId, route }) {
             />
 
             {preset.needsSlate && (
-              <div className="mt-4 space-y-2">
+              <div className="mt-4 space-y-2" data-testid="stamp-panel">
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Candidate name"
                   className="w-full rounded-lg px-3 py-3 text-sm"
-                  style={{ border: `1px solid ${COLORS.line}`, minHeight: 48 }}
+                  style={{ border: `1px solid ${COLORS.line}`, minHeight: 48, textTransform: "uppercase" }}
                 />
                 <input
                   value={dop}
@@ -407,8 +518,66 @@ export default function DocumentResizer({ initialPresetId, route }) {
                   className="w-full rounded-lg px-3 py-3 text-sm mt-2"
                   style={{ border: `1px solid ${COLORS.line}`, minHeight: 48 }}
                 />
+                <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                  Stamp overlay
+                  <select
+                    value={stampMode}
+                    onChange={(e) => setStampMode(e.target.value)}
+                    className="w-full rounded-lg px-3 py-2 text-sm mt-1"
+                    style={{ border: `1px solid ${COLORS.line}`, minHeight: 44 }}
+                  >
+                    <option value="both">Both name &amp; date</option>
+                    <option value="nameOnly">Name only</option>
+                    <option value="dateOnly">Date only</option>
+                    <option value="none">No overlay</option>
+                  </select>
+                </label>
               </div>
             )}
+
+            <div className="adjustments-panel mt-4 space-y-2" data-testid="adjustments-panel">
+              <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                Brightness ({adjustments.brightness})
+                <input
+                  type="range" min="-100" max="100" value={adjustments.brightness}
+                  aria-label="Brightness"
+                  onChange={(e) => setAdjustments((current) => ({ ...current, brightness: Number(e.target.value) }))}
+                  className="w-full mt-1"
+                />
+              </label>
+              <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                Contrast ({adjustments.contrast})
+                <input
+                  type="range" min="-100" max="100" value={adjustments.contrast}
+                  aria-label="Contrast"
+                  onChange={(e) => setAdjustments((current) => ({ ...current, contrast: Number(e.target.value) }))}
+                  className="w-full mt-1"
+                />
+              </label>
+              {docType === "signature" && (
+                <div className="signature-cleanup">
+                  <label className="flex items-center gap-2 text-xs font-medium" style={{ color: COLORS.muted, minHeight: 44 }}>
+                    <input
+                      type="checkbox"
+                      checked={adjustments.cleanupEnabled}
+                      onChange={(e) => setAdjustments((current) => ({ ...current, cleanupEnabled: e.target.checked }))}
+                    />
+                    Clean up signature background
+                  </label>
+                  {adjustments.cleanupEnabled && (
+                    <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                      Cleanup threshold ({adjustments.cleanupThreshold})
+                      <input
+                        type="range" min="150" max="255" value={adjustments.cleanupThreshold}
+                        aria-label="Signature cleanup threshold"
+                        onChange={(e) => setAdjustments((current) => ({ ...current, cleanupThreshold: Number(e.target.value) }))}
+                        className="w-full mt-1"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button
               data-testid="process-button"
@@ -426,7 +595,18 @@ export default function DocumentResizer({ initialPresetId, route }) {
         {stage === "result" && result && (
           <div className="result-panel">
             <div className="mx-auto rounded-md overflow-hidden" style={{ width: cropWidth, maxWidth: "100%", border: `1px solid ${COLORS.line}` }}>
-              <img src={resultUrl} alt="Processed document" style={{ width: "100%", display: "block" }} />
+              {beforeUrl ? (
+                <ComparisonSlider
+                  beforeSrc={beforeUrl}
+                  afterSrc={resultUrl}
+                  width={cropWidth}
+                  height={Math.round(cropWidth * (result.h / result.w))}
+                  beforeAlt="Original crop before adjustments"
+                  afterAlt="Processed document"
+                />
+              ) : (
+                <img src={resultUrl} alt="Processed document" style={{ width: "100%", display: "block" }} />
+              )}
             </div>
 
             <div className="mt-5 relative" style={{ height: 24 }}>
@@ -450,26 +630,26 @@ export default function DocumentResizer({ initialPresetId, route }) {
               />
             </div>
             <div className="flex justify-between font-mono" style={{ color: COLORS.muted, fontSize: 10 }}>
-              <span>{preset.minKB}KB</span>
-              <span>{preset.maxKB}KB</span>
+              <span>{activeSpec.minKB}KB</span>
+              <span>{activeSpec.maxKB}KB</span>
             </div>
 
             <div className="mt-3 flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: stateSoft }} role="status" aria-live="polite" data-testid="size-gauge" data-state={sizeState}>
               {sizeState === "good" ? <Check size={16} color={stateColor} /> : <AlertTriangle size={16} color={stateColor} />}
               <span className="font-mono text-sm font-semibold" style={{ color: stateColor }}>
                 {result.sizeKB.toFixed(1)} KB — {
-                  result.sizeKB >= preset.minKB && result.sizeKB <= preset.maxKB
-                    ? `within ${preset.minKB}–${preset.maxKB} KB`
-                    : result.sizeKB < preset.minKB
-                      ? `below ${preset.minKB} KB minimum`
-                      : `above ${preset.maxKB} KB maximum`
+                  result.sizeKB >= activeSpec.minKB && result.sizeKB <= activeSpec.maxKB
+                    ? `within ${activeSpec.minKB}–${activeSpec.maxKB} KB`
+                    : result.sizeKB < activeSpec.minKB
+                      ? `below ${activeSpec.minKB} KB minimum`
+                      : `above ${activeSpec.maxKB} KB maximum`
                 }
               </span>
             </div>
 
             {result.dimMismatch && (
               <p className="text-xs mt-2" style={{ color: COLORS.warn }}>
-                Output was scaled to {result.w}×{result.h}px to meet the byte limit — slightly under the {preset.wPx}×{preset.hPx}px spec. A simpler background helps preserve exact dimensions.
+                Output was scaled to {result.w}×{result.h}px to meet the byte limit — slightly under the {activeSpec.wPx}×{activeSpec.hPx}px spec. A simpler background helps preserve exact dimensions.
               </p>
             )}
 

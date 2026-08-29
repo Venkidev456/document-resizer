@@ -10,7 +10,37 @@ IBPS/SBI Bank PO.
 All image processing (cropping, binary-search JPEG compression to hit a target KB
 range) runs in the browser via the Canvas API. No file is ever uploaded to a server.
 
+## UI architecture
+
+- **Categorized, searchable exam picker** (`src/components/PresetPicker.jsx`) — replaces
+  the old plain `<select>` with a combobox that groups all 85 presets by category
+  (Central Exams, State PSCs, Banking, Police, Judiciary, Admission & Others) and filters
+  by exam name, authority, or document as you type. Includes a "can't find your exam"
+  fallback link.
+- **Document-type toggle** (`src/components/DocTypeToggle.jsx`) — once an exam is picked,
+  switch between its Photo / Signature / Left Thumb Impression variants without
+  re-searching.
+- **Custom Specification preset** (`custom-spec`) — editable width/height/min-KB/max-KB
+  inputs for any exam not in the catalog yet.
+- **Adjustments panel** — brightness and contrast sliders, plus a signature-cleanup
+  threshold slider (default 235) that washes grey paper-shadow pixels to white and
+  darkens ink strokes, available for signature documents.
+- **Stamp overlay control** — for UPSC-style photos, choose "Both name & date", "Name
+  only", "Date only", or no overlay before processing.
+- **Before/after comparison slider** (`src/components/ComparisonSlider.jsx`) — a
+  draggable divider comparing the original crop against the final processed image on
+  the result screen.
+
+Not implemented from the original architecture brief (documented as explicitly
+descoped): a Zustand global store, WASM/Rust HEIC decoding, and arrow-key ARIA listbox
+navigation (the combobox is fully usable via mouse, touch, and Tab/Enter keyboard
+navigation, but does not implement Up/Down arrow-key roaming).
+
 ## Presets included
+
+The catalog covers **85 presets across 36 exams plus a Custom Specification preset**
+(`src/data/presets.js`). The original 13 presets below were individually verified
+against primary notifications:
 
 | Exam | Document | Pixels | Size |
 |---|---|---|---|
@@ -27,6 +57,19 @@ range) runs in the browser via the Canvas API. No file is ever uploaded to a ser
 | SSC CHSL | Signature | 708×236 | 10–20 KB |
 | SSC MTS | Passport Photo | 413×531 | 20–50 KB |
 | SSC MTS | Signature | 708×236 | 10–20 KB |
+
+An additional 35 exams (71 presets) were added covering Central Exams, Banking, Judiciary,
+State PSCs, Police, and Admission categories — UPSC NDA/CAPF, SSC Stenographer/Selection
+Post, CTET, India Post GDS, RRB ALP/NTPC/Group D, RPF Constable/SI, Armed Forces Agniveer
+(Army/Navy/Air Force), AIBE, GATE, UGC NET, SBI Clerk/PO, RBI Assistant, LIC AAO/ADO,
+NABARD, DSSSB, WBPSC, UPPSC, BPSC, RPSC, TNPSC, MPPSC, Delhi Judicial Services,
+Maharashtra/UP/Delhi/Kerala Police, CRPF, and Polytechnic Admissions. These are marked as
+**starting presets pending verification** (each has a `sourceLabel`/`sourceUrl` pointing to
+the official portal) — confirm exact values against the current notification before relying
+on them for a real submission.
+
+A final **Custom Specification** preset (`custom-spec`) lets you type your own width,
+height, min-KB, and max-KB values for any exam not in the catalog yet.
 
 ## Run locally
 

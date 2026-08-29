@@ -32,12 +32,61 @@ test("opens an exam route with its preset selected", async ({ page }) => {
   await page.goto("/resizer/ssc-cgl-signature/");
 
   await expect(page).toHaveTitle(/SSC CGL 2026 Signature Resizer/i);
-  await expect(page.locator(".preset-panel select")).toHaveValue("ssc-cgl-signature");
+  await expect(page.getByTestId("preset-combobox-trigger")).toContainText("SSC CGL 2026");
+  await expect(page.getByTestId("preset-combobox-trigger")).toContainText("Signature");
   await expect(page.locator("#seo-content")).toContainText("Selected specification");
   await expect(page.locator(".app-tagline")).toContainText("One Snap, Exact KB!");
   await expect(page.locator(".copyright")).toContainText("© 2026 KbSnap.in");
   await expect(page.locator(".brand-logo")).toHaveCount(1);
   await expect(page.getByRole("navigation", { name: "Site links" })).toContainText("Privacy");
+});
+
+test("searches and switches presets through the categorized combobox", async ({ page }) => {
+  await page.goto("/resizer/ssc-cgl-signature/");
+
+  await page.getByTestId("preset-combobox-trigger").click();
+  await page.getByTestId("preset-search-input").fill("upsc ias");
+  await page.getByRole("option", { name: /UPSC IAS.*Photograph/ }).click();
+
+  await expect(page.getByTestId("preset-combobox-trigger")).toContainText("UPSC IAS");
+  await expect(page.locator(".spec-strip")).toContainText("350×350");
+});
+
+test("switches document type with the doc-type toggle", async ({ page }) => {
+  await page.goto("/resizer/ssc-gd-photo/");
+
+  const toggle = page.getByRole("group", { name: "Document type" });
+  await expect(toggle).toBeVisible();
+  await toggle.getByRole("button", { name: "Signature" }).click();
+
+  await expect(page.getByTestId("preset-combobox-trigger")).toContainText("Signature");
+  await expect(page.locator(".spec-strip")).toContainText("708×236");
+});
+
+test("exposes editable dimensions for the custom specification preset", async ({ page }) => {
+  await page.goto("/resizer/custom-spec/");
+
+  const panel = page.getByTestId("custom-spec-panel");
+  await expect(panel).toBeVisible();
+  await panel.getByLabel("Width (px)").fill("400");
+  await panel.getByLabel("Height (px)").fill("500");
+
+  await expect(page.locator(".spec-strip")).toContainText("400×500");
+});
+
+test("shows brightness/contrast adjustments and a signature cleanup toggle for signature docs", async ({ page }) => {
+  await page.goto("/resizer/ssc-cgl-signature/");
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: "adjustments-signature.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(fixtureSvg()),
+  });
+
+  const panel = page.getByTestId("adjustments-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByLabel("Brightness")).toBeVisible();
+  await expect(panel.getByLabel("Contrast")).toBeVisible();
+  await expect(page.getByText("Clean up signature background")).toBeVisible();
 });
 
 test("uploads an image and opens the mobile crop workspace", async ({ page }) => {

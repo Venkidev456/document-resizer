@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getPreset, PRESETS } from "../data/presets";
-import { canvasToJpeg, compressToTarget, drawSlate, fillOpaqueBackground, getRotatedDrawRect, getSizeState, processImageInWorker, validateImageFile } from "./processingEngine";
+import { applyBrightnessContrast, applySignatureCleanup, canvasToJpeg, compressToTarget, drawSlate, fillOpaqueBackground, getRotatedDrawRect, getSizeState, processImageInWorker, validateImageFile } from "./processingEngine";
+
+function fakeImageData(pixels) {
+  return { data: Uint8ClampedArray.from(pixels) };
+}
 
 function fakeCanvas(sizeForQuality) {
   return {
@@ -10,9 +14,54 @@ function fakeCanvas(sizeForQuality) {
   };
 }
 
+describe("applyBrightnessContrast", () => {
+  it("is a no-op when both brightness and contrast are zero", () => {
+    const imageData = fakeImageData([10, 20, 30, 255]);
+    applyBrightnessContrast(imageData, 0, 0);
+    expect(Array.from(imageData.data)).toEqual([10, 20, 30, 255]);
+  });
+
+  it("raises channel values when brightness is increased", () => {
+    const imageData = fakeImageData([100, 100, 100, 255]);
+    applyBrightnessContrast(imageData, 50, 0);
+    expect(imageData.data[0]).toBeGreaterThan(100);
+    expect(imageData.data[3]).toBe(255);
+  });
+
+  it("clamps channel values within 0-255", () => {
+    const imageData = fakeImageData([250, 5, 128, 255]);
+    applyBrightnessContrast(imageData, 100, 100);
+    for (const value of [imageData.data[0], imageData.data[1], imageData.data[2]]) {
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(255);
+    }
+  });
+});
+
+describe("applySignatureCleanup", () => {
+  it("washes light grey paper-shadow pixels to solid white", () => {
+    const imageData = fakeImageData([240, 240, 240, 255]);
+    applySignatureCleanup(imageData, 235);
+    expect(Array.from(imageData.data)).toEqual([255, 255, 255, 255]);
+  });
+
+  it("darkens ink strokes below the threshold", () => {
+    const imageData = fakeImageData([100, 100, 100, 255]);
+    applySignatureCleanup(imageData, 235);
+    expect(imageData.data[0]).toBe(85);
+    expect(imageData.data[3]).toBe(255);
+  });
+
+  it("never produces negative channel values for dark ink", () => {
+    const imageData = fakeImageData([0, 0, 0, 255]);
+    applySignatureCleanup(imageData, 235);
+    expect(imageData.data[0]).toBe(0);
+  });
+});
+
 describe("preset data", () => {
   it("contains the supported document presets", () => {
-    expect(PRESETS).toHaveLength(13);
+    expect(PRESETS).toHaveLength(85);
     expect(getPreset("ssc-cgl-signature")).toMatchObject({
       wPx: 708,
       hPx: 236,
@@ -24,6 +73,22 @@ describe("preset data", () => {
 
   it("falls back to the first preset for an unknown id", () => {
     expect(getPreset("missing-preset").id).toBe(PRESETS[0].id);
+  });
+
+  it("has a unique id and slug for every preset", () => {
+    const ids = PRESETS.map((preset) => preset.id);
+    const slugs = PRESETS.map((preset) => preset.slug);
+    expect(new Set(ids).size).toBe(PRESETS.length);
+    expect(new Set(slugs).size).toBe(PRESETS.length);
+  });
+
+  it("gives every preset a positive KB range and pixel size", () => {
+    for (const preset of PRESETS) {
+      expect(preset.minKB).toBeGreaterThan(0);
+      expect(preset.maxKB).toBeGreaterThanOrEqual(preset.minKB);
+      expect(preset.wPx).toBeGreaterThan(0);
+      expect(preset.hPx).toBeGreaterThan(0);
+    }
   });
 });
 

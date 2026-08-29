@@ -38,6 +38,40 @@ export function fillOpaqueBackground(context, width, height, color = "#FFFFFF") 
   context.fillRect(0, 0, width, height);
 }
 
+/** Applies brightness (-100..100) and contrast (-100..100) to pixel data in place. No-op at 0/0. */
+export function applyBrightnessContrast(imageData, brightness = 0, contrast = 0) {
+  if (!brightness && !contrast) return imageData;
+  const data = imageData.data;
+  const brightnessOffset = brightness * 2.55;
+  const contrastFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+  for (let i = 0; i < data.length; i += 4) {
+    for (let channel = 0; channel < 3; channel += 1) {
+      const withBrightness = data[i + channel] + brightnessOffset;
+      const withContrast = contrastFactor * (withBrightness - 128) + 128;
+      data[i + channel] = Math.max(0, Math.min(255, withContrast));
+    }
+  }
+  return imageData;
+}
+
+/** Washes grey paper-shadow pixels at/above the luminance threshold to white and darkens ink strokes below it. */
+export function applySignatureCleanup(imageData, threshold = 235) {
+  const data = imageData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const luminance = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    if (luminance >= threshold) {
+      data[i] = 255;
+      data[i + 1] = 255;
+      data[i + 2] = 255;
+    } else {
+      data[i] = Math.max(0, data[i] * 0.85);
+      data[i + 1] = Math.max(0, data[i + 1] * 0.85);
+      data[i + 2] = Math.max(0, data[i + 2] * 0.85);
+    }
+  }
+  return imageData;
+}
+
 export function drawSlate(context, width, height, candidateName = "", dateOfPhoto = "") {
   const slateHeight = Math.round(height * 0.22);
   context.fillStyle = "#000000";

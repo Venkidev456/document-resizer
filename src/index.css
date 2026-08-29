@@ -96,6 +96,10 @@ select {
   white-space: nowrap;
 }
 
+.privacy-pill svg {
+  flex-shrink: 0;
+}
+
 .app-header h1 {
   max-width: 700px;
   margin-top: 18px !important;
@@ -145,6 +149,203 @@ select {
   border-color: #2A4B8D !important;
   box-shadow: 0 0 0 3px rgba(42, 75, 141, 0.12);
 }
+
+.preset-combobox {
+  position: relative;
+}
+
+.preset-combobox-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #C9D2C8;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #172033;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(23, 32, 51, 0.04);
+}
+
+.preset-combobox-trigger:focus-visible {
+  border-color: #2A4B8D;
+  box-shadow: 0 0 0 3px rgba(42, 75, 141, 0.12);
+}
+
+.preset-combobox-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-combobox-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(420px, 70vh);
+  border: 1px solid #C9D2C8;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 20px 45px rgba(23, 32, 51, 0.16);
+  overflow: hidden;
+}
+
+.preset-combobox-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #E4E9E3;
+  color: #667085;
+}
+
+.preset-combobox-search input {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  font-size: 14px;
+  color: #172033;
+}
+
+.preset-combobox-list {
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.preset-combobox-empty {
+  padding: 16px;
+  color: #667085;
+  font-size: 13px;
+}
+
+.preset-combobox-group-label {
+  margin: 6px 0 2px;
+  padding: 0 12px;
+  color: #66785F;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.preset-combobox-option {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: #172033;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset-combobox-option:hover,
+.preset-combobox-option[data-selected="true"] {
+  background: #E8F0E6;
+}
+
+.preset-combobox-exam-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.preset-combobox-doc-name {
+  color: #667085;
+  font-size: 11px;
+}
+
+.preset-combobox-fallback {
+  padding: 10px 12px;
+  border-top: 1px solid #E4E9E3;
+  color: #2A4B8D;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.doc-type-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.doc-type-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #C9D2C8;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #172033;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.doc-type-chip[data-active="true"] {
+  border-color: #2A4B8D;
+  background: #2A4B8D;
+  color: #FFFFFF;
+}
+
+.custom-spec-panel input {
+  border-radius: 8px;
+  color: #172033;
+}
+
+.adjustments-panel input[type="range"] {
+  accent-color: #2A4B8D;
+}
+
+.comparison-slider {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.comparison-slider-after,
+.comparison-slider-before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comparison-slider-before-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  overflow: hidden;
+  border-right: 2px solid #FFFFFF;
+}
+
+.comparison-slider-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.comparison-slider-handle input[type="range"] {
+  width: 140px;
+  transform: rotate(-90deg);
+}
+
 
 .spec-strip {
   justify-content: space-between;
@@ -330,9 +531,8 @@ select {
     text-align: center;
   }
 
-  .privacy-pill {
-    max-width: 132px;
-    text-align: right;
+  .privacy-pill svg {
+    flex-shrink: 0;
   }
 
   .spec-strip {
