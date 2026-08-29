@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 const requiredFiles = [
   "dist/index.html",
   "dist/manifest.webmanifest",
-  "dist/icon.svg",
+  "dist/kbsnap-icon.svg",
   "dist/sw.js",
   "dist/sitemap.xml",
   "dist/robots.txt",

@@ -7,7 +7,7 @@ export default function InfoPage({ content }) {
     <div className="info-page font-sans text-slate-900">
       <header className="info-header">
         <Link href="/" className="back-link">
-          <img className="brand-logo info-brand-logo" src="/kbfit-logo.svg" alt="KBFit - Exact KB and dimensions for government forms" />
+          <img className="brand-logo info-brand-logo" src="/kbsnap-logo.svg" alt="KbSnap.in - Exact KB document resizer" />
         </Link>
         <p className="eyebrow">{content.eyebrow}</p>
         <h1 className="font-display">{content.title}</h1>
@@ -29,7 +29,7 @@ export default function InfoPage({ content }) {
           <Link href="/contact/">Contact</Link>
         </nav>
         <button type="button" onClick={resetConsent}>Privacy choices</button>
-        <span className="copyright">© 2026 KBFit. All rights reserved.</span>
+        <span className="copyright">© 2026 KbSnap.in. All rights reserved.</span>
       </footer>
     </div>
   );

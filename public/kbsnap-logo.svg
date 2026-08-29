@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 110" width="100%" height="100%">
+  <defs>
+    <linearGradient id="kbSnapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#10B981" flood-opacity="0.25"/></filter>
+  </defs>
+  <g transform="translate(15, 15)" filter="url(#softGlow)">
+    <rect x="0" y="0" width="80" height="80" rx="22" fill="url(#kbSnapGradient)"/>
+    <path d="M 24 36 L 24 24 L 36 24" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M 56 44 L 56 56 L 44 56" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M 26 54 L 38 42 M 38 42 L 30 42 M 38 42 L 38 50" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M 54 26 L 42 38 M 42 38 L 50 38 M 42 38 L 42 30" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="62" cy="62" r="13" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M 55 62 L 60 67 L 69 56" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g transform="translate(115, 62)">
+    <text x="0" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="46" fill="#0F172A" letter-spacing="-1.5">Kb</text>
+    <text x="62" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="46" fill="#10B981" letter-spacing="-1.5">Snap</text>
+    <text x="178" y="-2" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#94A3B8">.in</text>
+  </g>
+  <text x="118" y="88" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="11" fill="#64748B" letter-spacing="2">EXACT KB DOCUMENT RESIZER</text>
+</svg>

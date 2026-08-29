@@ -1,7 +1,7 @@
 {
-  "name": "KBFit - Exam Upload Tool",
-  "short_name": "KBFit",
-  "description": "Fit Your KB in Seconds. Prepare exam photographs and signatures locally on your device.",
+  "name": "KbSnap.in - Exam Upload Tool",
+  "short_name": "KbSnap.in",
+  "description": "One Snap, Exact KB! Prepare exam photographs and signatures locally on your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "lang": "en-IN",
   "icons": [
     {
-      "src": "/kbfit-logo.svg",
+      "src": "/kbsnap-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

@@ -1,10 +1,10 @@
 export const INFO_ROUTES = {
   "/about": {
     type: "info",
-    title: "About KBFit",
+    title: "About KbSnap.in",
     eyebrow: "Built for application day",
     sections: [
-      ["A calmer way to prepare uploads", "KBFit helps candidates prepare photographs, signatures, and thumb impressions for online examination forms. The tool runs inside your browser, so the selected image is processed on your device instead of being sent to an application server."],
+      ["A calmer way to prepare uploads", "KbSnap.in helps candidates prepare photographs, signatures, and thumb impressions for online examination forms. The tool runs inside your browser, so the selected image is processed on your device instead of being sent to an application server."],
       ["Use the notification as the final authority", "Exam requirements can change between recruitment cycles and even between application stages. This site provides practical presets and checks, but candidates should compare the selected dimensions, file-size range, format, and visual instructions with the current official notification before submitting."],
       ["Designed for small screens", "The workspace is built around a short mobile workflow: select a document type, choose a source image, position it inside the required frame, process it, and download the result. Controls are deliberately large and the output status is shown before download."],
     ],

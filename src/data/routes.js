@@ -4,7 +4,7 @@ import { INFO_ROUTES } from "./pageContent.js";
 export const RESIZER_ROUTES = PRESETS.map((preset) => ({
   path: `/resizer/${preset.slug}/`,
   presetId: preset.id,
-  title: `KBFit - ${preset.exam} ${preset.document} Resizer`,
+  title: `KbSnap.in - ${preset.exam} ${preset.document} Resizer`,
 }));
 
 export function getRouteForPath(pathname) {

@@ -1,8 +1,6 @@
-# KBFit
+# KbSnap.in
 
-**Fit Your KB in Seconds**
-
-**Fit Your KB in Seconds**
+**One Snap, Exact KB!**
 
 A mobile-first, 100% client-side tool that crops and compresses candidate photos and
 signatures to match the exact pixel and file-size specs required by Indian government
@@ -100,11 +98,11 @@ headers from `public/_headers` in that host's configuration.
 - Search-intent keywords, crawl directives, breadcrumbs, related-tool links, and `ads.txt` scaffolding in production output.
 - Privacy-choice banner and opt-in advertising boundary; no ad unit loads without explicit configuration and consent.
 - Complete primary workflow translations for English, Hindi, Marathi, Bengali, Tamil, Telugu, and Gujarati.
-- KBFit branding with the tagline “Fit Your KB in Seconds” and a compact mobile-safe private-processing badge.
+- KbSnap.in branding with the tagline “One Snap, Exact KB!” and a compact mobile-safe private-processing badge.
 - Automated responsive checks for 360px mobile and 1440px desktop viewports.
 - Conditional install prompt using the browser's native PWA install event.
 - Automated offline app-shell reload coverage after service-worker control.
-- KBFit logo included in the interactive tool and every generated static route.
+- KbSnap.in logos included in the interactive tool, PWA metadata, social preview, and every generated static route.
 - Keyboard-accessible upload target, ARIA processing state, live result status, and iOS PWA metadata.
 - Consistent internal footer navigation across tool and informational pages.
 

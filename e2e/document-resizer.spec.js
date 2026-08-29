@@ -4,14 +4,14 @@ test("serves installable PWA metadata", async ({ request }) => {
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBe(true);
   expect(await manifest.json()).toMatchObject({
-    name: "KBFit - Exam Upload Tool",
+    name: "KbSnap.in - Exam Upload Tool",
     display: "standalone",
     start_url: "/",
   });
 
   const serviceWorker = await request.get("/sw.js");
   expect(serviceWorker.ok()).toBe(true);
-  expect(await serviceWorker.text()).toContain("document-resizer-v1");
+  expect(await serviceWorker.text()).toContain("kbsnap-v2");
 });
 
 function fixtureSvg() {
@@ -34,8 +34,8 @@ test("opens an exam route with its preset selected", async ({ page }) => {
   await expect(page).toHaveTitle(/SSC CGL 2026 Signature Resizer/i);
   await expect(page.locator(".preset-panel select")).toHaveValue("ssc-cgl-signature");
   await expect(page.locator("#seo-content")).toContainText("Selected specification");
-  await expect(page.locator(".app-tagline")).toContainText("Fit Your KB in Seconds");
-  await expect(page.locator(".copyright")).toContainText("© 2026 KBFit");
+  await expect(page.locator(".app-tagline")).toContainText("One Snap, Exact KB!");
+  await expect(page.locator(".copyright")).toContainText("© 2026 KbSnap.in");
   await expect(page.locator(".brand-logo")).toHaveCount(1);
   await expect(page.getByRole("navigation", { name: "Site links" })).toContainText("Privacy");
 });
@@ -142,7 +142,7 @@ test("reloads the app shell while offline after the first visit", async ({ page,
   await context.setOffline(true);
   await page.reload();
 
-  await expect(page.locator("h1")).toContainText("KBFit");
+  await expect(page.locator("h1")).toContainText("KbSnap.in");
   await expect(page.getByText("Drop your image here")).toBeVisible();
 });
 
@@ -164,14 +164,14 @@ test("exposes accessible upload and status semantics", async ({ page }) => {
   if (await gauge.count()) await expect(gauge).toHaveAttribute("aria-live", "polite");
 });
 
-test("shows one KBFit logo on informational pages", async ({ page }) => {
+test("shows one KbSnap.in logo on informational pages", async ({ page }) => {
   await page.goto("/privacy-policy/");
   await expect(page.locator(".info-brand-logo")).toHaveCount(1);
-  await expect(page.locator(".info-brand-logo")).toHaveAttribute("alt", /KBFit/);
+  await expect(page.locator(".info-brand-logo")).toHaveAttribute("alt", /KbSnap/);
 });
 
-test("includes the KBFit logo in the static exam page", async ({ request }) => {
+test("includes the KbSnap.in logo in the static exam page", async ({ request }) => {
   const response = await request.get("/resizer/ssc-cgl-signature/");
   expect(response.ok()).toBe(true);
-  expect(await response.text()).toContain('src="/kbfit-logo.svg"');
+  expect(await response.text()).toContain('src="/kbsnap-logo.svg"');
 });

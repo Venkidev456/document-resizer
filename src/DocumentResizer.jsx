@@ -276,7 +276,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
       `}</style>
 
       <header className="app-header px-4 pt-6 pb-4" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
-        <img className="brand-logo" src="/kbfit-logo.svg" alt="KBFit - Exact KB and dimensions for government forms" />
+        <img className="brand-logo" src="/kbsnap-logo.svg" alt="KbSnap.in - Exact KB document resizer" />
         <div className="brand-row">
           <div className="header-actions">
             <label className="language-control">{copy.language}
@@ -288,9 +288,9 @@ export default function DocumentResizer({ initialPresetId, route }) {
           </div>
         </div>
         <h1 className="font-display text-2xl font-bold mt-1" style={{ color: COLORS.ink }}>
-          {route ? route.title : "KBFit"}
+          {route ? route.title : "KbSnap.in"}
         </h1>
-        <p className="app-tagline">Fit Your KB in Seconds</p>
+        <p className="app-tagline">One Snap, Exact KB!</p>
         <p className="app-lede">{copy.lede}</p>
 
         <div className="preset-panel mt-4">
@@ -519,7 +519,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
       <footer className="px-4 py-5 flex items-center gap-2" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <ShieldCheck size={14} color={COLORS.muted} />
         <p className="text-xs" style={{ color: COLORS.muted }}>{copy.footerPrivacy}</p>
-        <span className="copyright">© 2026 KBFit. All rights reserved.</span>
+        <span className="copyright">© 2026 KbSnap.in. All rights reserved.</span>
         <nav className="footer-links" aria-label="Site links">
           <a href="/about/">About</a>
           <a href="/privacy-policy/">Privacy</a>

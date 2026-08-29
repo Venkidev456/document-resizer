@@ -1,5 +1,5 @@
-const CACHE_NAME = "document-resizer-v1";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/kbfit-logo.svg"];
+const CACHE_NAME = "kbsnap-v2";
+const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/kbsnap-icon.svg", "/kbsnap-logo.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
