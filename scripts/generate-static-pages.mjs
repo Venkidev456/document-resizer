@@ -22,7 +22,7 @@ function routePath(pathname) {
 function baseDocument(title, description, body, schema, pathname = "/", keywords = "Indian government exam photo resizer, signature resize, image size KB") {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
-  const siteUrl = process.env.SITE_URL || "http://localhost:5173";
+  const siteUrl = process.env.SITE_URL || "https://kbsnap.in";
   return template
     .replace(/<title>.*?<\/title>/s, `<title>${safeTitle}</title>`)
     .replace(/<meta name="description" content=".*?"\s*\/>/, `<meta name="description" content="${safeDescription}" />`)
@@ -78,7 +78,7 @@ for (const [pathname, content] of Object.entries(INFO_ROUTES)) {
   await writeFile(new URL("index.html", directory), infoPage(pathname, content));
 }
 
-const siteUrl = process.env.SITE_URL || "http://localhost:5173";
+const siteUrl = process.env.SITE_URL || "https://kbsnap.in";
 const sitemapPaths = ["/", ...RESIZER_ROUTES.map((route) => route.path), ...Object.keys(INFO_ROUTES).map((path) => `${path}/`)];
 await writeFile(new URL("sitemap.xml", dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map((path) => `<url><loc>${siteUrl}${path}</loc></url>`).join("")}</urlset>`);
 await writeFile(new URL("robots.txt", dist), "User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n");
