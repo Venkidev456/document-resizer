@@ -381,52 +381,52 @@ export default function DocumentResizer({ initialPresetId, route }) {
 
         {route?.type === "home" && (
           <section className="seo-content-panel mt-4 rounded-2xl p-4 md:p-5" style={{ background: "#fff", border: `1px solid ${COLORS.line}` }}>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: COLORS.accent }}>SEO-ready utility</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: COLORS.accent }}>Exam prep made simple</p>
             <h2 className="font-display text-xl md:text-2xl font-bold mt-2" style={{ color: COLORS.ink }}>
-              Resize photos and signatures for SSC, UPSC, NEET, banking, and police forms.
+              Prepare your form photo and signature in a few taps.
             </h2>
             <p className="mt-3 text-sm leading-6" style={{ color: COLORS.muted }}>
-              KbSnap.in helps candidates prepare passport photos, signatures, and application documents to the exact pixel dimensions and file-size limits required by Indian government recruitment portals.
+              Pick your exam, upload a clear image, adjust the crop, and export a file that matches the required dimensions and size range for your application portal.
             </p>
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               <div className="rounded-xl p-3" style={{ background: COLORS.accentSoft }}>
-                <strong className="block text-sm" style={{ color: COLORS.ink }}>Photo sizing</strong>
-                <span className="text-xs" style={{ color: COLORS.muted }}>Adjust faces, backgrounds, and cropping for exam application uploads.</span>
+                <strong className="block text-sm" style={{ color: COLORS.ink }}>Choose your exam</strong>
+                <span className="text-xs" style={{ color: COLORS.muted }}>Use the preset for your exam or set your own custom size.</span>
               </div>
               <div className="rounded-xl p-3" style={{ background: COLORS.accentSoft }}>
-                <strong className="block text-sm" style={{ color: COLORS.ink }}>Signature cleanup</strong>
-                <span className="text-xs" style={{ color: COLORS.muted }}>Keep signature lines dark, legible, and within the required box size.</span>
+                <strong className="block text-sm" style={{ color: COLORS.ink }}>Adjust and crop</strong>
+                <span className="text-xs" style={{ color: COLORS.muted }}>Fix framing, brightness, and signature cleanup before export.</span>
               </div>
               <div className="rounded-xl p-3" style={{ background: COLORS.accentSoft }}>
-                <strong className="block text-sm" style={{ color: COLORS.ink }}>Exact KB check</strong>
-                <span className="text-xs" style={{ color: COLORS.muted }}>Export a JPEG that stays inside the file-size range before submitting.</span>
+                <strong className="block text-sm" style={{ color: COLORS.ink }}>Download the result</strong>
+                <span className="text-xs" style={{ color: COLORS.muted }}>Check the size indicator and save the final JPEG for upload.</span>
               </div>
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <div>
-                <h3 className="font-semibold text-base" style={{ color: COLORS.ink }}>Common requirements</h3>
+                <h3 className="font-semibold text-base" style={{ color: COLORS.ink }}>Common checks before uploading</h3>
                 <ul className="mt-2 space-y-2 text-sm" style={{ color: COLORS.muted, listStyle: "disc", paddingLeft: 18 }}>
-                  <li>Photo dimensions such as 275×354 px, 413×531 px, or 350×350 px.</li>
-                  <li>Signature dimensions like 140×60 px or 708×236 px.</li>
-                  <li>JPEG export with file sizes from 10 KB to 200 KB depending on the notice.</li>
-                  <li>Simple white or light backgrounds with no glare, shadows, or skewed borders.</li>
+                  <li>Keep the background plain and free from shadows or glare.</li>
+                  <li>Match the required pixel size before you submit the image.</li>
+                  <li>Confirm the final file stays within the official KB range.</li>
+                  <li>Double-check the portal notice before the final submission.</li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-semibold text-base" style={{ color: COLORS.ink }}>FAQs</h3>
+                <h3 className="font-semibold text-base" style={{ color: COLORS.ink }}>Quick answers</h3>
                 <div className="mt-2 space-y-3 text-sm" style={{ color: COLORS.muted }}>
                   <div>
-                    <strong className="block" style={{ color: COLORS.ink }}>Is this free?</strong>
-                    <span>Yes. The tool is free to use and works directly in your browser without uploading your image to a remote server.</span>
+                    <strong className="block" style={{ color: COLORS.ink }}>Is my image private?</strong>
+                    <span>Yes. The processing happens in your browser and stays on your device.</span>
                   </div>
                   <div>
                     <strong className="block" style={{ color: COLORS.ink }}>Should I trust the preset?</strong>
-                    <span>Use it as a preparation aid, but confirm the current official notice before the final PDF or portal submission.</span>
+                    <span>Use it as a preparation aid, but compare it with the latest notification before final submission.</span>
                   </div>
                   <div>
-                    <strong className="block" style={{ color: COLORS.ink }}>What file format is best?</strong>
-                    <span>Most recruitment portals accept JPG or JPEG. Keep the export optimized for clarity and size without stretching the background.</span>
+                    <strong className="block" style={{ color: COLORS.ink }}>What format should I use?</strong>
+                    <span>Most portals accept JPG or JPEG, so keep the final export in that format for a clean upload.</span>
                   </div>
                 </div>
               </div>
