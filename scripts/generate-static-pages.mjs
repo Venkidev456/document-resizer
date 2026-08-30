@@ -81,7 +81,7 @@ for (const [pathname, content] of Object.entries(INFO_ROUTES)) {
 const siteUrl = process.env.SITE_URL || "https://kbsnap.in";
 const sitemapPaths = ["/", ...RESIZER_ROUTES.map((route) => route.path), ...Object.keys(INFO_ROUTES).map((path) => `${path}/`)];
 await writeFile(new URL("sitemap.xml", dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map((path) => `<url><loc>${siteUrl}${path}</loc></url>`).join("")}</urlset>`);
-await writeFile(new URL("robots.txt", dist), "User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n");
+await writeFile(new URL("robots.txt", dist), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
 const sellerId = process.env.ADSENSE_SELLER_ID;
 const publisherId = process.env.ADSENSE_PUBLISHER_ID;
 const adsTxt = sellerId && publisherId
