@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Upload, Camera, Download, RotateCcw, Check, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Upload, Camera, Download, RotateCcw, Check, AlertTriangle, ShieldCheck, MonitorSmartphone } from "lucide-react";
 import { getPreset, inferDocType, PRESETS } from "./data/presets.js";
 import { applyBrightnessContrast, applySignatureCleanup, compressToTarget, getSizeState, processImageInWorker, validateImageFile } from "./processing/processingEngine.js";
 import ImageCropper from "./components/ImageCropper.jsx";
@@ -335,6 +335,12 @@ export default function DocumentResizer({ initialPresetId, route }) {
         </h1>
         <p className="app-tagline">One Snap, Exact KB!</p>
         <p className="app-lede">{copy.lede}</p>
+
+        <div className="trust-strip" aria-label="Trust and privacy highlights">
+          <span><ShieldCheck size={14} aria-hidden="true" /> Private &amp; local</span>
+          <span><Check size={14} aria-hidden="true" /> Exact size match</span>
+          <span><MonitorSmartphone size={14} aria-hidden="true" /> Works in browser</span>
+        </div>
 
         <div className="preset-panel mt-4">
           <PresetPicker presets={PRESETS} value={presetId} onChange={handlePreset} label="Exam & document" />
