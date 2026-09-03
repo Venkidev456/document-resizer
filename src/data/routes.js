@@ -89,9 +89,9 @@ function buildFaqSeo() {
   return {
     path: "/faq/",
     type: "faq",
-    title: "Frequently Asked Questions - KbSnap.in",
-    metaDescription: "Find answers to common questions about exam photo resizing, signature compression, and KbSnap.in features.",
-    keywords: "FAQ, exam photo resizing, signature compression, KbSnap help",
+    title: "FAQ - Exam Photo Size & Signature Resize Guide - KbSnap.in",
+    metaDescription: "Get answers about exam photo size, signature KB requirements for SSC, UPSC, NEET, IBPS. Is KbSnap free? Is it private & secure?",
+    keywords: "exam photo size, signature size, KB requirements, exam photo FAQ, SSC UPSC NEET photo dimensions, image size guide",
     canonicalPath: "/faq/",
     ogImage: `${SITE_URL}/og-faq.png`,
     schema: {
@@ -155,9 +155,9 @@ function buildSearchSeo() {
   return {
     path: "/search/",
     type: "search",
-    title: "Search Exams - KbSnap.in",
-    metaDescription: "Search and find photo/signature specifications for 85+ Indian government exams including SSC, UPSC, Banking, Police, and more.",
-    keywords: "search exam, exam finder, photo specifications, SSC, UPSC, Banking, Police exams",
+    title: "Search Exam Photo Size Requirements - KbSnap.in",
+    metaDescription: "Find exact photo and signature size for 85+ exams. Search SSC CGL, UPSC IAS, NEET, SBI, Railway, Police photo dimensions & KB.",
+    keywords: "exam photo size search, SSC photo size, UPSC photo dimensions, NEET image size, exam photo KB requirements, photo size finder",
     canonicalPath: "/search/",
     ogImage: `${SITE_URL}/og-search.png`,
     schema: {
@@ -174,9 +174,9 @@ function buildFeaturesSeo() {
   return {
     path: "/features/",
     type: "features",
-    title: "Features - Why Choose KbSnap.in",
-    metaDescription: "Discover the features that make KbSnap.in the best exam photo resizer. Crop, compress, adjust, compare, and download—all in your browser.",
-    keywords: "exam photo resizer features, signature compression, image crop tool, KbSnap features",
+    title: "Free Exam Photo Resizer - Best Online Photo Tool",
+    metaDescription: "Resize exam photos free online. Crop, compress, adjust brightness, compare, add stamps. 100% private, no uploads. 85+ exam presets.",
+    keywords: "free photo resizer, online photo compressor, exam photo resize, crop photo online, image resize tool, free image editor",
     canonicalPath: "/features/",
     ogImage: `${SITE_URL}/og-features.png`,
     schema: {
