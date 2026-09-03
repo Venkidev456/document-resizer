@@ -1,0 +1,545 @@
+/**
+ * Premium Component Styles
+ * Enhanced UI components built on Tailwind CSS with premium design tokens
+ */
+
+/* ============================================================================
+   PREMIUM COMPONENT CLASSES
+   ============================================================================ */
+
+@layer components {
+  /* Buttons - Premium Variants */
+  .btn-primary {
+    @apply px-6 py-3 bg-primary-500 text-white rounded-lg font-medium transition-all duration-200;
+    @apply hover:bg-primary-600 hover:shadow-lg hover:shadow-primary-500/30;
+    @apply active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary-200;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 bg-secondary-500 text-white rounded-lg font-medium transition-all duration-200;
+    @apply hover:bg-secondary-600 hover:shadow-lg hover:shadow-secondary-500/30;
+    @apply active:scale-95 focus:outline-none focus:ring-4 focus:ring-secondary-200;
+  }
+
+  .btn-accent {
+    @apply px-6 py-3 bg-accent-500 text-white rounded-lg font-medium transition-all duration-200;
+    @apply hover:bg-accent-600 hover:shadow-lg hover:shadow-accent-500/30;
+    @apply active:scale-95 focus:outline-none focus:ring-4 focus:ring-accent-200;
+  }
+
+  .btn-outline {
+    @apply px-6 py-3 border-2 border-primary-500 text-primary-500 rounded-lg font-medium transition-all duration-200;
+    @apply hover:bg-primary-50 hover:border-primary-600 hover:text-primary-600;
+    @apply active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary-200;
+  }
+
+  .btn-ghost {
+    @apply px-6 py-3 text-primary-600 font-medium transition-all duration-200;
+    @apply hover:bg-primary-50 rounded-lg active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary-200;
+  }
+
+  /* Cards - Premium Variants */
+  .card {
+    @apply bg-background border border-border rounded-lg p-6 transition-all duration-300;
+    @apply hover:border-primary-300 hover:shadow-lg;
+  }
+
+  .card-elevated {
+    @apply bg-background rounded-lg p-6 shadow-lg transition-all duration-300;
+    @apply hover:shadow-xl hover:-translate-y-1;
+  }
+
+  .card-gradient {
+    @apply bg-gradient-to-br from-primary-50 to-secondary-50 rounded-lg p-6;
+    @apply border border-primary-200 shadow-md;
+  }
+
+  /* Input Fields - Premium */
+  .input-primary {
+    @apply w-full px-4 py-3 bg-background border-2 border-border rounded-lg;
+    @apply text-base text-text placeholder-textTertiary;
+    @apply transition-all duration-200 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-100;
+    @apply hover:border-primary-300;
+  }
+
+  .input-lg {
+    @apply w-full px-6 py-4 bg-background border-2 border-border rounded-lg;
+    @apply text-lg text-text placeholder-textTertiary;
+    @apply transition-all duration-200 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-100;
+    @apply hover:border-primary-300;
+  }
+
+  /* Badges - Premium */
+  .badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold;
+    @apply bg-primary-100 text-primary-700;
+  }
+
+  .badge-secondary {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold;
+    @apply bg-secondary-100 text-secondary-700;
+  }
+
+  .badge-success {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold;
+    @apply bg-success-100 text-success-700;
+  }
+
+  .badge-warning {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold;
+    @apply bg-warning-100 text-warning-700;
+  }
+
+  .badge-error {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold;
+    @apply bg-error-100 text-error-700;
+  }
+
+  /* Alerts - Premium */
+  .alert {
+    @apply px-6 py-4 rounded-lg border-l-4 border-primary-500 bg-primary-50 text-primary-900;
+  }
+
+  .alert-success {
+    @apply px-6 py-4 rounded-lg border-l-4 border-success-500 bg-success-50 text-success-900;
+  }
+
+  .alert-warning {
+    @apply px-6 py-4 rounded-lg border-l-4 border-warning-500 bg-warning-50 text-warning-900;
+  }
+
+  .alert-error {
+    @apply px-6 py-4 rounded-lg border-l-4 border-error-500 bg-error-50 text-error-900;
+  }
+
+  /* Sections - Premium */
+  .section-header {
+    @apply mb-12 text-center;
+  }
+
+  .section-title {
+    @apply text-4xl md:text-5xl font-bold text-primary-900 mb-4;
+  }
+
+  .section-subtitle {
+    @apply text-lg text-textSecondary max-w-2xl mx-auto;
+  }
+
+  /* Dividers */
+  .divider {
+    @apply h-px bg-gradient-to-r from-transparent via-border to-transparent my-8;
+  }
+
+  /* Premium Shadows for Elevation */
+  .shadow-elevation-1 {
+    @apply shadow-elevation-1;
+  }
+
+  .shadow-elevation-2 {
+    @apply shadow-elevation-2;
+  }
+
+  .shadow-elevation-3 {
+    @apply shadow-elevation-3;
+  }
+
+  .shadow-elevation-4 {
+    @apply shadow-elevation-4;
+  }
+
+  /* Focus Ring Utilities */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-4 focus:ring-primary-200;
+  }
+
+  .focus-ring-secondary {
+    @apply focus:outline-none focus:ring-4 focus:ring-secondary-200;
+  }
+
+  /* Gradient Text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-warm {
+    @apply bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent;
+  }
+
+  /* Smooth Transitions */
+  .transition-smooth {
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  .transition-fast {
+    @apply transition-all duration-150 ease-out;
+  }
+}
+
+/* ============================================================================
+   ANIMATIONS
+   ============================================================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+@layer utilities {
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-slideInUp {
+    animation: slideInUp 0.4s ease-out;
+  }
+
+  .animate-slideInDown {
+    animation: slideInDown 0.4s ease-out;
+  }
+
+  .animate-slideInLeft {
+    animation: slideInLeft 0.4s ease-out;
+  }
+
+  .animate-slideInRight {
+    animation: slideInRight 0.4s ease-out;
+  }
+
+  .animate-scaleIn {
+    animation: scaleIn 0.3s ease-out;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s infinite;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 255, 255, 0.1),
+      transparent
+    );
+    background-size: 1000px 100%;
+  }
+}
+
+/* ============================================================================
+   UTILITY CLASSES
+   ============================================================================ */
+
+@layer utilities {
+  /* Responsive Grid Utilities */
+  .grid-auto-fit {
+    @apply grid gap-6;
+    grid-auto-flow: dense;
+  }
+
+  .grid-responsive {
+    @apply grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  /* Truncation Utilities */
+  .line-clamp-1 {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    @apply overflow-hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    @apply overflow-hidden;
+  }
+
+  /* Backdrop Blur */
+  .backdrop-blur-sm {
+    @apply backdrop-blur-sm;
+  }
+
+  /* Glassmorphism */
+  .glass {
+    @apply bg-white/30 backdrop-blur-md border border-white/20 rounded-lg;
+  }
+
+  /* Container Queries Support */
+  .container-tight {
+    @apply max-w-2xl mx-auto px-4;
+  }
+
+  .container-normal {
+    @apply max-w-5xl mx-auto px-4;
+  }
+
+  .container-wide {
+    @apply max-w-7xl mx-auto px-4;
+  }
+
+  /* Text Utilities */
+  .text-overflow-fade {
+    @apply relative;
+    background: linear-gradient(
+      to right,
+      currentColor 0%,
+      currentColor 90%,
+      transparent 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Hover Effects */
+  .hover-lift {
+    @apply transition-transform duration-300 hover:-translate-y-1;
+  }
+
+  .hover-glow {
+    @apply transition-shadow duration-300 hover:shadow-lg hover:shadow-primary-500/50;
+  }
+
+  .hover-scale {
+    @apply transition-transform duration-300 hover:scale-105;
+  }
+
+  /* Accessibility */
+  .focus-visible-ring {
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500 focus-visible:ring-offset-2;
+  }
+
+  .sr-only-focusable {
+    @apply sr-only focus:not-sr-only;
+  }
+
+  /* Underline Animations */
+  .underline-animate {
+    @apply relative pb-1;
+  }
+
+  .underline-animate::after {
+    content: "";
+    @apply absolute bottom-0 left-0 w-0 h-1 bg-primary-500 transition-all duration-300;
+  }
+
+  .underline-animate:hover::after {
+    @apply w-full;
+  }
+}
+
+/* ============================================================================
+   LAYOUT COMPONENTS
+   ============================================================================ */
+
+@layer components {
+  /* Container Variants */
+  .container-flex {
+    @apply flex flex-col items-center justify-center min-h-screen;
+  }
+
+  .container-flex-center {
+    @apply flex items-center justify-center;
+  }
+
+  /* Grid Layouts */
+  .grid-hero {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-8 items-center;
+  }
+
+  .grid-feature {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6;
+  }
+
+  .grid-testimonial {
+    @apply grid grid-cols-1 md:grid-cols-3 gap-6;
+  }
+
+  /* Stacked Layouts */
+  .stack-vertical {
+    @apply flex flex-col gap-4;
+  }
+
+  .stack-horizontal {
+    @apply flex flex-row gap-4 items-center;
+  }
+
+  .stack-compact {
+    @apply flex flex-col gap-2;
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE OVERRIDES & MOBILE OPTIMIZATIONS
+   ============================================================================ */
+
+@media (max-width: 430px) {
+  /* Mobile-first optimizations */
+  .section-title {
+    @apply text-3xl;
+  }
+
+  .section-subtitle {
+    @apply text-base;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-accent {
+    @apply w-full;
+  }
+
+  .card {
+    @apply p-4;
+  }
+
+  /* Stack buttons on mobile */
+  .button-group {
+    @apply flex flex-col gap-3;
+  }
+
+  /* Simplify grid on mobile */
+  .grid-responsive {
+    @apply grid-cols-1;
+  }
+}
+
+/* ============================================================================
+   PRINT STYLES
+   ============================================================================ */
+
+@media print {
+  .no-print {
+    @apply hidden;
+  }
+
+  .print-hidden {
+    @apply hidden;
+  }
+
+  body {
+    @apply bg-white text-black;
+  }
+
+  a {
+    @apply text-black underline;
+  }
+
+  .card,
+  .btn-primary,
+  .btn-secondary,
+  .btn-accent {
+    @apply shadow-none border border-gray-300;
+  }
+}
+
+/* ============================================================================
+   ACCESSIBILITY ENHANCEMENTS
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    @apply !transition-none !animate-none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Dark mode support (optional) */
+  /* Add dark mode colors here if needed */
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  .btn-primary {
+    @apply border-2 border-primary-900;
+  }
+
+  .card {
+    @apply border-2 border-current;
+  }
+}

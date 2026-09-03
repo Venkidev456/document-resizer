@@ -1,5 +1,6 @@
 import { PRESETS, getPreset } from "./presets.js";
 import { INFO_ROUTES } from "./pageContent.js";
+import { GUIDES, getGuideBySlug } from "./guides.js";
 
 const SITE_URL = "https://kbsnap.in";
 
@@ -58,6 +59,147 @@ function buildInfoSeo(pathname, content) {
   };
 }
 
+function buildGuideSeo(guide) {
+  return {
+    path: `/guides/${guide.slug}/`,
+    type: "guide",
+    title: guide.title,
+    metaDescription: guide.description,
+    keywords: guide.keywords,
+    canonicalPath: `/guides/${guide.slug}/`,
+    ogImage: `${SITE_URL}/og-guide-default.png`,
+    twitterCard: "summary_large_image",
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: guide.title,
+      description: guide.description,
+      image: `${SITE_URL}/og-guide-default.png`,
+      datePublished: guide.date,
+      author: {
+        "@type": "Organization",
+        name: guide.author,
+      },
+      url: `${SITE_URL}/guides/${guide.slug}/`,
+    },
+  };
+}
+
+function buildFaqSeo() {
+  return {
+    path: "/faq/",
+    type: "faq",
+    title: "Frequently Asked Questions - KbSnap.in",
+    metaDescription: "Find answers to common questions about exam photo resizing, signature compression, and KbSnap.in features.",
+    keywords: "FAQ, exam photo resizing, signature compression, KbSnap help",
+    canonicalPath: "/faq/",
+    ogImage: `${SITE_URL}/og-faq.png`,
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "How do I know which exam preset to use?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Search for your exam name (SSC CGL, UPSC, Banking, etc.) in the preset picker. Each exam has one preset per document type (Photo, Signature, Thumb). If you can't find it, use Custom Specs and enter your exact dimensions and KB range.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Is my photo uploaded to a server?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No. KbSnap.in processes everything in your browser. Your photo never leaves your device. No uploads, no tracking, no storage on servers.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Can I use KbSnap.in on mobile?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Yes! KbSnap.in is fully responsive and works perfectly on phones, tablets, and desktops. Touch gestures (pinch-to-zoom, pan) work great on mobile devices.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "What file formats are supported?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "JPG, PNG, WebP, and HEIC (iPhone photos) are supported. The output is always JPG for best compatibility with exam portals.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How do I verify the file size is correct?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "KbSnap.in displays the final file size during download. Right-click your downloaded file and check 'Properties' (Windows) or 'Get Info' (Mac) to verify the exact KB size before uploading.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Can I edit the photo after downloading?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "We recommend not editing after download. Any re-compression or editing might change the file size and break the KB requirements. If you need to edit, download from KbSnap.in again.",
+          },
+        },
+      ],
+    },
+  };
+}
+
+function buildSearchSeo() {
+  return {
+    path: "/search/",
+    type: "search",
+    title: "Search Exams - KbSnap.in",
+    metaDescription: "Search and find photo/signature specifications for 85+ Indian government exams including SSC, UPSC, Banking, Police, and more.",
+    keywords: "search exam, exam finder, photo specifications, SSC, UPSC, Banking, Police exams",
+    canonicalPath: "/search/",
+    ogImage: `${SITE_URL}/og-search.png`,
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "SearchResultsPage",
+      name: "KbSnap.in Exam Search",
+      url: `${SITE_URL}/search/`,
+      description: "Search for your exam and get exact photo/signature specifications",
+    },
+  };
+}
+
+function buildFeaturesSeo() {
+  return {
+    path: "/features/",
+    type: "features",
+    title: "Features - Why Choose KbSnap.in",
+    metaDescription: "Discover the features that make KbSnap.in the best exam photo resizer. Crop, compress, adjust, compare, and download—all in your browser.",
+    keywords: "exam photo resizer features, signature compression, image crop tool, KbSnap features",
+    canonicalPath: "/features/",
+    ogImage: `${SITE_URL}/og-features.png`,
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "KbSnap.in Features",
+      description: "Complete feature set for exam photo preparation",
+      url: `${SITE_URL}/features/`,
+      mainEntity: {
+        "@type": "SoftwareApplication",
+        name: "KbSnap.in",
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "INR",
+        },
+      },
+    },
+  };
+}
+
 export const RESIZER_ROUTES = PRESETS.map((preset) => ({
   path: `/resizer/${preset.slug}/`,
   presetId: preset.id,
@@ -111,8 +253,43 @@ export function getRouteForPath(pathname) {
     };
   }
 
+  // Check new routes
+  if (normalizedPath === "/faq") return buildFaqSeo();
+  if (normalizedPath === "/search") return buildSearchSeo();
+  if (normalizedPath === "/features") return buildFeaturesSeo();
+
+  // Guide routes: /guides/ (list) and /guides/{slug}/ (detail)
+  if (normalizedPath === "/guides") {
+    return {
+      path: "/guides/",
+      type: "guides-list",
+      title: "Guides & Blog - KbSnap.in",
+      metaDescription: "Expert guides on exam photo preparation, resizing tips, common mistakes, and best practices for SSC, UPSC, Banking, and all competitive exams.",
+      keywords: "exam guides, exam tips, photo resizing guide, signature preparation, KbSnap blog",
+      canonicalPath: "/guides/",
+      ogImage: `${SITE_URL}/og-guides.png`,
+      schema: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "KbSnap.in Guides",
+        url: `${SITE_URL}/guides/`,
+        description: "Expert guides on exam photo and signature preparation",
+      },
+    };
+  }
+
+  // Parse guide slug: /guides/getting-started/
+  const guideMatch = normalizedPath.match(/^\/guides\/([a-z0-9-]+)\/?$/);
+  if (guideMatch) {
+    const slug = guideMatch[1];
+    const guide = getGuideBySlug(slug);
+    if (guide) return buildGuideSeo(guide);
+  }
+
+  // Check info routes (about, privacy, terms, contact)
   if (INFO_ROUTES[normalizedPath]) return buildInfoSeo(normalizedPath, INFO_ROUTES[normalizedPath]);
 
+  // Check preset routes
   const route = RESIZER_ROUTES.find((item) => normalizePath(item.path) === normalizedPath);
   if (!route) return null;
 
