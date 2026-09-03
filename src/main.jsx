@@ -2,6 +2,13 @@ import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import DocumentResizer from "./DocumentResizer.jsx";
 import InfoPage from "./components/InfoPage";
+import FAQPage from "./components/FAQPage";
+import GuidesPage from "./components/GuidesPage";
+import GuideDetailPage from "./components/GuideDetailPage";
+import ExamFinderPage from "./components/ExamFinderPage";
+import FeaturesPage from "./components/FeaturesPage";
+import NotFoundPage from "./components/NotFoundPage";
+import ErrorPage from "./components/ErrorPage";
 import ConsentBanner from "./components/ConsentBanner";
 import InstallPrompt from "./components/InstallPrompt.jsx";
 import { getRouteForPath } from "./data/routes.js";
@@ -75,6 +82,7 @@ function App() {
     }
     canonicalLink.href = `https://kbsnap.in${canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`}`;
 
+    // OpenGraph tags
     updateMetaTag('meta[property="og:title"]', {
       property: "og:title",
       content: currentRoute.title,
@@ -87,6 +95,64 @@ function App() {
       property: "og:url",
       content: `https://kbsnap.in${canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`}`,
     });
+    updateMetaTag('meta[property="og:type"]', {
+      property: "og:type",
+      content: currentRoute.ogType || "website",
+    });
+    updateMetaTag('meta[property="og:site_name"]', {
+      property: "og:site_name",
+      content: "KbSnap.in",
+    });
+    updateMetaTag('meta[property="og:locale"]', {
+      property: "og:locale",
+      content: "en_IN",
+    });
+
+    // OpenGraph image
+    if (currentRoute.ogImage) {
+      updateMetaTag('meta[property="og:image"]', {
+        property: "og:image",
+        content: currentRoute.ogImage,
+      });
+      updateMetaTag('meta[property="og:image:width"]', {
+        property: "og:image:width",
+        content: "1200",
+      });
+      updateMetaTag('meta[property="og:image:height"]', {
+        property: "og:image:height",
+        content: "630",
+      });
+      updateMetaTag('meta[property="og:image:type"]', {
+        property: "og:image:type",
+        content: "image/png",
+      });
+    }
+
+    // Twitter Card tags
+    updateMetaTag('meta[name="twitter:card"]', {
+      name: "twitter:card",
+      content: currentRoute.twitterCard || "summary_large_image",
+    });
+    updateMetaTag('meta[name="twitter:title"]', {
+      name: "twitter:title",
+      content: currentRoute.title,
+    });
+    updateMetaTag('meta[name="twitter:description"]', {
+      name: "twitter:description",
+      content: currentRoute.metaDescription || "Resize and compress exam photographs and signatures locally in your browser.",
+    });
+    if (currentRoute.ogImage) {
+      updateMetaTag('meta[name="twitter:image"]', {
+        name: "twitter:image",
+        content: currentRoute.ogImage,
+      });
+    }
+    if (currentRoute.twitterCreator) {
+      updateMetaTag('meta[name="twitter:creator"]', {
+        name: "twitter:creator",
+        content: currentRoute.twitterCreator,
+      });
+    }
 
     updateMetaTag('meta[name="robots"]', {
       name: "robots",
@@ -98,7 +164,23 @@ function App() {
 
   return (
     <>
-      {route?.type === "info" ? <InfoPage content={route} /> : <DocumentResizer initialPresetId={route?.presetId} route={route} />}
+      {route?.type === "info" ? (
+        <InfoPage content={route} />
+      ) : route?.type === "faq" ? (
+        <FAQPage content={route} />
+      ) : route?.type === "guides-list" ? (
+        <GuidesPage />
+      ) : route?.type === "guide" ? (
+        <GuideDetailPage route={route} />
+      ) : route?.type === "search" ? (
+        <ExamFinderPage />
+      ) : route?.type === "features" ? (
+        <FeaturesPage />
+      ) : route ? (
+        <DocumentResizer initialPresetId={route?.presetId} route={route} />
+      ) : (
+        <NotFoundPage />
+      )}
       <ConsentBanner />
       <InstallPrompt />
     </>

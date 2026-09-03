@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Upload, Camera, Download, RotateCcw, Check, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Upload, Camera, Download, RotateCcw, Check, AlertTriangle, ShieldCheck, MonitorSmartphone } from "lucide-react";
 import { getPreset, inferDocType, PRESETS } from "./data/presets.js";
 import { applyBrightnessContrast, applySignatureCleanup, compressToTarget, getSizeState, processImageInWorker, validateImageFile } from "./processing/processingEngine.js";
 import ImageCropper from "./components/ImageCropper.jsx";
@@ -296,6 +296,11 @@ export default function DocumentResizer({ initialPresetId, route }) {
   }
 
   const sizeState = result ? getSizeState(result.sizeKB, activeSpec.minKB, activeSpec.maxKB) : null;
+  const resultBadgeMap = { good: "Pass", warn: "Warning", bad: "Fail", review: "Review" };
+  const resultHeaderMap = { good: "Ready for upload", warn: "Needs review", bad: "Needs adjustment", review: "Ready to review" };
+  const resultStateAttr = sizeState ?? "review";
+  const resultBadgeLabel = resultBadgeMap[resultStateAttr] ?? resultBadgeMap.review;
+  const resultHeaderText = resultHeaderMap[resultStateAttr] ?? resultHeaderMap.review;
 
   let gaugeMinPct = 0, gaugeMaxPct = 100, gaugeCurPct = 0;
   if (result) {
@@ -335,6 +340,12 @@ export default function DocumentResizer({ initialPresetId, route }) {
         </h1>
         <p className="app-tagline">One Snap, Exact KB!</p>
         <p className="app-lede">{copy.lede}</p>
+
+        <div className="trust-strip" aria-label="Trust and privacy highlights">
+          <span><ShieldCheck size={14} aria-hidden="true" /> Private &amp; local</span>
+          <span><Check size={14} aria-hidden="true" /> Exact size match</span>
+          <span><MonitorSmartphone size={14} aria-hidden="true" /> Works in browser</span>
+        </div>
 
         <div className="preset-panel mt-4">
           <PresetPicker presets={PRESETS} value={presetId} onChange={handlePreset} label="Exam & document" />
@@ -484,6 +495,17 @@ export default function DocumentResizer({ initialPresetId, route }) {
 
         {stage === "crop" && imgSrc && (
           <div className="workspace-panel">
+            <div className="workspace-topbar">
+              <div>
+                <p className="panel-kicker">Crop to requirement</p>
+                <h3>{activeSpec.wPx} × {activeSpec.hPx}px</h3>
+              </div>
+              <div className="workspace-metrics">
+                <span>{activeSpec.minKB}–{activeSpec.maxKB} KB</span>
+                <span>{activeSpec.format}</span>
+              </div>
+            </div>
+
             <ImageCropper
               src={imgSrc}
               naturalSize={imgNatural}
@@ -535,27 +557,33 @@ export default function DocumentResizer({ initialPresetId, route }) {
               </div>
             )}
 
-            <div className="adjustments-panel mt-4 space-y-2" data-testid="adjustments-panel">
-              <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
-                Brightness ({adjustments.brightness})
-                <input
-                  type="range" min="-100" max="100" value={adjustments.brightness}
-                  aria-label="Brightness"
-                  onChange={(e) => setAdjustments((current) => ({ ...current, brightness: Number(e.target.value) }))}
-                  className="w-full mt-1"
-                />
-              </label>
-              <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
-                Contrast ({adjustments.contrast})
-                <input
-                  type="range" min="-100" max="100" value={adjustments.contrast}
-                  aria-label="Contrast"
-                  onChange={(e) => setAdjustments((current) => ({ ...current, contrast: Number(e.target.value) }))}
-                  className="w-full mt-1"
-                />
-              </label>
+            <div className="adjustments-panel mt-4" data-testid="adjustments-panel">
+              <div className="adjustment-card">
+                <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                  Brightness ({adjustments.brightness})
+                  <input
+                    type="range" min="-100" max="100" value={adjustments.brightness}
+                    aria-label="Brightness"
+                    onChange={(e) => setAdjustments((current) => ({ ...current, brightness: Number(e.target.value) }))}
+                    className="w-full mt-1"
+                  />
+                </label>
+              </div>
+
+              <div className="adjustment-card">
+                <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                  Contrast ({adjustments.contrast})
+                  <input
+                    type="range" min="-100" max="100" value={adjustments.contrast}
+                    aria-label="Contrast"
+                    onChange={(e) => setAdjustments((current) => ({ ...current, contrast: Number(e.target.value) }))}
+                    className="w-full mt-1"
+                  />
+                </label>
+              </div>
+
               {docType === "signature" && (
-                <div className="signature-cleanup">
+                <div className="adjustment-card signature-cleanup">
                   <label className="flex items-center gap-2 text-xs font-medium" style={{ color: COLORS.muted, minHeight: 44 }}>
                     <input
                       type="checkbox"
@@ -565,7 +593,7 @@ export default function DocumentResizer({ initialPresetId, route }) {
                     Clean up signature background
                   </label>
                   {adjustments.cleanupEnabled && (
-                    <label className="block text-xs font-medium" style={{ color: COLORS.muted }}>
+                    <label className="block text-xs font-medium" style={{ color: COLORS.muted, marginTop: 12 }}>
                       Cleanup threshold ({adjustments.cleanupThreshold})
                       <input
                         type="range" min="150" max="255" value={adjustments.cleanupThreshold}
@@ -594,6 +622,16 @@ export default function DocumentResizer({ initialPresetId, route }) {
 
         {stage === "result" && result && (
           <div className="result-panel">
+            <div className="result-summary-header">
+              <div>
+                <p className="panel-kicker">Final output</p>
+                <h3>{resultHeaderText}</h3>
+              </div>
+              <span className="result-status-badge" data-state={resultStateAttr}>
+                {resultBadgeLabel}
+              </span>
+            </div>
+
             <div className="mx-auto rounded-md overflow-hidden" style={{ width: cropWidth, maxWidth: "100%", border: `1px solid ${COLORS.line}` }}>
               {beforeUrl ? (
                 <ComparisonSlider

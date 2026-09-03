@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { RESIZER_ROUTES } from "../src/data/routes.js";
 import { PRESETS } from "../src/data/presets.js";
 import { INFO_ROUTES } from "../src/data/pageContent.js";
+import { getAllGuides } from "../src/data/guides.js";
 
 const dist = new URL("../dist/", import.meta.url);
 const template = await readFile(new URL("index.html", dist), "utf8");
@@ -79,9 +80,25 @@ for (const [pathname, content] of Object.entries(INFO_ROUTES)) {
 }
 
 const siteUrl = process.env.SITE_URL || "https://kbsnap.in";
-const sitemapPaths = ["/", ...RESIZER_ROUTES.map((route) => route.path), ...Object.keys(INFO_ROUTES).map((path) => `${path}/`)];
-await writeFile(new URL("sitemap.xml", dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map((path) => `<url><loc>${siteUrl}${path}</loc></url>`).join("")}</urlset>`);
-await writeFile(new URL("robots.txt", dist), "User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n");
+const guides = getAllGuides();
+const guideRoutes = guides.map((guide) => `/guides/${guide.slug}/`);
+const newRoutes = ["/faq/", "/guides/", "/search/", "/features/", ...guideRoutes];
+const sitemapPaths = [
+  "/",
+  ...RESIZER_ROUTES.map((route) => route.path),
+  ...Object.keys(INFO_ROUTES).map((path) => `${path}/`),
+  ...newRoutes,
+];
+await writeFile(
+  new URL("sitemap.xml", dist),
+  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths
+    .map((path) => `<url><loc>${siteUrl}${path}</loc></url>`)
+    .join("")}</urlset>`
+);
+await writeFile(
+  new URL("robots.txt", dist),
+  "User-agent: *\nAllow: /\nCrawl-delay: 1\nSitemap: /sitemap.xml\n"
+);
 const sellerId = process.env.ADSENSE_SELLER_ID;
 const publisherId = process.env.ADSENSE_PUBLISHER_ID;
 const adsTxt = sellerId && publisherId
