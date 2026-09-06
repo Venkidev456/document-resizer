@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   title: 'KbSnap.in — Exam Photo & Signature Resizer',
   description: 'Free client-side photo and signature resizer for Indian government exams. 100% local, no uploads to servers.',
   keywords: 'exam photo resizer, signature cropper, SSC, NEET, UPSC, exam portal',
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icon.svg', sizes: '256x256', type: 'image/svg+xml' },
+    ],
+    apple: '/kbsnap-icon.svg',
+  },
   openGraph: {
     title: 'KbSnap.in — Exam Photo & Signature Resizer',
     description: 'Crop and compress your exam photos to exact spec. Client-side only, never uploaded.',
