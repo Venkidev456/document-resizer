@@ -1,0 +1,190 @@
+'use client';
+
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
+import { getAllExams, searchExams, getExamCategories, type Exam } from '@/data/exams';
+import { ChevronDown, Search, X } from 'lucide-react';
+
+interface ExamSearchProps {
+  onSelect: (exam: Exam) => void;
+  selectedExamId?: string;
+}
+
+export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [currentPlaceholder, setCurrentPlaceholder] = useState('Search UPSC...');
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [isMounted, setIsMounted] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Memoize data fetching to prevent unnecessary recalculations
+  const allExams = useMemo(() => getAllExams(), []);
+  const categories = useMemo(() => getExamCategories(), []);
+
+  // Popular exam placeholders that rotate
+  const placeholderExams = useMemo(() => {
+    const popular = ['upsc', 'ssc-cgl', 'neet-ug', 'neet-pg', 'ibps-po', 'jee-main', 'gate', 'rrb-ntpc'];
+    return popular
+      .map(id => allExams.find(e => e.id === id))
+      .filter(Boolean) as Exam[];
+  }, [allExams]);
+
+  // Mark as mounted after hydration to prevent hydration mismatch
+  useLayoutEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    if (!isOpen || !isMounted) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen, isMounted]);
+
+  // Rotate placeholder text every 3 seconds (only on client, and only when NOT searching)
+  useEffect(() => {
+    if (!isMounted || placeholderExams.length === 0 || searchQuery) return;
+
+    const timer = setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % placeholderExams.length);
+    }, 3000);
+
+    return () => clearInterval(timer);
+  }, [isMounted, placeholderExams.length, searchQuery]);
+
+  // Update placeholder text when index changes (only on client)
+  useEffect(() => {
+    if (!isMounted || placeholderExams.length === 0) return;
+    
+    const exam = placeholderExams[placeholderIndex];
+    setCurrentPlaceholder(`Search ${exam.name}...`);
+  }, [placeholderIndex, placeholderExams, isMounted]);
+
+  const filteredExams = useMemo(() => {
+    if (!searchQuery && !activeCategory) return allExams;
+    
+    let results = allExams;
+    
+    if (activeCategory) {
+      results = results.filter(exam => exam.category === activeCategory);
+    }
+    
+    if (searchQuery) {
+      results = searchExams(searchQuery);
+      if (activeCategory) {
+        results = results.filter(exam => exam.category === activeCategory);
+      }
+    }
+    
+    return results;
+  }, [searchQuery, activeCategory, allExams.length]);
+
+  const selectedExam = allExams.find(e => e.id === selectedExamId);
+
+  const handleSelect = (exam: Exam) => {
+    onSelect(exam);
+    setIsOpen(false);
+    setSearchQuery('');
+  };
+
+  const handleClear = () => {
+    setSearchQuery('');
+    setActiveCategory(null);
+  };
+
+  return (
+    <div className="relative" ref={containerRef}>
+      {/* Trigger Button */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full px-4 py-3 sm:py-4 border-2 border-white border-opacity-30 rounded-xl bg-white bg-opacity-5 backdrop-blur-sm text-white text-left flex items-center gap-3 hover:bg-opacity-10 hover:border-opacity-50 focus:outline-none focus:ring-2 focus:ring-yellow-300 transition min-h-12 sm:min-h-14"
+        aria-label="Open exam search"
+      >
+        <Search size={20} className="text-white text-opacity-70 flex-shrink-0" />
+        <span className="font-medium flex-1 text-sm sm:text-base">
+          {selectedExam ? selectedExam.name : currentPlaceholder}
+        </span>
+        <ChevronDown size={20} className={`transition-transform text-white text-opacity-70 flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {/* Dropdown Panel */}
+      {isOpen && (
+        <div className="absolute top-full left-0 right-0 mt-3 bg-white rounded-xl shadow-2xl z-50 max-h-96 overflow-hidden flex flex-col border border-gray-200">\n          {/* Search Input */}
+          <div className="p-4 border-b border-gray-200 flex gap-3">
+            <Search size={18} className="text-gray-400 flex-shrink-0 mt-1" />
+            <input
+              type="text"
+              placeholder={currentPlaceholder}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoFocus
+              className="flex-1 outline-none text-sm font-medium text-gray-900 placeholder-gray-400"
+            />
+            {(searchQuery || activeCategory) && (
+              <button
+                onClick={handleClear}
+                className="text-gray-400 hover:text-gray-600 flex-shrink-0"
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+
+          {/* Category Chips */}
+          <div className="p-3 sm:p-4 border-b border-gray-200 flex flex-wrap gap-2 bg-gray-50">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveCategory(activeCategory === category ? null : category)}
+                className={`px-3 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all min-h-9 sm:min-h-10 ${
+                  activeCategory === category
+                    ? 'bg-blue-600 text-white shadow-md'
+                    : 'bg-white text-gray-700 border border-gray-200 hover:border-blue-400'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {/* Exam List */}
+          <div className="overflow-y-auto flex-1">
+            {filteredExams.length > 0 ? (
+              filteredExams.map((exam) => (
+                <button
+                  key={exam.id}
+                  onClick={() => handleSelect(exam)}
+                  className={`w-full text-left px-4 py-3 sm:py-4 border-b border-gray-100 hover:bg-blue-50 transition-colors min-h-12 sm:min-h-14 ${
+                    selectedExamId === exam.id ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
+                  }`}
+                >
+                  <div className="font-semibold text-sm text-gray-900">{exam.name}</div>
+                  <div className="text-xs text-gray-500 mt-1">
+                    {exam.documents.length} document{exam.documents.length !== 1 ? 's' : ''} • {exam.category}
+                  </div>
+                </button>
+              ))
+            ) : (
+              <div className="p-4 sm:p-6 text-center text-gray-500 text-sm">
+                No exams found. Try a different search.
+              </div>
+            )}
+          </div>
+
+          {/* Footer: Total Count */}
+          <div className="p-2 sm:p-3 bg-gradient-to-r from-blue-50 to-indigo-50 text-xs text-gray-600 border-t border-gray-200 text-center font-medium">
+            {filteredExams.length} of {allExams.length} exams
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

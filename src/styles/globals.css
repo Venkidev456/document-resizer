@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white text-gray-900;
+}
+
+a {
+  @apply text-blue-600 hover:underline;
+}
+
+/* Form inputs */
+input[type='file'],
+input[type='text'],
+input[type='email'],
+input[type='number'],
+textarea,
+select {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+button {
+  @apply transition-colors;
+}
+
+/* Canvas for image cropping */
+canvas {
+  @apply max-w-full;
+}
+
+/* Utility classes */
+.container-max {
+  @apply max-w-7xl mx-auto px-4;
+}
+
+.section {
+  @apply py-12;
+}
+
+.section-title {
+  @apply text-3xl font-bold mb-8;
+}
+
+.card {
+  @apply border rounded-lg p-6 hover:shadow-lg transition;
+}
+
+.btn {
+  @apply inline-block px-6 py-2 rounded-lg font-semibold transition-colors cursor-pointer;
+}
+
+.btn-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
+}
+
+.btn-secondary {
+  @apply border border-blue-600 text-blue-600 hover:bg-blue-50;
+}
+
+.btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700;
+}
+
+/* Loading and animation */
+.spinner {
+  @apply inline-block h-4 w-4 animate-spin rounded-full border-2 border-solid border-current border-r-transparent;
+}

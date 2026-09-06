@@ -1,0 +1,112 @@
+'use client';
+
+import React, { useState, useMemo } from 'react';
+import { getAllExams } from '@/data/exams';
+import { Search } from 'lucide-react';
+
+export default function ExamRequirementsTable() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [displayCount, setDisplayCount] = useState(15);
+
+  const exams = getAllExams();
+
+  const filteredExams = useMemo(() => {
+    if (!searchTerm) return exams.slice(0, displayCount);
+
+    const results = exams.filter((exam) =>
+      exam.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      exam.id.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return results.slice(0, displayCount);
+  }, [searchTerm, displayCount, exams]);
+
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-12">
+      <h2 className="text-3xl font-bold mb-2 text-center">Supported Exam Requirements</h2>
+      <p className="text-center text-gray-600 mb-6">We automatically handle these specifications for you</p>
+
+      {/* Search Box */}
+      <div className="mb-6 relative">
+        <Search className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+        <input
+          type="text"
+          placeholder="Search exams..."
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setDisplayCount(15);
+          }}
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Responsive Table */}
+      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-100 border-b border-gray-200">
+            <tr>
+              <th className="text-left px-4 py-3 font-bold">Exam Name</th>
+              <th className="text-left px-4 py-3 font-bold">Photo Specs</th>
+              <th className="text-left px-4 py-3 font-bold">Signature Specs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredExams.map((exam, index) => {
+              const photo = exam.documents.find((d) => d.type === 'photo');
+              const signature = exam.documents.find((d) => d.type === 'signature');
+
+              return (
+                <tr
+                  key={exam.id}
+                  className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50`}
+                >
+                  <td className="px-4 py-3 font-semibold text-gray-900">{exam.name}</td>
+                  <td className="px-4 py-3 text-gray-600">
+                    {photo ? (
+                      <>
+                        <div>{photo.spec.w}×{photo.spec.h}px</div>
+                        <div className="text-xs text-gray-500">({photo.spec.minKB}–{photo.spec.maxKB}KB)</div>
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">
+                    {signature ? (
+                      <>
+                        <div>{signature.spec.w}×{signature.spec.h}px</div>
+                        <div className="text-xs text-gray-500">({signature.spec.minKB}–{signature.spec.maxKB}KB)</div>
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Load More Button */}
+      {filteredExams.length < exams.length && (
+        <div className="text-center mt-6">
+          <button
+            onClick={() => setDisplayCount(displayCount + 15)}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition"
+          >
+            Load More
+          </button>
+        </div>
+      )}
+
+      {/* No Results */}
+      {filteredExams.length === 0 && (
+        <div className="text-center py-8 text-gray-500">No exams found matching your search</div>
+      )}
+
+      <p className="text-xs text-center text-gray-500 mt-6">* Requirements may change. Always check the official notification.</p>
+    </section>
+  );
+}
