@@ -1,5 +1,6 @@
 import { getAllExams, getExamCategories } from '@/data/exams';
 import { getGuideStaticParams } from '@/data/guides';
+import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import type { MetadataRoute } from 'next';
 
 export const dynamic = 'force-static';
@@ -8,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const exams = getAllExams();
   const guides = getGuideStaticParams();
   const categories = getExamCategories();
+  const guideCategories = CATEGORY_DESCRIPTIONS;
   const baseUrl = 'https://kbsnap.in';
 
   // Individual exam routes
@@ -34,6 +36,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  // Guide category routes
+  const guideCategoryRoutes = guideCategories.map((category) => ({
+    url: `${baseUrl}/guides/category/${category.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
+
   // Static pages
   const staticRoutes = [
     {
@@ -55,6 +65,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
+      url: `${baseUrl}/faq`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/contact`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    },
+    {
       url: `${baseUrl}/about`,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
@@ -74,5 +96,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...staticRoutes, ...categoryRoutes, ...guideRoutes, ...examRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...guideCategoryRoutes, ...guideRoutes, ...examRoutes];
 }

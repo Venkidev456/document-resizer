@@ -82,7 +82,8 @@ for (const [pathname, content] of Object.entries(INFO_ROUTES)) {
 const siteUrl = process.env.SITE_URL || "https://kbsnap.in";
 const guides = getAllGuides();
 const guideRoutes = guides.map((guide) => `/guides/${guide.slug}/`);
-const newRoutes = ["/faq/", "/guides/", "/search/", "/features/", ...guideRoutes];
+const guideCategoryRoutes = ["/guides/category/central/", "/guides/category/banking/", "/guides/category/police/", "/guides/category/state-psc/", "/guides/category/judiciary/", "/guides/category/academic/", "/guides/category/defence/", "/guides/category/other/"];
+const newRoutes = ["/faq/", "/contact/", "/guides/", "/search/", "/features/", ...guideRoutes, ...guideCategoryRoutes];
 const sitemapPaths = [
   "/",
   ...RESIZER_ROUTES.map((route) => route.path),
