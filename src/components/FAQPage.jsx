@@ -150,11 +150,3 @@ export default function FAQPage({ content }) {
     </div>
   );
 }
-          >
-            Browse Guides
-          </a>
-        </div>
-      </main>
-    </div>
-  );
-}
