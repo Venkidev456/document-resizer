@@ -10,16 +10,31 @@ export default function ExamRequirementsTable() {
 
   const exams = getAllExams();
 
-  const filteredExams = useMemo(() => {
-    if (!searchTerm) return exams.slice(0, displayCount);
+  // Get all matching results (not just the sliced display count)
+  const allFilteredExams = useMemo(() => {
+    if (!searchTerm) return exams;
 
-    const results = exams.filter((exam) =>
+    return exams.filter((exam) =>
       exam.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       exam.id.toLowerCase().includes(searchTerm.toLowerCase())
     );
+  }, [searchTerm, exams]);
 
-    return results.slice(0, displayCount);
-  }, [searchTerm, displayCount, exams]);
+  // Slice only for display
+  const displayedExams = useMemo(() => {
+    return allFilteredExams.slice(0, displayCount);
+  }, [allFilteredExams, displayCount]);
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    // Reset pagination when search changes
+    setDisplayCount(15);
+  };
+
+  const handleLoadMore = () => {
+    console.log(`[Load More] Current: ${displayCount}, Total Available: ${allFilteredExams.length}`);
+    setDisplayCount(displayCount + 15);
+  };
 
   return (
     <section className="max-w-6xl mx-auto px-4 py-12">
@@ -33,10 +48,7 @@ export default function ExamRequirementsTable() {
           type="text"
           placeholder="Search exams..."
           value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setDisplayCount(15);
-          }}
+          onChange={handleSearch}
           className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -52,7 +64,7 @@ export default function ExamRequirementsTable() {
             </tr>
           </thead>
           <tbody>
-            {filteredExams.map((exam, index) => {
+            {displayedExams.map((exam, index) => {
               const photo = exam.documents.find((d) => d.type === 'photo');
               const signature = exam.documents.find((d) => d.type === 'signature');
 
@@ -90,19 +102,22 @@ export default function ExamRequirementsTable() {
       </div>
 
       {/* Load More Button */}
-      {filteredExams.length < exams.length && (
+      {displayCount < allFilteredExams.length && (
         <div className="text-center mt-6">
           <button
-            onClick={() => setDisplayCount(displayCount + 15)}
+            onClick={handleLoadMore}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition"
           >
-            Load More
+            Load More ({allFilteredExams.length - displayCount} more)
           </button>
+          <p className="text-xs text-gray-500 mt-2">
+            Showing {displayCount} of {allFilteredExams.length} result{allFilteredExams.length !== 1 ? 's' : ''}
+          </p>
         </div>
       )}
 
       {/* No Results */}
-      {filteredExams.length === 0 && (
+      {displayedExams.length === 0 && (
         <div className="text-center py-8 text-gray-500">No exams found matching your search</div>
       )}
 

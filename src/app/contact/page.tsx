@@ -1,0 +1,76 @@
+import React from 'react';
+import type { Metadata } from 'next';
+import ContactForm from '@/components/ContactForm';
+
+export const metadata: Metadata = {
+  title: 'Contact Us | KbSnap',
+  description: 'Send us your feedback, bug reports, or feature requests.',
+};
+
+export default function ContactPage() {
+  return (
+    <div className="container-max py-12">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="mb-12 text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
+            Get in Touch
+          </h1>
+          <p className="text-lg text-gray-600">
+            Have a question, bug report, or exam requirement to share? We'd love to hear from you.
+          </p>
+        </div>
+
+        {/* Contact Categories */}
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
+            <h3 className="font-bold text-lg mb-2 text-gray-900">📋 Exam Changes</h3>
+            <p className="text-sm text-gray-700">
+              Report when an exam's photo/signature requirements change.
+            </p>
+          </div>
+          <div className="bg-amber-50 p-6 rounded-lg border border-amber-200">
+            <h3 className="font-bold text-lg mb-2 text-gray-900">🐛 Technical Issues</h3>
+            <p className="text-sm text-gray-700">
+              Share processing problems or browser compatibility issues.
+            </p>
+          </div>
+          <div className="bg-green-50 p-6 rounded-lg border border-green-200">
+            <h3 className="font-bold text-lg mb-2 text-gray-900">✨ Feedback</h3>
+            <p className="text-sm text-gray-700">
+              Suggest features or share how KbSnap has helped you.
+            </p>
+          </div>
+        </div>
+
+        {/* Contact Form */}
+        <ContactForm />
+
+        {/* Alternative Contact Methods */}
+        <div className="mt-12 pt-8 border-t border-gray-200">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Other Ways to Reach Us</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-2">Email</h3>
+              <p className="text-gray-600">
+                <a href="mailto:support@kbsnap.in" className="text-blue-600 hover:underline">
+                  support@kbsnap.in
+                </a>
+              </p>
+              <p className="text-sm text-gray-500 mt-1">For general inquiries and feedback</p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-2">Privacy & Policy</h3>
+              <p className="text-gray-600">
+                <a href="mailto:privacy@kbsnap.in" className="text-blue-600 hover:underline">
+                  privacy@kbsnap.in
+                </a>
+              </p>
+              <p className="text-sm text-gray-500 mt-1">For data and privacy concerns</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

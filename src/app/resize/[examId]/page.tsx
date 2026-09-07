@@ -5,6 +5,7 @@ import { getCategoryInfo } from '@/data/categoryDescriptions';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { GUIDES } from '@/data/guides';
+import { generateExamFAQ, universalFAQ } from '@/data/faqContent';
 import ExamSpecsDisplay from '@/components/ExamSpecsDisplay';
 import RelatedExams from '@/components/RelatedExams';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -38,6 +39,10 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
 
   const documentTypes = exam.documents.map((d) => d.label || d.type).join(', ');
 
+  // Exams with predominantly under-18 audiences
+  const teenAudienceExams = ['neet-ug', 'neet-pg', 'jee-main', 'jee-advanced', 'ctet'];
+  const needsTFAT = teenAudienceExams.includes(examId);
+
   return {
     title: `${exam.name} Document Resizer | KbSnap`,
     description: `Resize ${documentTypes} for ${exam.name} using AI-powered compression. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`,
@@ -47,6 +52,10 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
       description: `Prepare perfect documents for ${exam.name} applications.`,
       type: 'website',
     },
+    // Add Tag For Age Treatment (TFAT) for exams with younger audiences
+    other: needsTFAT ? {
+      'google': 'tag-for-age-treatment:yes',
+    } : {},
   };
 }
 
@@ -148,34 +157,35 @@ async function ExamPage({ params }: ExamPageProps) {
 
         {/* FAQ */}
         <div className="bg-blue-50 rounded-lg p-6 mt-12">
-          <h2 className="text-2xl font-bold mb-4">FAQ</h2>
+          <h2 className="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
           <div className="space-y-4">
-            <details className="bg-white rounded-lg p-4">
-              <summary className="font-semibold cursor-pointer">
-                Will my photos be uploaded to a server?
-              </summary>
-              <p className="text-sm text-gray-700 mt-2">
-                No. All processing happens in your browser using the Canvas API. Your photos never leave your device.
-              </p>
-            </details>
-            <details className="bg-white rounded-lg p-4">
-              <summary className="font-semibold cursor-pointer">
-                What if my file size still doesn't match?
-              </summary>
-              <p className="text-sm text-gray-700 mt-2">
-                Our compression algorithm does 15 binary-search iterations to get as close as possible. Very rare edge cases
-                may require manual crop adjustments.
-              </p>
-            </details>
-            <details className="bg-white rounded-lg p-4">
-              <summary className="font-semibold cursor-pointer">
-                Does this work with iPhone photos?
-              </summary>
-              <p className="text-sm text-gray-700 mt-2">
-                Yes! We automatically convert HEIC/HEIF to JPEG and fix EXIF orientation issues common with iPhones.
-              </p>
-            </details>
+            {/* Exam-Specific FAQ */}
+            {generateExamFAQ(exam).map((faq, index) => (
+              <details key={`exam-${index}`} className="bg-white rounded-lg p-4 border border-blue-200">
+                <summary className="font-semibold cursor-pointer text-blue-900 hover:text-blue-700">
+                  {faq.name}
+                </summary>
+                <p className="text-sm text-gray-700 mt-3 leading-relaxed">
+                  {faq.acceptedAnswer?.text}
+                </p>
+              </details>
+            ))}
+
+            {/* Universal FAQ (first 2 most relevant) */}
+            {universalFAQ.slice(0, 2).map((faq, index) => (
+              <details key={`universal-${index}`} className="bg-white rounded-lg p-4 border border-gray-200">
+                <summary className="font-semibold cursor-pointer text-gray-900 hover:text-gray-700">
+                  {faq.name}
+                </summary>
+                <p className="text-sm text-gray-700 mt-3 leading-relaxed">
+                  {faq.acceptedAnswer?.text}
+                </p>
+              </details>
+            ))}
           </div>
+          <Link href="/faq" className="inline-block mt-4 text-blue-600 hover:underline text-sm font-medium">
+            View all FAQs →
+          </Link>
         </div>
       </div>
     </>

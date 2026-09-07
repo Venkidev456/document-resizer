@@ -1,4 +1,5 @@
 import React from "react";
+import { universalFAQ, signatureFAQ } from "@/data/faqContent";
 
 export default function FAQPage({ content }) {
   const faqItems = content?.schema?.mainEntity || [];
@@ -16,27 +17,82 @@ export default function FAQPage({ content }) {
           </p>
         </div>
 
-        {/* FAQ Items */}
-        <div className="space-y-8">
-          {faqItems.map((faq, index) => (
-            <details
-              key={index}
-              className="group border-l-4 border-primary-500 pl-6 py-4 rounded-lg bg-backgroundSecondary hover:bg-backgroundTertiary transition-colors cursor-pointer"
-            >
-              <summary className="font-semibold text-lg text-primary-900 hover:text-primary-700 list-none">
-                <span className="flex items-center justify-between">
-                  {faq.name}
-                  <span className="ml-2 text-primary-500 group-open:rotate-180 transition-transform">
-                    ↓
+        {/* Universal FAQ Section */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold mb-6 text-primary-900">General Questions</h2>
+          <div className="space-y-4">
+            {universalFAQ.map((faq, index) => (
+              <details
+                key={`universal-${index}`}
+                className="group border-l-4 border-primary-500 pl-6 py-4 rounded-lg bg-backgroundSecondary hover:bg-backgroundTertiary transition-colors cursor-pointer"
+              >
+                <summary className="font-semibold text-lg text-primary-900 hover:text-primary-700 list-none">
+                  <span className="flex items-center justify-between">
+                    {faq.name}
+                    <span className="ml-2 text-primary-500 group-open:rotate-180 transition-transform">
+                      ↓
+                    </span>
                   </span>
-                </span>
-              </summary>
-              <p className="mt-4 text-textSecondary leading-relaxed">
-                {faq.acceptedAnswer?.text}
-              </p>
-            </details>
-          ))}
+                </summary>
+                <p className="mt-4 text-textSecondary leading-relaxed">
+                  {faq.acceptedAnswer?.text}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
+
+        {/* Signature-Specific FAQ Section */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold mb-6 text-primary-900">Signature Questions</h2>
+          <div className="space-y-4">
+            {signatureFAQ.map((faq, index) => (
+              <details
+                key={`signature-${index}`}
+                className="group border-l-4 border-amber-500 pl-6 py-4 rounded-lg bg-amber-50 hover:bg-amber-100 transition-colors cursor-pointer"
+              >
+                <summary className="font-semibold text-lg text-amber-900 hover:text-amber-700 list-none">
+                  <span className="flex items-center justify-between">
+                    {faq.name}
+                    <span className="ml-2 text-amber-500 group-open:rotate-180 transition-transform">
+                      ↓
+                    </span>
+                  </span>
+                </summary>
+                <p className="mt-4 text-amber-800 leading-relaxed">
+                  {faq.acceptedAnswer?.text}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        {/* Schema FAQ Items (from content prop) */}
+        {faqItems.length > 0 && (
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold mb-6 text-primary-900">Additional Questions</h2>
+            <div className="space-y-4">
+              {faqItems.map((faq, index) => (
+                <details
+                  key={`schema-${index}`}
+                  className="group border-l-4 border-primary-500 pl-6 py-4 rounded-lg bg-backgroundSecondary hover:bg-backgroundTertiary transition-colors cursor-pointer"
+                >
+                  <summary className="font-semibold text-lg text-primary-900 hover:text-primary-700 list-none">
+                    <span className="flex items-center justify-between">
+                      {faq.name}
+                      <span className="ml-2 text-primary-500 group-open:rotate-180 transition-transform">
+                        ↓
+                      </span>
+                    </span>
+                  </summary>
+                  <p className="mt-4 text-textSecondary leading-relaxed">
+                    {faq.acceptedAnswer?.text}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Additional FAQ Sections */}
         <div className="mt-16 grid md:grid-cols-2 gap-8">
@@ -73,11 +129,27 @@ export default function FAQPage({ content }) {
             Still have questions?
           </h3>
           <p className="text-textSecondary mb-6">
-            Check our guides section for detailed tutorials and best practices.
+            Check our guides section for detailed tutorials and best practices, or contact us directly.
           </p>
-          <a
-            href="/guides/"
-            className="inline-block px-6 py-3 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
+          <div className="flex gap-4 justify-center">
+            <a
+              href="/guides/"
+              className="inline-block px-6 py-3 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
+            >
+              Browse Guides
+            </a>
+            <a
+              href="/contact"
+              className="inline-block px-6 py-3 bg-white text-primary-600 border border-primary-500 rounded-lg hover:bg-primary-50 transition-colors font-medium"
+            >
+              Contact Us
+            </a>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
           >
             Browse Guides
           </a>

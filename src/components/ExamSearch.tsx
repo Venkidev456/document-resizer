@@ -1,12 +1,20 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
-import { getAllExams, searchExams, getExamCategories, type Exam } from '@/data/exams';
-import { ChevronDown, Search, X } from 'lucide-react';
+import { getAllExams, searchExams, getExamCategories, type Exam, type DocumentSpec } from '@/data/exams';
+import { ChevronDown, Search, X, Plus } from 'lucide-react';
 
 interface ExamSearchProps {
   onSelect: (exam: Exam) => void;
   selectedExamId?: string;
+}
+
+interface CustomSizeForm {
+  width: string;
+  height: string;
+  minKB: string;
+  maxKB: string;
+  format: 'jpg' | 'png';
 }
 
 export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps) {
@@ -16,11 +24,31 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
   const [currentPlaceholder, setCurrentPlaceholder] = useState('Search UPSC...');
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
+  const [showCustomSize, setShowCustomSize] = useState(false);
+  const [customForm, setCustomForm] = useState<CustomSizeForm>({
+    width: '',
+    height: '',
+    minKB: '',
+    maxKB: '',
+    format: 'jpg',
+  });
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Memoize data fetching to prevent unnecessary recalculations
   const allExams = useMemo(() => getAllExams(), []);
   const categories = useMemo(() => getExamCategories(), []);
+
+  // Load last custom size from localStorage on mount (only once)
+  useEffect(() => {
+    const saved = localStorage.getItem('kbsnap-custom-size');
+    if (saved) {
+      try {
+        setCustomForm(JSON.parse(saved));
+      } catch (e) {
+        // Ignore parse errors
+      }
+    }
+  }, []);
 
   // Popular exam placeholders that rotate
   const placeholderExams = useMemo(() => {
@@ -37,17 +65,18 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
 
   // Close dropdown when clicking outside
   useEffect(() => {
-    if (!isOpen || !isMounted) return;
+    if ((!isOpen && !showCustomSize) || !isMounted) return;
 
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        setShowCustomSize(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen, isMounted]);
+  }, [isOpen, showCustomSize, isMounted]);
 
   // Rotate placeholder text every 3 seconds (only on client, and only when NOT searching)
   useEffect(() => {
@@ -95,6 +124,54 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
     setSearchQuery('');
   };
 
+  const handleCustomSizeSubmit = () => {
+    const width = parseInt(customForm.width);
+    const height = parseInt(customForm.height);
+    const maxKB = parseInt(customForm.maxKB);
+    const minKB = customForm.minKB ? parseInt(customForm.minKB) : 0;
+
+    // Validation
+    if (!width || !height || !maxKB || width <= 0 || height <= 0 || maxKB <= 0) {
+      alert('Please enter valid dimensions');
+      return;
+    }
+
+    if (minKB && minKB >= maxKB) {
+      alert('Min KB must be less than Max KB');
+      return;
+    }
+
+    // Save to localStorage
+    localStorage.setItem('kbsnap-custom-size', JSON.stringify(customForm));
+
+    // Create synthetic exam object
+    const customExam: Exam = {
+      id: 'custom-spec',
+      name: `Custom: ${width}×${height}px`,
+      category: 'Other',
+      documents: [
+        {
+          type: 'photo',
+          label: 'Custom Photo',
+          spec: {
+            w: width,
+            h: height,
+            minKB: minKB,
+            maxKB: maxKB,
+            format: customForm.format.toUpperCase(), // Add format (JPG or PNG)
+          },
+        },
+      ],
+    };
+
+    handleSelect(customExam);
+    setShowCustomSize(false);
+  };
+
+  const handleCustomSizeChange = (field: keyof CustomSizeForm, value: string) => {
+    setCustomForm(prev => ({ ...prev, [field]: value }));
+  };
+
   const handleClear = () => {
     setSearchQuery('');
     setActiveCategory(null);
@@ -102,22 +179,23 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* Trigger Button */}
+      {/* Exam Search Dropdown */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full px-4 py-3 sm:py-4 border-2 border-white border-opacity-30 rounded-xl bg-white bg-opacity-5 backdrop-blur-sm text-white text-left flex items-center gap-3 hover:bg-opacity-10 hover:border-opacity-50 focus:outline-none focus:ring-2 focus:ring-yellow-300 transition min-h-12 sm:min-h-14"
         aria-label="Open exam search"
       >
-        <Search size={20} className="text-white text-opacity-70 flex-shrink-0" />
+        <Search size={20} className="text-white flex-shrink-0" />
         <span className="font-medium flex-1 text-sm sm:text-base">
           {selectedExam ? selectedExam.name : currentPlaceholder}
         </span>
-        <ChevronDown size={20} className={`transition-transform text-white text-opacity-70 flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown size={20} className={`transition-transform text-white flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-3 bg-white rounded-xl shadow-2xl z-50 max-h-96 overflow-hidden flex flex-col border border-gray-200">\n          {/* Search Input */}
+        <div className="absolute top-full left-0 right-0 mt-3 bg-white rounded-xl shadow-2xl z-50 max-h-96 overflow-hidden flex flex-col border border-gray-200">
+          {/* Search Input */}
           <div className="p-4 border-b border-gray-200 flex gap-3">
             <Search size={18} className="text-gray-400 flex-shrink-0 mt-1" />
             <input

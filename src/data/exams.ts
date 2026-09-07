@@ -5,6 +5,7 @@ export interface DocumentSpec {
   h: number;
   minKB: number;
   maxKB: number;
+  format?: string; // Format (JPG/PNG) - optional, defaults to JPG
 }
 
 export interface ExamDocument {

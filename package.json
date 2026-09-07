@@ -13,7 +13,7 @@
     "test:e2e:report": "playwright show-report",
     "test": "vitest run src",
     "test:coverage": "vitest run src --coverage",
-    "test:e2e": "playwright test"
+    "generate:social-preview": "node scripts/generate-social-preview.mjs"
   },
   "dependencies": {
     "heic2any": "^0.0.4",

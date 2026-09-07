@@ -27,7 +27,7 @@ function baseDocument(title, description, body, schema, pathname = "/", keywords
   return template
     .replace(/<title>.*?<\/title>/s, `<title>${safeTitle}</title>`)
     .replace(/<meta name="description" content=".*?"\s*\/>/, `<meta name="description" content="${safeDescription}" />`)
-    .replace("</head>", `<meta name="keywords" content="${escapeHtml(keywords)}" /><meta name="robots" content="index,follow,max-image-preview:large" /><meta property="og:type" content="website" /><meta property="og:site_name" content="KbSnap.in" /><meta property="og:image" content="${siteUrl}/kbsnap-social.svg" />\n  </head>`)
+    .replace("</head>", `<meta name="keywords" content="${escapeHtml(keywords)}" /><meta name="robots" content="index,follow,max-image-preview:large" /><meta property="og:type" content="website" /><meta property="og:site_name" content="KbSnap.in" /><meta property="og:image" content="${siteUrl}/kbsnap-social.png" />\n  </head>`)
     .replace("</head>", `<link rel="canonical" href="${siteUrl}${pathname}" /><meta property="og:title" content="${safeTitle}" /><meta property="og:description" content="${safeDescription}" />\n  </head>`)
     .replace("<body>", `<body>\n    ${body}`)
     .replace("</head>", `<script type="application/ld+json">${JSON.stringify(schema)}</script>\n  </head>`)

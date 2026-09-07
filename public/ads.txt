@@ -1,0 +1,16 @@
+# Placeholder: Replace with your actual Google AdSense authorization line after approval
+# 
+# Get your publisher ID from Google AdSense and replace below
+# Format: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 
+# Setup instructions:
+# 1. Sign up at https://adsense.google.com
+# 2. Add this website as a property
+# 3. Wait for approval (can take 24-48 hours)
+# 4. Once approved, you'll receive your publisher ID (starts with "pub-")
+# 5. Replace the line below with your actual authorization line:
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+
+# IMPORTANT: Do not invent or use placeholder publisher IDs
+# Google will flag accounts with invalid ads.txt entries

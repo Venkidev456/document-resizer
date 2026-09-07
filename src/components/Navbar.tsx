@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 
@@ -14,13 +15,23 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-0.5">
-            <div className="flex items-baseline">
-              <span className="text-3xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">kb</span>
-              <span className="text-3xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">snap</span>
+          <Link href="/" className="flex items-center gap-2 sm:gap-3">
+            {/* Icon Logo */}
+            <Image
+              src="/kbsnap-icon.svg"
+              alt="KbSnap Logo"
+              width={40}
+              height={40}
+              className="w-8 h-8 sm:w-10 sm:h-10"
+              priority
+            />
+            {/* Text Logo */}
+            <div className="flex items-baseline gap-0">
+              <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">kb</span>
+              <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">snap</span>
+              <span className="text-2xl sm:text-3xl font-black text-gray-400">.</span>
+              <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">in</span>
             </div>
-            <span className="text-3xl font-black text-gray-400">.</span>
-            <span className="text-3xl font-black bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">in</span>
           </Link>
 
           {/* Desktop Menu */}
@@ -67,6 +78,11 @@ export default function Navbar() {
             {/* About Link */}
             <Link href="/about" className="hover:text-blue-600 font-medium">
               About
+            </Link>
+
+            {/* Contact Link */}
+            <Link href="/contact" className="hover:text-blue-600 font-medium">
+              Contact
             </Link>
           </div>
 
@@ -140,6 +156,13 @@ export default function Navbar() {
               className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
             >
               About
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setIsOpen(false)}
+              className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
+            >
+              Contact
             </Link>
           </div>
         )}

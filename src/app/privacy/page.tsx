@@ -54,6 +54,7 @@ export default function PrivacyPage() {
               <li>Session tracking (analytics)</li>
               <li>User preferences (if you create an account in future versions)</li>
               <li>Security purposes</li>
+              <li><strong>Google AdSense ads</strong> (if enabled) — Google and advertising partners use cookies and similar technologies to serve ads and measure performance</li>
             </ul>
           </section>
 
@@ -62,6 +63,11 @@ export default function PrivacyPage() {
             <p className="text-gray-700">
               We may use third-party services for analytics and error tracking (e.g., Google Analytics, Sentry). These
               services do not have access to your images or personal data.
+            </p>
+            <p className="text-gray-700 mt-2">
+              <strong>Contact Form:</strong> Contact form submissions are processed through Web3Forms and sent to our support email.
+              We retain contact form data only as long as necessary to respond to your message (typically 30 days) and comply 
+              with applicable data protection laws.
             </p>
           </section>
 
