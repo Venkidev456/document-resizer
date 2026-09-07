@@ -42,7 +42,7 @@ export default function FAQPage({ content }) {
           </div>
         </div>
 
-        {/* Signature-Specific FAQ Section */}
+        {/* Signature-Specific FAQ Section  */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold mb-6 text-primary-900">Signature Questions</h2>
           <div className="space-y-4">
