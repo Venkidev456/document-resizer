@@ -46,6 +46,9 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
   return {
     title: `${exam.name} Document Resizer | KbSnap`,
     description: `Resize ${documentTypes} for ${exam.name} using AI-powered compression. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`,
+    alternates: {
+      canonical: `https://www.kbsnap.in/resize/${exam.id}`,
+    },
     keywords: [`${exam.name}`, 'document resize', 'photo resize', 'signature', exam.id],
     openGraph: {
       title: `${exam.name} Document Resizer`,
