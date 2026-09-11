@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const guides = getGuideStaticParams();
   const categories = getExamCategories();
   const guideCategories = CATEGORY_DESCRIPTIONS;
-  const baseUrl = 'https://kbsnap.in';
+  const baseUrl = 'https://www.kbsnap.in';
 
   // Individual exam routes
   const examRoutes = exams.map((exam) => ({
