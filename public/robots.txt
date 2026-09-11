@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Crawl-delay: 1
-Sitemap: https://kbsnap.in/sitemap.xml
+Sitemap: https://www.kbsnap.in/sitemap.xml
