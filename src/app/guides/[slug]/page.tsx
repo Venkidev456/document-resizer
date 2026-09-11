@@ -17,7 +17,7 @@ function parseMarkdown(content: string) {
     const line = lines[i];
 
     if (line.startsWith('# ')) {
-      elements.push(<h1 key={i} className="text-3xl font-bold mt-8 mb-4">{line.slice(2)}</h1>);
+      elements.push(<h2 key={i} className="text-3xl font-bold mt-8 mb-4">{line.slice(2)}</h2>);
     } else if (line.startsWith('## ')) {
       elements.push(<h2 key={i} className="text-2xl font-bold mt-6 mb-3">{line.slice(3)}</h2>);
     } else if (line.startsWith('### ')) {
@@ -130,10 +130,10 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       title: guide.title,
       description: guide.description,
       type: 'article',
-      url: `https://kbsnap.in/guides/${slug}`,
+      url: `https://www.kbsnap.in/guides/${slug}`,
       images: [
         {
-          url: 'https://kbsnap.in/og-image.jpg',
+          url: 'https://www.kbsnap.in/og-image.jpg',
           width: 1200,
           height: 630,
           alt: guide.title,
@@ -146,10 +146,10 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       card: 'summary_large_image',
       title: guide.title,
       description: guide.description,
-      images: ['https://kbsnap.in/og-image.jpg'],
+      images: ['https://www.kbsnap.in/og-image.jpg'],
     },
     alternates: {
-      canonical: `https://kbsnap.in/guides/${slug}`,
+      canonical: `https://www.kbsnap.in/guides/${slug}`,
     },
     robots: {
       index: true,
@@ -229,12 +229,12 @@ async function GuidePage({ params }: GuidePageProps) {
     '@type': 'Article',
     headline: guide.title,
     description: guide.description,
-    image: 'https://kbsnap.in/og-image.jpg',
+    image: 'https://www.kbsnap.in/og-image.jpg',
     datePublished: '2026-01-01',
     author: {
       '@type': 'Organization',
       name: 'KbSnap.in',
-      url: 'https://kbsnap.in',
+      url: 'https://www.kbsnap.in',
     },
   };
 

@@ -26,7 +26,7 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      item: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://kbsnap.in'}${item.href}`,
+      item: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kbsnap.in'}${item.href}`,
     })),
   };
 

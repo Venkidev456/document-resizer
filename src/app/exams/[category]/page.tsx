@@ -67,13 +67,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://kbsnap.in',
+        item: 'https://www.kbsnap.in',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: categoryInfo.name,
-        item: `https://kbsnap.in/exams/${categoryInfo.slug}`,
+        item: `https://www.kbsnap.in/exams/${categoryInfo.slug}`,
       },
     ],
   };
@@ -89,7 +89,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: exam.name,
-      url: `https://kbsnap.in/resize/${exam.id}`,
+      url: `https://www.kbsnap.in/resize/${exam.id}`,
     })),
   };
 
@@ -99,11 +99,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     '@type': 'CollectionPage',
     name: `${categoryInfo.name} Exam Photos`,
     description: categoryInfo.description,
-    url: `https://kbsnap.in/exams/${categoryInfo.slug}`,
+    url: `https://www.kbsnap.in/exams/${categoryInfo.slug}`,
     isPartOf: {
       '@type': 'WebSite',
       name: 'KbSnap.in',
-      url: 'https://kbsnap.in',
+      url: 'https://www.kbsnap.in',
     },
     numberOfItems: exams.length,
   };

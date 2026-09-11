@@ -44,21 +44,16 @@ export default function Home() {
     description: 'Free AI-powered exam photo resizer for Indian government exams',
     applicationCategory: 'Productivity',
     operatingSystem: 'Web',
-    url: 'https://kbsnap.in',
+    url: 'https://www.kbsnap.in',
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'INR',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      ratingCount: '1200',
-    },
     author: {
       '@type': 'Organization',
       name: 'KbSnap.in',
-      url: 'https://kbsnap.in',
+      url: 'https://www.kbsnap.in',
     },
   };
 
@@ -67,8 +62,8 @@ export default function Home() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'KbSnap.in',
-    url: 'https://kbsnap.in',
-    logo: 'https://kbsnap.in/logo.png',
+    url: 'https://www.kbsnap.in',
+    logo: 'https://www.kbsnap.in/logo.png',
     description: 'Free exam photo resizer for Indian government exams - 100% private, client-side processing',
     sameAs: [
       'https://twitter.com/kbsnapin',
@@ -86,13 +81,13 @@ export default function Home() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'KbSnap.in',
-    url: 'https://kbsnap.in',
+    url: 'https://www.kbsnap.in',
     description: 'Free AI-powered exam photo resizer for Indian government exams',
     potentialAction: {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: 'https://kbsnap.in?search={search_term_string}',
+        urlTemplate: 'https://www.kbsnap.in?search={search_term_string}',
       },
       'query-input': 'required name=search_term_string',
     },

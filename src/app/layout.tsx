@@ -4,6 +4,7 @@ import '../styles/globals.css';
 import Navbar from '@/components/Navbar';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.kbsnap.in'),
   title: 'KbSnap.in — Exam Photo & Signature Resizer',
   description: 'Free client-side photo and signature resizer for Indian government exams. 100% local, no uploads to servers.',
   keywords: 'exam photo resizer, signature cropper, SSC, NEET, UPSC, exam portal',

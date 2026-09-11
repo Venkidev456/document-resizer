@@ -43,6 +43,17 @@ export default function ContactPage() {
           </div>
         </div>
 
+        {/* What We Can Help With */}
+        <section className="mb-12 rounded-lg border border-gray-200 bg-gray-50 p-6">
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">What We Can Help With</h2>
+          <p className="text-gray-700 mb-3">
+            Contact us about technical problems, incorrect document specifications, suggested exams, and improvements to KbSnap. Include the exam name, browser or device, and any error message so we can understand the issue.
+          </p>
+          <p className="text-gray-700">
+            For photo preparation advice, browse our <a href="/guides" className="text-blue-600 hover:underline">exam photo and signature guides</a> first. They cover common rejection reasons, signature scanning, and exam-specific requirements.
+          </p>
+        </section>
+
         {/* Contact Form */}
         <ContactForm />
 

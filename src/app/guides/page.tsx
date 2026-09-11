@@ -118,7 +118,7 @@ export default function GuidesPage() {
               Different exams require different photo sizes. Learn how to resize your photo to the exact specifications.
             </p>
             <Link href="/guides/passport-vs-exam-photo" className="text-blue-600 font-semibold text-sm">
-              Learn more →
+              Compare passport and exam photo requirements →
             </Link>
           </div>
 
@@ -128,7 +128,7 @@ export default function GuidesPage() {
               Understand why photos get rejected and how to avoid common mistakes that delay your application.
             </p>
             <Link href="/guides/photo-rejection-reasons" className="text-red-600 font-semibold text-sm">
-              Learn more →
+              See common photo rejection reasons →
             </Link>
           </div>
 
@@ -138,7 +138,7 @@ export default function GuidesPage() {
               Many exams require signatures. Learn the right format and how to prepare your signature image.
             </p>
             <Link href="/guides/how-to-scan-signature" className="text-green-600 font-semibold text-sm">
-              Learn more →
+              Get signature scanning tips →
             </Link>
           </div>
 
@@ -148,7 +148,7 @@ export default function GuidesPage() {
               Each exam requires a specific file size range. Discover how compression works without losing quality.
             </p>
             <Link href="/guides/passport-vs-exam-photo" className="text-purple-600 font-semibold text-sm">
-              Learn more →
+              Review photo format and size differences →
             </Link>
           </div>
         </div>
