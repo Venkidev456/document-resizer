@@ -50,11 +50,6 @@ export default function Home() {
       price: '0',
       priceCurrency: 'INR',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      ratingCount: '1200',
-    },
     author: {
       '@type': 'Organization',
       name: 'KbSnap.in',
