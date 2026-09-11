@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: 'All Exams | KbSnap Document Resizer',
   description: 'Browse all 108+ exams and find the right document requirements. SSC, UPSC, NEET, Banking, Police, and more.',
   keywords: ['exam finder', 'document requirements', 'photo specifications'],
+  alternates: {
+    canonical: 'https://www.kbsnap.in/tools',
+  },
 };
 
 export default function ToolsPage() {
@@ -105,7 +108,7 @@ export default function ToolsPage() {
             Use custom dimensions to resize for any exam
           </p>
           <Link
-            href="/tools?custom=true"
+            href="/tools"
             className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700"
           >
             Custom Size
