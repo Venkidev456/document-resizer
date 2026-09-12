@@ -27,10 +27,16 @@ export async function generateMetadata({ params }: CategoryGuidesPageProps): Pro
     };
   }
 
+  const isThinFallback = categoryInfo.slug === 'other';
+
   return {
     title: `${categoryInfo.name} Guides | KbSnap.in`,
     description: `Guides and tutorials for ${categoryInfo.name}. Learn photo specifications, best practices, and tips for successful applications.`,
     keywords: `${categoryInfo.name}, exam guides, photo tutorial, specifications`,
+    alternates: {
+      canonical: `https://www.kbsnap.in/guides/category/${categoryInfo.slug}`,
+    },
+    robots: isThinFallback ? { index: false, follow: false } : { index: true, follow: true },
   };
 }
 
