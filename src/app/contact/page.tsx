@@ -3,8 +3,11 @@ import type { Metadata } from 'next';
 import ContactForm from '@/components/ContactForm';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | KbSnap',
-  description: 'Send us your feedback, bug reports, or feature requests.',
+  title: 'Contact KbSnap.in | Support for Exam Photo Issues',
+  description: 'Contact KbSnap.in for exam photo support, bug reports, feature requests, and help with document resizing issues.',
+  alternates: {
+    canonical: 'https://www.kbsnap.in/contact',
+  },
 };
 
 export default function ContactPage() {

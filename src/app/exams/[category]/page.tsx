@@ -26,10 +26,16 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
   }
 
+  const isThinFallback = categoryInfo.slug === 'other';
+
   return {
     title: `${categoryInfo.name} - KbSnap.in`,
     description: `${categoryInfo.description} Resize and compress your exam photos to exact specifications.`,
     keywords: `${categoryInfo.name}, exam photo, resize, compress, specifications`,
+    alternates: {
+      canonical: `https://www.kbsnap.in/exams/${categoryInfo.slug}`,
+    },
+    robots: isThinFallback ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       title: `${categoryInfo.name} - KbSnap.in`,
       description: categoryInfo.description,

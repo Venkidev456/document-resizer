@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy | KbSnap',
   description: 'KbSnap Privacy Policy - Learn how we protect your data',
+  alternates: {
+    canonical: 'https://www.kbsnap.in/privacy',
+  },
 };
 
 export default function PrivacyPage() {

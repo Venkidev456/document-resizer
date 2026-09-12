@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: 'About KbSnap.in | Free Exam Photo Resizer',
   description: 'Learn about KbSnap.in — the free, privacy-first exam photo resizer trusted by thousands of Indian government exam aspirants.',
   keywords: 'about kbsnap, exam resizer, photo resize, privacy',
+  alternates: {
+    canonical: 'https://www.kbsnap.in/about',
+  },
   openGraph: {
     title: 'About KbSnap.in',
     description: 'The free exam photo resizer trusted by thousands.',

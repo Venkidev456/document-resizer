@@ -100,20 +100,37 @@ export default function ToolsPage() {
         </section>
       ))}
 
-      {/* CTA */}
-      <div className="mt-12 text-center">
-        <div className="bg-gray-50 rounded-lg p-8">
-          <h3 className="text-xl font-bold mb-2">Can't find your exam?</h3>
-          <p className="text-gray-600 mb-4">
-            Use custom dimensions to resize for any exam
-          </p>
-          <Link
-            href="/tools"
-            className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700"
-          >
-            Custom Size
-          </Link>
-        </div>
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <Link
+          href="/tools/resize-image-to-kb"
+          className="block rounded-2xl border border-blue-200 bg-blue-50 p-6 hover:border-blue-400 hover:shadow-md transition"
+        >
+          <div className="text-sm font-semibold uppercase tracking-wide text-blue-700">Popular tool</div>
+          <h3 className="mt-2 text-2xl font-bold text-slate-900">Resize image to exact KB</h3>
+          <p className="mt-2 text-slate-600">20KB, 50KB, 100KB and custom targets in one place.</p>
+        </Link>
+
+        <Link
+          href="/tools/signature-resize"
+          className="block rounded-2xl border border-slate-200 bg-white p-6 hover:border-blue-400 hover:shadow-md transition"
+        >
+          <div className="text-sm font-semibold uppercase tracking-wide text-slate-600">Signature tool</div>
+          <h3 className="mt-2 text-2xl font-bold text-slate-900">Signature resizer</h3>
+          <p className="mt-2 text-slate-600">Resize and compress signatures for exam and form uploads.</p>
+        </Link>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-gray-50 p-6">
+        <h3 className="text-xl font-bold mb-2">Can't find your exam?</h3>
+        <p className="text-gray-600 mb-4">
+          Use custom dimensions to resize for any exam
+        </p>
+        <Link
+          href="/tools"
+          className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700"
+        >
+          Custom Size
+        </Link>
       </div>
     </div>
   );

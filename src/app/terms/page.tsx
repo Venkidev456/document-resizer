@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Terms of Service | KbSnap',
   description: 'KbSnap Terms of Service - Our legal agreement with you',
+  alternates: {
+    canonical: 'https://www.kbsnap.in/terms',
+  },
 };
 
 export default function TermsPage() {

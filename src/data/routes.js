@@ -89,7 +89,7 @@ function buildFaqSeo() {
   return {
     path: "/faq/",
     type: "faq",
-    title: "FAQ - Exam Photo Size & Signature Resize Guide - KbSnap.in",
+    title: "Frequently Asked Questions - Exam Photo Size & Signature Resize Guide - KbSnap.in",
     metaDescription: "Get answers about exam photo size, signature KB requirements for SSC, UPSC, NEET, IBPS. Is KbSnap free? Is it private & secure?",
     keywords: "exam photo size, signature size, KB requirements, exam photo FAQ, SSC UPSC NEET photo dimensions, image size guide",
     canonicalPath: "/faq/",
@@ -174,7 +174,7 @@ function buildFeaturesSeo() {
   return {
     path: "/features/",
     type: "features",
-    title: "Free Exam Photo Resizer - Best Online Photo Tool",
+    title: "Features - Free Exam Photo Resizer - Best Online Photo Tool",
     metaDescription: "Resize exam photos free online. Crop, compress, adjust brightness, compare, add stamps. 100% private, no uploads. 85+ exam presets.",
     keywords: "free photo resizer, online photo compressor, exam photo resize, crop photo online, image resize tool, free image editor",
     canonicalPath: "/features/",
