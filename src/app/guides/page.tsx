@@ -1,10 +1,16 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { getAllExams } from '@/data/exams';
+import { getGuidesForExams } from '@/data/guides';
+import { getCategoryBySlug } from '@/data/categoryDescriptions';
 
 export const metadata: Metadata = {
   title: 'Guides & Tutorials | KbSnap.in',
   description: 'Free guides, tutorials, and tips for resizing exam photos. Learn photo specifications, common rejection reasons, and best practices for Indian government exams.',
   keywords: 'exam photo guide, photo resize tutorial, rejection reasons',
+  alternates: {
+    canonical: '/guides',
+  },
 };
 
 const GUIDE_LINKS = [
@@ -52,6 +58,16 @@ const CATEGORIES = [
 ];
 
 export default function GuidesPage() {
+  const allExams = getAllExams();
+  const visibleCategories = CATEGORIES.filter((category) => {
+    const categoryInfo = getCategoryBySlug(category.slug);
+    if (!categoryInfo) return false;
+    const examIds = allExams
+      .filter((exam) => exam.category === categoryInfo.id)
+      .map((exam) => exam.id);
+    return getGuidesForExams(examIds).length > 0;
+  });
+
   return (
     <main>
       {/* Hero Section */}
@@ -92,7 +108,7 @@ export default function GuidesPage() {
           <h2 className="text-3xl font-bold mb-12 text-center">Browse by Exam Category</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CATEGORIES.map((category) => (
+            {visibleCategories.map((category) => (
               <Link
                 key={category.slug}
                 href={`/guides/category/${category.slug}`}

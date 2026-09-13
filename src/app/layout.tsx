@@ -2,12 +2,25 @@ import type { Metadata } from 'next';
 import React from 'react';
 import '../styles/globals.css';
 import Navbar from '@/components/Navbar';
+import { SITE_URL } from '../lib/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.kbsnap.in'),
+  metadataBase: new URL(SITE_URL),
   title: 'KbSnap.in — Exam Photo & Signature Resizer',
   description: 'Free client-side photo and signature resizer for Indian government exams. 100% local, no uploads to servers.',
   keywords: 'exam photo resizer, signature cropper, SSC, NEET, UPSC, exam portal',
+  authors: [{ name: 'KbSnap.in', url: '/' }],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -20,6 +33,22 @@ export const metadata: Metadata = {
     description: 'Crop and compress your exam photos to exact spec. Client-side only, never uploaded.',
     type: 'website',
     locale: 'en_IN',
+    siteName: 'KbSnap.in',
+    url: '/',
+    images: [
+      {
+        url: '/kbsnap-social.png',
+        width: 1200,
+        height: 630,
+        alt: 'KbSnap.in exam photo and signature resizer',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'KbSnap.in — Exam Photo & Signature Resizer',
+    description: 'Crop and compress exam photos to exact specifications without uploading them.',
+    images: ['/kbsnap-social.png'],
   },
 };
 

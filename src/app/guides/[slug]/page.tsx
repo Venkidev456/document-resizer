@@ -122,7 +122,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   ];
 
   return {
-    title: `${guide.title} | KbSnap.in Exam Photo Guidelines`,
+    title: `${guide.title} | KbSnap.in`,
     description: guide.description,
     keywords,
     authors: [{ name: 'KbSnap.in' }],
@@ -133,7 +133,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       url: `https://www.kbsnap.in/guides/${slug}`,
       images: [
         {
-          url: 'https://www.kbsnap.in/og-image.jpg',
+          url: 'https://www.kbsnap.in/kbsnap-social.png',
           width: 1200,
           height: 630,
           alt: guide.title,
@@ -146,7 +146,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       card: 'summary_large_image',
       title: guide.title,
       description: guide.description,
-      images: ['https://www.kbsnap.in/og-image.jpg'],
+      images: ['https://www.kbsnap.in/kbsnap-social.png'],
     },
     alternates: {
       canonical: `https://www.kbsnap.in/guides/${slug}`,
@@ -229,7 +229,7 @@ async function GuidePage({ params }: GuidePageProps) {
     '@type': 'Article',
     headline: guide.title,
     description: guide.description,
-    image: 'https://www.kbsnap.in/og-image.jpg',
+    image: 'https://www.kbsnap.in/kbsnap-social.png',
     datePublished: '2026-01-01',
     author: {
       '@type': 'Organization',

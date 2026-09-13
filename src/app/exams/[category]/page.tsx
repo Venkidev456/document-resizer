@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
+import { SITE_URL } from '@/lib/site';
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -26,14 +27,22 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
   }
 
+  const description = categoryInfo.id === 'Other'
+    ? 'Resize photos and signatures for IOCL, police clearance, and other government applications to the required pixels and KB size.'
+    : `${categoryInfo.description} Resize and compress your exam photos to exact specifications.`;
+
   return {
-    title: `${categoryInfo.name} - KbSnap.in`,
-    description: `${categoryInfo.description} Resize and compress your exam photos to exact specifications.`,
+    title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
+    description,
     keywords: `${categoryInfo.name}, exam photo, resize, compress, specifications`,
+    alternates: {
+      canonical: `/exams/${categoryInfo.slug}`,
+    },
     openGraph: {
-      title: `${categoryInfo.name} - KbSnap.in`,
-      description: categoryInfo.description,
+      title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
+      description,
       type: 'website',
+      url: `/exams/${categoryInfo.slug}`,
     },
   };
 }
@@ -67,13 +76,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://www.kbsnap.in',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: categoryInfo.name,
-        item: `https://www.kbsnap.in/exams/${categoryInfo.slug}`,
+        item: `${SITE_URL}/exams/${categoryInfo.slug}`,
       },
     ],
   };
@@ -89,7 +98,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: exam.name,
-      url: `https://www.kbsnap.in/resize/${exam.id}`,
+      url: `${SITE_URL}/resize/${exam.id}`,
     })),
   };
 
@@ -99,11 +108,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     '@type': 'CollectionPage',
     name: `${categoryInfo.name} Exam Photos`,
     description: categoryInfo.description,
-    url: `https://www.kbsnap.in/exams/${categoryInfo.slug}`,
+    url: `${SITE_URL}/exams/${categoryInfo.slug}`,
     isPartOf: {
       '@type': 'WebSite',
       name: 'KbSnap.in',
-      url: 'https://www.kbsnap.in',
+      url: SITE_URL,
     },
     numberOfItems: exams.length,
   };

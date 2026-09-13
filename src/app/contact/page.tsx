@@ -1,15 +1,42 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import ContactForm from '@/components/ContactForm';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | KbSnap',
-  description: 'Send us your feedback, bug reports, or feature requests.',
+  title: 'Contact KbSnap | Exam Updates, Support & Feedback',
+  description: 'Contact KbSnap to report changed exam photo requirements, request a document preset, share feedback, or get help with the resizer.',
+  alternates: {
+    canonical: '/contact',
+  },
 };
 
 export default function ContactPage() {
+  const contactSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: 'Contact KbSnap',
+    description: metadata.description,
+    url: `${SITE_URL}/contact`,
+    mainEntity: {
+      '@type': 'Organization',
+      name: 'KbSnap.in',
+      url: SITE_URL,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'support@kbsnap.in',
+        availableLanguage: ['English', 'Hindi'],
+      },
+    },
+  };
+
   return (
     <div className="container-max py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
+      />
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-12 text-center">

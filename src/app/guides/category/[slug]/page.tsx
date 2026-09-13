@@ -1,4 +1,4 @@
-import { GUIDES } from '@/data/guides';
+import { GUIDES, getGuidesForExams } from '@/data/guides';
 import { getExamsByCategory, getAllExams } from '@/data/exams';
 import { getCategoryBySlug, CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { Metadata } from 'next';
@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
+import { SITE_URL } from '@/lib/site';
 
 interface CategoryGuidesPageProps {
   params: Promise<{ slug: string }>;
@@ -27,10 +28,28 @@ export async function generateMetadata({ params }: CategoryGuidesPageProps): Pro
     };
   }
 
+  const categoryGuides = getGuidesForExams(
+    getExamsByCategory(categoryInfo.id).map((exam) => exam.id)
+  );
+  const isIndexable = categoryGuides.length > 0;
+
   return {
     title: `${categoryInfo.name} Guides | KbSnap.in`,
     description: `Guides and tutorials for ${categoryInfo.name}. Learn photo specifications, best practices, and tips for successful applications.`,
     keywords: `${categoryInfo.name}, exam guides, photo tutorial, specifications`,
+    alternates: {
+      canonical: `/guides/category/${categoryInfo.slug}`,
+    },
+    robots: {
+      index: isIndexable,
+      follow: true,
+    },
+    openGraph: {
+      title: `${categoryInfo.name} Guides | KbSnap.in`,
+      description: `Photo and signature preparation guides for ${categoryInfo.name}.`,
+      type: 'website',
+      url: `/guides/category/${categoryInfo.slug}`,
+    },
   };
 }
 
@@ -47,9 +66,40 @@ export default async function CategoryGuidesPage({ params }: CategoryGuidesPageP
   const examIds = new Set(examsInCategory.map((e) => e.id));
 
   // Filter guides related to this category
-  const categoryGuides = GUIDES.filter((guide) =>
-    guide.relatedExams.some((examId) => examIds.has(examId))
-  );
+  const categoryGuides = getGuidesForExams([...examIds]);
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: `${categoryInfo.name} Guides`,
+        item: `${SITE_URL}/guides/category/${categoryInfo.slug}`,
+      },
+    ],
+  };
+
+  const collectionSchema = categoryGuides.length > 0 ? {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${categoryInfo.name} Guides`,
+    description: `Photo and signature preparation guides for ${categoryInfo.name}.`,
+    url: `${SITE_URL}/guides/category/${categoryInfo.slug}`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: categoryGuides.length,
+      itemListElement: categoryGuides.map((guide, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: guide.title,
+        url: `${SITE_URL}/guides/${guide.slug}`,
+      })),
+    },
+  } : null;
 
   // Organize guides by category
   const guidesByType = {
@@ -61,6 +111,17 @@ export default async function CategoryGuidesPage({ params }: CategoryGuidesPageP
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      {collectionSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+        />
+      )}
+
       {/* Breadcrumb */}
       <div className="max-w-6xl mx-auto px-4 py-4">
         <Breadcrumb

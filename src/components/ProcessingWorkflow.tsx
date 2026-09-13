@@ -1,56 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import StepCard, { type ProcessOptions, type ProcessResult } from './StepCard';
-import { processImage, type ProcessImageOptions } from '@/processing/processingEngine';
-import type { Exam } from '@/data/exams';
+import { processImage } from '@/processing/processingEngine';
+import { createProcessImageOptions } from '@/processing/processOptions';
+import type { DocumentSpec, Exam } from '@/data/exams';
 
 interface ProcessingWorkflowProps {
   exam: Exam;
 }
 
 export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-
   const handleProcess = async (
     file: File,
-    options: ProcessOptions
+    options: ProcessOptions,
+    spec: DocumentSpec
   ): Promise<ProcessResult> => {
-    setSelectedFile(file);
-
     // Load image and get dimensions
     const imageBitmap = await createImageBitmap(file);
-    
-    // For each document type in the exam, process
-    // For now, use the first document (photo)
-    const docSpec = exam.documents[0];
-    
-    if (!docSpec) {
-      return {
-        blob: new Blob(),
-        width: 0,
-        height: 0,
-        sizeKB: 0,
-        status: 'fail',
-        message: 'No document specification found',
-      };
-    }
-
-    const processOptions: ProcessImageOptions = {
-      crop: {
-        x: 0,
-        y: 0,
-        width: imageBitmap.width,
-        height: imageBitmap.height,
-      },
-      targetWidth: docSpec.spec.w,
-      targetHeight: docSpec.spec.h,
-      minKB: docSpec.spec.minKB,
-      maxKB: docSpec.spec.maxKB,
-      rotation: 0,
-      brightness: options.brightness,
-      contrast: options.contrast,
-    };
+    const processOptions = createProcessImageOptions(spec, imageBitmap, options);
 
     try {
       const result = await processImage(file, processOptions);
@@ -78,7 +46,7 @@ export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
           spec={doc.spec}
           dopOverlay={doc.dopOverlay}
           notes={doc.notes}
-          onProcess={handleProcess}
+          onProcess={(file, options) => handleProcess(file, options, doc.spec)}
         />
       ))}
 

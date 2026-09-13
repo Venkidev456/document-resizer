@@ -1,9 +1,13 @@
 import { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'About KbSnap.in | Free Exam Photo Resizer',
   description: 'Learn about KbSnap.in — the free, privacy-first exam photo resizer trusted by thousands of Indian government exam aspirants.',
   keywords: 'about kbsnap, exam resizer, photo resize, privacy',
+  alternates: {
+    canonical: '/about',
+  },
   openGraph: {
     title: 'About KbSnap.in',
     description: 'The free exam photo resizer trusted by thousands.',
@@ -12,6 +16,20 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const aboutSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About KbSnap.in',
+    description: metadata.description,
+    url: `${SITE_URL}/about`,
+    mainEntity: {
+      '@type': 'Organization',
+      name: 'KbSnap.in',
+      url: SITE_URL,
+      logo: `${SITE_URL}/kbsnap-logo.svg`,
+    },
+  };
+
   const stats = [
     { number: '100+', label: 'Exams Supported' },
     { number: '112K+', label: 'Photos Processed' },
@@ -44,6 +62,11 @@ export default function AboutPage() {
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
+
       {/* Hero */}
       <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">

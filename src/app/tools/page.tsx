@@ -2,6 +2,7 @@ import React from 'react';
 import { getAllExams, getExamCategories } from '@/data/exams';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'All Exams | KbSnap Document Resizer',
@@ -15,6 +16,24 @@ export const metadata: Metadata = {
 export default function ToolsPage() {
   const allExams = getAllExams();
   const categories = getExamCategories();
+
+  const toolsSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'KbSnap Exam Document Resizer Directory',
+    description: metadata.description,
+    url: `${SITE_URL}/tools`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: allExams.length,
+      itemListElement: allExams.map((exam, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: exam.name,
+        url: `${SITE_URL}/resize/${exam.id}`,
+      })),
+    },
+  };
 
   // Group exams by category
   const examsByCategory = categories.reduce(
@@ -38,6 +57,10 @@ export default function ToolsPage() {
 
   return (
     <div className="container-max py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsSchema) }}
+      />
       {/* Header */}
       <div className="mb-12 text-center">
         <h1 className="text-4xl font-bold mb-4">Exam Directory</h1>
@@ -45,6 +68,26 @@ export default function ToolsPage() {
           Find the correct document specifications for {allExams.length}+ exams
         </p>
       </div>
+
+      <section className="mb-12 border-y border-gray-200 py-8">
+        <h2 className="mb-4 text-2xl font-bold">General image tools</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Link
+            href="/tools/resize-image-to-kb"
+            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+          >
+            <h3 className="font-bold text-gray-900">Resize Image to KB</h3>
+            <p className="mt-2 text-sm text-gray-600">Compress to 20KB, 50KB, 100KB, or a custom limit.</p>
+          </Link>
+          <Link
+            href="/tools/signature-resize"
+            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+          >
+            <h3 className="font-bold text-gray-900">Signature Resizer</h3>
+            <p className="mt-2 text-sm text-gray-600">Crop, clean, and resize signatures for forms and exams.</p>
+          </Link>
+        </div>
+      </section>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">

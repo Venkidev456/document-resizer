@@ -463,6 +463,13 @@ export function getGuidesByExam(examId: string): Guide[] {
   return GUIDES.filter((guide) => guide.relatedExams.includes(examId));
 }
 
+export function getGuidesForExams(examIds: readonly string[]): Guide[] {
+  const examIdSet = new Set(examIds);
+  return GUIDES.filter((guide) =>
+    guide.relatedExams.some((examId) => examIdSet.has(examId))
+  );
+}
+
 export function getAllGuides(): Guide[] {
   return GUIDES;
 }

@@ -9,6 +9,9 @@ import ComparisonTable from '@/components/ComparisonTable';
 export const metadata = {
   title: 'KbSnap.in — Free Exam Photo Resizer for Indian Government Exams',
   description: 'Crop and compress photos for SSC, NEET, UPSC, IBPS, and 100+ other exams. 100% client-side, no servers.',
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default function Home() {
@@ -63,7 +66,7 @@ export default function Home() {
     '@type': 'Organization',
     name: 'KbSnap.in',
     url: 'https://www.kbsnap.in',
-    logo: 'https://www.kbsnap.in/logo.png',
+    logo: 'https://www.kbsnap.in/kbsnap-logo.svg',
     description: 'Free exam photo resizer for Indian government exams - 100% private, client-side processing',
     sameAs: [
       'https://twitter.com/kbsnapin',

@@ -54,6 +54,8 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
       title: `${exam.name} Document Resizer`,
       description: `Prepare perfect documents for ${exam.name} applications.`,
       type: 'website',
+      url: `/resize/${exam.id}`,
+      images: ['/kbsnap-social.png'],
     },
     // Add Tag For Age Treatment (TFAT) for exams with younger audiences
     other: needsTFAT ? {

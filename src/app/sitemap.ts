@@ -1,16 +1,16 @@
-import { getAllExams, getExamCategories } from '@/data/exams';
-import { getGuideStaticParams } from '@/data/guides';
+import { getAllExams } from '@/data/exams';
+import { getGuideStaticParams, getGuidesForExams } from '@/data/guides';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const exams = getAllExams();
   const guides = getGuideStaticParams();
-  const categories = getExamCategories();
   const guideCategories = CATEGORY_DESCRIPTIONS;
-  const baseUrl = 'https://www.kbsnap.in';
+  const baseUrl = SITE_URL;
 
   // Individual exam routes
   const examRoutes = exams.map((exam) => ({
@@ -21,8 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Category routes
-  const categoryRoutes = categories.map((category) => ({
-    url: `${baseUrl}/exams/${category}`,
+  const categoryRoutes = CATEGORY_DESCRIPTIONS.map((category) => ({
+    url: `${baseUrl}/exams/${category.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
@@ -37,12 +37,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Guide category routes
-  const guideCategoryRoutes = guideCategories.map((category) => ({
-    url: `${baseUrl}/guides/category/${category.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }));
+  const guideCategoryRoutes = guideCategories.flatMap((category) => {
+    const categoryExamIds = exams
+      .filter((exam) => exam.category === category.id)
+      .map((exam) => exam.id);
+
+    if (getGuidesForExams(categoryExamIds).length === 0) return [];
+
+    return [{
+      url: `${baseUrl}/guides/category/${category.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }];
+  });
 
   // Static pages
   const staticRoutes = [
@@ -56,6 +64,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/tools`,
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tools/resize-image-to-kb`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tools/signature-resize`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {

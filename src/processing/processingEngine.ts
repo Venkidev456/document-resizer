@@ -38,6 +38,8 @@ export interface ProcessImageOptions {
   rotation?: number;
   brightness?: number;
   contrast?: number;
+  cleanupEnabled?: boolean;
+  cleanupThreshold?: number;
 }
 
 export interface ProcessResult {
@@ -47,6 +49,80 @@ export interface ProcessResult {
   sizeKB: number;
   status: 'pass' | 'fail';
   message: string;
+}
+
+export interface CompressionResult {
+  blob: Blob;
+  quality: number;
+  iterations: number;
+  sizeBytes: number;
+  sizeKB: number;
+  sizeValid: boolean;
+}
+
+export function validateImageFile(file: File | null, maxSizeMB: number = 20): string {
+  if (!file) return 'Choose an image to continue.';
+  if (!file.type.startsWith('image/')) return 'Please choose a JPG, PNG, HEIC, or WebP image.';
+  if (file.size > maxSizeMB * 1024 * 1024) {
+    return `That image is larger than ${maxSizeMB} MB. Choose a smaller file.`;
+  }
+  return '';
+}
+
+export async function compressToTarget(
+  canvas: HTMLCanvasElement,
+  minKB: number,
+  maxKB: number,
+  settings: { maxIterations?: number; tolerance?: number } = {}
+): Promise<CompressionResult> {
+  const minBytes = minKB * 1024;
+  const maxBytes = maxKB * 1024;
+  const maxIterations = settings.maxIterations ?? 12;
+  const tolerance = settings.tolerance ?? 0.01;
+  let qualityLow = 0.02;
+  let qualityHigh = 1;
+  let iterations = 0;
+  let best: Blob | null = null;
+  let bestQuality = qualityLow;
+  let bestDistance = Number.POSITIVE_INFINITY;
+
+  while (iterations < maxIterations && qualityHigh - qualityLow > tolerance) {
+    iterations += 1;
+    const quality = (qualityLow + qualityHigh) / 2;
+    const blob = await canvasToJpeg(canvas, quality);
+    const distance = blob.size < minBytes
+      ? minBytes - blob.size
+      : blob.size > maxBytes
+        ? blob.size - maxBytes
+        : 0;
+
+    if (distance < bestDistance || (distance === bestDistance && quality > bestQuality)) {
+      best = blob;
+      bestQuality = quality;
+      bestDistance = distance;
+    }
+
+    if (blob.size > maxBytes) qualityHigh = quality;
+    else qualityLow = quality;
+  }
+
+  if (!best) best = await canvasToJpeg(canvas, qualityLow);
+
+  return {
+    blob: best,
+    quality: bestQuality,
+    iterations,
+    sizeBytes: best.size,
+    sizeKB: best.size / 1024,
+    sizeValid: best.size >= minBytes && best.size <= maxBytes,
+  };
+}
+
+export function getSizeState(sizeKB: number, minKB: number, maxKB: number): 'bad' | 'warn' | 'good' {
+  if (sizeKB < minKB || sizeKB > maxKB) return 'bad';
+  const warningBand = (maxKB - minKB) * 0.08;
+  if (sizeKB - minKB < warningBand || maxKB - sizeKB < warningBand) return 'warn';
+  return 'good';
 }
 
 /**
@@ -140,30 +216,15 @@ export async function processImage(
       ctx.putImageData(imageData, 0, 0);
     }
 
-    // Binary search compression
-    let quality = 0.9;
-    let blob = await canvasToJpeg(canvas, quality);
-    let sizeKB = blob.size / 1024;
-
-    // Compress until within range
-    let iterations = 0;
-    while (iterations < 15) {
-      if (sizeKB <= options.maxKB && sizeKB >= options.minKB) {
-        break;
-      }
-
-      if (sizeKB > options.maxKB) {
-        quality *= 0.95;
-      } else {
-        quality = Math.min(1, quality * 1.02);
-      }
-
-      blob = await canvasToJpeg(canvas, quality);
-      sizeKB = blob.size / 1024;
-      iterations++;
+    if (options.cleanupEnabled) {
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      applySignatureCleanup(imageData, options.cleanupThreshold);
+      ctx.putImageData(imageData, 0, 0);
     }
 
-    const status = sizeKB <= options.maxKB && sizeKB >= options.minKB ? 'pass' : 'fail';
+    const compression = await compressToTarget(canvas, options.minKB, options.maxKB);
+    const sizeKB = compression.sizeKB;
+    const status = compression.sizeValid ? 'pass' : 'fail';
     const message =
       status === 'pass'
         ? `✓ Perfect! ${options.targetWidth}×${options.targetHeight}px, ${Math.round(sizeKB)}KB`
@@ -172,10 +233,10 @@ export async function processImage(
           : `✗ Too small: ${Math.round(sizeKB)}KB (min: ${options.minKB}KB)`;
 
     return {
-      blob,
+      blob: compression.blob,
       width: options.targetWidth,
       height: options.targetHeight,
-      sizeKB: Math.round(sizeKB),
+      sizeKB: Number(sizeKB.toFixed(2)),
       status,
       message,
     };
@@ -229,6 +290,26 @@ export function applyBrightnessContrast(
     }
   }
 
+  return imageData;
+}
+
+export function applySignatureCleanup(
+  imageData: ImageData,
+  threshold: number = 235
+): ImageData {
+  const data = imageData.data;
+  for (let index = 0; index < data.length; index += 4) {
+    const luminance = 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
+    if (luminance >= threshold) {
+      data[index] = 255;
+      data[index + 1] = 255;
+      data[index + 2] = 255;
+    } else {
+      data[index] = Math.max(0, data[index] * 0.85);
+      data[index + 1] = Math.max(0, data[index + 1] * 0.85);
+      data[index + 2] = Math.max(0, data[index + 2] * 0.85);
+    }
+  }
   return imageData;
 }
 
