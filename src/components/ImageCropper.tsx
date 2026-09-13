@@ -227,7 +227,7 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
         {/* Crop Canvas */}
         <div
           data-testid="crop-canvas"
-          className="cropper-frame border border-gray-300 rounded-lg overflow-hidden bg-gray-100"
+          className="cropper-frame relative overflow-hidden rounded-lg border border-gray-300 bg-gray-100"
           style={{
             width: `${width}px`,
             aspectRatio: `${width} / ${height}`,
