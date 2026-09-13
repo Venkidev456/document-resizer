@@ -45,9 +45,9 @@ export default function SingleDocumentTool({
   const [previewUrl, setPreviewUrl] = useState('');
   const [naturalSize, setNaturalSize] = useState(EMPTY_SIZE);
   const [crop, setCrop] = useState<CropArea | null>(null);
-  const [width, setWidth] = useState(initialTarget.width);
-  const [height, setHeight] = useState(initialTarget.height);
-  const [targetKB, setTargetKB] = useState(initialTarget.targetKB);
+  const [width, setWidth] = useState<number | ''>(initialTarget.width);
+  const [height, setHeight] = useState<number | ''>(initialTarget.height);
+  const [targetKB, setTargetKB] = useState<number | ''>(initialTarget.targetKB);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -65,13 +65,17 @@ export default function SingleDocumentTool({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  const targetIsValid = width >= 10 && width <= 4000
-    && height >= 10 && height <= 4000
-    && targetKB >= 1 && targetKB <= 10_000;
+  const widthValue = width === '' ? 0 : width;
+  const heightValue = height === '' ? 0 : height;
+  const targetKBValue = targetKB === '' ? 0 : targetKB;
+
+  const targetIsValid = widthValue >= 10 && widthValue <= 4000
+    && heightValue >= 10 && heightValue <= 4000
+    && targetKBValue >= 1 && targetKBValue <= 10_000;
 
   const cropFrame = (() => {
     const baseWidth = 300;
-    const naturalHeight = baseWidth * (height / Math.max(width, 1));
+    const naturalHeight = baseWidth * (heightValue / Math.max(widthValue, 1));
     const scale = naturalHeight > 440 ? 440 / naturalHeight : 1;
     return {
       width: Math.max(120, Math.round(baseWidth * scale)),
@@ -147,10 +151,10 @@ export default function SingleDocumentTool({
 
     const processed = await processImage(file, {
       crop,
-      targetWidth: width,
-      targetHeight: height,
+      targetWidth: widthValue,
+      targetHeight: heightValue,
       minKB: 0,
-      maxKB: targetKB,
+      maxKB: targetKBValue,
       rotation,
       brightness,
       contrast,
@@ -198,8 +202,8 @@ export default function SingleDocumentTool({
                 naturalSize={naturalSize}
                 width={cropFrame.width}
                 height={cropFrame.height}
-                targetWidth={width}
-                targetHeight={height}
+                targetWidth={widthValue}
+                targetHeight={heightValue}
                 pan={pan}
                 zoom={zoom}
                 rotation={rotation}
@@ -314,7 +318,8 @@ export default function SingleDocumentTool({
                 max="4000"
                 value={width}
                 onChange={(event) => {
-                  setWidth(Number(event.target.value));
+                  const rawValue = event.target.value;
+                  setWidth(rawValue === '' ? '' : Number.isNaN(Number(rawValue)) ? '' : Number(rawValue));
                   setResult(null);
                 }}
                 className="mt-1"
@@ -329,7 +334,8 @@ export default function SingleDocumentTool({
                 max="4000"
                 value={height}
                 onChange={(event) => {
-                  setHeight(Number(event.target.value));
+                  const rawValue = event.target.value;
+                  setHeight(rawValue === '' ? '' : Number.isNaN(Number(rawValue)) ? '' : Number(rawValue));
                   setResult(null);
                 }}
                 className="mt-1"
@@ -346,7 +352,8 @@ export default function SingleDocumentTool({
               max="10000"
               value={targetKB}
               onChange={(event) => {
-                setTargetKB(Number(event.target.value));
+                const rawValue = event.target.value;
+                setTargetKB(rawValue === '' ? '' : Number.isNaN(Number(rawValue)) ? '' : Number(rawValue));
                 setResult(null);
               }}
               className="mt-1"
