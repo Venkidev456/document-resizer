@@ -71,7 +71,7 @@ on them for a real submission.
 A final **Custom Specification** preset (`custom-spec`) lets you type your own width,
 height, min-KB, and max-KB values for any exam not in the catalog yet.
 
-## Run locally
+## Run locally 
 
 ```bash
 npm install
