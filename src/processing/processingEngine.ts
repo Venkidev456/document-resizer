@@ -125,6 +125,73 @@ export function getSizeState(sizeKB: number, minKB: number, maxKB: number): 'bad
   return 'good';
 }
 
+/** Wraps a JPEG in a single-page PDF sized to the image's pixel dimensions (1px = 1pt). */
+async function buildPdfFromJpegBytes(jpegBytes: Uint8Array, width: number, height: number): Promise<Uint8Array> {
+  const { PDFDocument } = await import('pdf-lib');
+  const pdfDoc = await PDFDocument.create();
+  const jpgImage = await pdfDoc.embedJpg(jpegBytes);
+  const page = pdfDoc.addPage([width, height]);
+  page.drawImage(jpgImage, { x: 0, y: 0, width, height });
+  return pdfDoc.save();
+}
+
+/** Same binary-search strategy as compressToTarget, but measures the final embedded-PDF byte size. */
+export async function compressToPdfTarget(
+  canvas: HTMLCanvasElement,
+  minKB: number,
+  maxKB: number,
+  settings: { maxIterations?: number; tolerance?: number } = {}
+): Promise<CompressionResult> {
+  const minBytes = minKB * 1024;
+  const maxBytes = maxKB * 1024;
+  const maxIterations = settings.maxIterations ?? 10;
+  const tolerance = settings.tolerance ?? 0.02;
+  let qualityLow = 0.02;
+  let qualityHigh = 1;
+  let iterations = 0;
+  let best: Blob | null = null;
+  let bestQuality = qualityLow;
+  let bestDistance = Number.POSITIVE_INFINITY;
+
+  const buildPdfBlob = async (quality: number): Promise<Blob> => {
+    const jpegBlob = await canvasToJpeg(canvas, quality);
+    const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+    const pdfBytes = await buildPdfFromJpegBytes(jpegBytes, canvas.width, canvas.height);
+    return new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });
+  };
+
+  while (iterations < maxIterations && qualityHigh - qualityLow > tolerance) {
+    iterations += 1;
+    const quality = (qualityLow + qualityHigh) / 2;
+    const pdfBlob = await buildPdfBlob(quality);
+    const distance = pdfBlob.size < minBytes
+      ? minBytes - pdfBlob.size
+      : pdfBlob.size > maxBytes
+        ? pdfBlob.size - maxBytes
+        : 0;
+
+    if (distance < bestDistance || (distance === bestDistance && quality > bestQuality)) {
+      best = pdfBlob;
+      bestQuality = quality;
+      bestDistance = distance;
+    }
+
+    if (pdfBlob.size > maxBytes) qualityHigh = quality;
+    else qualityLow = quality;
+  }
+
+  if (!best) best = await buildPdfBlob(qualityLow);
+
+  return {
+    blob: best,
+    quality: bestQuality,
+    iterations,
+    sizeBytes: best.size,
+    sizeKB: best.size / 1024,
+    sizeValid: best.size >= minBytes && best.size <= maxBytes,
+  };
+}
+
 /**
  * Decode HEIC/HEIF images to ImageBitmap compatible format
  */
@@ -152,6 +219,77 @@ export async function decodeHeic(file: File): Promise<Blob> {
 }
 
 /**
+ * Decode, crop, rotate, and apply adjustments onto a canvas sized to the target dimensions.
+ * Shared by processImage (JPEG output) and processImageToPdf (PDF output).
+ */
+async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<HTMLCanvasElement> {
+  // Decode HEIC if needed
+  let imageFile = file;
+  if (file.type === 'image/heic' || file.type === 'image/heif') {
+    const decodedBlob = await decodeHeic(file);
+    const arrayBuffer = await decodedBlob.arrayBuffer();
+    imageFile = new File([new Uint8Array(arrayBuffer)], file.name, { type: 'image/jpeg' });
+  }
+
+  // Load image with EXIF orientation correction
+  const imageBitmap = await createImageBitmapWithExif(imageFile);
+
+  // Create canvas for processing
+  const canvas = document.createElement('canvas');
+  canvas.width = options.targetWidth;
+  canvas.height = options.targetHeight;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not get canvas context');
+  }
+
+  // White background
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Apply rotation if needed
+  if (options.rotation) {
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((options.rotation * Math.PI) / 180);
+    ctx.translate(-canvas.width / 2, -canvas.height / 2);
+  }
+
+  // Draw cropped region
+  ctx.drawImage(
+    imageBitmap,
+    options.crop.x,
+    options.crop.y,
+    options.crop.width,
+    options.crop.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  if (options.rotation) {
+    ctx.restore();
+  }
+
+  // Apply brightness/contrast
+  if (options.brightness || options.contrast) {
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    applyBrightnessContrast(imageData, options.brightness, options.contrast);
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  if (options.cleanupEnabled) {
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    applySignatureCleanup(imageData, options.cleanupThreshold);
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  return canvas;
+}
+
+/**
  * Process image: crop, resize, compress to exact KB range
  */
 export async function processImage(
@@ -159,68 +297,7 @@ export async function processImage(
   options: ProcessImageOptions
 ): Promise<ProcessResult> {
   try {
-    // Decode HEIC if needed
-    let imageFile = file;
-    if (file.type === 'image/heic' || file.type === 'image/heif') {
-      const decodedBlob = await decodeHeic(file);
-      const arrayBuffer = await decodedBlob.arrayBuffer();
-      imageFile = new File([new Uint8Array(arrayBuffer)], file.name, { type: 'image/jpeg' });
-    }
-
-    // Load image with EXIF orientation correction
-    const imageBitmap = await createImageBitmapWithExif(imageFile);
-
-    // Create canvas for processing
-    const canvas = document.createElement('canvas');
-    canvas.width = options.targetWidth;
-    canvas.height = options.targetHeight;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Could not get canvas context');
-    }
-
-    // White background
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Apply rotation if needed
-    if (options.rotation) {
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((options.rotation * Math.PI) / 180);
-      ctx.translate(-canvas.width / 2, -canvas.height / 2);
-    }
-
-    // Draw cropped region
-    ctx.drawImage(
-      imageBitmap,
-      options.crop.x,
-      options.crop.y,
-      options.crop.width,
-      options.crop.height,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-
-    if (options.rotation) {
-      ctx.restore();
-    }
-
-    // Apply brightness/contrast
-    if (options.brightness || options.contrast) {
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      applyBrightnessContrast(imageData, options.brightness, options.contrast);
-      ctx.putImageData(imageData, 0, 0);
-    }
-
-    if (options.cleanupEnabled) {
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      applySignatureCleanup(imageData, options.cleanupThreshold);
-      ctx.putImageData(imageData, 0, 0);
-    }
+    const canvas = await prepareCanvas(file, options);
 
     const compression = await compressToTarget(canvas, options.minKB, options.maxKB);
     const sizeKB = compression.sizeKB;
@@ -228,6 +305,47 @@ export async function processImage(
     const message =
       status === 'pass'
         ? `✓ Perfect! ${options.targetWidth}×${options.targetHeight}px, ${Math.round(sizeKB)}KB`
+        : sizeKB > options.maxKB
+          ? `✗ Too large: ${Math.round(sizeKB)}KB (max: ${options.maxKB}KB)`
+          : `✗ Too small: ${Math.round(sizeKB)}KB (min: ${options.minKB}KB)`;
+
+    return {
+      blob: compression.blob,
+      width: options.targetWidth,
+      height: options.targetHeight,
+      sizeKB: Number(sizeKB.toFixed(2)),
+      status,
+      message,
+    };
+  } catch (error) {
+    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+    return {
+      blob: new Blob(),
+      width: 0,
+      height: 0,
+      sizeKB: 0,
+      status: 'fail',
+      message: `Error: ${errorMsg}`,
+    };
+  }
+}
+
+/**
+ * Process image and wrap the result in a single-page PDF, compressed to the target KB range.
+ */
+export async function processImageToPdf(
+  file: File,
+  options: ProcessImageOptions
+): Promise<ProcessResult> {
+  try {
+    const canvas = await prepareCanvas(file, options);
+
+    const compression = await compressToPdfTarget(canvas, options.minKB, options.maxKB);
+    const sizeKB = compression.sizeKB;
+    const status = compression.sizeValid ? 'pass' : 'fail';
+    const message =
+      status === 'pass'
+        ? `✓ Perfect! ${options.targetWidth}×${options.targetHeight}px, ${Math.round(sizeKB)}KB PDF`
         : sizeKB > options.maxKB
           ? `✗ Too large: ${Math.round(sizeKB)}KB (max: ${options.maxKB}KB)`
           : `✗ Too small: ${Math.round(sizeKB)}KB (min: ${options.minKB}KB)`;

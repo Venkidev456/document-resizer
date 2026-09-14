@@ -4,3 +4,8 @@ test-results
 .DS_Store
 .next
 playwright-report
+
+# Environment variables (may contain secrets) — only .env.example should be committed
+.env
+.env.local
+.env.*.local

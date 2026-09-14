@@ -230,7 +230,12 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
           className="cropper-frame relative overflow-hidden rounded-lg border border-gray-300 bg-gray-100"
           style={{
             width: `${width}px`,
+            maxWidth: '100%',
             aspectRatio: `${width} / ${height}`,
+            touchAction: 'none',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            cursor: 'grab',
           }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -251,6 +256,8 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
               top: '50%',
               transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) rotate(${rotation}deg)`,
               filter: `brightness(${100 + (brightness || 0)}%) contrast(${100 + (contrast || 0)}%)`,
+              touchAction: 'none',
+              pointerEvents: 'none',
             }}
           />
           {/* Crop Grid */}

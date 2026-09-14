@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
 import {
   decodeHeic,
   processImage,
+  processImageToPdf,
   validateImageFile,
   type ProcessResult,
 } from '@/processing/processingEngine';
@@ -27,6 +28,8 @@ interface SingleDocumentToolProps {
   presets?: ToolPreset[];
   preserveOriginalDimensions?: boolean;
   enableSignatureCleanup?: boolean;
+  cleanupDefaultOn?: boolean;
+  outputFormat?: 'jpg' | 'pdf';
   downloadName: string;
 }
 
@@ -38,6 +41,8 @@ export default function SingleDocumentTool({
   presets = [],
   preserveOriginalDimensions = false,
   enableSignatureCleanup = false,
+  cleanupDefaultOn = enableSignatureCleanup,
+  outputFormat = 'jpg',
   downloadName,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -53,17 +58,30 @@ export default function SingleDocumentTool({
   const [rotation, setRotation] = useState(0);
   const [brightness, setBrightness] = useState(0);
   const [contrast, setContrast] = useState(0);
-  const [cleanupEnabled, setCleanupEnabled] = useState(enableSignatureCleanup);
+  const [cleanupEnabled, setCleanupEnabled] = useState(cleanupDefaultOn);
   const [cleanupThreshold, setCleanupThreshold] = useState(235);
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const [availableWidth, setAvailableWidth] = useState(300);
 
   useEffect(() => setIsHydrated(true), []);
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
+
+  useEffect(() => {
+    const container = previewContainerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) setAvailableWidth(Math.max(120, Math.floor(entry.contentRect.width)));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [file]);
 
   const widthValue = width === '' ? 0 : width;
   const heightValue = height === '' ? 0 : height;
@@ -74,7 +92,7 @@ export default function SingleDocumentTool({
     && targetKBValue >= 1 && targetKBValue <= 10_000;
 
   const cropFrame = (() => {
-    const baseWidth = 300;
+    const baseWidth = Math.min(300, availableWidth);
     const naturalHeight = baseWidth * (heightValue / Math.max(widthValue, 1));
     const scale = naturalHeight > 440 ? 440 / naturalHeight : 1;
     return {
@@ -149,7 +167,8 @@ export default function SingleDocumentTool({
     setError('');
     setResult(null);
 
-    const processed = await processImage(file, {
+    const process = outputFormat === 'pdf' ? processImageToPdf : processImage;
+    const processed = await process(file, {
       crop,
       targetWidth: widthValue,
       targetHeight: heightValue,
@@ -171,7 +190,7 @@ export default function SingleDocumentTool({
     const url = URL.createObjectURL(result.blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `${downloadName}.jpg`;
+    anchor.download = `${downloadName}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -181,7 +200,7 @@ export default function SingleDocumentTool({
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div ref={previewContainerRef} className="p-4 sm:p-6 lg:p-8">
           {!file ? (
             <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50">
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
@@ -196,7 +215,7 @@ export default function SingleDocumentTool({
               />
             </label>
           ) : naturalSize.w > 0 ? (
-            <div className="flex justify-center overflow-hidden">
+            <div className="flex w-full justify-center overflow-hidden">
               <ImageCropper
                 src={previewUrl}
                 naturalSize={naturalSize}
@@ -249,7 +268,7 @@ export default function SingleDocumentTool({
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
                 >
                   <Download size={18} aria-hidden="true" />
-                  Download JPG
+                  Download {outputFormat === 'pdf' ? 'PDF' : 'JPG'}
                 </button>
               )}
             </div>
@@ -397,7 +416,7 @@ export default function SingleDocumentTool({
               disabled={!file || !crop || !targetIsValid || isProcessing}
               className="min-h-11 w-full bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-400"
             >
-              {isProcessing ? 'Processing...' : `Resize to ${targetKB}KB max`}
+              {isProcessing ? 'Processing...' : outputFormat === 'pdf' ? `Convert to ${targetKB}KB PDF` : `Resize to ${targetKB}KB max`}
             </button>
             <button
               type="button"

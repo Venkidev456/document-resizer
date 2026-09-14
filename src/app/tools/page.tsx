@@ -86,6 +86,20 @@ export default function ToolsPage() {
             <h3 className="font-bold text-gray-900">Signature Resizer</h3>
             <p className="mt-2 text-sm text-gray-600">Crop, clean, and resize signatures for forms and exams.</p>
           </Link>
+          <Link
+            href="/tools/pan-card-photo-resize"
+            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+          >
+            <h3 className="font-bold text-gray-900">PAN Card Photo Resize</h3>
+            <p className="mt-2 text-sm text-gray-600">NSDL/UTI presets for PAN card photo and signature.</p>
+          </Link>
+          <Link
+            href="/tools/jpg-to-pdf"
+            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+          >
+            <h3 className="font-bold text-gray-900">JPG to PDF</h3>
+            <p className="mt-2 text-sm text-gray-600">Convert and compress a photo into a PDF, 200KB or custom.</p>
+          </Link>
         </div>
       </section>
 

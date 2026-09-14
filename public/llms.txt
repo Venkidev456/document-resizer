@@ -11,13 +11,13 @@
 
 ## Exam categories
 
-- [Central Government Exams](https://www.kbsnap.in/exams/Central)
-- [Banking and Finance Exams](https://www.kbsnap.in/exams/Banking)
-- [Police Exams](https://www.kbsnap.in/exams/Police)
-- [State PSC Exams](https://www.kbsnap.in/exams/StatePSC)
-- [Judiciary Exams](https://www.kbsnap.in/exams/Judiciary)
-- [Academic and Teaching Exams](https://www.kbsnap.in/exams/Academic)
-- [Defence Exams](https://www.kbsnap.in/exams/Defence)
+- [Central Government Exams](https://www.kbsnap.in/exams/central)
+- [Banking and Finance Exams](https://www.kbsnap.in/exams/banking)
+- [Police Exams](https://www.kbsnap.in/exams/police)
+- [State PSC Exams](https://www.kbsnap.in/exams/state-psc)
+- [Judiciary Exams](https://www.kbsnap.in/exams/judiciary)
+- [Academic and Teaching Exams](https://www.kbsnap.in/exams/academic)
+- [Defence Exams](https://www.kbsnap.in/exams/defence)
 
 ## Important note
 
