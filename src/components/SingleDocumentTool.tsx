@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
@@ -41,6 +41,8 @@ export default function SingleDocumentTool({
   downloadName,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const [previewContainerWidth, setPreviewContainerWidth] = useState(300);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [naturalSize, setNaturalSize] = useState(EMPTY_SIZE);
@@ -65,6 +67,25 @@ export default function SingleDocumentTool({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
+  useEffect(() => {
+    const container = previewContainerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+
+    const updateWidth = (entryWidth: number) => {
+      setPreviewContainerWidth(Math.max(120, Math.floor(entryWidth)));
+    };
+
+    updateWidth(container.getBoundingClientRect().width);
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) updateWidth(entry.contentRect.width);
+    });
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
+
   const widthValue = width === '' ? 0 : width;
   const heightValue = height === '' ? 0 : height;
   const targetKBValue = targetKB === '' ? 0 : targetKB;
@@ -74,7 +95,7 @@ export default function SingleDocumentTool({
     && targetKBValue >= 1 && targetKBValue <= 10_000;
 
   const cropFrame = (() => {
-    const baseWidth = 300;
+    const baseWidth = Math.min(300, previewContainerWidth);
     const naturalHeight = baseWidth * (heightValue / Math.max(widthValue, 1));
     const scale = naturalHeight > 440 ? 440 / naturalHeight : 1;
     return {
@@ -181,7 +202,7 @@ export default function SingleDocumentTool({
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div ref={previewContainerRef} className="p-4 sm:p-6 lg:p-8">
           {!file ? (
             <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50">
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />

@@ -2,6 +2,7 @@ import React from 'react';
 import { getAllExams, getExamCategories } from '@/data/exams';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { FileSignature, ImageIcon } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -76,6 +77,7 @@ export default function ToolsPage() {
             href="/tools/resize-image-to-kb"
             className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
           >
+            <ImageIcon className="mb-3 text-blue-600" size={28} aria-hidden="true" />
             <h3 className="font-bold text-gray-900">Resize Image to KB</h3>
             <p className="mt-2 text-sm text-gray-600">Compress to 20KB, 50KB, 100KB, or a custom limit.</p>
           </Link>
@@ -83,6 +85,7 @@ export default function ToolsPage() {
             href="/tools/signature-resize"
             className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
           >
+            <FileSignature className="mb-3 text-blue-600" size={28} aria-hidden="true" />
             <h3 className="font-bold text-gray-900">Signature Resizer</h3>
             <p className="mt-2 text-sm text-gray-600">Crop, clean, and resize signatures for forms and exams.</p>
           </Link>

@@ -1,7 +1,7 @@
 import { getExamsByCategory, getExamCategories } from '@/data/exams';
 import { getCategoryBySlug, CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FileSignature, ImageIcon } from 'lucide-react';
 import { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
@@ -209,6 +209,35 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             ))}
           </div>
         )}
+      </section>
+
+      {/* General Image Tools */}
+      <section className="border-t border-gray-200 bg-white py-8 sm:py-12">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4">
+          <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8">General image tools</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <Link
+              href="/tools/resize-image-to-kb"
+              className="border rounded-lg p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 bg-white flex items-start gap-3"
+            >
+              <ImageIcon className="text-blue-600 flex-shrink-0" size={28} aria-hidden="true" />
+              <div>
+                <h3 className="font-bold text-base sm:text-lg">Resize Image to KB</h3>
+                <p className="mt-1 text-xs sm:text-sm text-gray-600">Compress to 20KB, 50KB, 100KB, or a custom limit.</p>
+              </div>
+            </Link>
+            <Link
+              href="/tools/signature-resize"
+              className="border rounded-lg p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 bg-white flex items-start gap-3"
+            >
+              <FileSignature className="text-blue-600 flex-shrink-0" size={28} aria-hidden="true" />
+              <div>
+                <h3 className="font-bold text-base sm:text-lg">Signature Resizer</h3>
+                <p className="mt-1 text-xs sm:text-sm text-gray-600">Crop, clean, and resize signatures for forms and exams.</p>
+              </div>
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* Related Categories */}
