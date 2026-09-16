@@ -4,6 +4,7 @@ import '../styles/globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
+import GoogleAdsense from '@/components/GoogleAdsense';
 import { SITE_URL } from '../lib/site';
 
 export const metadata: Metadata = {
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-scroll-behavior="smooth">
       <body>
         <GoogleAnalytics />
+        <GoogleAdsense />
         <Navbar />
         <div className="min-h-screen bg-slate-50">
           {children}
