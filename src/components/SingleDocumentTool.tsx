@@ -35,6 +35,14 @@ interface SingleDocumentToolProps {
 
 const EMPTY_SIZE = { w: 0, h: 0 };
 
+/** Reuses the uploaded file's name (minus extension) so JPG and PDF downloads match the source file. */
+function getDownloadBaseName(sourceFile: File | null, fallback: string): string {
+  if (!sourceFile?.name) return fallback;
+  const dotIndex = sourceFile.name.lastIndexOf('.');
+  const base = dotIndex > 0 ? sourceFile.name.slice(0, dotIndex) : sourceFile.name;
+  return base || fallback;
+}
+
 export default function SingleDocumentTool({
   initialTarget,
   quickTargets = [],
@@ -190,7 +198,7 @@ export default function SingleDocumentTool({
     const url = URL.createObjectURL(result.blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `${downloadName}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`;
+    anchor.download = `${getDownloadBaseName(file, downloadName)}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();

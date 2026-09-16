@@ -182,10 +182,10 @@ export default function AboutPage() {
             We're here to help! Check our guides or reach out with feedback about improving KbSnap.
           </p>
           <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <a href="/guides/passport-vs-exam-photo" className="px-8 py-3 bg-blue-600 rounded-lg font-semibold hover:bg-blue-700 transition">
+            <a href="/guides/passport-vs-exam-photo" className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">
               Read Guides
             </a>
-            <a href="/" className="px-8 py-3 bg-gray-700 rounded-lg font-semibold hover:bg-gray-600 transition">
+            <a href="/" className="px-8 py-3 bg-gray-700 text-white rounded-lg font-semibold hover:bg-gray-600 transition">
               Back to Home
             </a>
           </div>

@@ -35,5 +35,12 @@
     "typescript": "^7.0.2",
     "vite": "^5.3.1",
     "vitest": "^4.1.11"
-  }
+  },
+  "browserslist": [
+    "> 0.5%",
+    "last 2 versions",
+    "Firefox ESR",
+    "not dead",
+    "not IE 11"
+  ]
 }

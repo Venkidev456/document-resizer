@@ -29,7 +29,7 @@ export default function Navbar() {
             <div className="flex items-baseline gap-0">
               <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">kb</span>
               <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">snap</span>
-              <span className="text-2xl sm:text-3xl font-black text-gray-400">.</span>
+              <span className="text-2xl sm:text-3xl font-black text-gray-600">.</span>
               <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">in</span>
             </div>
           </Link>

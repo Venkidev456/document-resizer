@@ -1,0 +1,42 @@
+export default function Footer() {
+  return (
+    <footer className="bg-gray-900 text-gray-300 py-8 sm:py-12">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 mb-6 sm:mb-8">
+          <div>
+            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">KbSnap.in</h4>
+            <p className="text-xs sm:text-sm leading-relaxed">Free, client-side exam photo resizer for Indian government exams.</p>
+          </div>
+          <div>
+            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Tools</h4>
+            <ul className="text-xs sm:text-sm">
+              <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All Exams</a></li>
+              <li><a href="/resize/upsc" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">UPSC</a></li>
+              <li><a href="/resize/neet-ug" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">NEET</a></li>
+              <li><a href="/resize/ssc-cgl" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">SSC</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Guides</h4>
+            <ul className="text-xs sm:text-sm">
+              <li><a href="/guides/passport-vs-exam-photo" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo Guide</a></li>
+              <li><a href="/guides/photo-rejection-reasons" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Rejection Reasons</a></li>
+              <li><a href="/guides/how-to-scan-signature" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Scan Signature</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Legal</h4>
+            <ul className="text-xs sm:text-sm">
+              <li><a href="/privacy" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Privacy Policy</a></li>
+              <li><a href="/terms" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Terms of Service</a></li>
+              <li><a href="/sitemap.xml" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-gray-700 pt-6 sm:pt-8 text-xs sm:text-sm text-center">
+          <p>&copy; 2026 KbSnap.in. All exams processed locally. No data ever uploaded.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

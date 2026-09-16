@@ -26,7 +26,7 @@ export default function HeroSection() {
               <br />
               <span className="bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">Exact KB!</span>
             </h1>
-            <p className="text-base sm:text-lg md:text-xl text-blue-100 mb-6 sm:mb-8 leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl text-blue-50 mb-6 sm:mb-8 leading-relaxed">
               Get your exam photos approved instantly. Perfect dimensions, compressed file size, ready to upload.
             </p>
 
@@ -49,7 +49,7 @@ export default function HeroSection() {
 
           {/* Right Column: Search Box */}
           <div className="bg-white bg-opacity-10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 md:p-8 border border-white border-opacity-20">
-            <p className="text-xs sm:text-sm font-semibold text-blue-100 mb-3 sm:mb-4 uppercase tracking-wide">Find Your Exam</p>
+            <p className="text-xs sm:text-sm font-semibold text-blue-50 mb-3 sm:mb-4 uppercase tracking-wide">Find Your Exam</p>
             
             {/* Exam Search Component */}
             <div className="mb-6">

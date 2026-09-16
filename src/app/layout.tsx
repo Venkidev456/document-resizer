@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import '../styles/globals.css';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { SITE_URL } from '../lib/site';
 
@@ -55,13 +56,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <GoogleAnalytics />
         <Navbar />
         <div className="min-h-screen bg-slate-50">
           {children}
         </div>
+        <Footer />
       </body>
     </html>
   );
