@@ -10,7 +10,7 @@ IBPS/SBI Bank PO.
 All image processing (cropping, binary-search JPEG compression to hit a target KB
 range) runs in the browser via the Canvas API. No file is ever uploaded to a server.
 
-## UI architecture 
+## UI architecture  
 
 - **Categorized, searchable exam picker** (`src/components/PresetPicker.jsx`) — replaces
   the old plain `<select>` with a combobox that groups all 85 presets by category
