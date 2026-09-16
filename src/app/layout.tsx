@@ -58,9 +58,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
+      <head>
+        <GoogleAdsense />
+      </head>
       <body>
         <GoogleAnalytics />
-        <GoogleAdsense />
         <Navbar />
         <div className="min-h-screen bg-slate-50">
           {children}
