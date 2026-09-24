@@ -28,8 +28,7 @@ test('compress-pdf page loads with SEO metadata and schema', async ({ page }) =>
   expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
 });
 
-test('compresses a valid multi-page PDF and downloads a valid result', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'This Playwright WebKit build lacks OffscreenCanvas; covered by the graceful-degradation test instead.');
+test('compresses a valid multi-page PDF and downloads a valid result', async ({ page }) => {
   await page.goto('/tools/compress-pdf');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
 
@@ -112,8 +111,7 @@ test('rejects an oversized PDF before reading its contents', async ({ page }) =>
   }
 });
 
-test('never uploads the PDF bytes to any network request', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'This Playwright WebKit build lacks OffscreenCanvas; covered by the graceful-degradation test instead.');
+test('never uploads the PDF bytes to any network request', async ({ page }) => {
   const buffer = await createValidPdfBuffer(1);
   const requestBodies = [];
   page.on('request', (request) => {
@@ -135,8 +133,7 @@ test('never uploads the PDF bytes to any network request', async ({ page, browse
   expect(leaked).toBe(false);
 });
 
-test('resets to a clean state after a successful compression', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'This Playwright WebKit build lacks OffscreenCanvas; covered by the graceful-degradation test instead.');
+test('resets to a clean state after a successful compression', async ({ page }) => {
   await page.goto('/tools/compress-pdf');
   const buffer = await createValidPdfBuffer(1);
   await page.getByTestId('tool-file-input').setInputFiles({
@@ -151,20 +148,4 @@ test('resets to a clean state after a successful compression', async ({ page, br
   await page.getByRole('button', { name: 'Compress another PDF' }).click();
   await expect(page.getByTestId('tool-result')).toHaveCount(0);
   await expect(page.getByTestId('tool-file-input')).toBeVisible();
-});
-
-test('shows a graceful message on browsers without OffscreenCanvas support', async ({ page, browserName }) => {
-  test.skip(browserName !== 'webkit', 'Only this Playwright WebKit build lacks OffscreenCanvas.');
-  await page.goto('/tools/compress-pdf');
-  const buffer = await createValidPdfBuffer(1);
-  await page.getByTestId('tool-file-input').setInputFiles({
-    name: 'sample.pdf',
-    mimeType: 'application/pdf',
-    buffer,
-  });
-  // Upload/validation work regardless of OffscreenCanvas support — only actual processing needs it.
-  await expect(page.getByText('sample.pdf')).toBeVisible();
-  await page.getByRole('button', { name: '100KB', exact: true }).click();
-  await page.getByRole('button', { name: /Compress to \d+KB/ }).click();
-  await expect(page.getByTestId('tool-error')).toContainText(/doesn.t support/i);
 });

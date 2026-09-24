@@ -2,17 +2,17 @@
 
 // PDF Compressor: main-thread rendering (pdfjs-dist) + off-thread rebuild/compression.
 import { checkMagicBytes, PDF_MAGIC_BYTES } from '@/lib/fileValidation';
+import { buildPdf } from './pdfBuildRunner';
 
 export const MAX_PDF_SIZE_MB = 50;
 
 export class PdfPasswordProtectedError extends Error {}
 export class PdfCorruptError extends Error {}
 
-/** Some WebKit builds still lack OffscreenCanvas/module Workers — detect and degrade gracefully. */
+/** pdf.js needs Web Workers; OffscreenCanvas is optional (the build falls back to the main thread). */
 export function isPdfProcessingSupported(): boolean {
   if (typeof window === 'undefined') return true;
-  return typeof (window as unknown as { OffscreenCanvas?: unknown }).OffscreenCanvas !== 'undefined'
-    && typeof Worker !== 'undefined';
+  return typeof Worker !== 'undefined';
 }
 
 export async function validatePdfFile(file: File | null): Promise<string> {
@@ -117,50 +117,12 @@ export interface PdfCompressionResult {
   pageCount: number;
 }
 
-/** Hands already-rendered page bitmaps to a dedicated worker for the JPEG-quality binary search + rebuild. */
+/** Hands already-rendered page bitmaps to the shared build (worker, or main-thread fallback). */
 export function compressRenderedPages(
   rendered: RenderedPdf,
   minKB: number,
   maxKB: number,
   onProgress?: (pass: number) => void
 ): Promise<PdfCompressionResult> {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./pdf-rebuild.worker.ts', import.meta.url), {
-      type: 'module',
-    });
-
-    worker.onmessage = (event: MessageEvent) => {
-      const message = event.data;
-      if (message.type === 'progress') {
-        onProgress?.(message.pass);
-        return;
-      }
-      if (message.type === 'error') {
-        worker.terminate();
-        reject(new Error(message.message));
-        return;
-      }
-      worker.terminate();
-      resolve({
-        blob: new Blob([message.buffer], { type: 'application/pdf' }),
-        sizeKB: message.sizeKB,
-        sizeValid: message.sizeValid,
-        pageCount: message.pageCount,
-      });
-    };
-    worker.onerror = (event: ErrorEvent) => {
-      worker.terminate();
-      reject(new Error(event.message || 'PDF compression failed.'));
-    };
-
-    const transferable = rendered.pages.map((p) => p.bitmap);
-    worker.postMessage(
-      {
-        pages: rendered.pages.map((p) => ({ bitmap: p.bitmap, width: p.width, height: p.height })),
-        minKB,
-        maxKB,
-      },
-      transferable
-    );
-  });
+  return buildPdf(rendered.pages, { minKB, maxKB }, onProgress);
 }

@@ -253,8 +253,8 @@ async function ExamPage({ params }: ExamPageProps) {
                 </Link>
               </li>
               <li>
-                <Link href="/tools/jpg-to-pdf" className="font-semibold text-blue-700 hover:underline">
-                  Convert marksheet JPG to PDF →
+                <Link href="/tools/jpg-to-pdf-under-200kb" className="font-semibold text-blue-700 hover:underline">
+                  Convert marksheet JPG to PDF under 200KB →
                 </Link>
               </li>
             </ul>

@@ -8,6 +8,10 @@ const LANDING_SLUGS = [
   'compress-pdf-to-100kb',
   'compress-pdf-to-200kb',
   'ssc-photo-resizer',
+  'jpg-to-pdf-under-50kb',
+  'jpg-to-pdf-under-100kb',
+  'jpg-to-pdf-under-200kb',
+  'jpg-to-pdf-under-300kb',
 ];
 
 const LEGACY_REDIRECTS = [

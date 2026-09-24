@@ -17,6 +17,8 @@ export default function Footer() {
               <li><a href="/tools/signature-resize-10kb-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature 10KB–20KB</a></li>
               <li><a href="/tools/compress-pdf-to-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Compress PDF to 100KB</a></li>
               <li><a href="/tools/jpg-to-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF</a></li>
+              <li><a href="/tools/jpg-to-pdf-under-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 100KB</a></li>
+              <li><a href="/tools/jpg-to-pdf-under-200kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 200KB</a></li>
               <li><a href="/resize/upsc" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">UPSC</a></li>
               <li><a href="/resize/neet-ug" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">NEET</a></li>
             </ul>

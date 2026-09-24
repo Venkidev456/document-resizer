@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import PdfCompressorTool from '@/components/PdfCompressorTool';
+import ImagesToPdfTool from '@/components/ImagesToPdfTool';
 import { getExamById, type Exam } from '@/data/exams';
 import type { LandingPage } from '@/data/landingPages';
 import { SITE_URL } from '@/lib/site';
@@ -89,6 +90,8 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
         <div className="mx-auto max-w-5xl px-4">
           {tool.kind === 'pdf' ? (
             <PdfCompressorTool initialTargetKB={tool.initialTargetKB} />
+          ) : tool.kind === 'images-to-pdf' ? (
+            <ImagesToPdfTool initialMaxKB={tool.initialMaxKB} />
           ) : (
             <SingleDocumentTool
               initialTarget={tool.initialTarget}

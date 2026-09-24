@@ -1,45 +1,67 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import SingleDocumentTool from '@/components/SingleDocumentTool';
+import ImagesToPdfTool from '@/components/ImagesToPdfTool';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'JPG to PDF Under 200KB — Free, No Upload | KbSnap',
-  description: 'Convert JPG, PNG, HEIC or WebP to PDF under 200KB or a custom size. Fast, private, and free for government forms and exam submissions.',
+  title: 'JPG to PDF Converter — Combine Images into One PDF | KbSnap',
+  description: 'Convert JPG, PNG, HEIC or WebP images to PDF free. Combine multiple photos into one PDF, reorder pages, pick A4 or Letter, and set a KB limit. No upload.',
   keywords: [
-    'jpg to pdf 200kb',
+    'jpg to pdf',
     'jpg to pdf converter',
-    'image to pdf converter',
-    'photo to pdf under 200kb',
-    'convert jpg to pdf online',
+    'image to pdf',
+    'multiple images to one pdf',
+    'combine jpg to pdf',
+    'photo to pdf',
+    'png to pdf',
+    'heic to pdf',
   ],
   alternates: {
     canonical: '/tools/jpg-to-pdf',
   },
   openGraph: {
-    title: 'JPG to PDF Converter — Compress to 200KB or Custom Size',
-    description: 'Convert and compress a photo into a PDF privately in your browser.',
+    title: 'JPG to PDF Converter — Combine Images into One PDF | KbSnap',
+    description: 'Combine photos and scans into one PDF privately in your browser.',
     type: 'website',
     url: '/tools/jpg-to-pdf',
   },
 };
 
+const SIZE_PAGES = [
+  { href: '/tools/jpg-to-pdf-under-50kb', label: 'Under 50KB', description: 'One cleanly cropped page.' },
+  { href: '/tools/jpg-to-pdf-under-100kb', label: 'Under 100KB', description: 'Certificates, ID front and back.' },
+  { href: '/tools/jpg-to-pdf-under-200kb', label: 'Under 200KB', description: 'Marksheets, 4–6 page scans.' },
+  { href: '/tools/jpg-to-pdf-under-300kb', label: 'Under 300KB', description: 'Longer document sets.' },
+];
+
 const faqItems = [
   {
-    question: 'How do I convert a JPG to a PDF under 200KB?',
-    answer: 'Upload the image, choose 200KB or a custom limit, adjust the crop if needed, and convert. KbSnap embeds the photo in a single-page PDF and compresses it to fit your limit.',
+    question: 'How do I convert JPG to PDF?',
+    answer: 'Add one or more images, set the page order, choose a page size, and press Create PDF. Pick "No limit" for full quality, or a KB limit such as 200KB for upload forms.',
+  },
+  {
+    question: 'Can I combine multiple images into one PDF?',
+    answer: 'Yes. Add up to 30 images — each becomes one page. Use the up and down buttons (or drag on desktop) to set the page order before creating the PDF.',
   },
   {
     question: 'Can I use PNG, HEIC, or WebP instead of JPG?',
-    answer: 'Yes. Upload any of those formats — KbSnap converts and compresses the image before embedding it in the PDF.',
+    answer: 'Yes. PNG, WebP, and iPhone HEIC images are supported. Photo orientation from your camera is corrected automatically.',
+  },
+  {
+    question: 'Which page size should I choose?',
+    answer: 'A4 suits most Indian government and exam portals. "Same as image" keeps each page exactly the size of its image. Images are always fitted without stretching.',
   },
   {
     question: 'Will the PDF be exactly 200KB?',
-    answer: 'PDF and JPEG encoders cannot always hit an exact byte size. KbSnap aims for the highest-quality result at or below your selected limit and shows the actual size before download.',
+    answer: 'KbSnap aims for the best quality at or below your limit, lowering JPEG quality first and then image resolution if needed. The actual size is always shown before download.',
   },
   {
-    question: 'Is my photo uploaded to a server?',
-    answer: 'No. Cropping, compression, and PDF creation run locally in your browser, so your file does not leave your device.',
+    question: 'Is there a watermark or page limit?',
+    answer: 'No watermark and no signup. You can add up to 30 images per PDF, each up to 20MB.',
+  },
+  {
+    question: 'Are my photos uploaded to a server?',
+    answer: 'No. Conversion and compression run locally in your browser, so your files never leave your device.',
   },
 ];
 
@@ -101,23 +123,17 @@ export default function JpgToPdfPage() {
             <span>JPG to PDF</span>
           </nav>
           <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">
-            JPG to PDF Converter — Compress to 200KB or Custom Size
+            JPG to PDF Converter — Combine Multiple Images into One PDF
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
-            Choose a maximum file size, crop the image, and download a single-page PDF prepared for government forms and exam applications. No signup or server upload.
+            Convert JPG, PNG, WebP, or iPhone HEIC photos to PDF, set the page order, and keep it under your portal&apos;s size limit if you need to. Free, no watermark, and nothing is uploaded.
           </p>
         </div>
       </section>
 
       <section className="bg-gray-100 py-8 sm:py-12" aria-label="JPG to PDF conversion tool">
         <div className="mx-auto max-w-5xl px-4">
-          <SingleDocumentTool
-            initialTarget={{ width: 1200, height: 1600, targetKB: 200 }}
-            quickTargets={[100, 200, 500]}
-            preserveOriginalDimensions
-            outputFormat="pdf"
-            downloadName="kbsnap-converted"
-          />
+          <ImagesToPdfTool />
         </div>
       </section>
 
@@ -125,17 +141,54 @@ export default function JpgToPdfPage() {
         <div>
           <h2 className="text-2xl font-bold">How the JPG to PDF converter works</h2>
           <ol className="mt-5 space-y-4 text-gray-700">
-            <li><strong>1. Upload:</strong> choose a JPG, PNG, HEIC, or WebP image.</li>
-            <li><strong>2. Set the limit:</strong> select 100KB, 200KB, 500KB, or enter a custom maximum.</li>
-            <li><strong>3. Adjust:</strong> crop, rotate, or change the output dimensions when the form requires specific pixels.</li>
-            <li><strong>4. Download:</strong> verify the actual PDF size before submitting.</li>
+            <li><strong>1. Add images:</strong> choose one or more JPG, PNG, WebP, or HEIC files.</li>
+            <li><strong>2. Order pages:</strong> move images up or down — each image becomes one page.</li>
+            <li><strong>3. Choose settings:</strong> page size, orientation, margin, and a maximum size such as 200KB.</li>
+            <li><strong>4. Download:</strong> check the page count and actual PDF size before submitting.</li>
           </ol>
         </div>
         <div className="border-l-4 border-amber-500 bg-amber-50 p-6">
-          <h2 className="text-xl font-bold text-amber-950">One image, one page</h2>
+          <h2 className="text-xl font-bold text-amber-950">Combining certificates or marksheets?</h2>
           <p className="mt-3 leading-7 text-amber-900">
-            This tool embeds a single photo or scanned document into a single-page PDF sized to your chosen pixel dimensions. It does not merge multiple images or pages.
+            Put the pages in the order the form expects and check the official application instructions for the required file size. If you already have a large PDF, use{' '}
+            <Link href="/tools/compress-pdf-to-200kb" className="font-semibold underline">Compress PDF to 200KB</Link> instead.
           </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-12">
+        <h2 className="text-2xl font-bold">JPG to PDF with a size limit</h2>
+        <p className="mt-3 max-w-3xl leading-7 text-gray-700">
+          Upload forms reject files that are even 1KB over the limit. Open the page for your limit to start with it already selected.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+          {SIZE_PAGES.map((link) => (
+            <Link key={link.href} href={link.href} className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+              <span className="font-semibold text-blue-700">JPG to PDF {link.label} →</span>
+              <p className="mt-2 text-sm text-gray-600">{link.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-5xl gap-10 px-4 pb-12 md:grid-cols-2">
+        <div>
+          <h2 className="text-2xl font-bold">A4 or &quot;Same as image&quot;?</h2>
+          <p className="mt-4 leading-7 text-gray-700">
+            <strong>A4</strong> gives every page the standard document size, which suits official uploads and printing. Orientation set to Auto turns each page to match its image.
+          </p>
+          <p className="mt-3 leading-7 text-gray-700">
+            <strong>Same as image</strong> makes each page exactly the shape of its photo, with no white borders — good for sharing on screen.
+          </p>
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold">Tips for sharper, smaller PDFs</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-gray-700">
+            <li>Shoot documents flat, from directly above, in bright even light.</li>
+            <li>Crop away the desk — background pixels waste size.</li>
+            <li>Fewer pages per PDF means more detail per page at the same KB limit.</li>
+            <li>Black text on white paper compresses much better than coloured scans.</li>
+          </ul>
         </div>
       </section>
 
@@ -150,6 +203,24 @@ export default function JpgToPdfPage() {
               </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 py-12">
+        <h2 className="text-2xl font-bold">Related tools</h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <Link href="/tools/compress-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Compress PDF →</span>
+            <p className="mt-2 text-sm text-gray-600">Shrink an existing PDF to 100KB, 200KB, or a custom size.</p>
+          </Link>
+          <Link href="/tools/resize-image-to-100kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Resize Image to 100KB →</span>
+            <p className="mt-2 text-sm text-gray-600">When the form wants a JPG instead of a PDF.</p>
+          </Link>
+          <Link href="/tools/signature-resize-10kb-to-20kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Signature Resize 10KB–20KB →</span>
+            <p className="mt-2 text-sm text-gray-600">Signatures with a minimum and maximum size.</p>
+          </Link>
         </div>
       </section>
     </main>

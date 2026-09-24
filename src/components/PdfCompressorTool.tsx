@@ -14,23 +14,11 @@ import {
   type PdfCompressionResult,
 } from '@/processing/pdfCompressor';
 import { sanitizeFilename } from '@/lib/fileValidation';
+import { sizeBucket, trackEvent } from '@/lib/analytics';
 
 type Phase = 'idle' | 'rendering' | 'compressing';
 
 const QUICK_TARGETS = [100, 200, 300];
-
-function trackEvent(name: string, params: Record<string, unknown> = {}) {
-  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (typeof gtag === 'function') gtag('event', name, params);
-}
-
-function sizeBucket(bytes: number): string {
-  const kb = bytes / 1024;
-  if (kb < 500) return 'under_500kb';
-  if (kb < 2048) return '500kb_2mb';
-  if (kb < 10240) return '2mb_10mb';
-  return 'over_10mb';
-}
 
 export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTargetKB?: number }) {
   const [isHydrated, setIsHydrated] = useState(false);

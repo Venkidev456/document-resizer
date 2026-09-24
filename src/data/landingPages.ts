@@ -24,7 +24,8 @@ export type LandingTool =
       minTargetKB?: number;
       downloadName: string;
     }
-  | { kind: 'pdf'; initialTargetKB: number };
+  | { kind: 'pdf'; initialTargetKB: number }
+  | { kind: 'images-to-pdf'; initialMaxKB: number };
 
 export interface LandingPage {
   slug: string;
@@ -64,7 +65,16 @@ const PDF_RELATED: LandingLink[] = [
   { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Strict certificate and marksheet limits.' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Multi-page documents with a 200KB cap.' },
   { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose any target size.' },
-  { href: '/tools/jpg-to-pdf', label: 'JPG to PDF under 200KB', description: 'Turn a photo or scan into a small PDF.' },
+  { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF under 100KB', description: 'Turn photos or scans into a small PDF.' },
+];
+
+const JPG_PDF_RELATED: LandingLink[] = [
+  { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Strictest limit — one clean page.' },
+  { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF under 100KB', description: 'Certificates and ID proofs, 1–3 pages.' },
+  { href: '/tools/jpg-to-pdf-under-200kb', label: 'JPG to PDF under 200KB', description: 'Marksheets and multi-page scans.' },
+  { href: '/tools/jpg-to-pdf-under-300kb', label: 'JPG to PDF under 300KB', description: 'Longer document bundles.' },
+  { href: '/tools/jpg-to-pdf', label: 'JPG to PDF converter (any size)', description: 'No size limit, A4, Letter, or image size.' },
+  { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Already have a PDF? Shrink it instead.' },
 ];
 
 const without = (links: LandingLink[], slug: string) => links.filter((l) => l.href !== `/tools/${slug}`);
@@ -490,6 +500,225 @@ export const LANDING_PAGES: LandingPage[] = [
       { href: '/guides/photo-rejection-reasons', label: 'Why exam photos get rejected', description: '10 common reasons.' },
       { href: '/exams/central', label: 'All central government exams', description: 'UPSC, RRB, and more.' },
     ],
+  },
+  {
+    slug: 'jpg-to-pdf-under-50kb',
+    breadcrumb: 'JPG to PDF Under 50KB',
+    title: 'JPG to PDF Under 50KB Online — Free, No Upload | KbSnap',
+    description:
+      'Convert a JPG, PNG, or HEIC scan into a PDF under 50KB for strict upload limits. Lowers quality and resolution automatically. Free, runs in your browser.',
+    keywords: ['jpg to pdf under 50kb', 'jpg to pdf 50kb', 'image to pdf under 50kb', 'photo to pdf 50kb', 'convert jpg to pdf below 50kb'],
+    h1: 'JPG to PDF Under 50KB',
+    intro:
+      'Add your image, keep 50KB selected, and create the PDF. If lower JPEG quality alone cannot reach 50KB, KbSnap also lowers the image resolution step by step until it fits.',
+    tool: { kind: 'images-to-pdf', initialMaxKB: 50 },
+    toolNote: '50KB is very small. One cleanly cropped page works best — check the size shown before downloading.',
+    why: {
+      heading: 'Where a 50KB PDF limit shows up',
+      paragraphs: [
+        'Some scholarship, university, and state recruitment portals cap each scanned certificate, caste certificate, or ID proof at 50KB. That limit is meant for a single page, not a bundle of documents.',
+        'A phone photo of a document is usually 2–5MB, so it has to shrink about 50–100 times. KbSnap first searches for the highest JPEG quality that fits. If that is not enough, it lowers the resolution to 1400px, 1000px, and then 700px on the longest side, so text stays readable instead of turning into blocky artefacts.',
+      ],
+    },
+    table: {
+      heading: 'How many pages fit in a 50KB PDF?',
+      headers: ['Pages', 'Budget per page', 'What to expect'],
+      rows: [
+        ['1 page', 'about 50KB', 'Readable text on a cleanly cropped scan'],
+        ['2 pages', 'about 25KB', 'Readable only for simple, high-contrast documents'],
+        ['3+ pages', 'under 17KB', 'Small text blurs — use the 100KB or 200KB page'],
+      ],
+      caption: 'Estimates for typical phone photos of documents. Clean, bright scans fit more.',
+    },
+    steps: [
+      'Photograph or scan the document flat, in bright light, and crop to the paper edges.',
+      'Add the JPG, PNG, WebP, or HEIC image — 50KB is already selected.',
+      'Choose A4 if the portal expects a standard page, or "Same as image" for a tighter page.',
+      'Press Create PDF, confirm the size is under 50KB, and download.',
+    ],
+    tips: {
+      heading: 'Getting a readable PDF under 50KB',
+      items: [
+        'Crop away the desk and shadows — every background pixel costs bytes.',
+        'Shoot in daylight; grainy low-light photos compress badly.',
+        'Use one page per PDF unless the form explicitly wants them combined.',
+        'Black text on white paper compresses far better than coloured or stamped documents.',
+        'If the result is still too large, remove a page or check whether the form allows 100KB.',
+      ],
+    },
+    faq: [
+      { q: 'How do I convert a JPG to a PDF under 50KB?', a: 'Add the image, keep the 50KB limit selected, and press Create PDF. KbSnap lowers JPEG quality and, if needed, resolution until the PDF fits, then shows the final size.' },
+      { q: 'Why is my PDF still over 50KB?', a: 'Very detailed photos or several pages may not fit even at the lowest resolution step. Crop tighter, remove pages, or use a 100KB limit if the portal allows it.' },
+      { q: 'Will the text still be readable at 50KB?', a: 'For a single, well-lit, cropped page, usually yes. Tiny print and photos of colourful documents lose detail first — zoom into the preview before uploading.' },
+      { q: 'Can I convert a PNG or iPhone HEIC photo?', a: 'Yes. PNG, WebP, and HEIC images are converted automatically; transparent areas become white.' },
+      { q: 'Does page size change the file size?', a: 'Hardly. The size mostly depends on the image content and resolution. A4 adds white margins around the image, which cost almost nothing.' },
+      { q: 'Is my document uploaded anywhere?', a: 'No. The PDF is created in your browser and your files never leave your device.' },
+    ],
+    related: without(JPG_PDF_RELATED, 'jpg-to-pdf-under-50kb'),
+  },
+  {
+    slug: 'jpg-to-pdf-under-100kb',
+    breadcrumb: 'JPG to PDF Under 100KB',
+    title: 'JPG to PDF Under 100KB — Multiple Images, Free | KbSnap',
+    description:
+      'Combine one to three JPG, PNG, or HEIC scans into a single PDF under 100KB for certificates and ID proofs. Reorder pages, pick A4. Free, nothing uploaded.',
+    keywords: ['jpg to pdf under 100kb', 'jpg to pdf 100kb', 'image to pdf under 100kb', 'photo to pdf below 100kb', 'certificate jpg to pdf 100kb'],
+    h1: 'JPG to PDF Under 100KB',
+    intro:
+      'Turn a certificate, ID card, or marksheet photo into a PDF under 100KB. Add front and back as separate pages, set the order, and download — all in your browser.',
+    tool: { kind: 'images-to-pdf', initialMaxKB: 100 },
+    toolNote: 'The final size is always shown before download. The 100KB limit is best effort for very large sets of images.',
+    why: {
+      heading: 'Why 100KB is the most common document limit',
+      paragraphs: [
+        'Government and exam portals often allow 100KB for supporting documents such as caste or category certificates, domicile certificates, ID proofs, and single-page marksheets. It is enough for clear text on one to three pages.',
+        'Front-and-back documents like an Aadhaar or PAN card are a common case: add both sides, keep them in order, and KbSnap puts each on its own page inside one PDF under 100KB.',
+      ],
+    },
+    table: {
+      heading: 'How many pages fit in a 100KB PDF?',
+      headers: ['Pages', 'Budget per page', 'What to expect'],
+      rows: [
+        ['1 page', 'about 100KB', 'Sharp, close to the original scan'],
+        ['2 pages (front and back)', 'about 50KB', 'Clear text and photo'],
+        ['3 pages', 'about 33KB', 'Readable documents'],
+        ['4+ pages', 'under 25KB', 'Use the 200KB page for better quality'],
+      ],
+      caption: 'Estimates for typical phone photos of documents.',
+    },
+    steps: [
+      'Add one or more JPG, PNG, WebP, or HEIC images — 100KB is preselected.',
+      'Use the up and down buttons to put pages in the order the form expects.',
+      'Choose A4 portrait for standard documents, or landscape for ID cards and receipts.',
+      'Create the PDF, check it is under 100KB, and download.',
+    ],
+    tips: {
+      heading: 'Tips for certificates and ID proofs',
+      items: [
+        'Place the document on a dark surface so the edges are easy to crop.',
+        'Keep all four corners of ID cards visible — portals may reject cut-off cards.',
+        'Scan front and back in the same lighting so both pages look consistent.',
+        'Check whether the form wants one combined PDF or a separate file per document.',
+      ],
+    },
+    faq: [
+      { q: 'How do I make a PDF under 100KB from photos?', a: 'Add the photos, keep the 100KB limit, set the page order, and press Create PDF. KbSnap compresses all pages together to fit the limit.' },
+      { q: 'Can I put the front and back of my ID card in one PDF?', a: 'Yes. Add both images; each becomes one page. Move them up or down to put the front first.' },
+      { q: 'Should I choose A4 or "Same as image"?', a: 'A4 is safest for official uploads because every page has a standard size. "Same as image" makes each page match its photo, with no margins.' },
+      { q: 'What if my PDF is over 100KB?', a: 'KbSnap lowers quality and then resolution automatically. If it still does not fit, remove pages or crop the images tighter.' },
+      { q: 'Is there a watermark?', a: 'No. KbSnap adds no watermark and needs no signup.' },
+      { q: 'Are my images uploaded?', a: 'No. Conversion runs entirely in your browser.' },
+    ],
+    related: without(JPG_PDF_RELATED, 'jpg-to-pdf-under-100kb'),
+  },
+  {
+    slug: 'jpg-to-pdf-under-200kb',
+    breadcrumb: 'JPG to PDF Under 200KB',
+    title: 'JPG to PDF Under 200KB — Combine Photos, Free | KbSnap',
+    description:
+      'Combine multiple JPG, PNG, or HEIC images into one PDF under 200KB for exam and job application forms. Reorder pages, A4 or Letter. Free, private, no upload.',
+    keywords: ['jpg to pdf under 200kb', 'jpg to pdf 200kb', 'image to pdf under 200kb', 'multiple jpg to pdf 200kb', 'photo to pdf 200kb'],
+    h1: 'JPG to PDF Under 200KB',
+    intro:
+      'Add your scans, arrange them in order, and get one PDF under 200KB. Ideal for marksheets, experience letters, and multi-page certificates on application portals.',
+    tool: { kind: 'images-to-pdf', initialMaxKB: 200 },
+    toolNote: 'The size budget is shared across all pages — fewer pages means sharper pages.',
+    why: {
+      heading: 'What fits in 200KB',
+      paragraphs: [
+        '200KB is a common limit for documents that run to several pages, such as semester marksheets, degree certificates with a back side, or experience letters. It leaves roughly 40KB per page for a five-page scan, which keeps normal print readable.',
+        'KbSnap compresses every page with the same quality setting, so no single page ends up much blurrier than the rest. If the images are very detailed, it also reduces their resolution to stay under 200KB.',
+      ],
+    },
+    table: {
+      heading: 'How many pages fit in a 200KB PDF?',
+      headers: ['Pages', 'Budget per page', 'What to expect'],
+      rows: [
+        ['1 page', 'about 200KB', 'Close to the original photo'],
+        ['2–3 pages', '65–100KB', 'Clear text and details'],
+        ['4–6 pages', '33–50KB', 'Readable documents, softer photos'],
+        ['7+ pages', 'under 30KB', 'Small text may blur — try 300KB'],
+      ],
+      caption: 'Estimates for typical phone photos of documents. Clean, bright scans fit more pages.',
+    },
+    steps: [
+      'Add up to 30 images at once — 200KB is already selected.',
+      'Drag pages (or use the arrows) into the order the form expects.',
+      'Pick A4 or Letter, orientation, and margin.',
+      'Create the PDF, check the page count and size, and download.',
+    ],
+    tips: {
+      heading: 'Common mistakes with 200KB PDFs',
+      items: [
+        'Adding 10+ phone photos — each page then gets under 20KB. Split into separate PDFs if allowed.',
+        'Screenshots with small text compress worse than photos; crop them to the useful area.',
+        'Leaving blank or duplicate pages in the set.',
+        'Uploading pages in the wrong order — check the order in the list before creating the PDF.',
+      ],
+    },
+    faq: [
+      { q: 'How do I convert multiple JPGs into one PDF under 200KB?', a: 'Add all the images, arrange them, keep the 200KB limit, and press Create PDF. You get a single PDF with one page per image.' },
+      { q: 'How many pages can I fit in 200KB?', a: 'Up to about five or six document pages stay readable. More pages are possible, but each gets less detail.' },
+      { q: 'Will every page have the same quality?', a: 'Yes. One quality setting is applied to all pages, so the whole document looks consistent.' },
+      { q: 'Can I mix portrait and landscape images?', a: 'Yes. With orientation set to Auto, each A4 page turns to match its image.' },
+      { q: 'I already have a PDF. Can I shrink it to 200KB?', a: 'Yes — use Compress PDF to 200KB instead, which reduces an existing PDF.' },
+      { q: 'Is it safe for ID documents?', a: 'Yes. Files are processed on your device and are never uploaded to KbSnap.' },
+    ],
+    related: without(JPG_PDF_RELATED, 'jpg-to-pdf-under-200kb'),
+  },
+  {
+    slug: 'jpg-to-pdf-under-300kb',
+    breadcrumb: 'JPG to PDF Under 300KB',
+    title: 'JPG to PDF Under 300KB Online — Free, No Upload | KbSnap',
+    description:
+      'Merge several JPG, PNG, or HEIC scans into one PDF under 300KB for longer document sets. Reorder pages and choose A4 or Letter. Free and private.',
+    keywords: ['jpg to pdf under 300kb', 'jpg to pdf 300kb', 'image to pdf under 300kb', 'multiple images to pdf 300kb', 'photo to pdf 300kb'],
+    h1: 'JPG to PDF Under 300KB',
+    intro:
+      'Need more room than 200KB? Combine a longer set of scans — all semester marksheets, or several proofs — into one PDF under 300KB.',
+    tool: { kind: 'images-to-pdf', initialMaxKB: 300 },
+    toolNote: 'The final size is shown before download.',
+    why: {
+      heading: 'When to use a 300KB limit',
+      paragraphs: [
+        'Some portals allow 300KB for combined documents, such as all semester marksheets in one file, or an address proof and ID proof together. The extra room keeps small print readable on six to eight pages.',
+        'If the form only allows 200KB, use the 200KB page instead — a PDF that is 1KB over the limit is still rejected.',
+      ],
+    },
+    table: {
+      heading: 'How many pages fit in a 300KB PDF?',
+      headers: ['Pages', 'Budget per page', 'What to expect'],
+      rows: [
+        ['1–3 pages', '100–300KB', 'Excellent'],
+        ['4–8 pages', '38–75KB', 'Clear text'],
+        ['9–15 pages', '20–33KB', 'Readable — check small print'],
+      ],
+      caption: 'Estimates for typical phone photos of documents.',
+    },
+    steps: [
+      'Add all the images for the document set — 300KB is preselected.',
+      'Put the pages in order with the arrows or by dragging.',
+      'Choose page size, orientation, and margin.',
+      'Create the PDF and confirm it is under 300KB before downloading.',
+    ],
+    tips: {
+      heading: 'Organising a longer PDF',
+      items: [
+        'Rename your photos (for example 01, 02, 03) before adding them, so they load in order.',
+        'Keep all pages the same orientation where possible for easier reading.',
+        'Remove blank backs of single-sided documents.',
+        'Close other apps on low-memory phones when converting many large photos.',
+      ],
+    },
+    faq: [
+      { q: 'How do I make a PDF under 300KB from several photos?', a: 'Add the photos, arrange them, keep 300KB selected, and press Create PDF.' },
+      { q: 'How many images can I add?', a: 'Up to 30 images, each up to 20MB.' },
+      { q: 'Why are my pages in the wrong order?', a: 'Images are added in the order your device provides them. Use the up and down buttons to rearrange before creating the PDF.' },
+      { q: 'Can I choose a different limit?', a: 'Yes. Pick 50KB, 100KB, 200KB, 500KB, or No limit in the tool at any time.' },
+      { q: 'Does it work on mobile?', a: 'Yes, on Android and iPhone browsers. Very long sets of large photos may be slower on older phones.' },
+      { q: 'Are my files uploaded?', a: 'No. The PDF is built on your device.' },
+    ],
+    related: without(JPG_PDF_RELATED, 'jpg-to-pdf-under-300kb'),
   },
 ];
 

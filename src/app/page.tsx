@@ -22,7 +22,9 @@ const POPULAR_TOOLS = [
   { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature Resize 10KB–20KB' },
   { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB' },
-  { href: '/tools/jpg-to-pdf', label: 'JPG to PDF Under 200KB' },
+  { href: '/tools/jpg-to-pdf', label: 'JPG to PDF Converter' },
+  { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF Under 100KB' },
+  { href: '/tools/jpg-to-pdf-under-200kb', label: 'JPG to PDF Under 200KB' },
 ];
 
 export default function Home() {

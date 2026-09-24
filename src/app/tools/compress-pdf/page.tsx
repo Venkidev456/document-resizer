@@ -159,7 +159,7 @@ export default function CompressPdfPage() {
           </Link>
           <Link href="/tools/jpg-to-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">JPG to PDF Converter →</span>
-            <p className="mt-2 text-sm text-gray-600">Convert a photo or scanned document into a compressed PDF.</p>
+            <p className="mt-2 text-sm text-gray-600">Combine photos or scans into one PDF, under 100KB, 200KB, or any size.</p>
           </Link>
           <Link href="/tools/resize-image-to-kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">Resize Image to KB →</span>

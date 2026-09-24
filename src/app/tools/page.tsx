@@ -99,7 +99,7 @@ export default function ToolsPage() {
             className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
           >
             <h3 className="font-bold text-gray-900">JPG to PDF</h3>
-            <p className="mt-2 text-sm text-gray-600">Convert and compress a photo into a PDF, 200KB or custom.</p>
+            <p className="mt-2 text-sm text-gray-600">Combine multiple images into one PDF, any size or under a KB limit.</p>
           </Link>
           <Link
             href="/tools/compress-pdf"
