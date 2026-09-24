@@ -14,6 +14,17 @@ export const metadata = {
   },
 };
 
+const POPULAR_TOOLS = [
+  { href: '/tools/ssc-photo-resizer', label: 'SSC Photo & Signature Resizer' },
+  { href: '/tools/resize-image-to-20kb', label: 'Resize Image to 20KB' },
+  { href: '/tools/resize-image-to-50kb', label: 'Resize Image to 50KB' },
+  { href: '/tools/resize-image-to-100kb', label: 'Resize Image to 100KB' },
+  { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature Resize 10KB–20KB' },
+  { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB' },
+  { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB' },
+  { href: '/tools/jpg-to-pdf', label: 'JPG to PDF Under 200KB' },
+];
+
 export default function Home() {
   const exams = getAllExams();
   const featuredExams = ['upsc', 'ssc-cgl', 'neet-ug', 'ibps'].map(
@@ -155,6 +166,21 @@ export default function Home() {
               </a>
             ) : null
           )}
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-3 sm:px-4 pb-8 sm:pb-12">
+        <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Popular Tools</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {POPULAR_TOOLS.map((tool) => (
+            <a
+              key={tool.href}
+              href={tool.href}
+              className="border rounded-lg p-4 hover:shadow-lg transition hover:border-blue-400 min-h-12 font-semibold text-sm sm:text-base text-blue-700"
+            >
+              {tool.label}
+            </a>
+          ))}
         </div>
       </section>
 

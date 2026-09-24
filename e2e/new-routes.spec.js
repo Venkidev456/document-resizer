@@ -95,8 +95,8 @@ test("Guide page has readable content", async ({ page }) => {
 test("Search page loads", async ({ page }) => {
   await page.goto("/search/");
   
-  const url = page.url();
-  expect(url).toContain("/search");
+  // Legacy SPA route; now permanently redirects to the exam directory.
+  expect(new URL(page.url()).pathname).toBe("/tools");
   
   const bodyText = await page.locator("body").textContent();
   expect(bodyText.length).toBeGreaterThan(50);
@@ -120,8 +120,8 @@ test("Search input works", async ({ page }) => {
 test("Features page loads", async ({ page }) => {
   await page.goto("/features/");
   
-  const url = page.url();
-  expect(url).toContain("/features");
+  // Legacy SPA route; now permanently redirects to the home page.
+  expect(new URL(page.url()).pathname).toBe("/");
   
   const bodyText = await page.locator("body").textContent();
   expect(bodyText.length).toBeGreaterThan(50);

@@ -3,6 +3,7 @@ import { getAllExams, getExamCategories } from '@/data/exams';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
+import { LANDING_PAGES } from '@/data/landingPages';
 
 export const metadata: Metadata = {
   title: 'Exam Photo Resize Tools & Exam Directory | KbSnap',
@@ -107,6 +108,16 @@ export default function ToolsPage() {
             <h3 className="font-bold text-gray-900">Compress PDF</h3>
             <p className="mt-2 text-sm text-gray-600">Reduce PDF file size to 100KB, 200KB, 300KB, or custom.</p>
           </Link>
+          {LANDING_PAGES.map((page) => (
+            <Link
+              key={page.slug}
+              href={`/tools/${page.slug}`}
+              className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+            >
+              <h3 className="font-bold text-gray-900">{page.breadcrumb}</h3>
+              <p className="mt-2 text-sm text-gray-600">{page.description.split('. ')[0]}.</p>
+            </Link>
+          ))}
         </div>
       </section>
 

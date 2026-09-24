@@ -31,6 +31,7 @@ interface SingleDocumentToolProps {
   cleanupDefaultOn?: boolean;
   outputFormat?: 'jpg' | 'pdf';
   downloadName: string;
+  minTargetKB?: number;
 }
 
 const EMPTY_SIZE = { w: 0, h: 0 };
@@ -52,6 +53,7 @@ export default function SingleDocumentTool({
   cleanupDefaultOn = enableSignatureCleanup,
   outputFormat = 'jpg',
   downloadName,
+  minTargetKB = 0,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -180,7 +182,7 @@ export default function SingleDocumentTool({
       crop,
       targetWidth: widthValue,
       targetHeight: heightValue,
-      minKB: 0,
+      minKB: minTargetKB < targetKBValue ? minTargetKB : 0,
       maxKB: targetKBValue,
       rotation,
       brightness,

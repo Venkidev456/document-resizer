@@ -149,6 +149,14 @@ export default function CompressPdfPage() {
       <section className="mx-auto max-w-5xl px-4 pb-12">
         <h2 className="text-2xl font-bold">Related tools</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Link href="/tools/compress-pdf-to-100kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Compress PDF to 100KB →</span>
+            <p className="mt-2 text-sm text-gray-600">For certificates and marksheets with a strict 100KB limit.</p>
+          </Link>
+          <Link href="/tools/compress-pdf-to-200kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Compress PDF to 200KB →</span>
+            <p className="mt-2 text-sm text-gray-600">For multi-page documents with a 200KB cap.</p>
+          </Link>
           <Link href="/tools/jpg-to-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">JPG to PDF Converter →</span>
             <p className="mt-2 text-sm text-gray-600">Convert a photo or scanned document into a compressed PDF.</p>

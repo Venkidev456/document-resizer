@@ -142,9 +142,9 @@ export default function ResizeImageToKBPage() {
                 </tr>
               </thead>
               <tbody className="text-gray-700">
-                <tr className="border-b border-gray-200"><td className="py-3 pr-4 font-semibold">20KB</td><td className="py-3">Signatures and strict application portals</td></tr>
-                <tr className="border-b border-gray-200"><td className="py-3 pr-4 font-semibold">50KB</td><td className="py-3">Exam photographs and recruitment forms</td></tr>
-                <tr><td className="py-3 pr-4 font-semibold">100KB</td><td className="py-3">Larger photographs and identity documents</td></tr>
+                <tr className="border-b border-gray-200"><td className="py-3 pr-4 font-semibold"><Link href="/tools/resize-image-to-20kb">20KB</Link></td><td className="py-3">Signatures and strict application portals</td></tr>
+                <tr className="border-b border-gray-200"><td className="py-3 pr-4 font-semibold"><Link href="/tools/resize-image-to-50kb">50KB</Link></td><td className="py-3">Exam photographs and recruitment forms</td></tr>
+                <tr><td className="py-3 pr-4 font-semibold"><Link href="/tools/resize-image-to-100kb">100KB</Link></td><td className="py-3">Larger photographs and identity documents</td></tr>
               </tbody>
             </table>
           </div>

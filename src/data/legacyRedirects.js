@@ -1,0 +1,123 @@
+// Legacy Vite-SPA URLs (/resizer/<preset-slug>/ etc.) still indexed/linked externally — 301 them
+// to their Next.js equivalents so link equity isn't lost to 404s.
+
+const RESIZER_SLUG_TO_EXAM = {
+  'ssc-cgl-signature': 'ssc-cgl',
+  'ssc-gd-photo': 'ssc-gd',
+  'ssc-gd-signature': 'ssc-gd',
+  'upsc-ias-photo': 'upsc',
+  'upsc-ias-signature': 'upsc',
+  'jee-main-photo': 'jee-main',
+  'neet-postcard-photo': 'neet-ug',
+  'ibps-sbi-photo': 'ibps',
+  'ibps-sbi-signature': 'ibps',
+  'ssc-chsl-photo': 'ssc-chsl',
+  'ssc-chsl-signature': 'ssc-chsl',
+  'ssc-mts-photo': 'ssc-mts',
+  'ssc-mts-signature': 'ssc-mts',
+  'upsc-nda-na-photo': 'upsc-nda',
+  'upsc-nda-na-signature': 'upsc-nda',
+  'upsc-capf-photo': 'upsc-capf',
+  'upsc-capf-signature': 'upsc-capf',
+  'ssc-steno-photo': 'ssc-steno',
+  'ssc-steno-signature': 'ssc-steno',
+  'ssc-selection-post-photo': 'ssc-selection-post',
+  'ssc-selection-post-signature': 'ssc-selection-post',
+  'ctet-photo': 'ctet',
+  'ctet-signature': 'ctet',
+  'india-post-gds-photo': 'india-post-gds',
+  'india-post-gds-signature': 'india-post-gds',
+  'rrb-alp-photo': 'rrb-alp',
+  'rrb-alp-signature': 'rrb-alp',
+  'rrb-ntpc-photo': 'rrb-ntpc',
+  'rrb-ntpc-signature': 'rrb-ntpc',
+  'rrb-group-d-photo': 'rrb-group-d',
+  'rrb-group-d-signature': 'rrb-group-d',
+  'armed-forces-agniveer-photo': 'agniveer-army',
+  'armed-forces-agniveer-signature': 'agniveer-army',
+  'navy-agniveer-photo': 'indian-navy-agniveer',
+  'navy-agniveer-signature': 'indian-navy-agniveer',
+  'aibe-law-photo': 'aibe',
+  'aibe-law-signature': 'aibe',
+  'gate-engineering-photo': 'gate',
+  'gate-engineering-signature': 'gate',
+  'ugc-net-photo': 'ugc-net',
+  'ugc-net-signature': 'ugc-net',
+  'sbi-clerk-po-photo': 'sbi-clerk',
+  'sbi-clerk-po-signature': 'sbi-clerk',
+  'sbi-clerk-po-thumb': 'sbi-clerk',
+  'rbi-assistant-photo': 'rbi-assistant',
+  'rbi-assistant-signature': 'rbi-assistant',
+  'dsssb-delhi-photo': 'dsssb',
+  'dsssb-delhi-signature': 'dsssb',
+  'wbcs-wbpsc-photo': 'wbcs',
+  'wbcs-wbpsc-signature': 'wbcs',
+  'uppsc-uttar-pradesh-photo': 'uppsc',
+  'uppsc-uttar-pradesh-signature': 'uppsc',
+  'bpsc-bihar-photo': 'bpsc',
+  'bpsc-bihar-signature': 'bpsc',
+  'rpsc-rajasthan-photo': 'rpsc',
+  'rpsc-rajasthan-signature': 'rpsc',
+  'tnpsc-tamil-nadu-photo': 'tnpsc',
+  'tnpsc-tamil-nadu-signature': 'tnpsc',
+  'mppsc-mp-photo': 'mppsc',
+  'mppsc-mp-signature': 'mppsc',
+  'delhi-judicial-services-photo': 'djs',
+  'delhi-judicial-services-signature': 'djs',
+  'maharashtra-police-photo': 'police-maharashtra',
+  'maharashtra-police-signature': 'police-maharashtra',
+  'crpf-recruitment-photo': 'crpf',
+  'crpf-recruitment-signature': 'crpf',
+  'up-police-si-constable-photo': 'police-up',
+  'up-police-si-constable-signature': 'police-up',
+  'delhi-police-constable-photo': 'police-delhi-constable',
+  'delhi-police-constable-signature': 'police-delhi-constable',
+  'kerala-police-constable-photo': 'police-kerala',
+  'kerala-police-constable-signature': 'police-kerala',
+  'polytechnic-admissions-photo': 'polytechnic',
+  'polytechnic-admissions-signature': 'polytechnic',
+};
+
+// Legacy presets with no matching exam page — send to the closest category hub instead.
+const RESIZER_SLUG_TO_PATH = {
+  'rpf-constable-photo': '/exams/police',
+  'rpf-constable-signature': '/exams/police',
+  'rpf-si-photo': '/exams/police',
+  'rpf-si-signature': '/exams/police',
+  'iaf-agniveer-vayu-photo': '/exams/defence',
+  'iaf-agniveer-vayu-signature': '/exams/defence',
+  'lic-aao-ado-photo': '/exams/banking',
+  'lic-aao-ado-signature': '/exams/banking',
+  'nabard-grade-a-photo': '/exams/banking',
+  'nabard-grade-a-signature': '/exams/banking',
+  'custom-spec': '/tools/resize-image-to-kb',
+};
+
+const STATIC_LEGACY = {
+  '/privacy-policy': '/privacy',
+  '/terms-of-service': '/terms',
+  '/features': '/',
+  '/search': '/tools',
+};
+
+export function getLegacyRedirectMap() {
+  const map = { ...STATIC_LEGACY };
+  for (const [slug, examId] of Object.entries(RESIZER_SLUG_TO_EXAM)) {
+    map[`/resizer/${slug}`] = `/resize/${examId}`;
+  }
+  for (const [slug, path] of Object.entries(RESIZER_SLUG_TO_PATH)) {
+    map[`/resizer/${slug}`] = path;
+  }
+  return map;
+}
+
+export function getLegacyRedirects() {
+  const rules = Object.entries(getLegacyRedirectMap()).map(([source, destination]) => ({
+    source,
+    destination,
+    permanent: true,
+  }));
+  rules.push({ source: '/resizer', destination: '/tools', permanent: true });
+  rules.push({ source: '/resizer/:slug', destination: '/tools', permanent: true });
+  return rules;
+}

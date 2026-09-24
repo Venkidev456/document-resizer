@@ -11,9 +11,14 @@ export default function Footer() {
             <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Tools</h4>
             <ul className="text-xs sm:text-sm">
               <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All Exams</a></li>
+              <li><a href="/tools/ssc-photo-resizer" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">SSC Photo Resizer</a></li>
+              <li><a href="/tools/resize-image-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 20KB</a></li>
+              <li><a href="/tools/resize-image-to-50kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 50KB</a></li>
+              <li><a href="/tools/signature-resize-10kb-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature 10KB–20KB</a></li>
+              <li><a href="/tools/compress-pdf-to-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Compress PDF to 100KB</a></li>
+              <li><a href="/tools/jpg-to-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF</a></li>
               <li><a href="/resize/upsc" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">UPSC</a></li>
               <li><a href="/resize/neet-ug" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">NEET</a></li>
-              <li><a href="/resize/ssc-cgl" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">SSC</a></li>
             </ul>
           </div>
           <div>

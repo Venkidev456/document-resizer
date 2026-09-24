@@ -22,6 +22,25 @@ interface ExamPageProps {
   }>;
 }
 
+// Official SSC notices (2025) state the photograph is captured live in the application module / mySSC app.
+const LIVE_PHOTO_CAPTURE: Record<string, { sourceUrl: string }> = {
+  'ssc-cgl': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
+  'ssc-chsl': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
+  'ssc-gd': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
+  'ssc-mts': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
+  'ssc-steno': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
+  'ssc-selection-post': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
+};
+
+function buildExamTitle(exam: Exam): string {
+  const photo = exam.documents.find((d) => d.type === 'photo');
+  const hasSignature = exam.documents.some((d) => d.type === 'signature');
+  const kind = hasSignature ? 'Photo & Signature Resizer' : 'Photo Resizer';
+  const kb = photo ? ` (${photo.spec.minKB}\u2013${photo.spec.maxKB}KB)` : '';
+  const full = `${exam.name} ${kind}${kb} | KbSnap`;
+  return full.length <= 65 ? full : `${exam.name} ${kind}${kb}`;
+}
+
 export async function generateStaticParams() {
   const params = getExamStaticParams();
   return params;
@@ -46,9 +65,7 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
   const needsTFAT = teenAudienceExams.includes(examId);
 
   // Query-first title: leads with the exact exam + action searchers type into Google
-  const title = signatureDoc
-    ? `${exam.name} Photo & Signature Resize Online | Free Tool`
-    : `${exam.name} Photo Resize Online | Free Tool`;
+  const title = buildExamTitle(exam);
 
   const description = photoDoc
     ? `Resize your ${exam.name} photo to the exact ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB required for ${exam.name}${signatureDoc ? ' photo and signature' : ''}. Automatic EXIF fix, HEIC support, and instant pass/fail validation \u2014 100% free.`
@@ -83,13 +100,20 @@ async function ExamPage({ params }: ExamPageProps) {
     notFound();
   }
 
+  const hasSignature = exam.documents.some((d) => d.type === 'signature');
+  const signatureSpec = exam.documents.find((d) => d.type === 'signature')?.spec;
+  const liveCapture = LIVE_PHOTO_CAPTURE[exam.id];
+  const examFaq = generateExamFAQ(exam);
+  const visibleFaq = [...examFaq, ...universalFAQ.slice(0, 2)];
+
   // Schema.org JSON-LD markup
   const schemaMarkup = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: `${exam.name} Document Resizer | KbSnap`,
+    name: `${exam.name} ${hasSignature ? 'Photo & Signature Resizer' : 'Photo Resizer'}`,
     description: `Resize ${exam.documents.map((d) => d.label || d.type).join(', ')} for ${exam.name}`,
-    applicationCategory: 'Productivity',
+    url: `https://www.kbsnap.in/resize/${exam.id}`,
+    applicationCategory: 'UtilitiesApplication',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -113,13 +137,43 @@ async function ExamPage({ params }: ExamPageProps) {
   const categoryInfo = getCategoryInfo(exam.category);
   const examsInCategory = getExamsByCategory(exam.category);
 
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: visibleFaq.map((faq) => ({
+      '@type': 'Question',
+      name: faq.name,
+      acceptedAnswer: { '@type': 'Answer', text: faq.acceptedAnswer?.text },
+    })),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kbsnap.in' },
+      ...(categoryInfo
+        ? [{ '@type': 'ListItem', position: 2, name: categoryInfo.name, item: `https://www.kbsnap.in/exams/${categoryInfo.slug}` }]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: categoryInfo ? 3 : 2,
+        name: exam.name,
+        item: `https://www.kbsnap.in/resize/${exam.id}`,
+      },
+    ],
+  };
+
   return (
     <>
       {/* Schema.org Markup */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaMarkup) }}
-      />
+      {[schemaMarkup, faqSchema, breadcrumbSchema].map((schema) => (
+        <script
+          key={schema['@type']}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
 
       <div className="container-max py-8">
         {/* Breadcrumb */}
@@ -144,11 +198,68 @@ async function ExamPage({ params }: ExamPageProps) {
         {/* Exam Specifications */}
         <ExamSpecsDisplay documents={exam.documents} notes={exam.notes} />
 
+        {liveCapture && (
+          <div className="mb-8 border-l-4 border-amber-500 bg-amber-50 p-4 sm:p-5" data-testid="live-capture-notice">
+            <h2 className="text-lg font-bold text-amber-950">{exam.name} photo is captured live</h2>
+            <p className="mt-2 text-sm leading-6 text-amber-900">
+              SSC&apos;s recent notices say the photograph is taken live through the online application or the mySSC app,
+              so you may not need to upload a photo file. The signature is still uploaded — use the Signature step below.
+              If your form does ask for a photo upload, the photo specs above apply.{' '}
+              <a href={liveCapture.sourceUrl} className="font-semibold underline" rel="noopener noreferrer" target="_blank">
+                Check the official SSC notice board
+              </a>
+              .
+            </p>
+          </div>
+        )}
+
         {/* Interactive Processing Section */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold mb-6">Process Your Documents</h2>
           <ProcessingWorkflow exam={exam} />
         </div>
+
+        <section className="mb-12 grid gap-8 md:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-bold mb-4">How to resize your {exam.name} documents</h2>
+            <ol className="space-y-3 text-gray-700">
+              <li><strong>1. Upload:</strong> choose a clear JPG, PNG, or iPhone HEIC photo or scan.</li>
+              <li><strong>2. Crop:</strong> frame your face or signature inside the box shown for each document.</li>
+              <li><strong>3. Process:</strong> KbSnap resizes to the exact pixels and compresses into the allowed KB range.</li>
+              <li><strong>4. Check and download:</strong> confirm the pass/fail result, then upload the file to the {exam.name} portal.</li>
+            </ol>
+            <p className="mt-4 text-sm text-gray-600">
+              Files are processed in your browser and are never uploaded to KbSnap.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold mb-4">Related tools</h2>
+            <ul className="space-y-3">
+              {signatureSpec && (
+                <li>
+                  <Link href="/tools/signature-resize-10kb-to-20kb" className="font-semibold text-blue-700 hover:underline">
+                    Signature resize 10KB–20KB →
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link href="/tools/resize-image-to-20kb" className="font-semibold text-blue-700 hover:underline">
+                  Resize image to 20KB →
+                </Link>
+              </li>
+              <li>
+                <Link href="/tools/compress-pdf-to-100kb" className="font-semibold text-blue-700 hover:underline">
+                  Compress certificate PDF to 100KB →
+                </Link>
+              </li>
+              <li>
+                <Link href="/tools/jpg-to-pdf" className="font-semibold text-blue-700 hover:underline">
+                  Convert marksheet JPG to PDF →
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </section>
 
         {/* Related Exams in Category */}
         <RelatedExams currentExam={exam} allExamsInCategory={examsInCategory} />
@@ -177,22 +288,9 @@ async function ExamPage({ params }: ExamPageProps) {
         <div className="bg-blue-50 rounded-lg p-6 mt-12">
           <h2 className="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
           <div className="space-y-4">
-            {/* Exam-Specific FAQ */}
-            {generateExamFAQ(exam).map((faq, index) => (
-              <details key={`exam-${index}`} className="bg-white rounded-lg p-4 border border-blue-200">
+            {visibleFaq.map((faq, index) => (
+              <details key={`faq-${index}`} className="bg-white rounded-lg p-4 border border-blue-200">
                 <summary className="font-semibold cursor-pointer text-blue-900 hover:text-blue-700">
-                  {faq.name}
-                </summary>
-                <p className="text-sm text-gray-700 mt-3 leading-relaxed">
-                  {faq.acceptedAnswer?.text}
-                </p>
-              </details>
-            ))}
-
-            {/* Universal FAQ (first 2 most relevant) */}
-            {universalFAQ.slice(0, 2).map((faq, index) => (
-              <details key={`universal-${index}`} className="bg-white rounded-lg p-4 border border-gray-200">
-                <summary className="font-semibold cursor-pointer text-gray-900 hover:text-gray-700">
                   {faq.name}
                 </summary>
                 <p className="text-sm text-gray-700 mt-3 leading-relaxed">

@@ -94,10 +94,10 @@ export const signatureFAQ = [
 // Top exams with traffic expected to have unique notes
 // Add exam-specific content to these to avoid thin content penalties
 export const examSpecificNotesMap: { [key: string]: string } = {
-  'ssc-cgl': 'Mandatory date-of-photo overlay: format is DD-MM-YYYY. Your signature must use black ink.',
-  'ssc-chsl': 'Date overlay required in SSC format. Signature must be on plain, unlined paper.',
-  'ssc-gd': 'Photo requires date overlay and your name. Signature: RRB/IBPS standard (black ink mandatory).',
-  'ssc-mts': 'Name and date overlay both required. Signature must match your identity proof signature.',
+  'ssc-cgl': 'Recent SSC applications capture your photograph live through the application module or mySSC app, so you may not need to upload a photo file. The signature is still uploaded: sign inside a box and crop so the signature fills at least 80% of the image. Always check the current SSC CGL notification.',
+  'ssc-chsl': 'SSC now captures the photograph live during the online application. Upload a clear signature on plain white paper that fills at least 80% of the cropped box. Verify details in the current SSC CHSL notification.',
+  'ssc-gd': 'SSC captures the photograph live during the application. Keep your signature file within the KB limit and cropped tightly, as "miniature" signatures are a common rejection reason. Verify with the current SSC GD notification.',
+  'ssc-mts': 'SSC captures the photograph live during the application. Your uploaded signature should fill at least 80% of the box and must not be in capital letters. Verify with the current SSC MTS notification.',
   'upsc': 'Name and date-of-photo overlay optional but recommended. Signature must be consistent across all documents.',
   'neet-ug': 'Postcard photo specification: head size must be 50% of frame. Signature must use running script, not block letters.',
   'neet-pg': 'Similar to NEET UG rules. Some states have variant signature rules; verify with your exam center.',
@@ -108,32 +108,44 @@ export const examSpecificNotesMap: { [key: string]: string } = {
   'bank-po': 'Signature consistency checked across documents. No stylized signatures or alternate styles.',
 };
 
+// Accepts both the raw JSON shape (exam.photo) and the transformed Exam shape (exam.documents).
+function getDocSpec(exam: any, type: 'photo' | 'signature') {
+  if (exam[type]) return exam[type];
+  return exam.documents?.find((d: any) => d.type === type)?.spec;
+}
+
 // Generate per-exam FAQ from exam specs
 export function generateExamFAQ(exam: any): Array<{ name: string; acceptedAnswer: { text: string } }> {
   const faq: Array<{ name: string; acceptedAnswer: { text: string } }> = [];
+  const photo = getDocSpec(exam, 'photo');
+  const signature = getDocSpec(exam, 'signature');
 
-  // Generate template questions from specs
-  if (exam.photo) {
-    const { w, h, minKB, maxKB } = exam.photo;
+  if (photo) {
+    const { w, h, minKB, maxKB } = photo;
     faq.push({
       name: `What's the exact photo size for ${exam.name}?`,
       acceptedAnswer: {
-        text: `${exam.name} requires a photo of ${w}×${h}px, between ${minKB}-${maxKB}KB, in JPG format.`,
+        text: `${exam.name} photo uploads use ${w}×${h}px, between ${minKB}–${maxKB}KB, in JPG format. Aim for the middle of the KB range so a re-save does not push the file over the limit.`,
       },
     });
   }
 
-  if (exam.signature) {
-    const { w, h, minKB, maxKB } = exam.signature;
+  if (signature) {
+    const { w, h, minKB, maxKB } = signature;
     faq.push({
       name: `What are the signature requirements for ${exam.name}?`,
       acceptedAnswer: {
-        text: `Signature dimensions must be ${w}×${h}px, between ${minKB}-${maxKB}KB. Use black ink on plain white paper.`,
+        text: `The ${exam.name} signature should be ${w}×${h}px and between ${minKB}–${maxKB}KB. Sign in black or dark blue ink on plain white paper and crop tightly so the signature is clearly readable.`,
+      },
+    });
+    faq.push({
+      name: `How do I reduce my ${exam.name} signature to ${minKB}–${maxKB}KB?`,
+      acceptedAnswer: {
+        text: `Upload your scanned signature in the Signature step above, adjust the crop, and process it. KbSnap resizes it to ${w}×${h}px and compresses it into the ${minKB}–${maxKB}KB range, then shows a pass/fail check before you download.`,
       },
     });
   }
 
-  // Add exam-specific note if available
   const specificNote = examSpecificNotesMap[exam.id];
   if (specificNote) {
     faq.push({

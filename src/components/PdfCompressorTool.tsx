@@ -32,12 +32,12 @@ function sizeBucket(bytes: number): string {
   return 'over_10mb';
 }
 
-export default function PdfCompressorTool() {
+export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTargetKB?: number }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isSupported, setIsSupported] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
-  const [targetKB, setTargetKB] = useState<number>(200);
+  const [targetKB, setTargetKB] = useState<number>(initialTargetKB);
   const [customKB, setCustomKB] = useState<number | ''>('');
   const [useCustom, setUseCustom] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');

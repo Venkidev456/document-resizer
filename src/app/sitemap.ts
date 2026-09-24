@@ -1,6 +1,7 @@
 import { getAllExams } from '@/data/exams';
 import { getGuideStaticParams, getGuidesForExams } from '@/data/guides';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
+import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
 
@@ -53,6 +54,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   // Static pages
+  const landingRoutes = LANDING_PAGES.map((page) => ({
+    url: `${baseUrl}/tools/${page.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.9,
+  }));
+
   const staticRoutes = [
     {
       url: baseUrl,
@@ -134,5 +142,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...staticRoutes, ...categoryRoutes, ...guideCategoryRoutes, ...guideRoutes, ...examRoutes];
+  return [...staticRoutes, ...landingRoutes, ...categoryRoutes, ...guideCategoryRoutes, ...guideRoutes, ...examRoutes];
 }
