@@ -1,0 +1,312 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Download, FileText, RotateCcw, Upload } from 'lucide-react';
+import PassFailSeal from './PassFailSeal';
+import {
+  PdfCorruptError,
+  PdfPasswordProtectedError,
+  compressRenderedPages,
+  getPdfPageCount,
+  isPdfProcessingSupported,
+  renderPdfPages,
+  validatePdfFile,
+  type PdfCompressionResult,
+} from '@/processing/pdfCompressor';
+import { sanitizeFilename } from '@/lib/fileValidation';
+
+type Phase = 'idle' | 'rendering' | 'compressing';
+
+const QUICK_TARGETS = [100, 200, 300];
+
+function trackEvent(name: string, params: Record<string, unknown> = {}) {
+  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+  if (typeof gtag === 'function') gtag('event', name, params);
+}
+
+function sizeBucket(bytes: number): string {
+  const kb = bytes / 1024;
+  if (kb < 500) return 'under_500kb';
+  if (kb < 2048) return '500kb_2mb';
+  if (kb < 10240) return '2mb_10mb';
+  return 'over_10mb';
+}
+
+export default function PdfCompressorTool() {
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [isSupported, setIsSupported] = useState(true);
+  const [file, setFile] = useState<File | null>(null);
+  const [pageCount, setPageCount] = useState<number | null>(null);
+  const [targetKB, setTargetKB] = useState<number>(200);
+  const [customKB, setCustomKB] = useState<number | ''>('');
+  const [useCustom, setUseCustom] = useState(false);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [progressLabel, setProgressLabel] = useState('');
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<PdfCompressionResult | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => setIsHydrated(true), []);
+  useEffect(() => setIsSupported(isPdfProcessingSupported()), []);
+  useEffect(() => {
+    trackEvent('tool_view', { tool: 'compress-pdf' });
+  }, []);
+
+  const effectiveTargetKB = useCustom ? Number(customKB) || 0 : targetKB;
+  const targetIsValid = effectiveTargetKB >= 20 && effectiveTargetKB <= 51200;
+
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const selectedFile = event.target.files?.[0] ?? null;
+    const validationError = await validatePdfFile(selectedFile);
+    if (validationError) {
+      setError(validationError);
+      setFile(null);
+      setPageCount(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    setError('');
+    setResult(null);
+    setFile(selectedFile);
+    setPageCount(null);
+    trackEvent('upload_started', { tool: 'compress-pdf', input_size_bucket: sizeBucket(selectedFile!.size) });
+
+    try {
+      setPageCount(await getPdfPageCount(selectedFile!));
+    } catch (pageCountError) {
+      setError(describeError(pageCountError));
+      setFile(null);
+    }
+  }
+
+  function describeError(caught: unknown): string {
+    if (caught instanceof PdfPasswordProtectedError) return caught.message;
+    if (caught instanceof PdfCorruptError) return caught.message;
+    if (caught instanceof Error && /memory/i.test(caught.message)) {
+      return 'Your browser ran out of memory while processing this large PDF. Try a smaller file.';
+    }
+    return 'Unable to process this PDF. Please try again with a different file.';
+  }
+
+  async function handleProcess() {
+    if (!file || !targetIsValid) return;
+    if (!isSupported) {
+      setError("Your browser doesn't support the tools this PDF compressor needs. Please try an up-to-date version of Chrome, Edge, Firefox, or Safari.");
+      return;
+    }
+    setError('');
+    setResult(null);
+    setPhase('rendering');
+    setProgressLabel('Reading PDF...');
+    trackEvent('processing_started', { tool: 'compress-pdf', page_count_bucket: pageCount ?? 0 });
+
+    try {
+      const rendered = await renderPdfPages(file, ({ page, total }) => {
+        setProgressLabel(`Processing page ${page} of ${total}`);
+      });
+
+      setPhase('compressing');
+      setProgressLabel('Optimizing file size...');
+      const compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
+        setProgressLabel(`Optimizing file size (pass ${pass})...`);
+      });
+
+      setResult(compressed);
+      trackEvent('processing_completed', {
+        tool: 'compress-pdf',
+        output_size_bucket: sizeBucket(compressed.blob.size),
+      });
+    } catch (processError) {
+      setError(describeError(processError));
+      trackEvent('processing_failed', { tool: 'compress-pdf' });
+    } finally {
+      setPhase('idle');
+      setProgressLabel('');
+    }
+  }
+
+  function handleDownload() {
+    if (!result || result.blob.size === 0) return;
+    const url = URL.createObjectURL(result.blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
+    anchor.download = `${base}-compressed.pdf`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    trackEvent('download_completed', { tool: 'compress-pdf' });
+  }
+
+  function resetAll() {
+    setFile(null);
+    setPageCount(null);
+    setResult(null);
+    setError('');
+    setPhase('idle');
+    setProgressLabel('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
+  const isProcessing = phase !== 'idle';
+  const reductionPercent = result && file ? Math.round((1 - result.blob.size / file.size) * 100) : 0;
+
+  return (
+    <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="p-4 sm:p-6 lg:p-8">
+          {!file ? (
+            <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50">
+              <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
+              <span className="text-lg font-semibold text-gray-900">Choose a PDF</span>
+              <span className="mt-2 text-sm text-gray-600">PDF files up to 50MB</span>
+              <input
+                ref={fileInputRef}
+                data-testid="tool-file-input"
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+            </label>
+          ) : (
+            <div className="flex min-h-72 flex-col items-center justify-center border border-gray-200 bg-gray-50 px-6 text-center">
+              <FileText className="mb-4 text-blue-700" size={40} aria-hidden="true" />
+              <p className="text-lg font-semibold text-gray-900">{file.name}</p>
+              <p className="mt-1 text-sm text-gray-600">
+                {(file.size / 1024).toFixed(0)}KB
+                {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? '' : 's'}` : ''}
+              </p>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="mt-4 text-sm font-semibold text-blue-700 underline hover:text-blue-900"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" data-testid="tool-error" className="mt-4 text-sm font-medium text-red-700">
+              {error}
+            </p>
+          )}
+
+          {isProcessing && (
+            <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
+              <div className="h-2 w-full overflow-hidden bg-gray-200">
+                <div className="h-full w-1/2 animate-pulse bg-blue-700" />
+              </div>
+              <p className="mt-3 text-sm font-medium text-gray-700">{progressLabel}</p>
+            </div>
+          )}
+
+          {result && (
+            <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
+              <PassFailSeal
+                status={result.sizeValid ? 'pass' : 'fail'}
+                message={result.sizeValid ? 'Ready to download' : 'Target not reached (best effort)'}
+                details={`${(file!.size / 1024).toFixed(0)}KB → ${result.sizeKB.toFixed(0)}KB (${reductionPercent}% smaller)`}
+              />
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
+              >
+                <Download size={18} aria-hidden="true" />
+                Download PDF
+              </button>
+            </div>
+          )}
+        </div>
+
+        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+          <div className="mb-6 flex items-center gap-3">
+            <FileText className="text-blue-700" size={24} aria-hidden="true" />
+            <h2 className="text-lg font-bold">Target size</h2>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {QUICK_TARGETS.map((quickTarget) => (
+              <button
+                key={quickTarget}
+                type="button"
+                onClick={() => {
+                  setUseCustom(false);
+                  setTargetKB(quickTarget);
+                  setResult(null);
+                }}
+                className={`min-h-10 border px-2 text-sm font-semibold ${!useCustom && targetKB === quickTarget ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
+                aria-pressed={!useCustom && targetKB === quickTarget}
+              >
+                {quickTarget}KB
+              </button>
+            ))}
+          </div>
+
+          <label className="mt-4 flex items-center gap-3 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={useCustom}
+              onChange={(event) => {
+                setUseCustom(event.target.checked);
+                setResult(null);
+              }}
+            />
+            Custom target (KB)
+          </label>
+          {useCustom && (
+            <input
+              type="number"
+              min="20"
+              max="51200"
+              value={customKB}
+              onChange={(event) => {
+                const rawValue = event.target.value;
+                setCustomKB(rawValue === '' ? '' : Number(rawValue));
+                setResult(null);
+              }}
+              className="mt-2 w-full"
+              aria-label="Custom target size in KB"
+            />
+          )}
+
+          {!targetIsValid && (
+            <p className="mt-2 text-xs text-red-700">Choose a target between 20KB and 51,200KB.</p>
+          )}
+
+          <p className="mt-4 text-xs leading-relaxed text-gray-600">
+            Target size is best effort. To achieve smaller file sizes, this tool converts PDF pages
+            into images — text may no longer be selectable in the result.
+          </p>
+
+          <div className="mt-6 space-y-3">
+            <button
+              type="button"
+              onClick={handleProcess}
+              disabled={!file || !targetIsValid || isProcessing}
+              className="min-h-11 w-full bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+            >
+              {isProcessing ? 'Processing...' : `Compress to ${effectiveTargetKB}KB`}
+            </button>
+            <button
+              type="button"
+              onClick={resetAll}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-gray-300 bg-white px-5 py-3 font-semibold text-gray-800 hover:bg-gray-100"
+            >
+              <RotateCcw size={17} aria-hidden="true" />
+              Compress another PDF
+            </button>
+          </div>
+
+          <p className="mt-5 text-xs leading-relaxed text-gray-500">
+            Processing stays in this browser. The PDF is not uploaded to KbSnap.
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
