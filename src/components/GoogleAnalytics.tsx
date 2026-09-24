@@ -13,6 +13,38 @@ declare global {
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
+const CRAWLER_USER_AGENT_PATTERNS = [
+  /bot/i,
+  /crawl/i,
+  /spider/i,
+  /slurp/i,
+  /bingpreview/i,
+  /duckduckbot/i,
+  /googlebot/i,
+  /yandex/i,
+  /baiduspider/i,
+  /facebot/i,
+  /twitterbot/i,
+  /semrushbot/i,
+  /petalbot/i,
+  /ahrefsbot/i,
+  /mj12bot/i,
+  /linkedinbot/i,
+  /ia_archiver/i,
+  /applebot/i,
+  /headless/i,
+  /playwright/i,
+  /puppeteer/i,
+];
+
+export function shouldTrackAnalytics(userAgent: string | null | undefined, isBotLikeEnvironment: boolean) {
+  if (isBotLikeEnvironment) return false;
+  if (!userAgent) return true;
+
+  const normalizedUserAgent = userAgent.toLowerCase();
+  return !CRAWLER_USER_AGENT_PATTERNS.some((pattern) => pattern.test(normalizedUserAgent));
+}
+
 /** Fires a GA4 page_view on every App Router client-side navigation (gtag's own load-time page_view misses these). */
 function GAPageViewTracker() {
   const pathname = usePathname();
@@ -20,6 +52,15 @@ function GAPageViewTracker() {
 
   useEffect(() => {
     if (!GA_MEASUREMENT_ID || typeof window.gtag !== 'function') return;
+
+    const isBotLikeEnvironment =
+      typeof navigator === 'undefined' ||
+      !navigator.userAgent ||
+      navigator.webdriver ||
+      /bot|crawl|spider|slurp|preview|headless|playwright|puppeteer/i.test(navigator.userAgent);
+
+    if (!shouldTrackAnalytics(navigator?.userAgent, isBotLikeEnvironment)) return;
+
     const query = searchParams.toString();
     window.gtag('config', GA_MEASUREMENT_ID, {
       page_path: query ? `${pathname}?${query}` : pathname,
@@ -31,6 +72,14 @@ function GAPageViewTracker() {
 
 export default function GoogleAnalytics() {
   if (!GA_MEASUREMENT_ID) return null;
+
+  const isBotLikeEnvironment =
+    typeof navigator === 'undefined' ||
+    !navigator.userAgent ||
+    navigator.webdriver ||
+    /bot|crawl|spider|slurp|preview|headless|playwright|puppeteer/i.test(navigator.userAgent);
+
+  if (!shouldTrackAnalytics(navigator?.userAgent, isBotLikeEnvironment)) return null;
 
   return (
     <>

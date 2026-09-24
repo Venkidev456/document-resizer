@@ -38,21 +38,32 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
   }
 
   const documentTypes = exam.documents.map((d) => d.label || d.type).join(', ');
+  const photoDoc = exam.documents.find((d) => d.type === 'photo');
+  const signatureDoc = exam.documents.find((d) => d.type === 'signature');
 
   // Exams with predominantly under-18 audiences
   const teenAudienceExams = ['neet-ug', 'neet-pg', 'jee-main', 'jee-advanced', 'ctet'];
   const needsTFAT = teenAudienceExams.includes(examId);
 
+  // Query-first title: leads with the exact exam + action searchers type into Google
+  const title = signatureDoc
+    ? `${exam.name} Photo & Signature Resize Online | Free Tool`
+    : `${exam.name} Photo Resize Online | Free Tool`;
+
+  const description = photoDoc
+    ? `Resize your ${exam.name} photo to the exact ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB required for ${exam.name}${signatureDoc ? ' photo and signature' : ''}. Automatic EXIF fix, HEIC support, and instant pass/fail validation \u2014 100% free.`
+    : `Resize ${documentTypes} for ${exam.name} using AI-powered compression. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`;
+
   return {
-    title: `${exam.name} Document Resizer | KbSnap`,
-    description: `Resize ${documentTypes} for ${exam.name} using AI-powered compression. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`,
+    title,
+    description,
     alternates: {
       canonical: `https://www.kbsnap.in/resize/${exam.id}`,
     },
-    keywords: [`${exam.name}`, 'document resize', 'photo resize', 'signature', exam.id],
+    keywords: [`${exam.name} photo resize`, `${exam.name}`, 'document resize', 'photo resize', 'signature', exam.id],
     openGraph: {
-      title: `${exam.name} Document Resizer`,
-      description: `Prepare perfect documents for ${exam.name} applications.`,
+      title,
+      description,
       type: 'website',
       url: `/resize/${exam.id}`,
       images: ['/kbsnap-social.png'],
@@ -122,9 +133,11 @@ async function ExamPage({ params }: ExamPageProps) {
 
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">{exam.name} Document Resizer</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">
+            {exam.name} {exam.documents.some((d) => d.type === 'signature') ? 'Photo & Signature Resize' : 'Photo Resize'} Online
+          </h1>
           <p className="text-gray-600">
-            Prepare {exam.documents.map((d) => d.label || d.type).join(', ')} for {exam.name}
+            Resize your {exam.documents.map((d) => d.label || d.type).join(', ')} to the exact size and KB limit required for {exam.name}
           </p>
         </div>
 

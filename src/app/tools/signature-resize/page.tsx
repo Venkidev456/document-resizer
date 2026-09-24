@@ -4,8 +4,8 @@ import SingleDocumentTool from '@/components/SingleDocumentTool';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Signature Resizer Online | Exact Pixels & KB, Free | KbSnap',
-  description: 'Crop, clean, and resize a handwritten signature to the pixel dimensions and KB limit required by exam and government application forms.',
+  title: 'Signature Resizer for Exam Forms | Exact Pixels & KB',
+  description: 'Resize, crop and clean a handwritten signature for exam and government forms. Set exact pixels and KB limits in seconds without uploading your file.',
   keywords: ['signature resize', 'resize signature', 'signature resizer', 'signature compressor', 'signature resize in kb'],
   alternates: {
     canonical: '/tools/signature-resize',

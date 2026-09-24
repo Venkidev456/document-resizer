@@ -5,9 +5,9 @@ import { getGuidesForExams } from '@/data/guides';
 import { getCategoryBySlug } from '@/data/categoryDescriptions';
 
 export const metadata: Metadata = {
-  title: 'Guides & Tutorials | KbSnap.in',
-  description: 'Free guides, tutorials, and tips for resizing exam photos. Learn photo specifications, common rejection reasons, and best practices for Indian government exams.',
-  keywords: 'exam photo guide, photo resize tutorial, rejection reasons',
+  title: 'Why Exam Photos Get Rejected: Guides & Fixes | KbSnap.in',
+  description: 'Exam photo rejected? Learn the exact rejection reasons, SSC signature date rule, UPSC square photo spec, and how to fix each one, free.',
+  keywords: 'exam photo rejected, exam photo guide, photo resize tutorial, rejection reasons',
   alternates: {
     canonical: '/guides',
   },

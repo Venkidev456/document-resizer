@@ -122,7 +122,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   ];
 
   return {
-    title: `${guide.title} | KbSnap.in`,
+    title: guide.title.length > 48 ? guide.title : `${guide.title} | KbSnap.in`,
     description: guide.description,
     keywords,
     authors: [{ name: 'KbSnap.in' }],

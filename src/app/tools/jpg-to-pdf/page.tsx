@@ -4,14 +4,13 @@ import SingleDocumentTool from '@/components/SingleDocumentTool';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'JPG to PDF Converter — Compress to 200KB or Custom Size | KbSnap',
-  description: 'Convert a JPG, PNG, HEIC, or WebP photo to a PDF compressed to 200KB or a custom limit for government forms and exam applications. Free, instant, no signup.',
+  title: 'JPG to PDF 200KB Converter | Free Online Tool',
+  description: 'Convert JPG, PNG, HEIC or WebP to PDF under 200KB or a custom size. Fast, private, and free for government forms and exam submissions.',
   keywords: [
     'jpg to pdf 200kb',
-    'jpg to pdf',
+    'jpg to pdf converter',
     'image to pdf converter',
     'photo to pdf under 200kb',
-    'compress pdf to 200kb',
     'convert jpg to pdf online',
   ],
   alternates: {

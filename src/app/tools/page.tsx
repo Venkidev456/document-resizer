@@ -5,9 +5,9 @@ import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'All Exams | KbSnap Document Resizer',
-  description: 'Browse all 108+ exams and find the right document requirements. SSC, UPSC, NEET, Banking, Police, and more.',
-  keywords: ['exam finder', 'document requirements', 'photo specifications'],
+  title: 'Exam Photo Resize Tools & Exam Directory | KbSnap',
+  description: 'Find the right photo resize, signature resize, and document tool for SSC, UPSC, NEET, IBPS, police, banking and other Indian government exams.',
+  keywords: ['exam photo resize tool', 'signature resize', 'document resizer', 'exam finder'],
   alternates: {
     canonical: 'https://www.kbsnap.in/tools',
   },

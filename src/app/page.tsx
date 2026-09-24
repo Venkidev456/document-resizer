@@ -7,8 +7,8 @@ import ExamRequirementsTable from '@/components/ExamRequirementsTable';
 import ComparisonTable from '@/components/ComparisonTable';
 
 export const metadata = {
-  title: 'KbSnap.in — Free Exam Photo Resizer for Indian Government Exams',
-  description: 'Crop and compress photos for SSC, NEET, UPSC, IBPS, and 100+ other exams. 100% client-side, no servers.',
+  title: 'Free Exam Photo Resize Online | SSC, NEET, UPSC, IBPS | KbSnap',
+  description: 'Resize exam photos and signatures for SSC, NEET, UPSC, IBPS and 100+ other Indian government exams. Free, private, and works in your browser.',
   alternates: {
     canonical: '/',
   },

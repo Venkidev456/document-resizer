@@ -9,9 +9,9 @@ import { SITE_URL } from '../lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'KbSnap.in — Exam Photo & Signature Resizer',
-  description: 'Free client-side photo and signature resizer for Indian government exams. 100% local, no uploads to servers.',
-  keywords: 'exam photo resizer, signature cropper, SSC, NEET, UPSC, exam portal',
+  title: 'Exam Photo Resizer & Signature Tool | Free Online | KbSnap',
+  description: 'Resize exam photos and signatures for SSC, NEET, UPSC, IBPS and other Indian government forms. 100% client-side and private.',
+  keywords: 'exam photo resizer, signature resize, SSC photo resize, NEET photo size, document resize',
   authors: [{ name: 'KbSnap.in', url: '/' }],
   robots: {
     index: true,
