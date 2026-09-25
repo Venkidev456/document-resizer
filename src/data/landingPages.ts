@@ -22,10 +22,13 @@ export type LandingTool =
       preserveOriginalDimensions?: boolean;
       enableSignatureCleanup?: boolean;
       minTargetKB?: number;
+      nameDateOverlay?: boolean;
       downloadName: string;
     }
   | { kind: 'pdf'; initialTargetKB: number }
-  | { kind: 'images-to-pdf'; initialMaxKB: number };
+  | { kind: 'images-to-pdf'; initialMaxKB: number }
+  | { kind: 'photo-signature-joiner' }
+  | { kind: 'passport-photo' };
 
 export interface LandingPage {
   slug: string;
@@ -54,16 +57,22 @@ export interface LandingPage {
 }
 
 const IMAGE_RELATED: LandingLink[] = [
+  { href: '/tools/resize-image-to-10kb', label: 'Resize image to 10KB', description: 'Tiny signature and thumb slots.' },
   { href: '/tools/resize-image-to-20kb', label: 'Resize image to 20KB', description: 'For signatures and small photo slots.' },
+  { href: '/tools/resize-image-to-30kb', label: 'Resize image to 30KB', description: 'Small exam photos with a 30KB cap.' },
   { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'The most common exam photo limit.' },
   { href: '/tools/resize-image-to-100kb', label: 'Resize image to 100KB', description: 'For certificates and larger photos.' },
+  { href: '/tools/resize-image-to-200kb', label: 'Resize image to 200KB', description: 'Scans and high-quality photos.' },
   { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Hit both the minimum and maximum.' },
-  { href: '/tools/resize-image-to-kb', label: 'Custom KB image resizer', description: 'Any KB limit and pixel size.' },
+  { href: '/tools/resize-image-to-kb', label: 'Resize image in KB (any size)', description: 'Any KB limit and pixel size.' },
 ];
 
 const PDF_RELATED: LandingLink[] = [
+  { href: '/tools/compress-pdf-to-50kb', label: 'Compress PDF to 50KB', description: 'Single-page certificates on strict portals.' },
   { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Strict certificate and marksheet limits.' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Multi-page documents with a 200KB cap.' },
+  { href: '/tools/compress-pdf-to-300kb', label: 'Compress PDF to 300KB', description: 'Longer scans and combined documents.' },
+  { href: '/tools/compress-pdf-to-500kb', label: 'Compress PDF to 500KB', description: 'Large multi-page files and email limits.' },
   { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose any target size.' },
   { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF under 100KB', description: 'Turn photos or scans into a small PDF.' },
 ];
@@ -719,6 +728,534 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Are my files uploaded?', a: 'No. The PDF is built on your device.' },
     ],
     related: without(JPG_PDF_RELATED, 'jpg-to-pdf-under-300kb'),
+  },
+  {
+    slug: 'resize-image-to-10kb',
+    breadcrumb: 'Resize Image to 10KB',
+    title: 'Resize Image to 10KB Online Free — No Upload | KbSnap',
+    description:
+      'Compress a signature, thumb impression, or small photo to under 10KB in your browser. Set exact pixels, crop, and download a JPG. Free, private, no signup.',
+    keywords: ['resize image to 10kb', 'compress image to 10kb', 'photo to 10kb', 'jpg to 10kb', 'signature 10kb'],
+    h1: 'Resize Image to 10KB Online',
+    intro:
+      'Choose an image, keep 10KB selected, set the pixel size your form needs, and download a JPG under 10KB. The image is processed on your device.',
+    tool: {
+      kind: 'image',
+      initialTarget: { width: 300, height: 120, targetKB: 10 },
+      quickTargets: [10, 20, 30],
+      preserveOriginalDimensions: true,
+      enableSignatureCleanup: true,
+      downloadName: 'kbsnap-10kb',
+    },
+    toolNote: 'Paper cleanup is available for signatures. Turn it off for photos.',
+    why: {
+      heading: 'What fits in 10KB?',
+      paragraphs: [
+        '10KB is the smallest limit you will usually see on Indian application forms. It is mostly used for signatures, left-thumb impressions, and very small photo boxes on older portals and scholarship forms.',
+        'A 10KB JPEG can only hold a small image. A signature on white paper fits easily because most of it is plain background, but a photo needs to be small in pixels — around 150–250px wide — to look clear at 10KB.',
+      ],
+    },
+    table: {
+      heading: 'Suggested pixel sizes for a clear 10KB JPG',
+      headers: ['Image type', 'Suggested size', 'Why'],
+      rows: [
+        ['Signature', '140×60 to 300×120 px', 'White paper compresses very well'],
+        ['Thumb impression', '200×200 to 240×240 px', 'Keep ridges dark and sharp'],
+        ['Small photo', '150×180 to 200×230 px', 'Larger photos lose detail at 10KB'],
+      ],
+      caption: 'Use the exact pixel size your form lists, if it gives one.',
+    },
+    steps: [
+      'Upload a JPG, PNG, WebP, or iPhone HEIC image.',
+      'Keep 10KB selected, or enter the exact maximum from your form.',
+      'Set width and height in pixels and crop tightly around the signature or face.',
+      'Process and check the actual KB before downloading.',
+    ],
+    tips: {
+      heading: 'Tips for a readable 10KB file',
+      items: [
+        'Crop away empty paper — fewer pixels leaves more bytes for the ink.',
+        'Use black ink on plain white paper and keep paper cleanup on.',
+        'For photos, reduce the pixel size before lowering quality.',
+        'If the form also has a minimum (such as 4KB or 5KB), do not shrink the pixels too far.',
+      ],
+    },
+    faq: [
+      { q: 'How do I reduce a photo to 10KB?', a: 'Upload it, keep 10KB selected, set a small pixel size such as 200×230, crop, and process. KbSnap finds the highest JPEG quality that fits.' },
+      { q: 'Why does my 10KB photo look blurry?', a: 'The pixel size is too large for 10KB. Reduce the width and height, or check whether your form allows 20KB.' },
+      { q: 'Can I resize a signature to 10KB?', a: 'Yes. Signatures are ideal for 10KB. Crop tightly and keep paper cleanup on so the background turns clean white.' },
+      { q: 'Can I convert PNG or HEIC to a 10KB JPG?', a: 'Yes. PNG, WebP, and iPhone HEIC images are converted to JPG automatically.' },
+      { q: 'Is there a watermark?', a: 'No. KbSnap is free, with no watermark and no signup.' },
+      { q: 'Is my image uploaded?', a: 'No. Resizing and compression run in your browser.' },
+    ],
+    related: without(IMAGE_RELATED, 'resize-image-to-10kb'),
+  },
+  {
+    slug: 'resize-image-to-30kb',
+    breadcrumb: 'Resize Image to 30KB',
+    title: 'Resize Image to 30KB Online Free — No Upload | KbSnap',
+    description:
+      'Compress a photo or signature to under 30KB for exam and job forms. Crop, set exact pixels, and download a JPG in your browser. Free and private.',
+    keywords: ['resize image to 30kb', 'compress image to 30kb', 'photo size 30kb', 'jpg to 30kb', 'reduce photo to 30kb'],
+    h1: 'Resize Image to 30KB Online',
+    intro:
+      'Upload a photo or signature, keep 30KB selected, and download a JPG that fits your form’s limit. Everything runs on your device.',
+    tool: {
+      kind: 'image',
+      initialTarget: { width: 400, height: 400, targetKB: 30 },
+      quickTargets: [20, 30, 50],
+      preserveOriginalDimensions: true,
+      downloadName: 'kbsnap-30kb',
+    },
+    why: {
+      heading: 'Where the 30KB limit is used',
+      paragraphs: [
+        'Some state recruitment boards, police recruitment portals, and university forms cap photos or signatures at 30KB. It sits between the strict 20KB signature limit and the common 50KB photo limit.',
+        'At 30KB a passport-style photo around 200×230 to 300×400 px stays sharp, and signatures look very clean. Large phone photos should be reduced in pixels first.',
+      ],
+    },
+    table: {
+      heading: 'What fits well in 30KB',
+      headers: ['Image type', 'Suggested size', 'Expected quality'],
+      rows: [
+        ['Passport-style photo', '200×230 to 300×400 px', 'Clear face and natural colours'],
+        ['Signature', 'Up to 350×150 px', 'Very clean'],
+        ['Small ID or document crop', 'Up to 600 px wide', 'Readable large text'],
+      ],
+      caption: 'Always match the pixel size in your notification.',
+    },
+    steps: [
+      'Upload a JPG, PNG, WebP, or HEIC image.',
+      'Keep 30KB selected, or type your form’s maximum.',
+      'Enter the required width and height and position the crop.',
+      'Process, confirm the size, and download the JPG.',
+    ],
+    tips: {
+      heading: 'Tips for photos under 30KB',
+      items: [
+        'Use a plain light background — busy backgrounds use more bytes.',
+        'Face the camera in even daylight to avoid grainy shadows.',
+        'Crop so your face fills most of the frame.',
+        'If the form lists a minimum size, stay a little above it.',
+      ],
+    },
+    faq: [
+      { q: 'How do I make my photo less than 30KB?', a: 'Upload it, keep 30KB, set the pixel size your form needs, and process. KbSnap compresses to the best quality that fits under 30KB.' },
+      { q: 'What size should a 30KB photo be in pixels?', a: 'Common sizes are 200×230 px and 300×400 px, but use the exact size from your notification.' },
+      { q: 'Can I resize a signature to 30KB?', a: 'Yes. Signatures fit easily; you can also use the signature tools for paper cleanup.' },
+      { q: 'Does it work with iPhone photos?', a: 'Yes. HEIC photos are converted to JPG and orientation is corrected.' },
+      { q: 'Is it free?', a: 'Yes — no signup, no watermark, no daily limit.' },
+      { q: 'Is my photo uploaded?', a: 'No. It is processed in your browser.' },
+    ],
+    related: without(IMAGE_RELATED, 'resize-image-to-30kb'),
+  },
+  {
+    slug: 'resize-image-to-200kb',
+    breadcrumb: 'Resize Image to 200KB',
+    title: 'Resize Image to 200KB Online Free — No Upload | KbSnap',
+    description:
+      'Reduce a photo or document scan to under 200KB while keeping it sharp. Ideal for university, visa, and certificate uploads. Free, in your browser.',
+    keywords: ['resize image to 200kb', 'compress image to 200kb', 'photo to 200kb', 'reduce image size to 200kb', 'jpg 200kb'],
+    h1: 'Resize Image to 200KB Online',
+    intro:
+      'Compress a large phone photo or document scan to under 200KB with minimal quality loss. Keep the original dimensions or set exact pixels.',
+    tool: {
+      kind: 'image',
+      initialTarget: { width: 1600, height: 1600, targetKB: 200 },
+      quickTargets: [100, 200, 500],
+      preserveOriginalDimensions: true,
+      downloadName: 'kbsnap-200kb',
+    },
+    why: {
+      heading: 'When you need an image under 200KB',
+      paragraphs: [
+        '200KB limits are common for scanned certificates, mark sheets, and identity documents uploaded as images, and for photos on university admission, visa, and scholarship portals.',
+        '200KB is generous: a 1500–1600px wide photo or a full-page document scan usually stays sharp. Most phone photos are 2–5MB, so the tool mainly lowers JPEG quality and only needs a smaller pixel size for very detailed images.',
+      ],
+    },
+    table: {
+      heading: 'Recommended sizes for 200KB uploads',
+      headers: ['Upload type', 'Suggested width', 'Notes'],
+      rows: [
+        ['Full-page document scan', '1400–1800 px', 'Crop to the paper edges'],
+        ['Phone photo', 'Up to 1600 px', 'Sharp, close to the original'],
+        ['ID card (front or back)', '1000–1200 px', 'Keep all four corners visible'],
+      ],
+      caption: 'If the form asks for a PDF, use JPG to PDF under 200KB instead.',
+    },
+    steps: [
+      'Upload your photo or scan (JPG, PNG, WebP, or HEIC).',
+      'Keep 200KB selected, or type the exact limit.',
+      'Keep the original size, or enter width and height if the form requires them.',
+      'Process, confirm the size, and download.',
+    ],
+    tips: {
+      heading: 'Keeping scans readable',
+      items: [
+        'Photograph documents flat, from directly above, in bright light.',
+        'Crop away the table or background around the paper.',
+        'Avoid zooming — move the phone closer instead.',
+        'If you need several pages in one file, use JPG to PDF under 200KB.',
+      ],
+    },
+    faq: [
+      { q: 'How do I compress an image to 200KB?', a: 'Upload it, keep 200KB selected, and process. KbSnap finds the highest JPEG quality under 200KB and shows the result before download.' },
+      { q: 'Will my photo lose quality at 200KB?', a: 'Usually very little. 200KB is enough for a sharp 1600px photo or a readable full-page scan.' },
+      { q: 'Can I keep the original dimensions?', a: 'Yes. The original width and height are filled in automatically; change them only if your form requires specific pixels.' },
+      { q: 'I need several pages under 200KB. What should I use?', a: 'Use JPG to PDF under 200KB to combine pages into one PDF, or Compress PDF to 200KB for an existing PDF.' },
+      { q: 'Can I convert HEIC to a 200KB JPG?', a: 'Yes. iPhone HEIC photos are converted to JPG automatically.' },
+      { q: 'Is my image uploaded?', a: 'No. Everything runs in your browser.' },
+    ],
+    related: [
+      ...without(IMAGE_RELATED, 'resize-image-to-200kb'),
+      { href: '/tools/jpg-to-pdf-under-200kb', label: 'JPG to PDF under 200KB', description: 'When the form needs a PDF.' },
+    ],
+  },
+  {
+    slug: 'compress-pdf-to-50kb',
+    breadcrumb: 'Compress PDF to 50KB',
+    title: 'Compress PDF to 50KB Online Free — No Upload | KbSnap',
+    description:
+      'Reduce a one- or two-page PDF to 50KB or less for strict government and scholarship portals. Runs in your browser; the size is shown before download.',
+    keywords: ['compress pdf to 50kb', 'reduce pdf size to 50kb', 'pdf to 50kb', 'pdf under 50kb', 'compress certificate pdf 50kb'],
+    h1: 'Compress PDF to 50KB Online',
+    intro:
+      'Shrink a single certificate or ID proof PDF to 50KB for strict upload limits. KbSnap compresses on your device and shows the new size before you download.',
+    tool: { kind: 'pdf', initialTargetKB: 50 },
+    toolNote: '50KB is a very small target. It works best for one or two scanned pages.',
+    why: {
+      heading: 'Is 50KB realistic for your PDF?',
+      paragraphs: [
+        'A 50KB PDF limit is used by some scholarship, state recruitment, and university portals for single documents such as a caste certificate, income certificate, or ID proof.',
+        'To reach 50KB, each page is turned into a compressed image. One cleanly scanned page usually stays readable; two pages get about 25KB each; longer documents will lose detail and may not reach 50KB at all.',
+      ],
+    },
+    table: {
+      heading: 'What to expect at 50KB',
+      headers: ['PDF type', 'Pages', 'Likely result'],
+      rows: [
+        ['Scanned certificate', '1', 'Readable'],
+        ['ID proof (front and back)', '2', 'Readable if cleanly scanned'],
+        ['Multi-page document', '3+', 'Use 100KB or 200KB instead'],
+      ],
+    },
+    steps: [
+      'Tap to choose your PDF (up to 50MB).',
+      'Keep 50KB selected, or pick another target.',
+      'Press Compress and wait for page-by-page processing.',
+      'Check that the new size is under 50KB and download.',
+    ],
+    tips: {
+      heading: 'Getting a readable PDF under 50KB',
+      items: [
+        'Upload only the page the form asks for.',
+        'Rescan in black and white or high contrast if the original is a dark colour scan.',
+        'Crop away scanner borders before making the PDF.',
+        'If text becomes hard to read, check whether 100KB is allowed.',
+      ],
+    },
+    faq: [
+      { q: 'How do I compress a PDF to 50KB?', a: 'Upload the PDF, keep the 50KB target, press Compress, and download once the result shows it is under 50KB.' },
+      { q: 'Why can’t my PDF reach 50KB?', a: 'It has too many pages or very detailed images. Remove extra pages or use a larger limit if the portal allows it.' },
+      { q: 'Will the text still be readable?', a: 'For a single cleanly scanned page, usually yes. Zoom into the result before uploading.' },
+      { q: 'Can I make a 50KB PDF from a photo?', a: 'Yes — use JPG to PDF under 50KB, which starts from the image directly.' },
+      { q: 'Is my PDF uploaded?', a: 'No. It is compressed in your browser.' },
+      { q: 'Does it work on mobile?', a: 'Yes, in current Android and iPhone browsers.' },
+    ],
+    related: [
+      ...without(PDF_RELATED, 'compress-pdf-to-50kb'),
+      { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Start from a photo instead.' },
+    ],
+  },
+  {
+    slug: 'compress-pdf-to-300kb',
+    breadcrumb: 'Compress PDF to 300KB',
+    title: 'Compress PDF to 300KB Online Free — No Upload | KbSnap',
+    description:
+      'Reduce a multi-page PDF to 300KB or less for exam, scholarship, and job portals. Page-by-page progress and a size check before download. Free and private.',
+    keywords: ['compress pdf to 300kb', 'reduce pdf size to 300kb', 'pdf to 300kb', 'pdf under 300kb', 'compress pdf for scholarship'],
+    h1: 'Compress PDF to 300KB Online',
+    intro:
+      'Bring a longer PDF — combined mark sheets, experience letters, or several certificates — under 300KB. Processing happens on your device.',
+    tool: { kind: 'pdf', initialTargetKB: 300 },
+    toolNote: 'The result size is shown before you download.',
+    why: {
+      heading: 'When 300KB is the limit',
+      paragraphs: [
+        'Some portals allow 300KB for combined documents, such as all semester mark sheets in one file or an address proof and ID proof together.',
+        'At 300KB a ten-page scan still gets about 30KB per page, which keeps normal print readable. Short PDFs keep close to their original quality.',
+      ],
+    },
+    table: {
+      heading: 'Approximate size per page at 300KB',
+      headers: ['Pages', 'Approx. KB per page', 'Readability'],
+      rows: [
+        ['1–3', '100–300KB', 'Excellent'],
+        ['4–8', '38–75KB', 'Good'],
+        ['9–15', '20–33KB', 'Fair — check small text'],
+      ],
+    },
+    steps: [
+      'Choose your PDF file.',
+      'Keep 300KB selected, or choose another target.',
+      'Press Compress and follow the progress.',
+      'Check the size and download.',
+    ],
+    tips: {
+      heading: 'Tips for longer PDFs',
+      items: [
+        'Remove blank pages and duplicate copies first.',
+        'Keep the page order the form expects.',
+        'Close other apps on low-memory phones for long PDFs.',
+        'If the portal allows only 200KB, use the 200KB page — 1KB over is still rejected.',
+      ],
+    },
+    faq: [
+      { q: 'How do I reduce my PDF to under 300KB?', a: 'Upload it, keep the 300KB target, press Compress, and download once the size check shows it is under 300KB.' },
+      { q: 'How many pages fit in 300KB?', a: 'Up to about eight to ten scanned pages usually stay readable.' },
+      { q: 'Why is the text no longer selectable?', a: 'Pages are converted to compressed images to reach small sizes. The text remains visible.' },
+      { q: 'Can I compress a password-protected PDF?', a: 'No. Unlock it in your PDF viewer first, then upload it.' },
+      { q: 'Is my PDF uploaded?', a: 'No. Everything happens in your browser.' },
+      { q: 'Is it free?', a: 'Yes, with no signup and no watermark.' },
+    ],
+    related: without(PDF_RELATED, 'compress-pdf-to-300kb'),
+  },
+  {
+    slug: 'compress-pdf-to-500kb',
+    breadcrumb: 'Compress PDF to 500KB',
+    title: 'Compress PDF to 500KB Online Free — No Upload | KbSnap',
+    description:
+      'Shrink a large PDF to 500KB or less for online applications and email. Keeps long documents readable. Free, browser-based, and private.',
+    keywords: ['compress pdf to 500kb', 'reduce pdf size to 500kb', 'pdf to 500kb', 'pdf under 500kb', 'reduce pdf size for email'],
+    h1: 'Compress PDF to 500KB Online',
+    intro:
+      'Reduce a large scanned PDF to 500KB while keeping text clear. Good for long documents, application bundles, and email attachments.',
+    tool: { kind: 'pdf', initialTargetKB: 500 },
+    toolNote: 'If your PDF is already under 500KB, you do not need to compress it.',
+    why: {
+      heading: 'Where a 500KB limit comes up',
+      paragraphs: [
+        'University admissions, visa applications, and some recruitment portals allow 500KB for supporting documents. It also keeps email attachments small enough for slow connections.',
+        'With 500KB, even a 15–20 page scan keeps about 25–35KB per page. Short documents stay close to the original appearance.',
+      ],
+    },
+    table: {
+      heading: 'Approximate size per page at 500KB',
+      headers: ['Pages', 'Approx. KB per page', 'Readability'],
+      rows: [
+        ['1–5', '100–500KB', 'Excellent'],
+        ['6–15', '33–83KB', 'Good'],
+        ['16–25', '20–31KB', 'Fair — check small text'],
+      ],
+    },
+    steps: [
+      'Choose your PDF (up to 50MB).',
+      'Keep 500KB selected, or pick another size.',
+      'Press Compress and wait for all pages to finish.',
+      'Check the new size and download.',
+    ],
+    tips: {
+      heading: 'Getting the best result',
+      items: [
+        'Scans from phone apps are often 5–20MB — compression works well on them.',
+        'Very long PDFs take longer on older phones; keep the tab open.',
+        'Remove pages you do not need to submit.',
+        'Check the official instructions for the exact size and format.',
+      ],
+    },
+    faq: [
+      { q: 'How do I compress a PDF to 500KB?', a: 'Upload it, keep the 500KB target, press Compress, and download once it is under 500KB.' },
+      { q: 'Will my PDF look worse?', a: 'At 500KB most documents look almost the same. Pages become images, so text is not selectable.' },
+      { q: 'Can I compress a 10MB or 20MB PDF?', a: 'Yes, files up to 50MB can be compressed in the browser.' },
+      { q: 'What if the result is still over 500KB?', a: 'Remove unneeded pages, or split the document if the portal accepts several files.' },
+      { q: 'Is my PDF uploaded?', a: 'No. It is processed on your device.' },
+      { q: 'Does it work on mobile?', a: 'Yes, on Android and iPhone browsers.' },
+    ],
+    related: without(PDF_RELATED, 'compress-pdf-to-500kb'),
+  },
+  {
+    slug: 'add-name-date-on-photo',
+    breadcrumb: 'Add Name & Date on Photo',
+    title: 'Add Name and Date on Photo Online Free — For Exams | KbSnap',
+    description:
+      'Print your name and date of photo (DD/MM/YYYY) on a passport-size photo for exam forms, then resize and compress to the exact KB. Free, no upload.',
+    keywords: ['add name and date on photo', 'name and date on photo', 'photo with name and date', 'date of photo on photo', 'name date on photo for exam'],
+    h1: 'Add Name and Date on Photo Online',
+    intro:
+      'Type your name and the date the photo was taken, choose where it appears, and download a photo resized to your exam’s pixel size and KB limit — in one step.',
+    tool: {
+      kind: 'image',
+      initialTarget: { width: 200, height: 230, targetKB: 50 },
+      quickTargets: [20, 50, 100],
+      presetsFromExams: 'photo',
+      nameDateOverlay: true,
+      downloadName: 'kbsnap-photo-name-date',
+    },
+    toolNote: 'Pick your exam preset or type the pixel size from your notification. The name and date are printed inside that size.',
+    why: {
+      heading: 'Which forms need the name and date on the photo?',
+      paragraphs: [
+        'Some recruitment and entrance forms ask for the candidate’s name and the date of photograph printed below the photo. It shows the photo is recent and belongs to you. Always follow the current notification — rules change between years and exams.',
+        'SSC has moved to capturing photos live in the application, so many SSC candidates no longer upload a photo file. If your form still asks for an uploaded photo with name and date, use the preset for your exam below.',
+      ],
+    },
+    table: {
+      heading: 'Photo specs on exam pages that support name & date',
+      headers: ['Exam', 'Photo (pixels · size)'],
+      rows: [],
+      examColumns: ['photo'],
+      caption: 'Values from KbSnap exam pages. Always confirm with the current official notification.',
+    },
+    examIds: ['neet-ug', 'tnpsc', 'ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ssc-mts'],
+    steps: [
+      'Upload a recent photo with a plain light background.',
+      'Choose your exam preset or enter the width, height, and KB limit.',
+      'Type your name and the date of photo; choose a strip below the photo or text over its bottom edge.',
+      'Crop so your face is centred above the text, then process and download.',
+    ],
+    tips: {
+      heading: 'Common mistakes',
+      items: [
+        'Using today’s date when the photo was taken earlier — enter the actual date of photo.',
+        'Name spelled differently from the application form.',
+        'Text covering the chin or face — use the strip below the photo instead.',
+        'Tiny, unreadable text on very small photos — keep the name short (initials are fine if allowed).',
+        'Adding the date to a photo older than the notification allows.',
+      ],
+    },
+    faq: [
+      { q: 'How do I add my name and date on a photo for an exam?', a: 'Upload the photo, pick your exam preset or enter the pixel size, type your name and date of photo, and process. KbSnap prints the text and compresses to the KB limit in one step.' },
+      { q: 'What date format is used?', a: 'The date is printed as DD/MM/YYYY after “DOP:”, for example DOP: 24/09/2026, and the name in capital letters.' },
+      { q: 'Should the text be on the photo or below it?', a: 'Most forms expect it below the face. The “white strip below the photo” option keeps your face fully visible; the overlay option prints over the bottom edge.' },
+      { q: 'Can I add only the date or only the name?', a: 'Yes. Leave either field empty and only the other line is printed.' },
+      { q: 'Does the photo still meet the pixel size?', a: 'Yes. The name and date are printed inside the width and height you choose, so the final file has exactly those dimensions.' },
+      { q: 'Is my photo uploaded?', a: 'No. Everything happens in your browser.' },
+    ],
+    related: [
+      { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
+      { href: '/resize/neet-ug', label: 'NEET UG photo resizer', description: 'Photo with name & date, plus signature.' },
+      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Without name and date.' },
+      { href: '/guides/ssc-signature-guidelines', label: 'Date on photo guide', description: 'Formats and rejection reasons.' },
+    ],
+  },
+  {
+    slug: 'photo-signature-joiner',
+    breadcrumb: 'Photo & Signature Joiner',
+    title: 'Photo and Signature Joiner Online Free — Merge in KB | KbSnap',
+    description:
+      'Join your photo and signature into one JPG for exam and bank forms. Stack or place side by side, set exact pixels, and compress to your KB limit. No upload.',
+    keywords: ['photo and signature joiner', 'merge photo and signature', 'join photo and signature online', 'photo signature combine', 'photo and sign merger'],
+    h1: 'Photo and Signature Joiner',
+    intro:
+      'Add your photo and your signature, choose a layout, and download one combined JPG at the exact size and KB your form allows — all in your browser.',
+    tool: { kind: 'photo-signature-joiner' },
+    toolNote: 'The photo is cropped from the centre to fill its area; the signature is scaled to fit without stretching.',
+    why: {
+      heading: 'When do forms ask for a combined photo and signature?',
+      paragraphs: [
+        'Some recruitment, admission, and bank forms have a single upload box for “photo with signature”. The file must contain both images and still meet the pixel size and KB limit.',
+        'Joining them yourself in a photo editor is slow and often breaks the size limit. KbSnap places the signature neatly below or beside the photo, cleans the paper background, and compresses the result in one step.',
+      ],
+    },
+    table: {
+      heading: 'Choosing a layout',
+      headers: ['Layout', 'Typical size', 'Best for'],
+      rows: [
+        ['Photo above signature', '350×450 px', 'Most forms with one combined upload box'],
+        ['Small stacked', '200×300 px', 'Strict size limits (20–30KB)'],
+        ['Photo beside signature', '600×300 px', 'Wide upload boxes and ID-style cards'],
+      ],
+      caption: 'Always use the width, height, and KB limit from your notification if it lists them.',
+    },
+    steps: [
+      'Add a clear passport-style photo and a signature on white paper.',
+      'Pick a layout preset or type the width and height in pixels.',
+      'Adjust the photo share, KB limit, border, and signature cleanup.',
+      'Press “Join photo & signature”, check the preview and size, and download the JPG.',
+    ],
+    tips: {
+      heading: 'Tips for a clean combined image',
+      items: [
+        'Sign with a black pen on plain white paper and crop close to the signature.',
+        'Use a photo with a plain light background.',
+        'Increase the photo share if your face looks too small.',
+        'For strict limits, reduce the pixel size before lowering the KB limit.',
+      ],
+    },
+    faq: [
+      { q: 'How do I join my photo and signature into one image?', a: 'Add both images, choose a layout or size, set the KB limit, and press “Join photo & signature”. Download the JPG once it shows “Ready to download”.' },
+      { q: 'Can I place the signature beside the photo?', a: 'Yes. Choose “Photo beside signature” in Layout.' },
+      { q: 'Will my signature be stretched?', a: 'No. The signature is scaled to fit its area while keeping its shape; the photo is cropped from the centre to fill its area.' },
+      { q: 'Can I compress the combined image to 50KB?', a: 'Yes. Set “Maximum file size (KB)” to 50 and KbSnap finds the best quality under that limit.' },
+      { q: 'Which format is the result?', a: 'A JPG, which almost every exam and bank portal accepts.' },
+      { q: 'Are my photo and signature uploaded?', a: 'No. They are combined on your device and never sent to KbSnap.' },
+    ],
+    related: [
+      { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Separate signature upload.' },
+      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Separate photo upload.' },
+      { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Print name and DOP on the photo.' },
+      { href: '/tools/passport-size-photo-maker', label: 'Passport size photo maker', description: 'Print sheets for studio-style photos.' },
+    ],
+  },
+  {
+    slug: 'passport-size-photo-maker',
+    breadcrumb: 'Passport Size Photo Maker',
+    title: 'Passport Size Photo Maker Online Free — Print Sheet | KbSnap',
+    description:
+      'Make a passport-size photo (35×45 mm, 2×2 inch, or custom) and a printable A4 or 4×6 sheet at 300 DPI. Also download a KB-compressed JPG. Free, no upload.',
+    keywords: ['passport size photo maker', 'passport size photo online', 'passport photo print sheet', '35x45 photo maker', 'passport photo a4 sheet'],
+    h1: 'Passport Size Photo Maker Online',
+    intro:
+      'Crop your photo to passport size, download a digital JPG for online forms, or make a print-ready A4 or 4×6 sheet with multiple copies and cutting guides.',
+    tool: { kind: 'passport-photo' },
+    toolNote: 'Background removal is not included — take the photo against a plain white or light wall.',
+    why: {
+      heading: 'Common passport-size photo sizes',
+      paragraphs: [
+        '“Passport size” usually means 35×45 mm in India and many other countries, while US visas and some applications use a 2×2 inch (51×51 mm) square. Stamp-size photos (25×35 mm) are used on some forms and ID cards.',
+        'Printed photos are made at 300 DPI, so a 35×45 mm photo is 413×531 pixels. Requirements change and differ between documents — always check the official instructions for the document you are applying for.',
+      ],
+    },
+    table: {
+      heading: 'Sizes in pixels at 300 DPI',
+      headers: ['Size', 'Pixels (300 DPI)', 'Copies per A4 / 4×6'],
+      rows: [
+        ['35×45 mm', '413×531 px', '30 / 6'],
+        ['51×51 mm (2×2 inch)', '600×600 px', '15 / 2'],
+        ['25×35 mm', '295×413 px', '49 / 9'],
+      ],
+      caption: 'Copy counts include a 5 mm page margin and 2 mm gap between photos.',
+    },
+    steps: [
+      'Take a front-facing photo against a plain light wall in even daylight.',
+      'Upload it and choose the photo size (or enter a custom size in mm).',
+      'Zoom and drag so your head and the top of your shoulders fill the frame.',
+      'Download a digital JPG under your KB limit, or a print sheet as JPG or PDF.',
+    ],
+    tips: {
+      heading: 'Tips for an accepted passport photo',
+      items: [
+        'Look straight at the camera with a neutral expression and both ears visible where required.',
+        'Avoid shadows on your face and behind you — face a window.',
+        'Remove glasses and caps unless the instructions allow them.',
+        'Print the sheet at 100% / “actual size”, not “fit to page”.',
+        'Use glossy or matte photo paper for studio-like prints.',
+      ],
+    },
+    faq: [
+      { q: 'How do I make a passport size photo online?', a: 'Upload a front-facing photo, choose 35×45 mm (or your required size), crop, and download the JPG or a print sheet.' },
+      { q: 'How many passport photos fit on an A4 sheet?', a: 'Thirty 35×45 mm photos fit on A4 with margins and gaps. You can also choose fewer copies.' },
+      { q: 'Can I print 4×6 inch photo sheets?', a: 'Yes. Choose “4×6 inch photo paper” — six 35×45 mm photos fit on one sheet.' },
+      { q: 'Can I get a passport photo under 50KB for an online form?', a: 'Yes. Pick 50KB under “Digital photo” and press Create photo.' },
+      { q: 'Does it remove or change the background?', a: 'No. Take the photo against a plain white or light wall; the brightness slider can lighten it slightly.' },
+      { q: 'Is my photo uploaded?', a: 'No. The photo and print sheet are created in your browser.' },
+    ],
+    related: [
+      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Exam photo uploads.' },
+      { href: '/tools/pan-card-photo-resize', label: 'PAN card photo resize', description: 'NSDL / UTI photo and signature.' },
+      { href: '/tools/photo-signature-joiner', label: 'Photo & signature joiner', description: 'One combined upload image.' },
+      { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
+    ],
   },
 ];
 

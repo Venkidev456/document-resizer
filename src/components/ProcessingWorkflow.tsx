@@ -1,56 +1,39 @@
 'use client';
 
-import React from 'react';
-import StepCard, { type ProcessOptions, type ProcessResult } from './StepCard';
-import { processImage } from '@/processing/processingEngine';
-import { createProcessImageOptions } from '@/processing/processOptions';
-import type { DocumentSpec, Exam } from '@/data/exams';
+import SingleDocumentTool from './SingleDocumentTool';
+import type { Exam } from '@/data/exams';
 
 interface ProcessingWorkflowProps {
   exam: Exam;
 }
 
 export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
-  const handleProcess = async (
-    file: File,
-    options: ProcessOptions,
-    spec: DocumentSpec
-  ): Promise<ProcessResult> => {
-    // Load image and get dimensions
-    const imageBitmap = await createImageBitmap(file);
-    const processOptions = createProcessImageOptions(spec, imageBitmap, options);
-
-    try {
-      const result = await processImage(file, processOptions);
-      return result;
-    } catch (error) {
-      return {
-        blob: new Blob(),
-        width: 0,
-        height: 0,
-        sizeKB: 0,
-        status: 'fail',
-        message: error instanceof Error ? error.message : 'Processing failed',
-      };
-    }
-  };
-
   return (
-    <div className="space-y-8">
-      {/* Processing Steps */}
-      {exam.documents.map((doc, idx) => (
-        <StepCard
-          key={doc.type}
-          stepNumber={idx + 1}
-          title={doc.label || doc.type}
-          spec={doc.spec}
-          dopOverlay={doc.dopOverlay}
-          notes={doc.notes}
-          onProcess={(file, options) => handleProcess(file, options, doc.spec)}
-        />
-      ))}
+    <div className="space-y-10">
+      {exam.documents.map((doc, idx) => {
+        const label = doc.label || doc.type;
+        return (
+          <section key={doc.type} aria-labelledby={`step-${doc.type}`} data-testid={`exam-step-${doc.type}`}>
+            <h3 id={`step-${doc.type}`} className="text-xl font-bold text-gray-900">
+              Step {idx + 1}: {label}
+              <span className="ml-2 text-base font-normal text-gray-600">
+                {doc.spec.w}×{doc.spec.h}px · {doc.spec.minKB}–{doc.spec.maxKB}KB
+              </span>
+            </h3>
+            {doc.notes && <p className="mt-2 text-sm text-gray-600">{doc.notes}</p>}
+            <div className="mt-4">
+              <SingleDocumentTool
+                initialTarget={{ width: doc.spec.w, height: doc.spec.h, targetKB: doc.spec.maxKB }}
+                minTargetKB={doc.spec.minKB}
+                enableSignatureCleanup={doc.type === 'signature' || doc.type === 'thumbImpression'}
+                nameDateOverlay={Boolean(doc.dopOverlay)}
+                downloadName={`${exam.id}-${doc.type}`}
+              />
+            </div>
+          </section>
+        );
+      })}
 
-      {/* Summary Card */}
       {exam.notes && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
           <h3 className="font-semibold text-amber-900 mb-2">📝 Important Notes</h3>
@@ -58,8 +41,7 @@ export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
         </div>
       )}
 
-      {/* Helpful Links */}
-      <div className="bg-gray-50 rounded-lg p-6 mt-8">
+      <div className="bg-gray-50 rounded-lg p-6">
         <h3 className="font-bold text-lg mb-4">Need Help?</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <a href="/guides/photo-rejection-reasons" className="text-blue-600 hover:underline">

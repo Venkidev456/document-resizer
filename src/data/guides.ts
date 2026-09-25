@@ -91,7 +91,7 @@ Exam portals reject photos for specific, predictable reasons. Here are the 10 mo
 - **Blue Ink (Some Exams):** RRB NTPC, for example, rejects blue ink in favor of black only.
 - **Signature Too Light:** Faint ink fails contrast validation → use the signature-cleanup slider.
 - **Signature Too Large:** Fills entire crop frame; portal expects margin → reposition during crop.
-- **Multiple Signatures in One Image:** Some exams need three separate signatures stacked — don't merge them manually; use a tool like the Triple Signature Joiner.
+- **Multiple Signatures in One Image:** Some exams (such as UPSC) want the signature repeated three times in one image — sign three times on one sheet of paper, then scan and resize that single image.
 - **Signature Frame Aspect Ratio Wrong:** Exam specifies 4:1 ratio (e.g., 400×200px), but you crop 1:1 → Rejected.
 
 ## How kbsnap.in Prevents These
@@ -131,13 +131,13 @@ Exam portals reject photos for specific, predictable reasons. Here are the 10 mo
 1. Print a small copy of your photo (4×5 cm).
 2. Handwrite the date in the corner (black ink).
 3. Photograph the printout with your phone.
-4. Upload to kbsnap.in with the "Date on Photo" toggle enabled.
+4. Upload it to kbsnap.in and crop so the date stays inside the frame.
 
 ### Option 2: Add Digitally (kbsnap.in Method)
-1. Upload your original photo (without date).
-2. Toggle "Add Date on Photo" in the tool.
-3. Enter today's date in DD/MM/YYYY format.
-4. The tool overlays the date before compressing.
+1. Upload your original photo (without date) on your exam page or the Add Name & Date on Photo tool.
+2. Tick "Print name & date on photo".
+3. Enter your name and the date the photo was taken — it is printed as DD/MM/YYYY.
+4. Choose a white strip below the photo or text over the bottom of the photo.
 5. Process and download.
 
 ## Dates Rejected by SSC Portals
@@ -174,27 +174,23 @@ UPSC allows three styles of overlay:
 3. **Both name & date** — both printed/handwritten on a small card held in the corner
 4. **No overlay** — plain portrait, also acceptable
 
-### How to Add Overlay in kbsnap.in
+### How to Add Name & Date in kbsnap.in
 
-1. Upload your original photo.
-2. Under "Overlay Style," select "Name & Date," "Name Only," "Date Only," or "None."
-3. If adding text, enter your name and today's date.
-4. The tool overlays the text on a small slate effect before compressing.
+1. Open the Add Name & Date on Photo tool and set the size to 350×350px.
+2. Tick "Print name & date on photo".
+3. Enter your name and the date of photo, or leave either field empty to skip it.
+4. Choose a white strip below the photo or text over the bottom of the photo.
 5. Process and download.
 
-## The Triple Signature Requirement (Phase 2 Feature)
+## The Triple Signature Requirement
 
-**This is unique to UPSC.** Unlike every other exam, UPSC requires three separate signatures:
-1. First signature (in English)
-2. Second signature (verification copy)
-3. Third signature (consistency check)
-
-All three must be stacked vertically in one image and compressed to fit within 20–300KB.
+UPSC asks for your signature **three times in one image**. The signatures should look the same and be clearly readable.
 
 ### How to Submit
 
-- **Current (Manual):** Scan or photograph each signature separately, then manually stack them in an image editor.
-- **kbsnap.in Phase 2:** Use the "Triple Signature Joiner" tool to upload three signature images and auto-stack them.
+- Sign three times, one below the other, on a single sheet of plain white paper.
+- Photograph or scan that sheet in good light.
+- Upload the single image to kbsnap.in, crop it to the three signatures, and compress it to the KB limit in the notification.
 
 ## Why UPSC's Spec is Generous
 
@@ -277,17 +273,17 @@ NEET (both UG and PG) and JEE Main have a shared requirement that sets them apar
 
 ### Step 1: Add Name & Date to Photo (kbsnap.in)
 
-1. Upload your original photo.
-2. Toggle "Add Name & Date."
-3. Enter your full name and today's date (DD/MM/YYYY).
-4. The tool overlays both before compressing.
+1. Upload your original photo on the NEET exam page.
+2. Tick "Print name & date on photo".
+3. Enter your full name and the date of photo (printed as DD/MM/YYYY).
+4. The tool prints both on the photo before compressing.
 5. Process to get your digital photo (275×354px, 10–200KB).
 
-### Step 2: Generate Postcard (NEET Only, Phase 2 Feature)
+### Step 2: Postcard Photo (NEET Only)
 
-1. Upload your photo to the NEET Postcard Generator.
-2. The tool creates a 4×6 inch template with your photo centered and name/date in margins.
-3. Download and print (or submit digitally, depending on your NEET state portal).
+1. Use the same photo, name, and date as your uploaded photo.
+2. Get a 4×6 inch print made at a photo studio, or print it yourself at 300 DPI (1200×1800px).
+3. Follow your current NEET information bulletin for how the postcard photo is submitted.
 
 ## Common Mistakes
 

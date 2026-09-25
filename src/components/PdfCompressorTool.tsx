@@ -18,7 +18,7 @@ import { sizeBucket, trackEvent } from '@/lib/analytics';
 
 type Phase = 'idle' | 'rendering' | 'compressing';
 
-const QUICK_TARGETS = [100, 200, 300];
+const QUICK_TARGETS = [50, 100, 200, 300, 500];
 
 export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTargetKB?: number }) {
   const [isHydrated, setIsHydrated] = useState(false);

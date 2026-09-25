@@ -12,6 +12,10 @@ export default function Footer() {
             <ul className="text-xs sm:text-sm">
               <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All Exams</a></li>
               <li><a href="/tools/ssc-photo-resizer" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">SSC Photo Resizer</a></li>
+              <li><a href="/tools/photo-signature-joiner" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo &amp; Signature Joiner</a></li>
+              <li><a href="/tools/add-name-date-on-photo" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Name &amp; Date on Photo</a></li>
+              <li><a href="/tools/passport-size-photo-maker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Passport Photo Maker</a></li>
+              <li><a href="/tools/resize-image-to-kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image in KB</a></li>
               <li><a href="/tools/resize-image-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 20KB</a></li>
               <li><a href="/tools/resize-image-to-50kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 50KB</a></li>
               <li><a href="/tools/signature-resize-10kb-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature 10KB–20KB</a></li>

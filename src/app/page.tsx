@@ -16,10 +16,15 @@ export const metadata = {
 
 const POPULAR_TOOLS = [
   { href: '/tools/ssc-photo-resizer', label: 'SSC Photo & Signature Resizer' },
+  { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner' },
+  { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo' },
+  { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker' },
   { href: '/tools/resize-image-to-20kb', label: 'Resize Image to 20KB' },
   { href: '/tools/resize-image-to-50kb', label: 'Resize Image to 50KB' },
   { href: '/tools/resize-image-to-100kb', label: 'Resize Image to 100KB' },
+  { href: '/tools/resize-image-to-200kb', label: 'Resize Image to 200KB' },
   { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature Resize 10KB–20KB' },
+  { href: '/tools/compress-pdf-to-50kb', label: 'Compress PDF to 50KB' },
   { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF Converter' },
@@ -57,7 +62,7 @@ export default function Home() {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'KbSnap.in',
-    description: 'Free AI-powered exam photo resizer for Indian government exams',
+    description: 'Free exam photo resizer for Indian government exams',
     applicationCategory: 'Productivity',
     operatingSystem: 'Web',
     url: 'https://www.kbsnap.in',
@@ -98,7 +103,7 @@ export default function Home() {
     '@type': 'WebSite',
     name: 'KbSnap.in',
     url: 'https://www.kbsnap.in',
-    description: 'Free AI-powered exam photo resizer for Indian government exams',
+    description: 'Free exam photo resizer for Indian government exams',
     potentialAction: {
       '@type': 'SearchAction',
       target: {

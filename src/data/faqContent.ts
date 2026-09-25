@@ -33,9 +33,9 @@ export const universalFAQ = [
     },
   },
   {
-    name: 'Does the date/name overlay use today\'s date automatically?',
+    name: 'Can I print my name and date on the photo?',
     acceptedAnswer: {
-      text: 'Yes, for exams that require it; you can also enter your name. The overlay is optional and only appears for exams that support it (like SSC, NEET, UPSC).',
+      text: 'Yes. Exam pages that need it show a "Print name & date on photo" option, and the Add Name & Date on Photo tool works for any size. The date is printed as DD/MM/YYYY in a white strip below the photo or over its bottom edge.',
     },
   },
   {

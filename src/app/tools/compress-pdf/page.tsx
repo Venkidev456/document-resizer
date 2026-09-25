@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Compress PDF Online Free — No Upload | KbSnap',
-  description: 'Reduce PDF file size directly in your browser. Your file stays on your device. Compress a PDF to 100KB, 200KB, 300KB, or a custom target.',
+  description: 'Reduce PDF file size directly in your browser. Your file stays on your device. Compress a PDF to 50KB, 100KB, 200KB, 300KB, 500KB, or a custom target.',
   keywords: [
     'compress pdf',
     'compress pdf online',
@@ -147,7 +147,19 @@ export default function CompressPdfPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-12">
-        <h2 className="text-2xl font-bold">Related tools</h2>
+        <h2 className="text-2xl font-bold">Compress PDF to a specific size</h2>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {[50, 100, 200, 300, 500].map((kb) => (
+            <Link
+              key={kb}
+              href={`/tools/compress-pdf-to-${kb}kb`}
+              className="border border-gray-200 bg-white px-4 py-2 font-semibold text-blue-700 hover:border-blue-500"
+            >
+              Compress PDF to {kb}KB
+            </Link>
+          ))}
+        </div>
+        <h2 className="mt-10 text-2xl font-bold">Related tools</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Link href="/tools/compress-pdf-to-100kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">Compress PDF to 100KB →</span>

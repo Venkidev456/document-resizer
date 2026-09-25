@@ -1,5 +1,7 @@
 'use client';
 
+import { drawNameDateStrip, getPhotoArea, type NameDateOverlay } from './nameDateOverlay';
+
 /**
  * Image processing engine with EXIF correction, HEIC decode, and compression
  */
@@ -40,6 +42,7 @@ export interface ProcessImageOptions {
   contrast?: number;
   cleanupEnabled?: boolean;
   cleanupThreshold?: number;
+  overlay?: NameDateOverlay | null;
 }
 
 export interface ProcessResult {
@@ -218,21 +221,23 @@ export async function decodeHeic(file: File): Promise<Blob> {
   }
 }
 
-/**
- * Decode, crop, rotate, and apply adjustments onto a canvas sized to the target dimensions.
- * Shared by processImage (JPEG output) and processImageToPdf (PDF output).
- */
-async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<HTMLCanvasElement> {
-  // Decode HEIC if needed
+/** Decodes HEIC when needed and loads the image with EXIF orientation applied. */
+export async function loadImageBitmap(file: File): Promise<ImageBitmap> {
   let imageFile = file;
   if (file.type === 'image/heic' || file.type === 'image/heif') {
     const decodedBlob = await decodeHeic(file);
     const arrayBuffer = await decodedBlob.arrayBuffer();
     imageFile = new File([new Uint8Array(arrayBuffer)], file.name, { type: 'image/jpeg' });
   }
+  return createImageBitmapWithExif(imageFile);
+}
 
-  // Load image with EXIF orientation correction
-  const imageBitmap = await createImageBitmapWithExif(imageFile);
+/**
+ * Decode, crop, rotate, and apply adjustments onto a canvas sized to the target dimensions.
+ * Shared by processImage (JPEG output) and processImageToPdf (PDF output).
+ */
+async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<HTMLCanvasElement> {
+  const imageBitmap = await loadImageBitmap(file);
 
   // Create canvas for processing
   const canvas = document.createElement('canvas');
@@ -248,12 +253,14 @@ async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  const area = getPhotoArea(canvas.width, canvas.height, options.overlay);
+
   // Apply rotation if needed
   if (options.rotation) {
     ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.translate(area.x + area.width / 2, area.y + area.height / 2);
     ctx.rotate((options.rotation * Math.PI) / 180);
-    ctx.translate(-canvas.width / 2, -canvas.height / 2);
+    ctx.translate(-(area.x + area.width / 2), -(area.y + area.height / 2));
   }
 
   // Draw cropped region
@@ -263,10 +270,10 @@ async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<
     options.crop.y,
     options.crop.width,
     options.crop.height,
-    0,
-    0,
-    canvas.width,
-    canvas.height
+    area.x,
+    area.y,
+    area.width,
+    area.height
   );
 
   if (options.rotation) {
@@ -285,6 +292,8 @@ async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<
     applySignatureCleanup(imageData, options.cleanupThreshold);
     ctx.putImageData(imageData, 0, 0);
   }
+
+  drawNameDateStrip(ctx, canvas.width, canvas.height, options.overlay);
 
   return canvas;
 }

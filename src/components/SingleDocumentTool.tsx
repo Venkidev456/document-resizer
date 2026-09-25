@@ -11,6 +11,7 @@ import {
   validateImageFile,
   type ProcessResult,
 } from '@/processing/processingEngine';
+import { getPhotoArea, type NameDateOverlay, type OverlayPlacement } from '@/processing/nameDateOverlay';
 
 interface ToolTarget {
   width: number;
@@ -32,6 +33,15 @@ interface SingleDocumentToolProps {
   outputFormat?: 'jpg' | 'pdf';
   downloadName: string;
   minTargetKB?: number;
+  /** Shows name / date-of-photo inputs that are printed on the output. */
+  nameDateOverlay?: boolean;
+  overlayDefaultOn?: boolean;
+}
+
+function todayInputValue(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 const EMPTY_SIZE = { w: 0, h: 0 };
@@ -54,6 +64,8 @@ export default function SingleDocumentTool({
   outputFormat = 'jpg',
   downloadName,
   minTargetKB = 0,
+  nameDateOverlay = false,
+  overlayDefaultOn = false,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -70,6 +82,10 @@ export default function SingleDocumentTool({
   const [contrast, setContrast] = useState(0);
   const [cleanupEnabled, setCleanupEnabled] = useState(cleanupDefaultOn);
   const [cleanupThreshold, setCleanupThreshold] = useState(235);
+  const [overlayEnabled, setOverlayEnabled] = useState(nameDateOverlay && overlayDefaultOn);
+  const [overlayName, setOverlayName] = useState('');
+  const [overlayDate, setOverlayDate] = useState('');
+  const [overlayPlacement, setOverlayPlacement] = useState<OverlayPlacement>('below');
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
@@ -77,6 +93,8 @@ export default function SingleDocumentTool({
   const [availableWidth, setAvailableWidth] = useState(300);
 
   useEffect(() => setIsHydrated(true), []);
+  // Set on the client so the server-rendered HTML doesn't depend on the server's clock.
+  useEffect(() => setOverlayDate(todayInputValue()), []);
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -101,9 +119,14 @@ export default function SingleDocumentTool({
     && heightValue >= 10 && heightValue <= 4000
     && targetKBValue >= 1 && targetKBValue <= 10_000;
 
+  const overlay: NameDateOverlay | null = nameDateOverlay && overlayEnabled
+    ? { name: overlayName, date: overlayDate, placement: overlayPlacement }
+    : null;
+  const photoHeight = getPhotoArea(widthValue, heightValue, overlay).height;
+
   const cropFrame = (() => {
     const baseWidth = Math.min(300, availableWidth);
-    const naturalHeight = baseWidth * (heightValue / Math.max(widthValue, 1));
+    const naturalHeight = baseWidth * (photoHeight / Math.max(widthValue, 1));
     const scale = naturalHeight > 440 ? 440 / naturalHeight : 1;
     return {
       width: Math.max(120, Math.round(baseWidth * scale)),
@@ -189,6 +212,7 @@ export default function SingleDocumentTool({
       contrast,
       cleanupEnabled,
       cleanupThreshold,
+      overlay,
     });
 
     setResult(processed);
@@ -232,7 +256,7 @@ export default function SingleDocumentTool({
                 width={cropFrame.width}
                 height={cropFrame.height}
                 targetWidth={widthValue}
-                targetHeight={heightValue}
+                targetHeight={photoHeight}
                 pan={pan}
                 zoom={zoom}
                 rotation={rotation}
@@ -417,6 +441,36 @@ export default function SingleDocumentTool({
                 </label>
               )}
             </div>
+          )}
+
+          {nameDateOverlay && (
+            <fieldset className="mt-6 border-t border-gray-200 pt-6" data-testid="name-date-controls">
+              <legend className="sr-only">Name and date on photo</legend>
+              <label className="flex items-center gap-3 text-sm font-medium">
+                <input type="checkbox" checked={overlayEnabled} onChange={(event) => { setOverlayEnabled(event.target.checked); setResult(null); }} />
+                Print name &amp; date on photo
+              </label>
+              {overlayEnabled && (
+                <div className="mt-4 space-y-3">
+                  <label className="block text-sm font-medium">
+                    Name
+                    <input type="text" value={overlayName} maxLength={40} onChange={(event) => { setOverlayName(event.target.value); setResult(null); }} placeholder="Your name" className="mt-1" />
+                  </label>
+                  <label className="block text-sm font-medium">
+                    Date of photo
+                    <input type="date" value={overlayDate} onChange={(event) => { setOverlayDate(event.target.value); setResult(null); }} className="mt-1" />
+                  </label>
+                  <label className="block text-sm font-medium">
+                    Position
+                    <select value={overlayPlacement} onChange={(event) => { setOverlayPlacement(event.target.value as OverlayPlacement); setResult(null); }} className="mt-1">
+                      <option value="below">White strip below the photo</option>
+                      <option value="overlay">Over the bottom of the photo</option>
+                    </select>
+                  </label>
+                  <p className="text-xs text-gray-600">Printed as NAME and DOP: DD/MM/YYYY. Leave a field empty to skip it.</p>
+                </div>
+              )}
+            </fieldset>
           )}
 
           <div className="mt-6 space-y-3">

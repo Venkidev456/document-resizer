@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
 
   const description = photoDoc
     ? `Resize your ${exam.name} photo to the exact ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB required for ${exam.name}${signatureDoc ? ' photo and signature' : ''}. Automatic EXIF fix, HEIC support, and instant pass/fail validation \u2014 100% free.`
-    : `Resize ${documentTypes} for ${exam.name} using AI-powered compression. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`;
+    : `Resize ${documentTypes} for ${exam.name} to the exact pixels and KB limit. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`;
 
   return {
     title,
@@ -123,7 +123,7 @@ async function ExamPage({ params }: ExamPageProps) {
     featureList: [
       'EXIF orientation auto-correction',
       'HEIC/iPhone photo support',
-      'AI-powered compression',
+      'Compression to an exact KB range',
       'Pass/fail validation',
       'Client-side processing (no server upload)',
     ],
@@ -255,6 +255,18 @@ async function ExamPage({ params }: ExamPageProps) {
               <li>
                 <Link href="/tools/jpg-to-pdf-under-200kb" className="font-semibold text-blue-700 hover:underline">
                   Convert marksheet JPG to PDF under 200KB →
+                </Link>
+              </li>
+              {signatureSpec && (
+                <li>
+                  <Link href="/tools/photo-signature-joiner" className="font-semibold text-blue-700 hover:underline">
+                    Join photo and signature in one image →
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link href="/tools/add-name-date-on-photo" className="font-semibold text-blue-700 hover:underline">
+                  Add name and date on photo →
                 </Link>
               </li>
             </ul>

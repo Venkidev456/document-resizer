@@ -105,7 +105,7 @@ export const REJECTION_REASONS: RejectionReason[] = [
     title: 'Multiple Signatures in One Image (When Separate Needed)',
     description: 'Exam requires three separate signatures (e.g., UPSC), but you merged them manually into one image.',
     category: 'signature-specific',
-    howToFix: 'UPSC requires a dedicated Triple Signature Joiner tool (Phase 2 feature in kbsnap.in). Upload three signatures separately; the tool stacks them automatically.',
+    howToFix: 'Sign three times, one below the other, on one sheet of white paper, then scan it and resize that single image to the UPSC size and KB limit.',
   },
   {
     id: 'signature-aspect-ratio-wrong',
@@ -120,7 +120,7 @@ export const REJECTION_REASONS: RejectionReason[] = [
     description: 'SSC CGL, CHSL, GD, and MTS require the date on the photo. Date is completely missing.',
     category: 'exam-specific',
     examIds: ['ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ssc-mts'],
-    howToFix: 'Toggle "Add Date on Photo" in kbsnap.in and enter today\'s date in DD/MM/YYYY format. The tool overlays it digitally.',
+    howToFix: 'Tick "Print name & date on photo" on the exam page or the Add Name & Date on Photo tool and enter the date of photo. It is printed as DD/MM/YYYY before compressing.',
   },
   {
     id: 'wrong-date-format',

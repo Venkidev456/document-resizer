@@ -4,35 +4,48 @@ import SingleDocumentTool from '@/components/SingleDocumentTool';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Resize Image to 20KB, 50KB or 100KB Online | KbSnap',
-  description: 'Compress a photo to 20KB, 50KB, 100KB, or a custom limit for forms and exam applications. Free, private browser processing with no signup.',
+  title: 'Resize Image in KB — Reduce Photo Size to 10KB–200KB | KbSnap',
+  description: 'Reduce image size in KB online: compress a JPG, PNG or HEIC photo to 10KB, 20KB, 50KB, 100KB, 200KB or any custom limit. Free, private, no upload.',
   keywords: [
-    'resize image to 20kb',
-    'compress image to 20kb',
-    'resize image to 50kb',
-    'resize image to 100kb',
-    'photo resizer in kb',
+    'resize image in kb',
+    'reduce image size in kb',
+    'reduce photo size in kb',
     'image size reducer kb',
+    'compress image to kb',
+    'photo resizer in kb',
   ],
   alternates: {
     canonical: '/tools/resize-image-to-kb',
   },
   openGraph: {
-    title: 'Resize Image to 20KB, 50KB or 100KB Online',
+    title: 'Resize Image in KB — Reduce Photo Size to 10KB–200KB | KbSnap',
     description: 'Choose a KB limit and compress a photo privately in your browser.',
     type: 'website',
     url: '/tools/resize-image-to-kb',
   },
 };
 
+const SIZE_PAGES = [
+  { kb: 10, use: 'Very strict signature and thumb impression slots' },
+  { kb: 20, use: 'Signatures and strict application portals' },
+  { kb: 30, use: 'Small exam photos and signatures with a 30KB cap' },
+  { kb: 50, use: 'Exam photographs and recruitment forms' },
+  { kb: 100, use: 'Larger photographs and identity documents' },
+  { kb: 200, use: 'Certificates, scans, and university or visa portals' },
+];
+
 const faqItems = [
   {
-    question: 'How do I resize an image to 20KB?',
-    answer: 'Upload the image, choose 20KB, adjust the crop or dimensions if needed, and process it. KbSnap returns the highest-quality JPEG it can produce without exceeding 20KB.',
+    question: 'How do I reduce image size in KB?',
+    answer: 'Upload the image, choose a maximum size such as 20KB, 50KB or 100KB, adjust the crop or pixel size if the form needs it, and process. KbSnap returns the highest-quality JPEG that stays at or below your limit.',
   },
   {
-    question: 'Can I compress an image to 50KB or 100KB?',
-    answer: 'Yes. Use the 50KB or 100KB quick target, or enter another maximum file size in KB.',
+    question: 'Can I reduce a photo to any KB size, like 35KB or 150KB?',
+    answer: 'Yes. Type any value into "Maximum file size (KB)". The quick buttons are only shortcuts.',
+  },
+  {
+    question: 'Should I reduce pixels or quality to make the file smaller?',
+    answer: 'For very small limits (10–30KB), reduce the pixel size first. A smaller image keeps more detail per KB than a large image compressed hard.',
   },
   {
     question: 'Will the result be exactly the selected KB value?',
@@ -102,10 +115,10 @@ export default function ResizeImageToKBPage() {
             <span>Resize Image to KB</span>
           </nav>
           <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">
-            Resize or Compress Image to 20KB, 50KB, or 100KB
+            Resize Image in KB — Reduce Photo Size Online
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
-            Choose a maximum file size, crop the image, and download a JPEG prepared for government forms and exam applications. No signup or server upload.
+            Pick a maximum file size from 10KB to 200KB (or type your own), crop the image, and download a JPEG prepared for government forms and exam applications. No signup or server upload.
           </p>
         </div>
       </section>
@@ -114,7 +127,7 @@ export default function ResizeImageToKBPage() {
         <div className="mx-auto max-w-5xl px-4">
           <SingleDocumentTool
             initialTarget={{ width: 1200, height: 1200, targetKB: 20 }}
-            quickTargets={[20, 50, 100]}
+            quickTargets={[10, 20, 30, 50, 100, 200]}
             preserveOriginalDimensions
             downloadName="kbsnap-resized-image"
           />
@@ -126,7 +139,7 @@ export default function ResizeImageToKBPage() {
           <h2 className="text-2xl font-bold">How the KB image resizer works</h2>
           <ol className="mt-5 space-y-4 text-gray-700">
             <li><strong>1. Upload:</strong> choose a JPG, PNG, HEIC, or WebP image.</li>
-            <li><strong>2. Set the limit:</strong> select 20KB, 50KB, 100KB, or enter a custom maximum.</li>
+            <li><strong>2. Set the limit:</strong> select 10KB to 200KB, or enter a custom maximum.</li>
             <li><strong>3. Adjust:</strong> crop, rotate, or change the output dimensions when the form requires specific pixels.</li>
             <li><strong>4. Download:</strong> verify the actual dimensions and KB size before submitting the JPEG.</li>
           </ol>
@@ -142,9 +155,16 @@ export default function ResizeImageToKBPage() {
                 </tr>
               </thead>
               <tbody className="text-gray-700">
-                <tr className="border-b border-gray-200"><td className="py-3 pr-4 font-semibold"><Link href="/tools/resize-image-to-20kb">20KB</Link></td><td className="py-3">Signatures and strict application portals</td></tr>
-                <tr className="border-b border-gray-200"><td className="py-3 pr-4 font-semibold"><Link href="/tools/resize-image-to-50kb">50KB</Link></td><td className="py-3">Exam photographs and recruitment forms</td></tr>
-                <tr><td className="py-3 pr-4 font-semibold"><Link href="/tools/resize-image-to-100kb">100KB</Link></td><td className="py-3">Larger photographs and identity documents</td></tr>
+                {SIZE_PAGES.map((size) => (
+                  <tr key={size.kb} className="border-b border-gray-200">
+                    <td className="py-3 pr-4 font-semibold">
+                      <Link href={`/tools/resize-image-to-${size.kb}kb`} className="text-blue-700 hover:underline">
+                        Resize image to {size.kb}KB
+                      </Link>
+                    </td>
+                    <td className="py-3">{size.use}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

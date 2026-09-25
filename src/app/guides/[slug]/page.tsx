@@ -330,7 +330,7 @@ async function GuidePage({ params }: GuidePageProps) {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-6">
               <h3 className="font-bold mb-2">Ready to resize?</h3>
               <p className="text-sm text-gray-700 mb-4">
-                Use KbSnap's AI-powered resizer to prepare your photos instantly.
+                Use KbSnap&apos;s free, in-browser resizer to prepare your photos instantly.
               </p>
               <Link
                 href="/tools"

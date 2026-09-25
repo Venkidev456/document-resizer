@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test('KB resizer exposes one canonical page for quick and custom targets', async ({ page }) => {
   await page.goto('/tools/resize-image-to-kb');
 
-  await expect(page.locator('h1')).toContainText('20KB, 50KB, or 100KB');
+  await expect(page.locator('h1')).toContainText('Resize Image in KB');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://www.kbsnap.in/tools/resize-image-to-kb'

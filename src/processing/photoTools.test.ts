@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { computeSheetLayout, mmToPx, SHEETS } from './passportPhoto';
+import { computeJoinLayout, coverCrop, fitContain } from './photoSignatureJoin';
+
+describe('passport photo maths', () => {
+  it('converts millimetres to pixels at 300 DPI', () => {
+    expect(mmToPx(35)).toBe(413);
+    expect(mmToPx(45)).toBe(531);
+    expect(mmToPx(50.8)).toBe(600);
+  });
+
+  it('fits 35×45 mm photos on an A4 sheet without overlap or overflow', () => {
+    const w = mmToPx(35);
+    const h = mmToPx(45);
+    const layout = computeSheetLayout(SHEETS.a4.widthPx, SHEETS.a4.heightPx, w, h);
+    expect(layout.cols).toBe(5);
+    expect(layout.rows).toBe(6);
+    expect(layout.positions).toHaveLength(30);
+    for (const p of layout.positions) {
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.x + w).toBeLessThanOrEqual(SHEETS.a4.widthPx);
+      expect(p.y + h).toBeLessThanOrEqual(SHEETS.a4.heightPx);
+    }
+    const [a, b] = layout.positions;
+    expect(b.x - a.x).toBeGreaterThanOrEqual(w);
+  });
+
+  it('limits the number of copies and fits a 4×6 sheet', () => {
+    const layout = computeSheetLayout(SHEETS['4x6'].widthPx, SHEETS['4x6'].heightPx, mmToPx(35), mmToPx(45), { maxCopies: 4 });
+    expect(layout.cols * layout.rows).toBeGreaterThanOrEqual(4);
+    expect(layout.positions).toHaveLength(4);
+  });
+
+  it('matches the copy counts published on the passport page', () => {
+    const count = (sheet: keyof typeof SHEETS, w: number, h: number) =>
+      computeSheetLayout(SHEETS[sheet].widthPx, SHEETS[sheet].heightPx, mmToPx(w), mmToPx(h)).positions.length;
+    expect([count('a4', 35, 45), count('4x6', 35, 45)]).toEqual([30, 6]);
+    expect([count('a4', 50.8, 50.8), count('4x6', 50.8, 50.8)]).toEqual([15, 2]);
+    expect([count('a4', 25, 35), count('4x6', 25, 35)]).toEqual([49, 9]);
+  });
+});
+
+describe('photo and signature join layout', () => {
+  it('stacks the photo above the signature within the canvas', () => {
+    const { photo, signature } = computeJoinLayout({ width: 350, height: 450, layout: 'stacked', photoShare: 0.75, gap: 10, border: false });
+    expect(photo).toEqual({ x: 0, y: 0, width: 350, height: 330 });
+    expect(signature).toEqual({ x: 0, y: 340, width: 350, height: 110 });
+  });
+
+  it('places regions side by side and leaves room for a border', () => {
+    const { photo, signature } = computeJoinLayout({ width: 600, height: 300, layout: 'side-by-side', photoShare: 0.5, gap: 12, border: true });
+    expect(photo.x).toBeGreaterThan(0);
+    expect(signature.x).toBeGreaterThan(photo.x + photo.width);
+    expect(signature.x + signature.width).toBeLessThanOrEqual(600 - photo.x);
+  });
+
+  it('fits a wide signature inside its area without distortion', () => {
+    const fitted = fitContain(1000, 400, { x: 0, y: 340, width: 350, height: 110 });
+    expect(fitted.width / fitted.height).toBeCloseTo(2.5, 1);
+    expect(fitted.height).toBeLessThanOrEqual(110);
+    expect(fitted.width).toBeLessThanOrEqual(350);
+  });
+
+  it('crops a landscape photo to the region aspect ratio', () => {
+    const crop = coverCrop(4000, 3000, { x: 0, y: 0, width: 350, height: 330 });
+    expect(crop.width / crop.height).toBeCloseTo(350 / 330, 2);
+    expect(crop.x).toBeGreaterThan(0);
+  });
+});

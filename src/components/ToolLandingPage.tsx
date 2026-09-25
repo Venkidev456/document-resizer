@@ -2,6 +2,8 @@ import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import PdfCompressorTool from '@/components/PdfCompressorTool';
 import ImagesToPdfTool from '@/components/ImagesToPdfTool';
+import PhotoSignatureJoinerTool from '@/components/PhotoSignatureJoinerTool';
+import PassportPhotoTool from '@/components/PassportPhotoTool';
 import { getExamById, type Exam } from '@/data/exams';
 import type { LandingPage } from '@/data/landingPages';
 import { SITE_URL } from '@/lib/site';
@@ -92,6 +94,10 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
             <PdfCompressorTool initialTargetKB={tool.initialTargetKB} />
           ) : tool.kind === 'images-to-pdf' ? (
             <ImagesToPdfTool initialMaxKB={tool.initialMaxKB} />
+          ) : tool.kind === 'photo-signature-joiner' ? (
+            <PhotoSignatureJoinerTool />
+          ) : tool.kind === 'passport-photo' ? (
+            <PassportPhotoTool />
           ) : (
             <SingleDocumentTool
               initialTarget={tool.initialTarget}
@@ -100,6 +106,8 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
               preserveOriginalDimensions={tool.preserveOriginalDimensions}
               enableSignatureCleanup={tool.enableSignatureCleanup}
               minTargetKB={tool.minTargetKB}
+              nameDateOverlay={tool.nameDateOverlay}
+              overlayDefaultOn={tool.nameDateOverlay}
               downloadName={tool.downloadName}
             />
           )}

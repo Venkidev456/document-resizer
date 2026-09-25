@@ -12,6 +12,15 @@ const LANDING_SLUGS = [
   'jpg-to-pdf-under-100kb',
   'jpg-to-pdf-under-200kb',
   'jpg-to-pdf-under-300kb',
+  'resize-image-to-10kb',
+  'resize-image-to-30kb',
+  'resize-image-to-200kb',
+  'compress-pdf-to-50kb',
+  'compress-pdf-to-300kb',
+  'compress-pdf-to-500kb',
+  'add-name-date-on-photo',
+  'photo-signature-joiner',
+  'passport-size-photo-maker',
 ];
 
 const LEGACY_REDIRECTS = [
@@ -58,7 +67,7 @@ test.describe('SEO landing pages', () => {
         scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
       );
       expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
-      await expect(page.getByTestId('tool-file-input')).toHaveCount(1);
+      expect(await page.locator('main input[type="file"]').count()).toBeGreaterThan(0);
     });
   }
 

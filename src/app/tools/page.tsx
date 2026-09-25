@@ -138,8 +138,8 @@ export default function ToolsPage() {
           <div className="text-sm text-gray-600">Doc Types</div>
         </div>
         <div className="bg-orange-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-orange-600">✨</div>
-          <div className="text-sm text-gray-600">AI Powered</div>
+          <div className="text-3xl font-bold text-orange-600">0</div>
+          <div className="text-sm text-gray-600">Files uploaded</div>
         </div>
       </div>
 
