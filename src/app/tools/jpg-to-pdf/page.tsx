@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ImagesToPdfTool from '@/components/ImagesToPdfTool';
+import TrustBlock from '@/components/TrustBlock';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -134,6 +135,9 @@ export default function JpgToPdfPage() {
       <section className="bg-gray-100 py-8 sm:py-12" aria-label="JPG to PDF conversion tool">
         <div className="mx-auto max-w-5xl px-4">
           <ImagesToPdfTool />
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
         </div>
       </section>
 

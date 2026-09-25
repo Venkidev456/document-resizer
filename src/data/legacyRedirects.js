@@ -98,6 +98,11 @@ const STATIC_LEGACY = {
   '/terms-of-service': '/terms',
   '/features': '/',
   '/search': '/tools',
+  // Guides from the old SPA that no longer exist — send to the closest current guide.
+  '/guides/getting-started': '/guides/passport-vs-exam-photo',
+  '/guides/exam-prep-tips': '/guides',
+  '/guides/common-mistakes': '/guides/photo-rejection-reasons',
+  '/guides/mobile-vs-desktop': '/guides/live-photo-capture-guide',
 };
 
 export function getLegacyRedirectMap() {

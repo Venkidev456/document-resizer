@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
+import TrustBlock from '@/components/TrustBlock';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -102,6 +103,9 @@ export default function SignatureResizePage() {
             enableSignatureCleanup
             downloadName="kbsnap-signature"
           />
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
           <p className="mt-4 text-sm text-gray-600">
             Presets are starting values drawn from common exam formats, not universal requirements. Confirm your current notification before download.
           </p>

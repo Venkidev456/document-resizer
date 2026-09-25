@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
+import TrustBlock from '@/components/TrustBlock';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -131,6 +132,9 @@ export default function ResizeImageToKBPage() {
             preserveOriginalDimensions
             downloadName="kbsnap-resized-image"
           />
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
         </div>
       </section>
 
@@ -146,7 +150,7 @@ export default function ResizeImageToKBPage() {
         </div>
         <div>
           <h2 className="text-2xl font-bold">Choose the right target</h2>
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="KB targets and common uses">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-300">
@@ -169,6 +173,13 @@ export default function ResizeImageToKBPage() {
             </table>
           </div>
           <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit printed in your current form or notification.</p>
+          <p className="mt-2 text-sm text-gray-600">
+            Many images and no pixel requirement?{' '}
+            <Link href="/tools/image-compressor" className="font-semibold text-blue-700 hover:underline">
+              Use the bulk image compressor
+            </Link>
+            .
+          </p>
         </div>
       </section>
 

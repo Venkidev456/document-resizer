@@ -10,10 +10,10 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
     await expect(navbar).toBeVisible();
     
     // Check branding
-    await expect(page.locator('text=kbsnap')).toBeVisible();
+    await expect(page.getByRole('link', { name: /KbSnap/i }).first()).toBeVisible();
     
     // Check navigation links
-    const allExamsLink = page.locator('a[href="/tools"]');
+    const allExamsLink = page.locator('a[href="/tools"]:visible').first();
     await expect(allExamsLink).toBeVisible();
   });
 
@@ -22,7 +22,7 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
     await page.waitForLoadState('networkidle');
     
     // Find CTA button
-    const buttons = page.locator('a[href="/resize/upsc"]');
+    const buttons = page.locator('main a[href="/resize/upsc"]');
     
     if (await buttons.count() > 0) {
       const firstBtn = buttons.first();
@@ -51,16 +51,14 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     
-    // Get the maximum width of all elements
-    const maxWidth = await page.evaluate(() => {
-      const elements = Array.from(document.querySelectorAll('*'));
-      return Math.max(...elements.map(el => el.scrollWidth));
-    });
+    // The page itself must not scroll sideways; elements that manage their own
+    // overflow (e.g. overflow-x-auto) are fine.
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
     
-    const viewportWidth = page.viewportSize()?.width || 375;
-    
-    // Should not have significant overflow
-    expect(maxWidth).toBeLessThanOrEqual(viewportWidth + 50);
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
   test('exam pages should be properly structured', async ({ page }) => {
@@ -112,11 +110,13 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
     
     expect(linkCount).toBeGreaterThan(0);
     
-    // Sample a few links
-    for (let i = 0; i < Math.min(3, linkCount); i++) {
-      const link = links.nth(i);
-      const isVisible = await link.isVisible();
-      expect(isVisible).toBeTruthy();
+    // Sample a few visible links: each must have an accessible name
+    const visibleLinks = page.locator('a[href]:visible');
+    for (let i = 0; i < Math.min(5, await visibleLinks.count()); i++) {
+      const name = await visibleLinks.nth(i).evaluate(
+        (el) => (el.getAttribute('aria-label') || el.textContent || el.querySelector('img')?.alt || '').trim()
+      );
+      expect(name.length).toBeGreaterThan(0);
     }
   });
 });

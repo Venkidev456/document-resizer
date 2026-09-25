@@ -4,10 +4,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
 import { LANDING_PAGES } from '@/data/landingPages';
+import { TOOL_CATALOG } from '@/data/toolCatalog';
 
 export const metadata: Metadata = {
-  title: 'Exam Photo Resize Tools & Exam Directory | KbSnap',
-  description: 'Find the right photo resize, signature resize, and document tool for SSC, UPSC, NEET, IBPS, police, banking and other Indian government exams.',
+  title: 'Free Image, PDF & Exam Photo Tools — Exam Directory | KbSnap',
+  description: 'Resize images in KB, compress PDFs, convert JPG to PDF and get exact photo and signature specs for SSC, UPSC, NEET, IBPS and other Indian exams. Files never leave your device.',
   keywords: ['exam photo resize tool', 'signature resize', 'document resizer', 'exam finder'],
   alternates: {
     canonical: 'https://www.kbsnap.in/tools',
@@ -57,69 +58,55 @@ export default function ToolsPage() {
   };
 
   return (
-    <div className="container-max py-12">
+    <main className="container-max py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsSchema) }}
       />
       {/* Header */}
-      <div className="mb-12 text-center">
-        <h1 className="text-4xl font-bold mb-4">Exam Directory</h1>
+      <div className="mb-10 text-center">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-4">Free Image, PDF &amp; Exam Tools</h1>
         <p className="text-gray-600 text-lg">
-          Find the correct document specifications for {allExams.length}+ exams
+          Resize, compress and convert files for online forms — plus official photo and signature specs for {allExams.length}+ exams.
+          Everything runs in your browser.
         </p>
       </div>
 
-      <section className="mb-12 border-y border-gray-200 py-8">
-        <h2 className="mb-4 text-2xl font-bold">General image tools</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          <Link
-            href="/tools/resize-image-to-kb"
-            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
-          >
-            <h3 className="font-bold text-gray-900">Resize Image to KB</h3>
-            <p className="mt-2 text-sm text-gray-600">Compress to 20KB, 50KB, 100KB, or a custom limit.</p>
-          </Link>
-          <Link
-            href="/tools/signature-resize"
-            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
-          >
-            <h3 className="font-bold text-gray-900">Signature Resizer</h3>
-            <p className="mt-2 text-sm text-gray-600">Crop, clean, and resize signatures for forms and exams.</p>
-          </Link>
-          <Link
-            href="/tools/pan-card-photo-resize"
-            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
-          >
-            <h3 className="font-bold text-gray-900">PAN Card Photo Resize</h3>
-            <p className="mt-2 text-sm text-gray-600">NSDL/UTI presets for PAN card photo and signature.</p>
-          </Link>
-          <Link
-            href="/tools/jpg-to-pdf"
-            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
-          >
-            <h3 className="font-bold text-gray-900">JPG to PDF</h3>
-            <p className="mt-2 text-sm text-gray-600">Combine multiple images into one PDF, any size or under a KB limit.</p>
-          </Link>
-          <Link
-            href="/tools/compress-pdf"
-            className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
-          >
-            <h3 className="font-bold text-gray-900">Compress PDF</h3>
-            <p className="mt-2 text-sm text-gray-600">Reduce PDF file size to 100KB, 200KB, 300KB, or custom.</p>
-          </Link>
+      {TOOL_CATALOG.filter((group) => group.id !== 'exam').map((group) => (
+        <section key={group.id} className="mb-10" aria-labelledby={`tools-${group.id}`}>
+          <h2 id={`tools-${group.id}`} className="mb-4 text-2xl font-bold">{group.label.replace(/^./, (c) => c.toUpperCase())}</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {group.tools.map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+              >
+                <h3 className="font-bold text-gray-900">{tool.label}</h3>
+                <p className="mt-2 text-sm text-gray-600">{tool.description}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section className="mb-12 border-y border-gray-200 py-8" aria-labelledby="tools-by-size">
+        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Tools by file size &amp; exam</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LANDING_PAGES.map((page) => (
             <Link
               key={page.slug}
               href={`/tools/${page.slug}`}
-              className="border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md"
+              className="border border-gray-200 bg-white px-4 py-3 hover:border-blue-500"
             >
-              <h3 className="font-bold text-gray-900">{page.breadcrumb}</h3>
-              <p className="mt-2 text-sm text-gray-600">{page.description.split('. ')[0]}.</p>
+              <h3 className="font-semibold text-gray-900">{page.breadcrumb}</h3>
+              <p className="mt-1 text-sm text-gray-600">{page.description.split('. ')[0]}.</p>
             </Link>
           ))}
         </div>
       </section>
+
+      <h2 id="exam-directory" className="mb-6 scroll-mt-24 text-center text-3xl font-bold">Exam Directory</h2>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
@@ -166,9 +153,9 @@ export default function ToolsPage() {
                 <p className="text-xs text-gray-500 mb-3">
                   {exam.documents.map((d) => d.label || d.type).join(' • ')}
                 </p>
-                <button className="text-blue-600 font-semibold text-sm hover:text-blue-700">
+                <span className="text-blue-600 font-semibold text-sm hover:text-blue-700">
                   Launch →
-                </button>
+                </span>
               </Link>
             ))}
           </div>
@@ -183,13 +170,13 @@ export default function ToolsPage() {
             Use custom dimensions to resize for any exam
           </p>
           <Link
-            href="/tools"
+            href="/tools/resize-image-to-kb"
             className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700"
           >
             Custom Size
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

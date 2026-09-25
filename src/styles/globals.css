@@ -14,8 +14,12 @@ a {
   @apply text-blue-600 hover:underline;
 }
 
-/* Form inputs */
-input[type='file'],
+nav[aria-label='Breadcrumb'] a {
+  @apply underline underline-offset-2;
+}
+
+/* Form inputs (visually hidden file inputs must keep their 1px size) */
+input[type='file']:not(.sr-only),
 input[type='text'],
 input[type='email'],
 input[type='number'],

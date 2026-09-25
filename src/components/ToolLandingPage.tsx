@@ -4,6 +4,11 @@ import PdfCompressorTool from '@/components/PdfCompressorTool';
 import ImagesToPdfTool from '@/components/ImagesToPdfTool';
 import PhotoSignatureJoinerTool from '@/components/PhotoSignatureJoinerTool';
 import PassportPhotoTool from '@/components/PassportPhotoTool';
+import MergePdfTool from '@/components/MergePdfTool';
+import PdfToJpgTool from '@/components/PdfToJpgTool';
+import ImageCompressorTool from '@/components/ImageCompressorTool';
+import TrustBlock from '@/components/TrustBlock';
+import RelatedToolLink from '@/components/RelatedToolLink';
 import { getExamById, type Exam } from '@/data/exams';
 import type { LandingPage } from '@/data/landingPages';
 import { SITE_URL } from '@/lib/site';
@@ -98,6 +103,16 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
             <PhotoSignatureJoinerTool />
           ) : tool.kind === 'passport-photo' ? (
             <PassportPhotoTool />
+          ) : tool.kind === 'merge-pdf' ? (
+            <MergePdfTool initialMaxKB={tool.initialMaxKB} />
+          ) : tool.kind === 'pdf-to-jpg' ? (
+            <PdfToJpgTool initialMaxKB={tool.initialMaxKB} />
+          ) : tool.kind === 'image-convert' ? (
+            <ImageCompressorTool
+              converter={{ toolId: page.slug, output: tool.output, inputLabel: tool.inputLabel }}
+              initialMode={tool.initialMaxKB ? 'target' : 'quality'}
+              initialTargetKB={tool.initialMaxKB}
+            />
           ) : (
             <SingleDocumentTool
               initialTarget={tool.initialTarget}
@@ -112,6 +127,9 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
             />
           )}
           {page.toolNote && <p className="mt-4 text-sm text-gray-600">{page.toolNote}</p>}
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
         </div>
       </section>
 
@@ -127,7 +145,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
       {page.table && (
         <section className="mx-auto max-w-5xl px-4 pb-10">
           <h2 className="text-2xl font-bold">{page.table.heading}</h2>
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={page.table.heading}>
             <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b-2 border-gray-300">
@@ -204,20 +222,17 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
         <h2 className="text-2xl font-bold">Related tools</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {page.related.map((link) => (
-            <Link
+            <RelatedToolLink
               key={link.href}
               href={link.href}
+              from={page.slug}
               className="block border border-gray-200 bg-white p-5 hover:border-blue-500"
             >
               <span className="font-semibold text-blue-700">{link.label} →</span>
               <p className="mt-2 text-sm text-gray-600">{link.description}</p>
-            </Link>
+            </RelatedToolLink>
           ))}
         </div>
-        <p className="mt-8 text-sm text-gray-600">
-          KbSnap processes files in your browser. Nothing is uploaded to our servers. Always check the official
-          application instructions for the required file size and format.
-        </p>
       </section>
     </main>
   );

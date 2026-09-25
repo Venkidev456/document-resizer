@@ -108,7 +108,9 @@ test("No console errors across all routes", async ({ page }) => {
   const errors = [];
 
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
+    const source = msg.location()?.url;
+    const firstParty = !source || new URL(source).hostname === "localhost";
+    if (msg.type() === "error" && firstParty) errors.push(msg.text());
   });
 
   page.on("pageerror", (err) => {

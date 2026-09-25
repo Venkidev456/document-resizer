@@ -18,8 +18,8 @@ test.describe('KbSnap - Exam Resizer Workflow', () => {
     await page.goto('/resize/upsc');
     await page.waitForLoadState('networkidle');
     
-    // Check document requirements box exists
-    await expect(page.locator('text=Document Requirements')).toBeVisible();
+    // Each exam document gets its own step with a file input
+    await expect(page.getByRole('heading', { name: /Process Your Documents/i })).toBeVisible();
     
     // Should have file inputs
     const fileInputs = page.locator('input[type="file"]');
@@ -43,10 +43,10 @@ test.describe('KbSnap - Exam Resizer Workflow', () => {
     await page.waitForLoadState('networkidle');
     
     // Check page title
-    await expect(page.locator('text=Exam Directory')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Exam Directory' })).toBeVisible();
     
     // Check exam links exist
-    const upscLink = page.locator('a[href="/resize/upsc"]');
+    const upscLink = page.locator('main a[href="/resize/upsc"]').first();
     await expect(upscLink).toBeVisible();
   });
 

@@ -6,19 +6,17 @@ test.describe('KbSnap - Home Page', () => {
     await page.waitForLoadState('networkidle');
     
     // Check hero section loads
-    await expect(page.locator('h1')).toContainText('One Snap, Exact KB');
+    await expect(page.locator('h1')).toContainText(/One Snap,\s*Exact KB/);
   });
 
-  test('should display featured exams section', async ({ page }) => {
+  test('should display popular tools section', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     
-    // Check featured exams section
-    const popularExamsHeading = page.locator('text=Popular Exams');
-    await expect(popularExamsHeading).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Popular Tools/i }).first()).toBeVisible();
     
     // Check exam links exist
-    const upscLink = page.locator('a[href="/resize/upsc"]');
+    const upscLink = page.locator('main a[href="/resize/upsc"]').first();
     await expect(upscLink).toBeVisible();
   });
 
@@ -27,9 +25,9 @@ test.describe('KbSnap - Home Page', () => {
     await page.waitForLoadState('networkidle');
     
     // Check all sections are present
-    await expect(page.locator('text=How It Works')).toBeVisible();
-    await expect(page.locator('text=Frequently Asked Questions')).toBeVisible();
-    await expect(page.locator('text=Guides')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /How It Works/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Frequently Asked Questions/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Guides/i }).first()).toBeVisible();
   });
 
   test('should navigate to exam tool from featured section', async ({ page }) => {
@@ -37,7 +35,7 @@ test.describe('KbSnap - Home Page', () => {
     await page.waitForLoadState('networkidle');
     
     // Click on UPSC exam link
-    const upscLink = page.locator('a[href="/resize/upsc"]').first();
+    const upscLink = page.locator('main a[href="/resize/upsc"]').first();
     await upscLink.click();
     
     // Should be redirected to exam page
@@ -49,8 +47,8 @@ test.describe('KbSnap - Home Page', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     
-    // Click on "All Exams" link in navbar
-    const allExamsLink = page.locator('a[href="/tools"]').first();
+    // "All tools" entry point (navbar on desktop, hub link in page on mobile)
+    const allExamsLink = page.locator('a[href="/tools"]:visible').first();
     await allExamsLink.click();
     
     // Should be redirected to tools page

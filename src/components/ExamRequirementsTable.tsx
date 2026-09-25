@@ -55,7 +55,7 @@ export default function ExamRequirementsTable() {
       </div>
 
       {/* Responsive Table */}
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto border border-gray-200 rounded-lg" tabIndex={0} role="region" aria-label="Exam document requirements">
         <table className="w-full text-sm">
           <thead className="bg-gray-100 border-b border-gray-200">
             <tr>

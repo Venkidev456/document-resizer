@@ -9,6 +9,7 @@ import { generateExamFAQ, universalFAQ } from '@/data/faqContent';
 import ExamSpecsDisplay from '@/components/ExamSpecsDisplay';
 import RelatedExams from '@/components/RelatedExams';
 import Breadcrumb from '@/components/Breadcrumb';
+import TrustBlock from '@/components/TrustBlock';
 import Link from 'next/link';
 
 // Dynamically import ProcessingWorkflow to prevent server-side evaluation of heic2any
@@ -175,7 +176,7 @@ async function ExamPage({ params }: ExamPageProps) {
         />
       ))}
 
-      <div className="container-max py-8">
+      <main className="container-max py-8">
         {/* Breadcrumb */}
         <Breadcrumb
           items={[
@@ -217,6 +218,9 @@ async function ExamPage({ params }: ExamPageProps) {
         <div className="mb-12">
           <h2 className="text-2xl font-bold mb-6">Process Your Documents</h2>
           <ProcessingWorkflow exam={exam} />
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
         </div>
 
         <section className="mb-12 grid gap-8 md:grid-cols-2">
@@ -315,7 +319,7 @@ async function ExamPage({ params }: ExamPageProps) {
             View all FAQs →
           </Link>
         </div>
-      </div>
+      </main>
     </>
   );
 }

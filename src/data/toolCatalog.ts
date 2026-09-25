@@ -1,0 +1,53 @@
+// Single source of truth for the tool menus (navbar, /tools hub). Only list live routes.
+
+export interface CatalogTool {
+  href: string;
+  label: string;
+  description: string;
+}
+
+export interface CatalogGroup {
+  id: 'image' | 'pdf' | 'exam';
+  label: string;
+  tools: CatalogTool[];
+}
+
+export const TOOL_CATALOG: CatalogGroup[] = [
+  {
+    id: 'image',
+    label: 'Image tools',
+    tools: [
+      { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Crop and resize to exact pixels and a KB limit.' },
+      { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Compress up to 20 JPG, PNG, WebP or HEIC images at once.' },
+      { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
+      { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller JPGs from PNGs and screenshots.' },
+      { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print name and date of photo for NEET, SSC and more.' },
+      { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
+      { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },
+      { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Clean paper shadows and resize signatures.' },
+      { href: '/tools/pan-card-photo-resize', label: 'PAN Card Photo Resize', description: 'NSDL/UTI photo and signature presets.' },
+    ],
+  },
+  {
+    id: 'pdf',
+    label: 'PDF tools',
+    tools: [
+      { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Reduce a PDF to 50KB–500KB or a custom size.' },
+      { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Combine images into one PDF, optionally under a KB limit.' },
+      { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file, losslessly.' },
+      { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn PDF pages into JPG or PNG images.' },
+      { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract pages or split a PDF into parts.' },
+    ],
+  },
+  {
+    id: 'exam',
+    label: 'Exam tools',
+    tools: [
+      { href: '/tools/ssc-photo-resizer', label: 'SSC Photo Resizer', description: 'SSC CGL, CHSL, GD and MTS photo sizes.' },
+      { href: '/resize/upsc', label: 'UPSC', description: 'Photo and signature for UPSC CSE forms.' },
+      { href: '/resize/neet-ug', label: 'NEET UG', description: 'Photo with name and date of photo, plus signature.' },
+      { href: '/resize/ibps', label: 'IBPS', description: 'IBPS PO and Clerk photo and signature.' },
+      { href: '/tools#exam-directory', label: 'All exams', description: 'Every exam with its official document specs.' },
+    ],
+  },
+];

@@ -133,6 +133,60 @@ test('never uploads the PDF bytes to any network request', async ({ page }) => {
   expect(leaked).toBe(false);
 });
 
+test('keeps text selectable by compressing only embedded photos', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/tools/compress-pdf');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+
+  // Grainy 1600×1200 JPEG made in the browser, embedded next to real text.
+  const jpegBase64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1600;
+    canvas.height = 1200;
+    const ctx = canvas.getContext('2d');
+    const image = ctx.createImageData(1600, 1200);
+    let seed = 7;
+    for (let i = 0; i < image.data.length; i += 4) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const v = 80 + (seed % 120);
+      image.data.set([v, (v * 3) % 256, 255 - v, 255], i);
+    }
+    ctx.putImageData(image, 0, 0);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  });
+  const { StandardFonts } = await import('pdf-lib');
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const photo = await doc.embedJpg(Buffer.from(jpegBase64, 'base64'));
+  const pdfPage = doc.addPage([595, 842]);
+  pdfPage.drawText('Marksheet 2024 — Roll No 12345', { x: 40, y: 800, size: 16, font });
+  pdfPage.drawImage(photo, { x: 40, y: 300, width: 515, height: 386 });
+  const buffer = Buffer.from(await doc.save());
+  expect(buffer.byteLength).toBeGreaterThan(400 * 1024);
+
+  await page.getByTestId('tool-file-input').setInputFiles({ name: 'marksheet.pdf', mimeType: 'application/pdf', buffer });
+  await page.getByRole('button', { name: '300KB', exact: true }).click();
+  await page.getByRole('button', { name: /Compress to \d+KB/ }).click();
+
+  const result = page.getByTestId('tool-result');
+  await expect(result).toContainText('Ready to download', { timeout: 60_000 });
+  await expect(page.getByTestId('compression-mode')).toContainText('Text stays sharp and selectable');
+  const [download] = await Promise.all([page.waitForEvent('download'), result.getByRole('button', { name: 'Download PDF' }).click()]);
+  const bytes = await fs.readFile(await download.path());
+  expect(bytes.byteLength).toBeLessThanOrEqual(300 * 1024);
+
+  const compressed = await PDFDocument.load(bytes);
+  const fonts = compressed.context
+    .enumerateIndirectObjects()
+    .filter(([, object]) => String(object).includes('/BaseFont /Helvetica'));
+  expect(fonts.length).toBeGreaterThan(0);
+  expect(compressed.getPage(0).getWidth()).toBe(595);
+});
+
 test('resets to a clean state after a successful compression', async ({ page }) => {
   await page.goto('/tools/compress-pdf');
   const buffer = await createValidPdfBuffer(1);

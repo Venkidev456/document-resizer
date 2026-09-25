@@ -21,9 +21,18 @@ const LANDING_SLUGS = [
   'add-name-date-on-photo',
   'photo-signature-joiner',
   'passport-size-photo-maker',
+  'merge-pdf-under-200kb',
+  'pdf-to-jpg-under-100kb',
+  'pdf-to-jpg-under-200kb',
+  'heic-to-jpg',
+  'heic-to-jpg-under-50kb',
+  'png-to-jpg',
+  'jpg-to-png',
+  'webp-to-jpg',
 ];
 
 const LEGACY_REDIRECTS = [
+  ['/guides/getting-started', '/guides/passport-vs-exam-photo'],
   ['/resizer/ssc-cgl-signature/', '/resize/ssc-cgl'],
   ['/resizer/upsc-ias-photo', '/resize/upsc'],
   ['/resizer/neet-postcard-photo/', '/resize/neet-ug'],

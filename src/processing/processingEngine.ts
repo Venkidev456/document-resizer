@@ -1,34 +1,17 @@
 'use client';
 
 import { drawNameDateStrip, getPhotoArea, type NameDateOverlay } from './nameDateOverlay';
+import { createCanvasJpegEncoder, encodeCanvasToJpeg } from './jpegEncoder';
 
 /**
  * Image processing engine with EXIF correction, HEIC decode, and compression
  */
 
-export async function canvasToJpeg(
+export function canvasToJpeg(
   canvas: HTMLCanvasElement,
   quality: number = 0.8
 ): Promise<Blob> {
-  // Use convertToBlob if available (OffscreenCanvas), otherwise toBlob
-  const canvasAny = canvas as any;
-  if (typeof canvasAny.convertToBlob === 'function') {
-    return canvasAny.convertToBlob({ type: 'image/jpeg', quality });
-  }
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob);
-        } else {
-          reject(new Error('The browser could not encode this image as JPEG.'));
-        }
-      },
-      'image/jpeg',
-      quality
-    );
-  });
+  return encodeCanvasToJpeg(canvas, quality);
 }
 
 export interface ProcessImageOptions {
@@ -88,11 +71,12 @@ export async function compressToTarget(
   let best: Blob | null = null;
   let bestQuality = qualityLow;
   let bestDistance = Number.POSITIVE_INFINITY;
+  const encode = createCanvasJpegEncoder(canvas);
 
   while (iterations < maxIterations && qualityHigh - qualityLow > tolerance) {
     iterations += 1;
     const quality = (qualityLow + qualityHigh) / 2;
-    const blob = await canvasToJpeg(canvas, quality);
+    const blob = await encode(quality);
     const distance = blob.size < minBytes
       ? minBytes - blob.size
       : blob.size > maxBytes
@@ -109,7 +93,7 @@ export async function compressToTarget(
     else qualityLow = quality;
   }
 
-  if (!best) best = await canvasToJpeg(canvas, qualityLow);
+  if (!best) best = await encode(qualityLow);
 
   return {
     blob: best,
@@ -155,9 +139,10 @@ export async function compressToPdfTarget(
   let best: Blob | null = null;
   let bestQuality = qualityLow;
   let bestDistance = Number.POSITIVE_INFINITY;
+  const encode = createCanvasJpegEncoder(canvas);
 
   const buildPdfBlob = async (quality: number): Promise<Blob> => {
-    const jpegBlob = await canvasToJpeg(canvas, quality);
+    const jpegBlob = await encode(quality);
     const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
     const pdfBytes = await buildPdfFromJpegBytes(jpegBytes, canvas.width, canvas.height);
     return new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });

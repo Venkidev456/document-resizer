@@ -55,16 +55,8 @@ test("Guides list page loads", async ({ page }) => {
 test("Can navigate to a guide", async ({ page }) => {
   await page.goto("/guides/");
   
-  // Find and click a link to a guide
-  const links = page.locator("a[href*='/guides/']").filter({ hasNotText: "/guides/" });
-  
-  if (await links.count() > 0) {
-    await links.first().click();
-    
-    // Should navigate to a guide page
-    const url = page.url();
-    expect(url).toContain("/guides/");
-  }
+  await page.locator("main a[href^='/guides/passport-vs-exam-photo']").first().click();
+  await expect(page).toHaveURL(/\/guides\/passport-vs-exam-photo/);
 });
 
 // ============================================================================
@@ -72,20 +64,16 @@ test("Can navigate to a guide", async ({ page }) => {
 // ============================================================================
 
 test("Guide detail page loads with content", async ({ page }) => {
-  await page.goto("/guides/getting-started/");
+  await page.goto("/guides/passport-vs-exam-photo/");
   
-  const url = page.url();
-  expect(url).toContain("/guides/getting-started");
-  
-  const bodyText = await page.locator("body").textContent();
-  expect(bodyText.length).toBeGreaterThan(50);
+  await expect(page.locator("h1")).toBeVisible();
+  const bodyText = await page.locator("main").textContent();
+  expect(bodyText.length).toBeGreaterThan(100);
 });
 
-test("Guide page has readable content", async ({ page }) => {
+test("Legacy SPA guide slug redirects to a current guide", async ({ page }) => {
   await page.goto("/guides/getting-started/");
-  
-  const bodyText = await page.locator("body").textContent();
-  expect(bodyText.length).toBeGreaterThan(100);
+  expect(new URL(page.url()).pathname).toBe("/guides/passport-vs-exam-photo");
 });
 
 // ============================================================================

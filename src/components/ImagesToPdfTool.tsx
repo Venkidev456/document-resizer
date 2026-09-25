@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Download, FileText, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
 import PassFailSeal from './PassFailSeal';
+import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import {
   MAX_IMAGE_COUNT,
   MAX_IMAGE_SIZE_MB,
@@ -44,7 +45,6 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<BuiltPdf | null>(null);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<ImageItem[]>([]);
 
@@ -97,12 +97,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   function moveItem(from: number, to: number) {
     if (to < 0 || to >= items.length || from === to) return;
-    setItems((current) => {
-      const next = [...current];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
-      return next;
-    });
+    setItems((current) => moveInArray(current, from, to));
     invalidateResult();
   }
 
@@ -226,68 +221,21 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                   </button>
                 </div>
               </div>
-              <ol className="space-y-2" data-testid="image-list" aria-label="Page order">
-                {items.map((item, index) => (
-                  <li
-                    key={item.id}
-                    data-testid="image-item"
-                    draggable={!controlsDisabled}
-                    onDragStart={() => setDragIndex(index)}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      if (dragIndex !== null) moveItem(dragIndex, index);
-                      setDragIndex(null);
-                    }}
-                    className="flex items-center gap-3 border border-gray-200 bg-gray-50 p-2"
-                  >
-                    <span className="w-6 text-center text-sm font-bold text-gray-500" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-                    <img
-                      src={item.previewUrl}
-                      alt={`Page ${index + 1} preview`}
-                      className="h-14 w-14 flex-none border border-gray-200 bg-white object-contain"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-gray-900">{item.name}</p>
-                      <p className="text-xs text-gray-600">
-                        {item.width}×{item.height}px · {formatKB(item.size)}
-                      </p>
-                    </div>
-                    <div className="flex flex-none gap-1">
-                      <button
-                        type="button"
-                        onClick={() => moveItem(index, index - 1)}
-                        disabled={index === 0 || controlsDisabled}
-                        aria-label={`Move page ${index + 1} up`}
-                        className="flex h-10 w-10 items-center justify-center border border-gray-300 bg-white disabled:opacity-40"
-                      >
-                        <ArrowUp size={16} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveItem(index, index + 1)}
-                        disabled={index === items.length - 1 || controlsDisabled}
-                        aria-label={`Move page ${index + 1} down`}
-                        className="flex h-10 w-10 items-center justify-center border border-gray-300 bg-white disabled:opacity-40"
-                      >
-                        <ArrowDown size={16} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.id)}
-                        disabled={controlsDisabled}
-                        aria-label={`Remove page ${index + 1}`}
-                        className="flex h-10 w-10 items-center justify-center border border-gray-300 bg-white text-red-700 disabled:opacity-40"
-                      >
-                        <Trash2 size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <FileQueue
+                items={items.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  detail: `${item.width}×${item.height}px · ${formatKB(item.size)}`,
+                  previewUrl: item.previewUrl,
+                }))}
+                onMove={moveItem}
+                onRemove={removeItem}
+                disabled={controlsDisabled}
+                itemNoun="page"
+                listLabel="Page order"
+                listTestId="image-list"
+                itemTestId="image-item"
+              />
             </div>
           )}
 

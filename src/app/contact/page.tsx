@@ -32,7 +32,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="container-max py-12">
+    <main className="container-max py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
@@ -109,6 +109,6 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

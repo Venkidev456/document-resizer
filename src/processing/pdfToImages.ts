@@ -1,0 +1,58 @@
+'use client';
+
+// PDF → JPG/PNG: render selected pages with pdf.js (one at a time) and encode each page,
+// optionally under a KB limit per image.
+import { compressBitmap, type CompressMode, type OutputMime } from './imageCompress';
+import { renderPdfPagesEach } from './pdfCompressor';
+
+export const MAX_PDF_TO_IMAGE_PAGES = 100;
+
+export type PdfImageFormat = 'jpeg' | 'png';
+export type PdfImageDpi = 72 | 150 | 300;
+
+export interface PdfToImagesOptions {
+  pages: number[];
+  dpi: PdfImageDpi;
+  format: PdfImageFormat;
+  maxKB: number | null;
+}
+
+export interface PageImage {
+  pageNumber: number;
+  blob: Blob;
+  name: string;
+  width: number;
+  height: number;
+  /** Always true without a KB limit. */
+  fits: boolean;
+}
+
+export function pageImageName(pdfName: string, pageNumber: number, format: PdfImageFormat): string {
+  const base = pdfName.replace(/^.*[\\/]/, '').replace(/\.pdf$/i, '').trim() || 'document';
+  return `${base}-page-${pageNumber}.${format === 'png' ? 'png' : 'jpg'}`;
+}
+
+export async function convertPdfToImages(
+  file: File,
+  options: PdfToImagesOptions,
+  onProgress?: (done: number, total: number) => void,
+  onPageReady?: (image: PageImage) => void
+): Promise<PageImage[]> {
+  const mime: OutputMime = options.format === 'png' ? 'image/png' : 'image/jpeg';
+  const mode: CompressMode = options.maxKB ? { kind: 'target', maxKB: options.maxKB } : { kind: 'quality', quality: 0.9 };
+  const results: PageImage[] = [];
+
+  onProgress?.(0, options.pages.length);
+  await renderPdfPagesEach(file, options.pages, options.dpi / 72, async (bitmap, pageNumber, index) => {
+    try {
+      const { blob, width, height, fits } = await compressBitmap(bitmap, mime, mode, null);
+      const image = { pageNumber, blob, name: pageImageName(file.name, pageNumber, options.format), width, height, fits };
+      results.push(image);
+      onPageReady?.(image);
+    } finally {
+      bitmap.close();
+    }
+    onProgress?.(index + 1, options.pages.length);
+  });
+  return results;
+}

@@ -1,169 +1,228 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
+import { TOOL_CATALOG } from '@/data/toolCatalog';
+
+type DesktopMenu = 'tools' | 'exams' | null;
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
+  const [desktopMenu, setDesktopMenu] = useState<DesktopMenu>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!desktopMenu) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDesktopMenu(null);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) setDesktopMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [desktopMenu]);
+
+  const closeAll = () => {
+    setIsOpen(false);
+    setDesktopMenu(null);
+  };
+
+  const menuButton = (menu: Exclude<DesktopMenu, null>, label: string) => (
+    <button
+      type="button"
+      className="flex items-center gap-1 py-2 font-medium hover:text-blue-600"
+      aria-expanded={desktopMenu === menu}
+      aria-controls={`nav-menu-${menu}`}
+      onClick={(event) =>
+        // Mouse clicks keep a hover-opened menu open; keyboard (detail 0) toggles.
+        setDesktopMenu(desktopMenu === menu && event.detail === 0 ? null : menu)
+      }
+    >
+      {label}
+      <ChevronDown className={`h-4 w-4 transition ${desktopMenu === menu ? 'rotate-180' : ''}`} aria-hidden="true" />
+    </button>
+  );
+
+  // Menus stay in the DOM (just hidden) so crawlers see every tool link.
+  const panelClass = (menu: Exclude<DesktopMenu, null>) =>
+    `absolute top-full rounded-lg border bg-white shadow-lg transition-all ${
+      desktopMenu === menu ? 'visible opacity-100' : 'invisible opacity-0'
+    }`;
 
   return (
-    <nav className="border-b bg-white sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
+    <nav ref={navRef} className="sticky top-0 z-50 border-b bg-white" aria-label="Main">
+      <div className="mx-auto max-w-7xl px-3 py-3 sm:px-4 sm:py-4">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3">
-            {/* Icon Logo */}
+          <Link href="/" className="flex items-center gap-2 sm:gap-3" onClick={closeAll}>
             <Image
               src="/kbsnap-icon.svg"
               alt="KbSnap Logo"
               width={40}
               height={40}
-              className="w-8 h-8 sm:w-10 sm:h-10"
+              className="h-8 w-8 sm:h-10 sm:w-10"
               priority
             />
-            {/* Text Logo */}
             <div className="flex items-baseline gap-0">
-              <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">kb</span>
-              <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">snap</span>
-              <span className="text-2xl sm:text-3xl font-black text-gray-600">.</span>
-              <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">in</span>
+              <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-2xl font-black text-transparent sm:text-3xl">kb</span>
+              <span className="bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-2xl font-black text-transparent sm:text-3xl">snap</span>
+              <span className="text-2xl font-black text-gray-600 sm:text-3xl">.</span>
+              <span className="bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-2xl font-black text-transparent sm:text-3xl">in</span>
             </div>
           </Link>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-8">
-            {/* Exams Dropdown */}
-            <div className="relative group">
-              <button className="flex items-center gap-1 hover:text-blue-600 font-medium">
-                Exams <ChevronDown className="w-4 h-4" />
-              </button>
-              <div className="absolute left-0 mt-0 w-56 bg-white border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                <div className="py-2">
-                  {CATEGORY_DESCRIPTIONS.map((cat) => (
-                    <Link
-                      key={cat.slug}
-                      href={`/exams/${cat.slug}`}
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50"
-                    >
-                      <span className="text-xl">{cat.icon}</span>
-                      <div>
-                        <div className="font-semibold text-sm">{cat.name}</div>
-                        <div className="text-xs text-gray-500">{cat.description.slice(0, 40)}...</div>
-                      </div>
-                    </Link>
+          {/* Desktop menu */}
+          <div className="relative hidden items-center gap-7 md:flex">
+            <div
+              onMouseEnter={() => setDesktopMenu('tools')}
+              onMouseLeave={() => setDesktopMenu(null)}
+            >
+              {menuButton('tools', 'Tools')}
+              <div
+                id="nav-menu-tools"
+                className={`${panelClass('tools')} right-0 w-[42rem] max-w-[calc(100vw-1.5rem)] p-5`}
+              >
+                <div className="grid grid-cols-3 gap-6">
+                  {TOOL_CATALOG.map((group) => (
+                    <div key={group.id}>
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">{group.label}</p>
+                      <ul className="space-y-1">
+                        {group.tools.map((tool) => (
+                          <li key={tool.href}>
+                            <Link
+                              href={tool.href}
+                              onClick={closeAll}
+                              className="block rounded px-2 py-1.5 text-sm font-medium text-gray-900 hover:bg-blue-50 hover:text-blue-700"
+                            >
+                              {tool.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
                 </div>
+                <Link
+                  href="/tools"
+                  onClick={closeAll}
+                  className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
+                >
+                  See all tools and exams →
+                </Link>
               </div>
             </div>
 
-            {/* All Exams Link */}
-            <Link href="/tools" className="hover:text-blue-600 font-medium">
-              All Exams
-            </Link>
-
-            {/* Guides Link */}
-            <Link href="/guides" className="hover:text-blue-600 font-medium">
-              Guides
-            </Link>
-
-            {/* Sitemap Link */}
-            <Link href="/sitemap.xml" className="hover:text-blue-600 font-medium">
-              Sitemap
-            </Link>
-
-            {/* About Link */}
-            <Link href="/about" className="hover:text-blue-600 font-medium">
-              About
-            </Link>
-
-            {/* Contact Link */}
-            <Link href="/contact" className="hover:text-blue-600 font-medium">
-              Contact
-            </Link>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-3 hover:bg-gray-100 rounded-lg min-h-12 min-w-12 flex items-center justify-center"
-            aria-label="Toggle menu"
-          >
-            {isOpen ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {isOpen && (
-          <div className="md:hidden mt-4 space-y-1">
-            {/* Categories */}
-            <button
-              onClick={() => setIsCategoriesOpen(!isCategoriesOpen)}
-              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 rounded min-h-12 font-medium"
+            <div
+              className="relative"
+              onMouseEnter={() => setDesktopMenu('exams')}
+              onMouseLeave={() => setDesktopMenu(null)}
             >
-              <span>Exams</span>
-              <ChevronDown className={`w-4 h-4 transition ${isCategoriesOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {isCategoriesOpen && (
-              <div className="ml-2 space-y-1 bg-gray-50 rounded">
+              {menuButton('exams', 'Exams')}
+              <div id="nav-menu-exams" className={`${panelClass('exams')} left-0 w-64 py-2`}>
                 {CATEGORY_DESCRIPTIONS.map((cat) => (
                   <Link
                     key={cat.slug}
                     href={`/exams/${cat.slug}`}
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-100 rounded min-h-12"
+                    onClick={closeAll}
+                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50"
                   >
-                    <span className="text-lg">{cat.icon}</span>
-                    <span className="font-medium">{cat.name}</span>
+                    <span className="text-xl" aria-hidden="true">{cat.icon}</span>
+                    <span className="text-sm font-semibold">{cat.name}</span>
                   </Link>
                 ))}
               </div>
-            )}
+            </div>
 
-            {/* Other Links */}
-            <Link
-              href="/tools"
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
-            >
-              All Exams
+            <Link href="/tools" className="font-medium hover:text-blue-600">
+              All Tools
             </Link>
-            <Link
-              href="/guides"
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
-            >
+            <Link href="/guides" className="font-medium hover:text-blue-600">
               Guides
             </Link>
-            <Link
-              href="/sitemap.xml"
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
-            >
-              Sitemap
-            </Link>
-            <Link
-              href="/about"
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
-            >
+            <Link href="/about" className="font-medium hover:text-blue-600">
               About
             </Link>
-            <Link
-              href="/contact"
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 hover:bg-gray-50 rounded font-medium min-h-12 flex items-center"
-            >
-              Contact
-            </Link>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            className="flex min-h-12 min-w-12 items-center justify-center rounded-lg p-3 hover:bg-gray-100 md:hidden"
+            aria-label="Toggle menu"
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+
+        {/* Mobile menu */}
+        {isOpen && (
+          <div className="mt-4 max-h-[75vh] space-y-1 overflow-y-auto md:hidden">
+            {[
+              ...TOOL_CATALOG.map((group) => ({
+                id: group.id,
+                label: group.label,
+                links: group.tools.map((tool) => ({ href: tool.href, label: tool.label })),
+              })),
+              {
+                id: 'categories',
+                label: 'Exams by category',
+                links: CATEGORY_DESCRIPTIONS.map((cat) => ({ href: `/exams/${cat.slug}`, label: `${cat.icon} ${cat.name}` })),
+              },
+            ].map((section) => (
+              <div key={section.id}>
+                <button
+                  type="button"
+                  onClick={() => setMobileSection(mobileSection === section.id ? null : section.id)}
+                  aria-expanded={mobileSection === section.id}
+                  className="flex min-h-12 w-full items-center justify-between rounded px-4 py-3 text-left font-medium hover:bg-gray-50"
+                >
+                  <span>{section.label}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 transition ${mobileSection === section.id ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {mobileSection === section.id && (
+                  <div className="ml-2 space-y-1 rounded bg-gray-50">
+                    {section.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={closeAll}
+                        className="flex min-h-12 items-center rounded px-4 py-3 text-sm font-medium hover:bg-gray-100"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {[
+              { href: '/tools', label: 'All Tools' },
+              { href: '/guides', label: 'Guides' },
+              { href: '/about', label: 'About' },
+              { href: '/contact', label: 'Contact' },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={closeAll}
+                className="flex min-h-12 items-center rounded px-4 py-3 font-medium hover:bg-gray-50"
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         )}
       </div>

@@ -14,6 +14,7 @@ import {
   type PdfCompressionResult,
 } from '@/processing/pdfCompressor';
 import { sanitizeFilename } from '@/lib/fileValidation';
+import { compressPdfKeepingText } from '@/processing/pdfKeepText';
 import { sizeBucket, trackEvent } from '@/lib/analytics';
 
 type Phase = 'idle' | 'rendering' | 'compressing';
@@ -31,7 +32,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   const [phase, setPhase] = useState<Phase>('idle');
   const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
-  const [result, setResult] = useState<PdfCompressionResult | null>(null);
+  const [result, setResult] = useState<(PdfCompressionResult & { textKept: boolean }) | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => setIsHydrated(true), []);
@@ -90,6 +91,18 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     trackEvent('processing_started', { tool: 'compress-pdf', page_count_bucket: pageCount ?? 0 });
 
     try {
+      setProgressLabel('Compressing images inside the PDF...');
+      const kept = await compressPdfKeepingText(file, effectiveTargetKB, (step, total) => {
+        setProgressLabel(`Compressing images, keeping text (step ${step} of ${total})...`);
+      }).catch(() => null);
+
+      if (kept?.sizeValid) {
+        const blob = new Blob([kept.bytes as BlobPart], { type: 'application/pdf' });
+        setResult({ blob, sizeKB: blob.size / 1024, sizeValid: true, pageCount: pageCount ?? 0, textKept: true });
+        trackEvent('processing_completed', { tool: 'compress-pdf', mode: 'keep-text', output_size_bucket: sizeBucket(blob.size) });
+        return;
+      }
+
       const rendered = await renderPdfPages(file, ({ page, total }) => {
         setProgressLabel(`Processing page ${page} of ${total}`);
       });
@@ -100,9 +113,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
         setProgressLabel(`Optimizing file size (pass ${pass})...`);
       });
 
-      setResult(compressed);
+      setResult({ ...compressed, textKept: false });
       trackEvent('processing_completed', {
         tool: 'compress-pdf',
+        mode: 'raster',
         output_size_bucket: sizeBucket(compressed.blob.size),
       });
     } catch (processError) {
@@ -199,6 +213,11 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 message={result.sizeValid ? 'Ready to download' : 'Target not reached (best effort)'}
                 details={`${(file!.size / 1024).toFixed(0)}KB → ${result.sizeKB.toFixed(0)}KB (${reductionPercent}% smaller)`}
               />
+              <p className="mt-4 text-sm text-gray-700" data-testid="compression-mode">
+                {result.textKept
+                  ? 'Text stays sharp and selectable — only the images inside the PDF were compressed.'
+                  : 'Pages were converted to compressed images to reach this size, so text is no longer selectable.'}
+              </p>
               <button
                 type="button"
                 onClick={handleDownload}
@@ -267,8 +286,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
           )}
 
           <p className="mt-4 text-xs leading-relaxed text-gray-600">
-            Target size is best effort. To achieve smaller file sizes, this tool converts PDF pages
-            into images — text may no longer be selectable in the result.
+            Target size is best effort. KbSnap first compresses the images inside your PDF and keeps text
+            selectable. If that is not enough, pages are converted to images to reach the target.
           </p>
 
           <div className="mt-6 space-y-3">

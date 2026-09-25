@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PdfCompressorTool from '@/components/PdfCompressorTool';
+import TrustBlock from '@/components/TrustBlock';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ const faqItems = [
   },
   {
     question: 'Does PDF compression reduce quality?',
-    answer: 'To reach smaller sizes, this tool converts each page into a compressed image. Visual quality may reduce slightly and text is no longer selectable in the result.',
+    answer: 'KbSnap first compresses only the images inside your PDF, so text stays sharp and selectable. If the target is still too small, pages are converted into compressed images; text then looks the same but can no longer be selected.',
   },
   {
     question: 'Does the tool work on mobile?',
@@ -119,6 +120,9 @@ export default function CompressPdfPage() {
       <section className="bg-gray-100 py-8 sm:py-12" aria-label="PDF compression tool">
         <div className="mx-auto max-w-5xl px-4">
           <PdfCompressorTool />
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
         </div>
       </section>
 
@@ -137,10 +141,11 @@ export default function CompressPdfPage() {
           </p>
         </div>
         <div className="border-l-4 border-amber-500 bg-amber-50 p-6">
-          <h2 className="text-xl font-bold text-amber-950">Text may no longer be selectable</h2>
+          <h2 className="text-xl font-bold text-amber-950">Text stays selectable when possible</h2>
           <p className="mt-3 leading-7 text-amber-900">
-            To achieve smaller file sizes, this compression method converts PDF pages into images.
-            Text may no longer be selectable or searchable in the compressed file. Check the official
+            KbSnap first shrinks the photos and scans embedded in your PDF and leaves text untouched.
+            Only if that cannot reach your target are pages converted into images — the result tells you
+            which method was used. Check the official
             application instructions for the file size and format your portal requires.
           </p>
         </div>
@@ -172,6 +177,10 @@ export default function CompressPdfPage() {
           <Link href="/tools/jpg-to-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">JPG to PDF Converter →</span>
             <p className="mt-2 text-sm text-gray-600">Combine photos or scans into one PDF, under 100KB, 200KB, or any size.</p>
+          </Link>
+          <Link href="/tools/merge-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Merge PDF →</span>
+            <p className="mt-2 text-sm text-gray-600">Combine several certificates into one PDF, optionally under 200KB.</p>
           </Link>
           <Link href="/tools/resize-image-to-kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">Resize Image to KB →</span>

@@ -28,7 +28,10 @@ export type LandingTool =
   | { kind: 'pdf'; initialTargetKB: number }
   | { kind: 'images-to-pdf'; initialMaxKB: number }
   | { kind: 'photo-signature-joiner' }
-  | { kind: 'passport-photo' };
+  | { kind: 'passport-photo' }
+  | { kind: 'merge-pdf'; initialMaxKB: number | null }
+  | { kind: 'pdf-to-jpg'; initialMaxKB: number | null }
+  | { kind: 'image-convert'; output: 'jpeg' | 'png'; inputLabel: string; initialMaxKB?: number };
 
 export interface LandingPage {
   slug: string;
@@ -65,6 +68,7 @@ const IMAGE_RELATED: LandingLink[] = [
   { href: '/tools/resize-image-to-200kb', label: 'Resize image to 200KB', description: 'Scans and high-quality photos.' },
   { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Hit both the minimum and maximum.' },
   { href: '/tools/resize-image-to-kb', label: 'Resize image in KB (any size)', description: 'Any KB limit and pixel size.' },
+  { href: '/tools/image-compressor', label: 'Image compressor (bulk)', description: 'Compress up to 20 images at once, download as ZIP.' },
 ];
 
 const PDF_RELATED: LandingLink[] = [
@@ -75,6 +79,8 @@ const PDF_RELATED: LandingLink[] = [
   { href: '/tools/compress-pdf-to-500kb', label: 'Compress PDF to 500KB', description: 'Large multi-page files and email limits.' },
   { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose any target size.' },
   { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF under 100KB', description: 'Turn photos or scans into a small PDF.' },
+  { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several PDFs and images into one file.' },
+  { href: '/tools/pdf-to-jpg-under-100kb', label: 'PDF to JPG under 100KB', description: 'Portal wants JPG? Convert pages to small images.' },
 ];
 
 const JPG_PDF_RELATED: LandingLink[] = [
@@ -84,9 +90,248 @@ const JPG_PDF_RELATED: LandingLink[] = [
   { href: '/tools/jpg-to-pdf-under-300kb', label: 'JPG to PDF under 300KB', description: 'Longer document bundles.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF converter (any size)', description: 'No size limit, A4, Letter, or image size.' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Already have a PDF? Shrink it instead.' },
+  { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Add existing PDFs to your images in one file.' },
 ];
 
 const without = (links: LandingLink[], slug: string) => links.filter((l) => l.href !== `/tools/${slug}`);
+
+const CONVERTER_RELATED: LandingLink[] = [
+  { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
+  { href: '/tools/heic-to-jpg-under-50kb', label: 'HEIC to JPG under 50KB', description: 'iPhone photo straight to a small JPG.' },
+  { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller files from screenshots and scans.' },
+  { href: '/tools/jpg-to-png', label: 'JPG to PNG', description: 'Lossless PNG copies of JPG images.' },
+  { href: '/tools/webp-to-jpg', label: 'WebP to JPG', description: 'Make downloaded WebP images upload-friendly.' },
+  { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Compress any image to a KB limit.' },
+];
+
+const PRIVACY_FAQ: LandingFaq = {
+  q: 'Are my images uploaded?',
+  a: 'No. Images are converted by your browser on your device and never sent to KbSnap or anyone else.',
+};
+
+const CONVERTER_PAGES: LandingPage[] = [
+  {
+    slug: 'heic-to-jpg',
+    breadcrumb: 'HEIC to JPG',
+    title: 'HEIC to JPG Converter Online Free — No Upload | KbSnap',
+    description:
+      'Convert iPhone HEIC photos to JPG in your browser — up to 20 at once, with correct rotation. Download one by one or as a ZIP. Free, private, nothing uploaded.',
+    keywords: ['heic to jpg', 'heic to jpg converter', 'convert heic to jpg', 'iphone photo to jpg', 'heif to jpg'],
+    h1: 'HEIC to JPG Converter',
+    intro:
+      'iPhones save photos as HEIC, which most government portals and Windows apps can’t open. Add your HEIC photos and get standard JPGs that upload anywhere.',
+    tool: { kind: 'image-convert', output: 'jpeg', inputLabel: 'HEIC' },
+    toolNote: 'Conversion runs on your device, so large batches may take a few seconds per photo on older phones.',
+    why: {
+      heading: 'Why HEIC photos get rejected',
+      paragraphs: [
+        'HEIC (High Efficiency Image Container) keeps iPhone photos small, but exam, bank and government upload forms usually accept only JPG or JPEG. Uploading a HEIC file often fails or shows “invalid format”.',
+        'KbSnap decodes HEIC in the browser, applies the photo’s rotation, and saves a JPG at the quality you choose. You can also cap the size in KB when a form has a limit.',
+      ],
+    },
+    steps: [
+      'Choose one or more HEIC photos (from Files or Photos on iPhone).',
+      'Keep Quality at 90%, or switch to Max file size for a KB limit.',
+      'Press Convert.',
+      'Download each JPG, or all of them as a ZIP.',
+    ],
+    tips: {
+      heading: 'Tips for iPhone photos',
+      items: [
+        'To stop HEIC in future, set Settings → Camera → Formats → Most Compatible.',
+        'Sharing by Mail or AirDrop sometimes converts to JPG — but not always.',
+        'For exam forms that need exact pixels, use Resize Image in KB after converting.',
+        'Live Photos convert to a still JPG.',
+      ],
+    },
+    faq: [
+      { q: 'How do I convert HEIC to JPG on iPhone?', a: 'Open this page in Safari, tap Choose HEIC images, pick your photos, then tap Convert and Download.' },
+      { q: 'Does converting reduce quality?', a: 'At 90% quality the difference is not visible. Lower it only when you need smaller files.' },
+      { q: 'Can I convert HEIC to JPG under 50KB?', a: 'Yes. Switch to Max file size and pick 50KB, or use the HEIC to JPG under 50KB page.' },
+      { q: 'Will the photo be rotated correctly?', a: 'Yes. The orientation stored in the photo is applied before saving the JPG.' },
+      { q: 'How many photos can I convert at once?', a: 'Up to 20 photos, 20MB each.' },
+      PRIVACY_FAQ,
+    ],
+    related: without(CONVERTER_RELATED, 'heic-to-jpg'),
+  },
+  {
+    slug: 'heic-to-jpg-under-50kb',
+    breadcrumb: 'HEIC to JPG Under 50KB',
+    title: 'HEIC to JPG Under 50KB — iPhone Photo for Forms | KbSnap',
+    description:
+      'Convert an iPhone HEIC photo straight to a JPG under 50KB for exam and job application uploads. Keeps the picture sharp. Free, runs in your browser.',
+    keywords: ['heic to jpg under 50kb', 'heic to jpg 50kb', 'iphone photo to 50kb', 'convert heic to jpg below 50kb', 'iphone photo size reduce 50kb'],
+    h1: 'HEIC to JPG Under 50KB',
+    intro:
+      'Took your photo on an iPhone? Convert it from HEIC to a JPG under 50KB in one step — no separate converter and compressor needed.',
+    tool: { kind: 'image-convert', output: 'jpeg', inputLabel: 'HEIC', initialMaxKB: 50 },
+    toolNote: 'If the form also asks for exact pixels (for example 200×230), use Resize Image to 50KB, which lets you crop.',
+    why: {
+      heading: 'From a 2MB iPhone photo to 50KB',
+      paragraphs: [
+        'An iPhone HEIC photo is usually 1–3MB at 12 megapixels. Most exam portals cap the photo at 50KB and reject HEIC outright.',
+        'KbSnap converts to JPG and searches for the highest quality that fits 50KB. If quality alone is not enough, it reduces the dimensions gradually, so the face stays clear rather than blocky.',
+      ],
+    },
+    steps: [
+      'Choose your HEIC photo.',
+      'Keep 50KB selected (or pick another limit).',
+      'Press Convert and check the size shown.',
+      'Download the JPG and upload it to the form.',
+    ],
+    tips: {
+      heading: 'Better photos at 50KB',
+      items: [
+        'Shoot against a plain light wall — busy backgrounds use up bytes.',
+        'Avoid night-mode photos; the grain compresses poorly.',
+        'Check the portal’s minimum size too — some reject files under 10KB or 20KB.',
+        'Use Resize Image to 50KB when the form lists exact pixel dimensions.',
+      ],
+    },
+    faq: [
+      { q: 'How do I reduce an iPhone photo to 50KB?', a: 'Choose the HEIC photo here, keep 50KB selected, and press Convert. You get a JPG under 50KB.' },
+      { q: 'Why not just email the photo to myself?', a: 'Email may convert to JPG but rarely gets under 50KB, and it sends your photo to a mail server.' },
+      { q: 'Will the face stay clear?', a: 'Yes for normal portraits. KbSnap lowers quality first and reduces pixels only if needed.' },
+      { q: 'Can I get exact pixel dimensions?', a: 'Use Resize Image to 50KB for exact width and height with cropping.' },
+      { q: 'Does it work with Android photos too?', a: 'Yes. JPG, PNG and WebP photos are also accepted and saved as JPG under 50KB.' },
+      PRIVACY_FAQ,
+    ],
+    related: [
+      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Crop to exact pixels for exam photos.' },
+      ...without(CONVERTER_RELATED, 'heic-to-jpg-under-50kb').slice(0, 3),
+    ],
+  },
+  {
+    slug: 'png-to-jpg',
+    breadcrumb: 'PNG to JPG',
+    title: 'PNG to JPG Converter Online Free — Batch, No Upload | KbSnap',
+    description:
+      'Convert PNG images and screenshots to JPG — usually much smaller. Transparent areas become white. Up to 20 files at once, ZIP download, nothing uploaded.',
+    keywords: ['png to jpg', 'png to jpg converter', 'convert png to jpg', 'png to jpeg', 'screenshot to jpg'],
+    h1: 'PNG to JPG Converter',
+    intro:
+      'Many forms accept only JPG, and PNG photos are often several MB. Convert PNGs to compact JPGs, with transparent backgrounds filled white.',
+    tool: { kind: 'image-convert', output: 'jpeg', inputLabel: 'PNG' },
+    why: {
+      heading: 'When to convert PNG to JPG',
+      paragraphs: [
+        'PNG is lossless, which makes photos and scans very large. JPG uses lossy compression tuned for photos, so the same picture is typically a fraction of the size with no visible difference at high quality.',
+        'JPG has no transparency. KbSnap paints transparent areas white — what forms usually expect — instead of the black background some converters produce.',
+      ],
+    },
+    steps: [
+      'Choose PNG files (screenshots, scans or exported images).',
+      'Keep Quality at 90%, or set a maximum file size.',
+      'Press Convert and compare before and after.',
+      'Download the JPGs one by one or as a ZIP.',
+    ],
+    tips: {
+      heading: 'Tips',
+      items: [
+        'Screenshots with small text look best at 85–95% quality.',
+        'Logos and line art may stay sharper as PNG — compare before downloading.',
+        'Use Max file size when a form gives a KB limit.',
+        'Transparent backgrounds become white.',
+      ],
+    },
+    faq: [
+      { q: 'Will PNG to JPG lose quality?', a: 'Slightly, but at 90% quality it is not visible for photos and scans.' },
+      { q: 'What happens to transparent backgrounds?', a: 'They become white, because JPG cannot store transparency.' },
+      { q: 'How much smaller will the file be?', a: 'For photos and scans, JPG is usually several times smaller. The exact saving is shown for each file.' },
+      { q: 'Can I convert many PNGs at once?', a: 'Yes, up to 20 files, then download them as a ZIP.' },
+      { q: 'Can I set a KB limit?', a: 'Yes. Switch to Max file size and pick 50KB, 100KB or a custom size.' },
+      PRIVACY_FAQ,
+    ],
+    related: without(CONVERTER_RELATED, 'png-to-jpg'),
+  },
+  {
+    slug: 'jpg-to-png',
+    breadcrumb: 'JPG to PNG',
+    title: 'JPG to PNG Converter Online Free — No Upload | KbSnap',
+    description:
+      'Convert JPG or JPEG images to PNG in your browser. Lossless output for editing or portals that require PNG. Up to 20 files at once, ZIP download, free.',
+    keywords: ['jpg to png', 'jpg to png converter', 'convert jpg to png', 'jpeg to png', 'image to png'],
+    h1: 'JPG to PNG Converter',
+    intro:
+      'Need a PNG for an application portal, a design tool or further editing? Convert JPGs to lossless PNG files in seconds, right on your device.',
+    tool: { kind: 'image-convert', output: 'png', inputLabel: 'JPG' },
+    toolNote: 'PNG files are larger than JPGs. If a form has a KB limit, JPG is usually the better choice.',
+    why: {
+      heading: 'JPG vs PNG',
+      paragraphs: [
+        'PNG stores every pixel without loss, so edits and re-saves never add blur or artefacts. That is why some editors and portals ask for PNG.',
+        'Converting a JPG to PNG does not bring back detail already lost in the JPG — it only stops further loss. Expect the PNG to be larger than the original JPG.',
+      ],
+    },
+    steps: [
+      'Choose one or more JPG images.',
+      'Press Convert to PNG.',
+      'Check the preview.',
+      'Download each PNG or all of them as a ZIP.',
+    ],
+    tips: {
+      heading: 'Tips',
+      items: [
+        'Use PNG for images you will edit again.',
+        'Keep JPG for photos you only need to upload or share.',
+        'Converting does not add a transparent background.',
+        'Reduce Maximum width/height if the PNG is too large.',
+      ],
+    },
+    faq: [
+      { q: 'Does converting JPG to PNG improve quality?', a: 'No. It keeps the current quality and prevents further loss, but cannot restore detail.' },
+      { q: 'Why is my PNG bigger than the JPG?', a: 'PNG is lossless, so it stores far more data. That is normal.' },
+      { q: 'Can I make the background transparent?', a: 'No. Converting keeps the existing background.' },
+      { q: 'Can I convert several JPGs at once?', a: 'Yes, up to 20 files, downloaded individually or as a ZIP.' },
+      { q: 'Can I make the PNG smaller?', a: 'Choose a smaller Maximum width/height. For much smaller files, keep JPG instead.' },
+      PRIVACY_FAQ,
+    ],
+    related: without(CONVERTER_RELATED, 'jpg-to-png'),
+  },
+  {
+    slug: 'webp-to-jpg',
+    breadcrumb: 'WebP to JPG',
+    title: 'WebP to JPG Converter Online Free — No Upload | KbSnap',
+    description:
+      'Convert WebP images saved from websites and WhatsApp into JPG for forms and apps that reject WebP. Batch conversion, ZIP download, runs in your browser.',
+    keywords: ['webp to jpg', 'webp to jpg converter', 'convert webp to jpg', 'webp to jpeg', 'webp image to jpg'],
+    h1: 'WebP to JPG Converter',
+    intro:
+      'Images saved from websites are often WebP, which many upload forms and older apps don’t accept. Convert them to regular JPGs in seconds.',
+    tool: { kind: 'image-convert', output: 'jpeg', inputLabel: 'WebP' },
+    why: {
+      heading: 'Why convert WebP?',
+      paragraphs: [
+        'WebP is a modern web format that keeps images small, and browsers use it heavily. But government portals, office software and some phones still expect JPG.',
+        'KbSnap decodes the WebP locally and saves a JPG at the quality you choose. Transparent WebP areas are filled white.',
+      ],
+    },
+    steps: [
+      'Choose WebP images.',
+      'Keep Quality at 90% or set a maximum size in KB.',
+      'Press Convert.',
+      'Download the JPGs one by one or as a ZIP.',
+    ],
+    tips: {
+      heading: 'Tips',
+      items: [
+        'Images saved from websites may be small — check the pixel size before using them in a form.',
+        'Animated WebP converts to a still image.',
+        'Transparent areas become white.',
+        'Use Max file size for portals with a KB limit.',
+      ],
+    },
+    faq: [
+      { q: 'How do I convert WebP to JPG?', a: 'Choose the WebP files here, press Convert, and download the JPGs.' },
+      { q: 'Will the JPG be bigger?', a: 'Often slightly, because WebP compresses more efficiently. Lower the quality or set a KB limit if needed.' },
+      { q: 'Does it work with animated WebP?', a: 'Only a single still frame is saved.' },
+      { q: 'Can I convert WebP to PNG?', a: 'Yes — the JPG to PNG converter also accepts WebP images.' },
+      { q: 'How many files at once?', a: 'Up to 20 images, 20MB each.' },
+      PRIVACY_FAQ,
+    ],
+    related: without(CONVERTER_RELATED, 'webp-to-jpg'),
+  },
+];
 
 export const LANDING_PAGES: LandingPage[] = [
   {
@@ -355,7 +600,7 @@ export const LANDING_PAGES: LandingPage[] = [
       heading: 'Is 100KB realistic for your PDF?',
       paragraphs: [
         '100KB limits are common for certificates, caste or category certificates, and marksheets on recruitment portals. A one- or two-page scanned document can usually be brought under 100KB with readable text.',
-        'To reach small sizes, this tool converts each page into a compressed image. Text will look the same but will no longer be selectable, which is fine for most application uploads. A 10-page scan at 100KB, however, leaves only about 10KB per page — the text may become hard to read.',
+        'KbSnap first compresses the images inside the PDF and keeps text selectable. When that is not enough, it converts each page into a compressed image; text looks the same but can no longer be selected, which is fine for most application uploads. A 10-page scan at 100KB, however, leaves only about 10KB per page — the text may become hard to read.',
       ],
     },
     table: {
@@ -385,7 +630,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faq: [
       { q: 'How do I compress a PDF to 100KB?', a: 'Upload the PDF, keep the 100KB target, press Compress, and download once the size check shows it is at or under 100KB.' },
       { q: 'Will the PDF be exactly 100KB?', a: 'The tool aims for the best quality at or below 100KB. The exact size depends on the number of pages and content, and is always shown before download.' },
-      { q: 'Why is my text no longer selectable?', a: 'Pages are converted into images to reach small sizes. The text is still visible but cannot be copied. Most application portals only need it to be readable.' },
+      { q: 'Why is my text no longer selectable?', a: 'If compressing the images inside the PDF is not enough, pages are converted into images to reach small sizes. The text is still visible but cannot be copied. The result tells you which method was used.' },
       { q: 'Can I compress a password-protected PDF?', a: 'No. Remove the password in your PDF viewer first, then upload the unlocked file.' },
       { q: 'Is my PDF uploaded to a server?', a: 'No. The PDF is read and rebuilt entirely in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes, in current Chrome, Edge, Firefox, and Safari on Android and iPhone.' },
@@ -408,7 +653,7 @@ export const LANDING_PAGES: LandingPage[] = [
       heading: 'When 200KB is the limit',
       paragraphs: [
         'Portals often allow 200KB for documents that usually run to several pages, such as educational certificates, experience letters, or combined ID proofs. That gives more room per page than a 100KB limit.',
-        'As a rough guide, a 200KB target gives around 40KB per page for a five-page scan, which is usually enough for readable text. Pages are converted into compressed images, so text is not selectable in the result.',
+        'As a rough guide, a 200KB target gives around 40KB per page for a five-page scan, which is usually enough for readable text. Images inside the PDF are compressed first; pages are converted into images only when needed, in which case text is not selectable.',
       ],
     },
     table: {
@@ -438,7 +683,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faq: [
       { q: 'How can I reduce my PDF to under 200KB?', a: 'Upload it, keep the 200KB target, press Compress, and download when the size check confirms it is under the limit.' },
       { q: 'How many pages can fit in 200KB?', a: 'It depends on content, but scanned documents up to about five pages usually stay readable at 200KB.' },
-      { q: 'Does compression change my document?', a: 'Pages are converted into compressed images. Layout and appearance stay the same, but text is no longer selectable.' },
+      { q: 'Does compression change my document?', a: 'Layout and appearance stay the same. KbSnap compresses embedded images first; only if that is not enough do pages become images, and then text is no longer selectable.' },
       { q: 'What if the result is still over 200KB?', a: 'Remove unnecessary pages or try a slightly larger limit if the form allows it.' },
       { q: 'Is my PDF uploaded?', a: 'No. Everything happens in your browser.' },
       { q: 'Is it free?', a: 'Yes, with no signup and no watermark.' },
@@ -1013,7 +1258,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faq: [
       { q: 'How do I reduce my PDF to under 300KB?', a: 'Upload it, keep the 300KB target, press Compress, and download once the size check shows it is under 300KB.' },
       { q: 'How many pages fit in 300KB?', a: 'Up to about eight to ten scanned pages usually stay readable.' },
-      { q: 'Why is the text no longer selectable?', a: 'Pages are converted to compressed images to reach small sizes. The text remains visible.' },
+      { q: 'Why is the text sometimes no longer selectable?', a: 'When compressing the embedded images is not enough, pages are converted to compressed images to reach small sizes. The text remains visible.' },
       { q: 'Can I compress a password-protected PDF?', a: 'No. Unlock it in your PDF viewer first, then upload it.' },
       { q: 'Is my PDF uploaded?', a: 'No. Everything happens in your browser.' },
       { q: 'Is it free?', a: 'Yes, with no signup and no watermark.' },
@@ -1065,7 +1310,7 @@ export const LANDING_PAGES: LandingPage[] = [
     },
     faq: [
       { q: 'How do I compress a PDF to 500KB?', a: 'Upload it, keep the 500KB target, press Compress, and download once it is under 500KB.' },
-      { q: 'Will my PDF look worse?', a: 'At 500KB most documents look almost the same. Pages become images, so text is not selectable.' },
+      { q: 'Will my PDF look worse?', a: 'At 500KB most documents look almost the same, and text usually stays selectable because only embedded images are compressed.' },
       { q: 'Can I compress a 10MB or 20MB PDF?', a: 'Yes, files up to 50MB can be compressed in the browser.' },
       { q: 'What if the result is still over 500KB?', a: 'Remove unneeded pages, or split the document if the portal accepts several files.' },
       { q: 'Is my PDF uploaded?', a: 'No. It is processed on your device.' },
@@ -1257,6 +1502,123 @@ export const LANDING_PAGES: LandingPage[] = [
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
     ],
   },
+  {
+    slug: 'merge-pdf-under-200kb',
+    breadcrumb: 'Merge PDF Under 200KB',
+    title: 'Merge PDF Under 200KB — Combine PDFs & Images Free | KbSnap',
+    description:
+      'Combine certificates, marksheets and ID scans into one PDF under 200KB. Mix PDFs and JPG photos, set the page order, and download. Free, nothing uploaded.',
+    keywords: ['merge pdf under 200kb', 'combine pdf under 200kb', 'merge pdf 200kb', 'combine certificates into one pdf', 'merge pdf and jpg'],
+    h1: 'Merge PDF Under 200KB',
+    intro:
+      'Many portals ask for all certificates in a single PDF under 200KB. Add your PDFs and photos, put them in order, and KbSnap merges them — compressing only if the result is over the limit.',
+    tool: { kind: 'merge-pdf', initialMaxKB: 200 },
+    toolNote: 'Merging is lossless when the result already fits. If it has to be compressed, pages become images and text is no longer selectable.',
+    why: {
+      heading: 'Why one PDF under 200KB is hard',
+      paragraphs: [
+        'Recruitment and admission portals often have a single upload slot for “all educational certificates” or “identity and address proof”, capped at 200KB. Each phone scan can be 1–3MB on its own, so simply joining them overshoots the limit many times over.',
+        'KbSnap first copies every PDF page as-is, which keeps text crisp. Only when the merged file is too big does it re-render the pages and lower image quality, then resolution, until the file fits — and it always shows the final size before you download.',
+      ],
+    },
+    table: {
+      heading: 'How many pages fit in 200KB?',
+      headers: ['Pages', 'Budget per page', 'What to expect'],
+      rows: [
+        ['1–2 pages', '100–200KB', 'Sharp, easily readable scans'],
+        ['3–4 pages', '50–65KB', 'Readable for clean, well-lit documents'],
+        ['5+ pages', 'under 40KB', 'Small print blurs — check if the portal allows more'],
+      ],
+      caption: 'Estimates for phone photos of documents. Digital (text) PDFs are far smaller.',
+    },
+    steps: [
+      'Add your PDFs and document photos (JPG, PNG, WebP or HEIC).',
+      'Use the arrows to put pages in the order the form asks for.',
+      'Keep 200KB selected, or pick another limit.',
+      'Press Merge, check the page count and size, then download.',
+    ],
+    tips: {
+      heading: 'Tips for a small merged PDF',
+      items: [
+        'Crop photos to the paper edges before adding them.',
+        'Use digital PDFs (from DigiLocker or the issuing site) instead of photos where possible — they are tiny.',
+        'Scan in good light; grainy photos need more bytes.',
+        'Leave out blank back sides and duplicate pages.',
+      ],
+    },
+    faq: [
+      { q: 'How do I merge PDFs into one file under 200KB?', a: 'Add all files, arrange them, keep 200KB selected and press Merge. KbSnap merges losslessly first and compresses only if needed.' },
+      { q: 'Can I merge JPG photos with PDFs?', a: 'Yes. Each image becomes one A4 page in the position you choose.' },
+      { q: 'Will my text stay selectable?', a: 'Yes, if the merged PDF already fits the limit. If it has to be compressed, pages are converted to images.' },
+      { q: 'What about password-protected PDFs?', a: 'They cannot be merged. Open the file in your PDF viewer, remove the password, and add it again.' },
+      { q: 'Is there a page limit?', a: 'You can merge up to 300 pages. Size limits apply to up to 60 pages.' },
+      { q: 'Are my files uploaded?', a: 'No. Files are merged in your browser and never leave your device.' },
+    ],
+    related: [
+      { href: '/tools/merge-pdf', label: 'Merge PDF (no size limit)', description: 'Lossless merge of any number of pages.' },
+      { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Shrink a single PDF.' },
+      { href: '/tools/jpg-to-pdf-under-200kb', label: 'JPG to PDF under 200KB', description: 'Only images? Convert them directly.' },
+      { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Stricter certificate limits.' },
+    ],
+  },
+  ...[100, 200].map((kb): LandingPage => ({
+    slug: `pdf-to-jpg-under-${kb}kb`,
+    breadcrumb: `PDF to JPG Under ${kb}KB`,
+    title: `PDF to JPG Under ${kb}KB Online — Free, No Upload | KbSnap`,
+    description: `Convert PDF pages to JPG images under ${kb}KB each — for portals that only accept image uploads. Pick pages and resolution, download as ZIP. Free, no upload.`,
+    keywords: [`pdf to jpg under ${kb}kb`, `pdf to jpg ${kb}kb`, `convert pdf to jpg below ${kb}kb`, `pdf to image ${kb}kb`, 'certificate pdf to jpg'],
+    h1: `PDF to JPG Under ${kb}KB`,
+    intro: `Some forms accept only JPG uploads, capped at ${kb}KB. Add your PDF, choose the pages, and KbSnap turns each page into a JPG that fits — lowering quality first and resolution only if needed.`,
+    tool: { kind: 'pdf-to-jpg', initialMaxKB: kb },
+    toolNote: `Each page becomes its own JPG under ${kb}KB. The size of every image is shown before you download.`,
+    why: {
+      heading: 'When a portal wants a JPG instead of a PDF',
+      paragraphs: [
+        'Caste, income and domicile certificates from DigiLocker or e-District sites usually download as PDFs, but many scholarship and recruitment portals only accept JPG uploads with a strict KB limit.',
+        `KbSnap renders each page at the resolution you choose, then finds the highest JPEG quality that stays under ${kb}KB. If a detailed page still does not fit, it reduces the image size step by step so text stays as readable as possible.`,
+      ],
+    },
+    table: {
+      heading: 'Which resolution should I choose?',
+      headers: ['Resolution', 'A4 page size', 'Best for'],
+      rows: [
+        ['72 DPI', '595×842 px', 'Very small limits, screen viewing'],
+        ['150 DPI', '1240×1754 px', 'Most form uploads (default)'],
+        ['300 DPI', '2480×3508 px', 'Printing or tiny text'],
+      ],
+      caption: `With a ${kb}KB limit, KbSnap reduces the pixels automatically when a page is too detailed.`,
+    },
+    steps: [
+      'Choose your PDF.',
+      'Keep All pages, or choose pages such as 1-2.',
+      `Keep ${kb}KB selected and press Convert.`,
+      'Download each JPG, or all pages as a ZIP.',
+    ],
+    tips: {
+      heading: 'Tips for readable JPGs',
+      items: [
+        'Use the original digital PDF rather than a scan of a printout.',
+        'Convert only the pages the form asks for.',
+        'If text looks soft, try 150 DPI instead of 300 — fewer pixels leave more bytes for quality.',
+        'Zoom into the preview before uploading.',
+      ],
+    },
+    faq: [
+      { q: `How do I convert a PDF to JPG under ${kb}KB?`, a: `Add the PDF, keep ${kb}KB selected, and press Convert. Each page is saved as its own JPG under the limit.` },
+      { q: 'Can I convert only one page?', a: 'Yes. Choose “Choose pages” and type the page number, or a range like 2-3.' },
+      { q: 'Does it work with password-protected PDFs?', a: 'No. Remove the password in your PDF viewer first, then add the file again.' },
+      { q: 'Can I get PNG instead of JPG?', a: 'Yes. Choose PNG under Format. PNG is lossless but much larger than JPG.' },
+      { q: 'Why do I get several JPG files?', a: 'A JPG holds one page. Multi-page PDFs become one image per page — download them one by one or together as a ZIP.' },
+      { q: 'Is my PDF uploaded?', a: 'No. Pages are rendered and converted in your browser.' },
+    ],
+    related: [
+      { href: '/tools/pdf-to-jpg', label: 'PDF to JPG (any size)', description: 'Full-quality images at 72–300 DPI.' },
+      { href: `/tools/pdf-to-jpg-under-${kb === 100 ? 200 : 100}kb`, label: `PDF to JPG under ${kb === 100 ? 200 : 100}KB`, description: 'A different size limit.' },
+      { href: `/tools/compress-pdf-to-${kb}kb`, label: `Compress PDF to ${kb}KB`, description: 'Portal accepts PDFs? Keep it as a PDF.' },
+      { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Already have JPGs? Shrink them in bulk.' },
+    ],
+  })),
+  ...CONVERTER_PAGES,
 ];
 
 export function getLandingPage(slug: string): LandingPage | undefined {

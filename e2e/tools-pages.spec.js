@@ -23,13 +23,20 @@ test('KB resizer uploads, crops, and processes a custom output', async ({ page }
   const pageErrors = [];
   const consoleErrors = [];
   const requestFailures = [];
+  const isFirstParty = (url) => !url || new URL(url).hostname === 'localhost';
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error' && !message.text().includes('/_next/hmr')) {
+    if (
+      message.type() === 'error' &&
+      !message.text().includes('/_next/hmr') &&
+      isFirstParty(message.location()?.url)
+    ) {
       consoleErrors.push(message.text());
     }
   });
-  page.on('requestfailed', (request) => requestFailures.push(`${request.url()}: ${request.failure()?.errorText}`));
+  page.on('requestfailed', (request) => {
+    if (isFirstParty(request.url())) requestFailures.push(`${request.url()}: ${request.failure()?.errorText}`);
+  });
   await page.goto('/tools/resize-image-to-kb');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   const quickTarget = page.getByRole('button', { name: '50KB', exact: true });

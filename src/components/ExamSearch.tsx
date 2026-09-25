@@ -183,7 +183,7 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full px-4 py-3 sm:py-4 border-2 border-white border-opacity-30 rounded-xl bg-white bg-opacity-5 backdrop-blur-sm text-white text-left flex items-center gap-3 hover:bg-opacity-10 hover:border-opacity-50 focus:outline-none focus:ring-2 focus:ring-yellow-300 transition min-h-12 sm:min-h-14"
-        aria-label="Open exam search"
+        aria-expanded={isOpen}
         suppressHydrationWarning
       >
         <Search size={20} className="text-white flex-shrink-0" />

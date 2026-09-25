@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Script from 'next/script';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -71,15 +71,19 @@ function GAPageViewTracker() {
 }
 
 export default function GoogleAnalytics() {
-  if (!GA_MEASUREMENT_ID) return null;
+  // Decided after hydration: `navigator` doesn't exist on the server, so checking it during render caused a mismatch.
+  const [enabled, setEnabled] = useState(false);
 
-  const isBotLikeEnvironment =
-    typeof navigator === 'undefined' ||
-    !navigator.userAgent ||
-    navigator.webdriver ||
-    /bot|crawl|spider|slurp|preview|headless|playwright|puppeteer/i.test(navigator.userAgent);
+  useEffect(() => {
+    if (!GA_MEASUREMENT_ID) return;
+    const isBotLikeEnvironment =
+      !navigator.userAgent ||
+      navigator.webdriver ||
+      /bot|crawl|spider|slurp|preview|headless|playwright|puppeteer/i.test(navigator.userAgent);
+    setEnabled(shouldTrackAnalytics(navigator.userAgent, isBotLikeEnvironment));
+  }, []);
 
-  if (!shouldTrackAnalytics(navigator?.userAgent, isBotLikeEnvironment)) return null;
+  if (!GA_MEASUREMENT_ID || !enabled) return null;
 
   return (
     <>

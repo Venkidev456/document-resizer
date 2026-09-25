@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
+import TrustBlock from '@/components/TrustBlock';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -139,6 +140,9 @@ export default function PanCardPhotoResizePage() {
             cleanupDefaultOn={false}
             downloadName="kbsnap-pan-card"
           />
+          <div className="mt-6">
+            <TrustBlock />
+          </div>
           <p className="mt-4 text-sm text-gray-600">
             Presets reflect commonly published NSDL/UTIITSL specifications. Confirm the current application notification before submitting.
           </p>
@@ -160,7 +164,7 @@ export default function PanCardPhotoResizePage() {
         </div>
         <div>
           <h2 className="text-2xl font-bold">Exact size table</h2>
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="PAN card photo specifications">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-300">

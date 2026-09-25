@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   description: 'Resize exam photos and signatures for SSC, NEET, UPSC, IBPS and other Indian government forms. 100% client-side and private.',
   keywords: 'exam photo resizer, signature resize, SSC photo resize, NEET photo size, document resize',
   authors: [{ name: 'KbSnap.in', url: '/' }],
+  manifest: '/manifest.webmanifest',
   robots: {
     index: true,
     follow: true,
@@ -59,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
         <GoogleAdsense />
       </head>
       <body>

@@ -4,11 +4,11 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-3 sm:px-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 mb-6 sm:mb-8">
           <div>
-            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">KbSnap.in</h4>
-            <p className="text-xs sm:text-sm leading-relaxed">Free, client-side exam photo resizer for Indian government exams.</p>
+            <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">KbSnap.in</h2>
+            <p className="text-xs sm:text-sm leading-relaxed">Free image and PDF tools for exam and application forms. Files never leave your device.</p>
           </div>
           <div>
-            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Tools</h4>
+            <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Tools</h2>
             <ul className="text-xs sm:text-sm">
               <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All Exams</a></li>
               <li><a href="/tools/ssc-photo-resizer" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">SSC Photo Resizer</a></li>
@@ -16,11 +16,16 @@ export default function Footer() {
               <li><a href="/tools/add-name-date-on-photo" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Name &amp; Date on Photo</a></li>
               <li><a href="/tools/passport-size-photo-maker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Passport Photo Maker</a></li>
               <li><a href="/tools/resize-image-to-kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image in KB</a></li>
+              <li><a href="/tools/image-compressor" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Image Compressor</a></li>
+              <li><a href="/tools/heic-to-jpg" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">HEIC to JPG</a></li>
               <li><a href="/tools/resize-image-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 20KB</a></li>
               <li><a href="/tools/resize-image-to-50kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 50KB</a></li>
               <li><a href="/tools/signature-resize-10kb-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature 10KB–20KB</a></li>
               <li><a href="/tools/compress-pdf-to-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Compress PDF to 100KB</a></li>
               <li><a href="/tools/jpg-to-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF</a></li>
+              <li><a href="/tools/merge-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Merge PDF</a></li>
+              <li><a href="/tools/pdf-to-jpg" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">PDF to JPG</a></li>
+              <li><a href="/tools/split-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Split PDF</a></li>
               <li><a href="/tools/jpg-to-pdf-under-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 100KB</a></li>
               <li><a href="/tools/jpg-to-pdf-under-200kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 200KB</a></li>
               <li><a href="/resize/upsc" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">UPSC</a></li>
@@ -28,7 +33,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Guides</h4>
+            <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Guides</h2>
             <ul className="text-xs sm:text-sm">
               <li><a href="/guides/passport-vs-exam-photo" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo Guide</a></li>
               <li><a href="/guides/photo-rejection-reasons" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Rejection Reasons</a></li>
@@ -36,8 +41,10 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Legal</h4>
+            <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Company</h2>
             <ul className="text-xs sm:text-sm">
+              <li><a href="/about" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">About</a></li>
+              <li><a href="/contact" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Contact</a></li>
               <li><a href="/privacy" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Privacy Policy</a></li>
               <li><a href="/terms" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Terms of Service</a></li>
               <li><a href="/sitemap.xml" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Sitemap</a></li>
@@ -45,7 +52,8 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-gray-700 pt-6 sm:pt-8 text-xs sm:text-sm text-center">
-          <p>&copy; 2026 KbSnap.in. All exams processed locally. No data ever uploaded.</p>
+          <p>&copy; 2026 KbSnap.in. Files are processed in your browser and never uploaded.</p>
+          <p className="mt-2 text-gray-400">KbSnap is an independent tool and is not affiliated with UPSC, SSC, NTA, IBPS or any government body.</p>
         </div>
       </div>
     </footer>

@@ -16,6 +16,8 @@
     "generate:social-preview": "node scripts/generate-social-preview.mjs"
   },
   "dependencies": {
+    "@jsquash/jpeg": "^1.6.0",
+    "fflate": "^0.8.3",
     "heic2any": "^0.0.4",
     "lucide-react": "^0.383.0",
     "next": "^16.3.4",
@@ -25,6 +27,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.62.1",
     "@types/node": "^26.4.1",
     "@types/react": "^19.2.18",
