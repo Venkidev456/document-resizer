@@ -76,7 +76,7 @@ Exam portals reject photos for specific, predictable reasons. Here are the 10 mo
 
 8. **Background Not Plain**
    - Exam portal expects white/light background, but you have a colored wall or shadows → **Rejected**
-   - Solution: Retake the photo against a plain background, or use a tool with background cleanup (upcoming feature).
+   - Solution: Retake the photo against a plain white or light wall in even daylight so there are no shadows behind you.
 
 9. **Specs Drift (Notification Changed)**
    - Exam changed photo size rules between notifications, you used old specs → **Rejected**
@@ -102,8 +102,8 @@ Exam portals reject photos for specific, predictable reasons. Here are the 10 mo
 - ✓ **EXIF orientation automatic** (fixes #4)
 - ✓ **HEIC decode built-in** (fixes #5)
 - ✓ **Brightness/contrast sliders** (fixes #7)
-- ✓ **Signature cleanup slider** (helps #11, #13)
-- ✓ **Aspect ratio locked during crop** (fixes #6, #14)
+- ✓ **Signature cleanup slider** (helps faint signatures)
+- ✓ **Aspect ratio locked during crop** (fixes #6 and wrong signature ratios)
 `,
   },
   {
@@ -116,7 +116,9 @@ Exam portals reject photos for specific, predictable reasons. Here are the 10 mo
 
 ## The #1 SSC Rejection Reason: Missing Date
 
-**SSC is unique.** Unlike almost every other exam, SSC CGL, CHSL, GD, and MTS require the date to be printed or handwritten on the photo itself — or added digitally during upload. Missing the date is the single most common reason SSC photos are rejected.
+**SSC is unique.** SSC CGL, CHSL, GD, and MTS have long required the date of photo to appear on the photo itself. Missing the date was one of the most common reasons SSC photos were rejected.
+
+**2025 update:** recent SSC notices say the photograph is captured live through the online application or the mySSC app. If your application captures your photo live, you only need to upload the signature. Follow this guide when your form still asks you to upload a photo file, and always check the official SSC notice board (ssc.gov.in).
 
 ## What You Need
 
@@ -152,7 +154,7 @@ Exam portals reject photos for specific, predictable reasons. Here are the 10 mo
   {
     slug: 'upsc-photo-resize',
     title: 'UPSC Photo Resize: Square, Slate Overlay, and Triple Signatures',
-    description: 'UPSC requires a 350×350px square photo with optional name/date overlay, plus three stacked signatures. Full guide to the UPSC spec.',
+    description: 'UPSC uses a square photo (400×400px for civil services, 350×350px for NDA and CAPF) with optional name/date, plus three stacked signatures. Full guide to the UPSC spec.',
     category: 'exam-specific',
     relatedExams: ['upsc', 'upsc-nda', 'upsc-capf'],
     content: `# UPSC Photo Resize: Square, Overlay, and Triple Signatures
@@ -161,14 +163,14 @@ UPSC (IAS, IPS, and other civil services) has one of the most distinctive photo 
 
 ## Photo Spec
 
-- **Dimensions:** 350×350px (1:1 square ratio)
-- **File size:** 20–300KB (largest ceiling in the dataset)
+- **Dimensions:** 400×400px for the Civil Services preset; 350×350px for UPSC NDA and CAPF (always a 1:1 square). Some notifications list 350×350px for civil services too — use the size in your current notification.
+- **File size:** 20–300KB (one of the most generous limits)
 - **Format:** JPEG
 - **Special:** Optional slate overlay — your name and date of photo can be printed or handwritten on a card held in the photo, or added digitally before upload
 
 ## Name & Date Overlay Options
 
-UPSC allows three styles of overlay:
+UPSC accepts four options:
 1. **Name only** — candidate's name printed or handwritten
 2. **Date only** — date of photo taken, in DD/MM/YYYY format
 3. **Both name & date** — both printed/handwritten on a small card held in the corner
@@ -176,7 +178,7 @@ UPSC allows three styles of overlay:
 
 ### How to Add Name & Date in kbsnap.in
 
-1. Open the Add Name & Date on Photo tool and set the size to 350×350px.
+1. Open the Add Name & Date on Photo tool and set the square size from your notification (400×400px or 350×350px).
 2. Tick "Print name & date on photo".
 3. Enter your name and the date of photo, or leave either field empty to skip it.
 4. Choose a white strip below the photo or text over the bottom of the photo.
@@ -194,7 +196,7 @@ UPSC asks for your signature **three times in one image**. The signatures should
 
 ## Why UPSC's Spec is Generous
 
-UPSC's 300KB ceiling (vs. 50KB for SSC) reflects that the 350×350px square size creates more data than typical 275×354px portraits. You have plenty of room to add overlays and maintain image quality.
+UPSC's 300KB ceiling (vs. 50KB for SSC) reflects that its larger square photo holds more pixels than typical 275×354px portraits. You have plenty of room to add overlays and maintain image quality.
 `,
   },
   {
@@ -215,7 +217,7 @@ RRB (Railway Recruitment Board) runs three distinct exams with three different p
 | **RRB NTPC** | 240×240px (square) | 140×60px | 70KB |
 | **RRB Group D** | 240×240px (square) | 140×60px | 50KB |
 
-Note: NTPC and Group D use square photos (1:1), while ALP uses portrait (4:5).
+Note: NTPC and Group D use square photos (1:1), while ALP uses a portrait photo (3.5:4.5, the same shape as a 35×45mm passport photo).
 
 ## Black Ink Rule (NTPC & Group D)
 
@@ -248,26 +250,28 @@ If your signature is dark/heavy ink on white paper, it compresses well. If it's 
   {
     slug: 'neet-jee-photo-guidelines',
     title: 'NEET & JEE Photo Guidelines: Postcard and Name & Date',
-    description: 'NEET and JEE both require a name/date overlay. NEET also needs a separate 4×6 inch postcard. Learn what you need.',
+    description: 'NEET UG and JEE Main both require a name/date overlay. NEET UG also needs a separate 4×6 inch postcard. Learn what you need.',
     category: 'exam-specific',
     relatedExams: ['neet-ug', 'neet-pg', 'jee-main'],
     content: `# NEET & JEE Photo Guidelines: Postcard and Name & Date
 
-NEET (both UG and PG) and JEE Main have a shared requirement that sets them apart: **your name and date of photo must appear on every submitted photo**, and NEET additionally requires a separate **4×6 inch postcard-size print version**.
+NEET UG and JEE Main have a shared requirement that sets them apart: **your name and date of photo must appear on every submitted photo**, and NEET UG additionally requires a separate **4×6 inch postcard-size print version**.
 
-## NEET Spec
+NEET PG is run by a different body (NBEMS) and uses a different preset: a 350×450px photo and 350×150px signature, each 10–80KB.
+
+## NEET UG Spec
 
 - **Photo:** 275×354px
 - **File size:** 10–200KB (wide range)
 - **Date & Name:** Mandatory (digitally added or handwritten)
-- **Postcard:** Must also submit a 4×6 inch (1020×1530px @ 300 DPI) postcard with the same photo, name, and date for hall-ticket printing
+- **Postcard:** Must also submit a 4×6 inch (1200×1800px @ 300 DPI) postcard with the same photo, name, and date
 
 ## JEE Main Spec
 
 - **Photo:** 275×354px
 - **File size:** 10–200KB
 - **Date & Name:** Mandatory
-- **Postcard:** No postcard requirement (unique to NEET)
+- **Postcard:** No postcard requirement (unique to NEET UG)
 
 ## How to Comply
 
@@ -315,10 +319,9 @@ Signatures are often the hardest document to get right for exam upload — light
 
 | Method | Quality | Cost | Time |
 |--------|---------|------|------|
-| **Desktop Scanner** | Excellent | $50–200 | 1 min |
-| **Smartphone Camera** | Good (with proper lighting) | $0 (have one) | 1 min |
-| **Photocopier's Scan Function** | Good | $0–1 (pay per scan) | 2 min |
-| **Professional Scanner** | Excellent | $500+ | 1 min |
+| **Desktop Scanner** | Excellent | ₹4,000–15,000 | 1 min |
+| **Smartphone Camera** | Good (with proper lighting) | Free (you already have one) | 1 min |
+| **Photocopy / Cyber Café Scan** | Good | ₹5–20 per scan | 2 min |
 
 ### Recommended: Smartphone + Lighting
 
@@ -333,7 +336,7 @@ Most candidates have a smartphone but no scanner. If your phone's camera is dece
 
 1. **Write your signature** in black ink on white paper (same ink you'll use on exam day).
 2. **Place under bright light** (lamp, window, or daylight).
-3. **Open Camera app**, switch to "Document" mode if available (iPhone: Markup; Android: Google Lens).
+3. **Open a scanning app** if available (iPhone: Notes → Scan Documents; Android: Google Drive → Scan), or use the normal camera.
 4. **Align the phone** so the signature fills the viewfinder with a 1cm margin.
 5. **Take the photo**, review for clarity and contrast.
 6. **Crop and rotate** if needed so the signature is level and centered.
@@ -411,8 +414,8 @@ Light should come **from above and in front** — mimic a professional studio se
 ## Taking the Shot
 
 1. Use **Self-Timer or Voice Control** (not hand, which creates blur):
-   - iPhone: Settings → Camera → use voice command "Hey Siri, take a photo."
-   - Android: Use Timer on camera app (3-sec or 10-sec delay).
+   - iPhone and Android: set the camera app's timer to 3 or 10 seconds.
+   - Or ask someone else to take the photo from about 1 metre away.
 2. Take **5–10 shots** (lighting and pose vary; pick the best).
 3. Review each on your phone; delete unflattering ones.
 4. **Transfer to computer** or **upload directly** to kbsnap.in.
@@ -442,7 +445,7 @@ Retake the photo if:
 - Your eyes are closed or you're blinking.
 - You're unsure about the lighting — take another set.
 
-Professional studio photos ($10–50) are safer but not necessary if you follow the guide above.
+A studio photo (usually ₹50–150 for a set) is a safe fallback, but not necessary if you follow the guide above.
 `,
   },
 ];

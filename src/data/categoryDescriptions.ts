@@ -12,7 +12,7 @@ export const CATEGORY_DESCRIPTIONS: CategoryInfo[] = [
     id: 'Central',
     name: 'Central Government Exams',
     slug: 'central',
-    description: 'Prepare photos for India\'s most prestigious central government exams including UPSC, SSC, RRB, GATE, and more. Trusted by thousands of aspirants.',
+    description: 'Prepare photos for India\'s most prestigious central government exams including UPSC, SSC, RRB, GATE, and more.',
     icon: '🏛️',
     color: 'from-blue-500 to-blue-600',
   },

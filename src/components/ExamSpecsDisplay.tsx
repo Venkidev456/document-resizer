@@ -61,7 +61,7 @@ export default function ExamSpecsDisplay({ documents, notes }: ExamSpecsDisplayP
             {doc.dopOverlay && (
               <div className="mt-4 pt-4 border-t border-yellow-200 bg-yellow-50 rounded p-3 -mx-5 -mb-5 px-5">
                 <p className="text-xs text-yellow-900 font-semibold">
-                  📅 Requires Date-of-Photo overlay with signature
+                  📅 Name and date on the photo are often required — check your notification
                 </p>
               </div>
             )}
