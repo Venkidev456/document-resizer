@@ -125,4 +125,15 @@ test.describe('exam page SEO upgrades', () => {
     await page.goto('/resize/upsc');
     await expect(page.getByTestId('live-capture-notice')).toHaveCount(0);
   });
+
+  test('exam pages show spec analysis and an honest verification status', async ({ page }) => {
+    await page.goto('/resize/ssc-cgl');
+    await expect(page.getByTestId('spec-verification')).toHaveAttribute('data-status', 'conflict');
+    await expect(page.getByTestId('exam-insights')).toContainText('SSC CGL');
+
+    await page.goto('/resize/upsc');
+    const notice = page.getByTestId('spec-verification');
+    await expect(notice).toHaveAttribute('data-status', 'unverified');
+    await expect(notice.getByRole('link', { name: /official .* website/ })).toHaveAttribute('href', 'https://upsc.gov.in');
+  });
 });

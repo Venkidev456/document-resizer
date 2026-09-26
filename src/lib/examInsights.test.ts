@@ -9,7 +9,7 @@ describe('exam insights', () => {
   it('describes common shapes', () => {
     expect(describeShape({ w: 240, h: 240, minKB: 0, maxKB: 50 })).toBe('a square (1:1)');
     expect(describeShape({ w: 350, h: 450, minKB: 0, maxKB: 50 })).toContain('35×45mm passport photo');
-    expect(describeShape({ w: 700, h: 200, minKB: 0, maxKB: 50 })).toContain('3.5 times wider');
+    expect(describeShape({ w: 560, h: 160, minKB: 0, maxKB: 50 })).toContain('3.5 times wider');
   });
 
   it('gives every exam page spec-specific points', () => {

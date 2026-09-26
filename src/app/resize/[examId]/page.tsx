@@ -2,6 +2,8 @@ import React, { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { getAllExams, getExamById, getExamStaticParams, getExamsByCategory, type Exam } from '@/data/exams';
 import { getOfficialSite } from '@/data/officialSites';
+import { getSpecVerification } from '@/data/specVerification';
+import SpecVerificationNotice from '@/components/SpecVerificationNotice';
 import { buildExamInsights } from '@/lib/examInsights';
 import { getCategoryInfo } from '@/data/categoryDescriptions';
 import { notFound } from 'next/navigation';
@@ -202,6 +204,8 @@ async function ExamPage({ params }: ExamPageProps) {
 
         {/* Exam Specifications */}
         <ExamSpecsDisplay documents={exam.documents} notes={exam.notes} />
+
+        <SpecVerificationNotice examName={exam.name} verification={getSpecVerification(exam.id)} officialSite={officialSite} />
 
         {liveCapture && (
           <div className="mb-8 border-l-4 border-amber-500 bg-amber-50 p-4 sm:p-5" data-testid="live-capture-notice">
