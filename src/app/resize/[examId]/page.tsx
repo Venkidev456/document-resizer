@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import dynamic from 'next/dynamic';
-import { getExamById, getExamStaticParams, getExamsByCategory, type Exam } from '@/data/exams';
+import { getAllExams, getExamById, getExamStaticParams, getExamsByCategory, type Exam } from '@/data/exams';
+import { getOfficialSite } from '@/data/officialSites';
+import { buildExamInsights } from '@/lib/examInsights';
 import { getCategoryInfo } from '@/data/categoryDescriptions';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -106,6 +108,8 @@ async function ExamPage({ params }: ExamPageProps) {
   const liveCapture = LIVE_PHOTO_CAPTURE[exam.id];
   const examFaq = generateExamFAQ(exam);
   const visibleFaq = [...examFaq, ...universalFAQ.slice(0, 2)];
+  const insights = buildExamInsights(exam, getAllExams());
+  const officialSite = getOfficialSite(exam.id);
 
   // Schema.org JSON-LD markup
   const schemaMarkup = {
@@ -222,6 +226,50 @@ async function ExamPage({ params }: ExamPageProps) {
             <TrustBlock />
           </div>
         </div>
+
+        <section className="mb-12" data-testid="exam-insights">
+          <h2 className="text-2xl font-bold mb-4">What the {exam.name} size rules mean</h2>
+          <ul className="list-disc space-y-2 pl-6 text-gray-700">
+            {insights.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          {insights.tips.length > 0 && (
+            <>
+              <h3 className="mt-6 mb-3 text-xl font-bold">Tips for this spec</h3>
+              <ul className="list-disc space-y-2 pl-6 text-gray-700">
+                {insights.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {insights.sameSpecExams.length > 0 && (
+            <p className="mt-6 text-gray-700">
+              <strong>Same photo and signature spec:</strong>{' '}
+              {insights.sameSpecExams.map((other, index) => (
+                <React.Fragment key={other.id}>
+                  {index > 0 && ', '}
+                  <Link href={`/resize/${other.id}`} className="text-blue-700 hover:underline">{other.name}</Link>
+                </React.Fragment>
+              ))}
+              . If you are applying to these too, files made here should also fit — but confirm each notification, since specs change between cycles.
+            </p>
+          )}
+          <p className="mt-6 text-sm text-gray-600">
+            {officialSite ? (
+              <>
+                Verify the current requirement on the{' '}
+                <a href={officialSite} className="font-semibold text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+                  official {exam.name} website
+                </a>{' '}
+                before you upload. Sizes can change with each notification.
+              </>
+            ) : (
+              <>Verify the current requirement in the official {exam.name} notification before you upload. Sizes can change with each notification.</>
+            )}
+          </p>
+        </section>
 
         <section className="mb-12 grid gap-8 md:grid-cols-2">
           <div>
