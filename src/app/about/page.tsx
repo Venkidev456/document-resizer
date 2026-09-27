@@ -61,7 +61,7 @@ export default function AboutPage() {
     },
     {
       icon: '💯',
-      title: 'Precision Guaranteed',
+      title: 'Checked Before Download',
       description: 'Every output is checked against the pixel size and KB range you choose, with a clear pass/fail result before you download.',
     },
     {

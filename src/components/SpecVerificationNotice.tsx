@@ -19,14 +19,21 @@ interface SpecVerificationNoticeProps {
 export default function SpecVerificationNotice({ examName, verification, officialSite }: SpecVerificationNoticeProps) {
   if (verification.status === 'verified' && verification.sourceUrl && verification.checkedOn) {
     return (
-      <p className="mb-8 border-l-4 border-green-600 bg-green-50 p-4 text-sm text-green-900" data-testid="spec-verification" data-status="verified">
-        <strong>Checked against the official notification</strong> on{' '}
-        <time dateTime={verification.checkedOn}>{formatDate(verification.checkedOn)}</time>.{' '}
-        <a href={verification.sourceUrl} className="font-semibold underline" rel="noopener noreferrer" target="_blank">
-          View the source
-        </a>
-        . Sizes can still change in a new notification.
-      </p>
+      <div className="mb-8 border-l-4 border-green-600 bg-green-50 p-4 text-sm text-green-900" data-testid="spec-verification" data-status="verified">
+        <p>
+          <strong>Checked against the official source</strong> on{' '}
+          <time dateTime={verification.checkedOn}>{formatDate(verification.checkedOn)}</time>.{' '}
+          <a href={verification.sourceUrl} className="font-semibold underline" rel="noopener noreferrer" target="_blank">
+            View the official page
+          </a>
+          . Sizes can still change in a new notification.
+        </p>
+        {verification.officialSummary && (
+          <p className="mt-2 leading-6" data-testid="official-summary">
+            <strong>Official requirement:</strong> {verification.officialSummary}
+          </p>
+        )}
+      </div>
     );
   }
 

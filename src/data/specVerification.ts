@@ -10,6 +10,8 @@ export interface SpecVerification {
   checkedOn?: string;
   checkedBy?: string;
   sourceUrl?: string;
+  /** The official requirement in plain words, shown on verified exam pages. */
+  officialSummary?: string;
   publicNote?: string;
   secondaryCheck?: string;
 }

@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
+import { MIN_GUIDES_FOR_CATEGORY_INDEX } from '@/lib/indexing';
 
 interface CategoryGuidesPageProps {
   params: Promise<{ slug: string }>;
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: CategoryGuidesPageProps): Pro
   const categoryGuides = getGuidesForExams(
     getExamsByCategory(categoryInfo.id).map((exam) => exam.id)
   );
-  const isIndexable = categoryGuides.length > 0;
+  const isIndexable = categoryGuides.length >= MIN_GUIDES_FOR_CATEGORY_INDEX;
 
   return {
     title: `${categoryInfo.name} Guides | KbSnap.in`,

@@ -14,6 +14,7 @@ import ExamSpecsDisplay from '@/components/ExamSpecsDisplay';
 import RelatedExams from '@/components/RelatedExams';
 import Breadcrumb from '@/components/Breadcrumb';
 import TrustBlock from '@/components/TrustBlock';
+import { isExamIndexable } from '@/lib/indexing';
 import Link from 'next/link';
 
 // Dynamically import ProcessingWorkflow to prevent server-side evaluation of heic2any
@@ -82,6 +83,7 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
     alternates: {
       canonical: `https://www.kbsnap.in/resize/${exam.id}`,
     },
+    robots: isExamIndexable(exam) ? undefined : { index: false, follow: true },
     keywords: [`${exam.name} photo resize`, `${exam.name}`, 'document resize', 'photo resize', 'signature', exam.id],
     openGraph: {
       title,

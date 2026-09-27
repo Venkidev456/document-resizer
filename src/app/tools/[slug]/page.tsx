@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ToolLandingPage from '@/components/ToolLandingPage';
 import { LANDING_PAGES, getLandingPage } from '@/data/landingPages';
+import { isLandingIndexable } from '@/lib/indexing';
 
 interface LandingPageProps {
   params: Promise<{ slug: string }>;
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     description: page.description,
     keywords: page.keywords,
     alternates: { canonical: path },
+    robots: isLandingIndexable(page.slug) ? undefined : { index: false, follow: true },
     openGraph: {
       title: page.title,
       description: page.description,

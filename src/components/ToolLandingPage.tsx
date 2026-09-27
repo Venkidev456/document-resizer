@@ -12,6 +12,18 @@ import RelatedToolLink from '@/components/RelatedToolLink';
 import { getExamById, type Exam } from '@/data/exams';
 import type { LandingPage } from '@/data/landingPages';
 import { SITE_URL } from '@/lib/site';
+import { getGuideBySlug } from '@/data/guides';
+
+const TOOL_GUIDES: Partial<Record<LandingPage['tool']['kind'], string[]>> = {
+  image: ['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'photo-rejection-reasons'],
+  pdf: ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
+  'images-to-pdf': ['scan-documents-with-phone', 'compress-pdf-for-online-application'],
+  'merge-pdf': ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
+  'pdf-to-jpg': ['compress-pdf-for-online-application', 'kb-pixels-dpi-explained'],
+  'image-convert': ['heic-to-jpg-iphone-photo-uploads', 'reduce-photo-size-in-kb-on-phone'],
+  'photo-signature-joiner': ['how-to-scan-signature', 'kb-pixels-dpi-explained'],
+  'passport-photo': ['passport-vs-exam-photo', 'kb-pixels-dpi-explained'],
+};
 
 function formatSpec(exam: Exam, type: 'photo' | 'signature'): string {
   const spec = exam.documents.find((d) => d.type === type)?.spec;
@@ -55,6 +67,9 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
   ];
 
   const tool = page.tool;
+  const guides = (TOOL_GUIDES[tool.kind] ?? [])
+    .map((slug) => getGuideBySlug(slug))
+    .filter((guide): guide is NonNullable<typeof guide> => Boolean(guide));
   const imagePresets =
     tool.kind === 'image'
       ? tool.presets ??
@@ -233,6 +248,21 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
             </RelatedToolLink>
           ))}
         </div>
+        {guides.length > 0 && (
+          <>
+            <h2 className="mt-10 text-2xl font-bold">Helpful guides</h2>
+            <ul className="mt-4 space-y-2">
+              {guides.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={`/guides/${guide.slug}`} className="font-semibold text-blue-700 hover:underline">
+                    {guide.title}
+                  </Link>
+                  <span className="text-sm text-gray-600"> — {guide.description}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </main>
   );

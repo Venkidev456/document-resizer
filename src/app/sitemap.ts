@@ -4,6 +4,7 @@ import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
 import { CONTENT_UPDATED, SITE_URL } from '@/lib/site';
+import { MIN_GUIDES_FOR_CATEGORY_INDEX, isExamIndexable, isLandingIndexable } from '@/lib/indexing';
 
 export const dynamic = 'force-static';
 
@@ -15,8 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Real date content was last reviewed, not the build time — avoids a fake freshness signal.
   const lastModified = new Date(`${CONTENT_UPDATED}T00:00:00Z`);
 
-  // Individual exam routes
-  const examRoutes = exams.map((exam) => ({
+  // Individual exam routes (noindexed long-tail exams are left out)
+  const examRoutes = exams.filter(isExamIndexable).map((exam) => ({
     url: `${baseUrl}/resize/${exam.id}`,
     lastModified,
     changeFrequency: 'monthly' as const,
@@ -45,7 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .filter((exam) => exam.category === category.id)
       .map((exam) => exam.id);
 
-    if (getGuidesForExams(categoryExamIds).length === 0) return [];
+    if (getGuidesForExams(categoryExamIds).length < MIN_GUIDES_FOR_CATEGORY_INDEX) return [];
 
     return [{
       url: `${baseUrl}/guides/category/${category.slug}`,
@@ -56,7 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   // Static pages
-  const landingRoutes = LANDING_PAGES.map((page) => ({
+  const landingRoutes = LANDING_PAGES.filter((page) => isLandingIndexable(page.slug)).map((page) => ({
     url: `${baseUrl}/tools/${page.slug}`,
     lastModified,
     changeFrequency: 'monthly' as const,

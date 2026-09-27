@@ -58,7 +58,7 @@ test.describe('KbSnap - Exam Resizer Workflow', () => {
     await expect(page.locator('h1').filter({ hasText: 'Passport' })).toBeVisible();
     
     // Check breadcrumb
-    await expect(page.locator('a').filter({ hasText: 'Home' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
   });
 
   test('should display multiple guides', async ({ page }) => {

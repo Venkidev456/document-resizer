@@ -1,14 +1,18 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+
 // Public AdSense client ID — safe to expose, it's meant to appear in page HTML.
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || 'ca-pub-4205397750873413';
 
 /**
- * Renders the raw AdSense <script> tag as plain server-rendered JSX (not next/script) so it
- * appears literally in the initial HTML response — required for Google's site-verification
- * crawler, which checks raw HTML and doesn't wait for client hydration. No ad units are placed
- * here, so this can't overlap or shift page content.
+ * Renders the raw AdSense <script> tag as plain JSX (not next/script) so it is prerendered into
+ * the initial HTML — required for Google's site-verification crawler, which doesn't wait for
+ * hydration. Skipped on noindexed pages so ads never sit on thin screens.
  */
-export default function GoogleAdsense() {
-  if (!ADSENSE_CLIENT) return null;
+export default function GoogleAdsense({ excludedPaths }: { excludedPaths: string[] }) {
+  const pathname = usePathname();
+  if (!ADSENSE_CLIENT || excludedPaths.includes(pathname)) return null;
 
   return (
     <script

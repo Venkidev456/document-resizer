@@ -1,109 +1,179 @@
-import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | KbSnap',
-  description: 'KbSnap Privacy Policy - Learn how we protect your data',
+  description:
+    'How KbSnap handles your data: files are processed in your browser and never uploaded. Details on analytics, Google AdSense advertising cookies and your choices.',
   alternates: {
     canonical: '/privacy',
   },
 };
 
+const UPDATED = '27 September 2026';
+
 export default function PrivacyPage() {
   return (
     <main className="container-max py-12">
-      <div className="max-w-3xl">
-        <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
+      <article className="max-w-3xl space-y-8 text-gray-700 leading-7">
+        <header>
+          <h1 className="text-4xl font-bold text-gray-900">Privacy Policy</h1>
+          <p className="mt-2 text-sm text-gray-600">Last updated: {UPDATED}</p>
+        </header>
 
-        <div className="prose prose-sm max-w-none space-y-6">
-          <section>
-            <h2 className="text-2xl font-bold mb-3">1. Overview</h2>
-            <p className="text-gray-700">
-              KbSnap.in ("we," "us," "our") is committed to protecting your privacy. This Privacy Policy explains how we
-              handle your data when you use our document resizer tool.
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">1. Who we are</h2>
+          <p>
+            KbSnap.in (&quot;KbSnap&quot;, &quot;we&quot;, &quot;us&quot;) provides free browser-based tools to resize photos
+            and signatures, compress images and PDFs, and convert files for online application forms. This policy explains
+            what information is handled when you use{' '}
+            <Link href="/" className="text-blue-700 underline">www.kbsnap.in</Link> and the choices you have.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">2. Data Processing</h2>
-            <p className="text-gray-700">
-              <strong>100% Client-Side Processing:</strong> All image processing happens in your browser using the Canvas
-              API and JavaScript. Your photos, signatures, and other documents are <strong>never uploaded to our servers</strong>.
-              They never leave your device.
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">2. Your files never leave your device</h2>
+          <p>
+            Photos, signatures, PDFs and other files you open in our tools are processed entirely inside your web browser
+            using standard browser features (Canvas, Web Workers and WebAssembly). They are{' '}
+            <strong>not uploaded to our servers or to any third party</strong>, and we cannot see, store or recover them.
+            Processed files exist only in your browser&apos;s memory until you download them or close the page. Names and
+            dates you type into the photo tools are handled the same way.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">3. What Data We Collect</h2>
-            <p className="text-gray-700">We may collect the following non-personal information:</p>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mt-2">
-              <li>Page views and referrer URLs (via analytics)</li>
-              <li>Browser type and OS version</li>
-              <li>Which exams users access (aggregated)</li>
-              <li>Error logs to improve the tool</li>
-            </ul>
-            <p className="text-gray-700 mt-2">
-              We <strong>do NOT</strong> collect, store, or have access to any of your images, documents, or personal
-              information contained in them.
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">3. Information collected automatically</h2>
+          <p>
+            We use <strong>Google Analytics 4</strong> to understand how the site is used so we can improve it. Google
+            Analytics may collect:
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-6">
+            <li>pages you visit, how you arrived (for example from a search engine) and time spent on the site;</li>
+            <li>device type, browser, operating system, screen size and approximate location (city or region);</li>
+            <li>
+              tool events such as &quot;processing started&quot; or &quot;download completed&quot;, with the tool name and a
+              rough output-size range — never file contents, file names or anything you type.
+            </li>
+          </ul>
+          <p className="mt-2">
+            IP anonymisation is enabled. Google processes this data under the{' '}
+            <a href="https://policies.google.com/privacy" className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+              Google Privacy Policy
+            </a>
+            . You can opt out of Google Analytics with the{' '}
+            <a href="https://tools.google.com/dlpage/gaoptout" className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+              Google Analytics opt-out browser add-on
+            </a>
+            .
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">4. Cookies</h2>
-            <p className="text-gray-700">
-              KbSnap uses minimal cookies. We may set cookies for:
-            </p>
-            <ul className="list-disc list-inside text-gray-700 space-y-2 mt-2">
-              <li>Session tracking (analytics)</li>
-              <li>User preferences (if you create an account in future versions)</li>
-              <li>Security purposes</li>
-              <li><strong>Google AdSense ads</strong> (if enabled) — Google and advertising partners use cookies and similar technologies to serve ads and measure performance</li>
-            </ul>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">4. Advertising (Google AdSense)</h2>
+          <p>
+            KbSnap is free because it shows advertising served by <strong>Google AdSense</strong>. In connection with
+            advertising:
+          </p>
+          <ul className="mt-2 list-disc space-y-2 pl-6">
+            <li>
+              Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or
+              other websites.
+            </li>
+            <li>
+              Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your visit to
+              this site and/or other sites on the Internet.
+            </li>
+            <li>
+              You may opt out of personalised advertising by visiting{' '}
+              <a href="https://adssettings.google.com" className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+                Google Ads Settings
+              </a>
+              . You can also opt out of some third-party vendors&apos; use of cookies for personalised advertising at{' '}
+              <a href="https://www.aboutads.info/choices" className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+                www.aboutads.info
+              </a>
+              .
+            </li>
+            <li>
+              Learn more about{' '}
+              <a
+                href="https://policies.google.com/technologies/partner-sites"
+                className="text-blue-700 underline"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                how Google uses information from sites that use its services
+              </a>
+              .
+            </li>
+          </ul>
+          <p className="mt-2">
+            If you do not opt out, you may still see ads, but they will not be personalised. Ads never have access to the
+            files you process with our tools.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">5. Third-Party Services</h2>
-            <p className="text-gray-700">
-              We may use third-party services for analytics and error tracking (e.g., Google Analytics, Sentry). These
-              services do not have access to your images or personal data.
-            </p>
-            <p className="text-gray-700 mt-2">
-              <strong>Contact Form:</strong> Contact form submissions are processed through Web3Forms and sent to our support email.
-              We retain contact form data only as long as necessary to respond to your message (typically 30 days) and comply 
-              with applicable data protection laws.
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">5. Cookies and similar technologies</h2>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>
+              <strong>Analytics cookies</strong> (for example <code>_ga</code>) set by Google Analytics to distinguish visits.
+            </li>
+            <li>
+              <strong>Advertising cookies</strong> set by Google and its partners to deliver, limit and measure ads, as
+              described above.
+            </li>
+          </ul>
+          <p className="mt-2">
+            KbSnap itself does not use cookies to identify you. You can block or delete cookies in your browser settings;
+            the tools keep working without them.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">6. Your Rights</h2>
-            <p className="text-gray-700">
-              You have the right to access, correct, or delete any personal data we hold about you. Contact us at{' '}
-              <strong>privacy@kbsnap.in</strong> to exercise these rights.
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">6. Contact form and email</h2>
+          <p>
+            If you use the <Link href="/contact" className="text-blue-700 underline">contact form</Link>, the name, email
+            address and message you enter are sent to us through the Web3Forms email service so we can reply. If you email
+            us directly, we receive your email address and message. We keep these messages only as long as needed to answer
+            you (normally up to 90 days) and do not add you to any mailing list.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">7. Changes to This Policy</h2>
-            <p className="text-gray-700">
-              We may update this Privacy Policy from time to time. The latest version will always be available on this page.
-              Continued use of KbSnap means you accept our Privacy Policy.
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">7. Children</h2>
+          <p>
+            Our tools are general-audience tools used by students and job applicants. We do not knowingly collect personal
+            information from children.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold mb-3">8. Contact Us</h2>
-            <p className="text-gray-700">
-              For privacy questions, email us at <strong>privacy@kbsnap.in</strong>
-            </p>
-          </section>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">8. Your rights</h2>
+          <p>
+            Depending on where you live, including under India&apos;s Digital Personal Data Protection Act, 2023, you may have
+            the right to access, correct or delete personal data we hold about you (for example a contact-form message) and
+            to withdraw consent. Email <a href="mailto:privacy@kbsnap.in" className="text-blue-700 underline">privacy@kbsnap.in</a>{' '}
+            and we will respond within 30 days.
+          </p>
+        </section>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-8">
-            <p className="text-sm text-blue-900">
-              <strong>Last Updated:</strong> September 5, 2026
-            </p>
-          </div>
-        </div>
-      </div>
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">9. Changes to this policy</h2>
+          <p>
+            We will update this page if our practices change and change the &quot;Last updated&quot; date above.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-2xl font-bold text-gray-900">10. Contact</h2>
+          <p>
+            Questions about this policy: <a href="mailto:privacy@kbsnap.in" className="text-blue-700 underline">privacy@kbsnap.in</a>.
+            General support: <a href="mailto:support@kbsnap.in" className="text-blue-700 underline">support@kbsnap.in</a>.
+          </p>
+        </section>
+      </article>
     </main>
   );
 }

@@ -17,7 +17,7 @@ test('every sitemap URL resolves and self-canonicalizes', async ({ request }, te
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 
-  expect(urls.length).toBeGreaterThan(100);
+  expect(urls.length).toBeGreaterThan(80);
   expect(urls).not.toContain(`${SITE_URL}/guides/category/other`);
 
   for (const url of urls) {
@@ -25,6 +25,7 @@ test('every sitemap URL resolves and self-canonicalizes', async ({ request }, te
     const response = await request.get(pathname);
     expect(response.status(), `${pathname} should return 200`).toBe(200);
     const html = await response.text();
+    expect(html, `${pathname} is in the sitemap so must not be noindex`).not.toMatch(/<meta name="robots" content="noindex/);
     const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
     expect(canonicals, `${pathname} should have one canonical`).toHaveLength(1);
     expect(canonicals[0][1]).toBe(url);

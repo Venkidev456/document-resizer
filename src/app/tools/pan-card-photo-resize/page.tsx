@@ -6,7 +6,7 @@ import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'PAN Card Photo & Signature Resize Online (NSDL/UTI) | KbSnap',
-  description: 'Resize your photo to 213x213px and signature for PAN card NSDL or UTIITSL applications. Free, instant, no signup, exact size guaranteed.',
+  description: 'Resize your photo to 213x213px and signature for PAN card NSDL or UTIITSL applications. Free, instant, no signup — the final size is shown before you download.',
   keywords: [
     'pan card photo resize',
     'pan card resize',
