@@ -13,7 +13,8 @@
     "test:e2e:report": "playwright show-report",
     "test": "vitest run src",
     "test:coverage": "vitest run src --coverage",
-    "generate:social-preview": "node scripts/generate-social-preview.mjs"
+    "generate:social-preview": "node scripts/generate-social-preview.mjs",
+    "specs:review": "node scripts/export-spec-review.mjs"
   },
   "dependencies": {
     "@jsquash/jpeg": "^1.6.0",

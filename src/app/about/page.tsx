@@ -1,16 +1,19 @@
 import { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { CONTENT_UPDATED, SITE_URL } from '@/lib/site';
+import { getAllExams } from '@/data/exams';
+import { GUIDES } from '@/data/guides';
+import { TOOL_CATALOG } from '@/data/toolCatalog';
 
 export const metadata: Metadata = {
   title: 'About KbSnap.in | Free Exam Photo Resizer',
-  description: 'Learn about KbSnap.in — the free, privacy-first exam photo resizer trusted by thousands of Indian government exam aspirants.',
+  description: 'Learn about KbSnap.in — a free, privacy-first tool that resizes photos, signatures and PDFs to the exact size Indian exam and job portals ask for.',
   keywords: 'about kbsnap, exam resizer, photo resize, privacy',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
     title: 'About KbSnap.in',
-    description: 'The free exam photo resizer trusted by thousands.',
+    description: 'A free, privacy-first exam photo and document resizer.',
     type: 'website',
   },
 };
@@ -30,11 +33,19 @@ export default function AboutPage() {
     },
   };
 
+  const toolCount = TOOL_CATALOG.reduce((total, group) => total + group.tools.length, 0);
+  const reviewedOn = new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
   const stats = [
-    { number: '100+', label: 'Exams Supported' },
-    { number: '112K+', label: 'Photos Processed' },
-    { number: '99.8%', label: 'Success Rate' },
-    { number: '0', label: 'Data Breaches' },
+    { number: String(getAllExams().length), label: 'Exam Presets' },
+    { number: String(toolCount), label: 'Free Tools' },
+    { number: String(GUIDES.length), label: 'In-depth Guides' },
+    { number: '0', label: 'Files Uploaded to Our Servers' },
   ];
 
   const values = [
@@ -51,12 +62,12 @@ export default function AboutPage() {
     {
       icon: '💯',
       title: 'Precision Guaranteed',
-      description: 'Our algorithm ensures photos match exact specifications required by exam boards.',
+      description: 'Every output is checked against the pixel size and KB range you choose, with a clear pass/fail result before you download.',
     },
     {
       icon: '🎁',
       title: 'Always Free',
-      description: 'No hidden costs, no ads, no watermarks. Just a helpful tool for students.',
+      description: 'No signup, no watermarks and no daily limits. The site is supported by ads so the tools can stay free.',
     },
   ];
 
@@ -72,7 +83,7 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">About KbSnap.in</h1>
           <p className="text-lg text-blue-100 mb-4">
-            Helping thousands of Indian government exam aspirants prepare perfect application photos in seconds.
+            Helping Indian exam and job applicants prepare photos, signatures and documents that meet portal size rules.
           </p>
         </div>
       </section>
@@ -82,7 +93,7 @@ export default function AboutPage() {
         <div className="bg-blue-50 border-l-4 border-blue-600 rounded-lg p-8 mb-12">
           <h2 className="text-2xl font-bold mb-4">Our Mission</h2>
           <p className="text-gray-700 text-lg leading-relaxed mb-4">
-            Photo rejections shouldn't derail your career. Every year, thousands of qualified candidates face application rejections — not because of their qualifications, but because their photos don't meet technical specifications.
+            Photo rejections shouldn't derail your career. Many candidates see an upload rejected — not because of their qualifications, but because a photo or signature is a few pixels or kilobytes outside the portal's rules.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
             KbSnap.in exists to solve this problem. We built a free, privacy-first tool that automatically resizes and compresses exam photos to exact board specifications, so you can focus on what matters: your preparation.
@@ -133,7 +144,7 @@ export default function AboutPage() {
             <div>
               <h3 className="text-lg font-bold mb-2">Binary Search Compression</h3>
               <p className="text-gray-700">
-                Our algorithm performs 15 iterations of binary search to compress your image to your exam's exact KB target — within 1-2KB precision.
+                KbSnap binary-searches the JPEG quality setting to find the highest quality that still fits inside your KB range, and reduces the pixel size only when quality alone is not enough.
               </p>
             </div>
             <div>
@@ -149,6 +160,37 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Editorial policy */}
+      <section className="max-w-4xl mx-auto px-4 py-16" data-testid="editorial-policy">
+        <h2 className="text-3xl font-bold mb-6">How We Research and Maintain Exam Specs</h2>
+        <div className="space-y-4 text-gray-700 leading-relaxed">
+          <p>
+            Photo and signature rules change between notification cycles, so every preset on KbSnap is treated as a
+            starting point, not an official rule. Here is how we keep the information useful:
+          </p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>
+              <strong>Sources:</strong> presets are compiled from publicly available exam size requirements. Where
+              sources disagree or a value looks unusual, the exam page carries a note asking you to confirm it.
+            </li>
+            <li>
+              <strong>Reviews:</strong> presets, tools and guides were last reviewed on{' '}
+              <time dateTime={CONTENT_UPDATED}>{reviewedOn}</time>. Exam pages link to official notices where a rule has
+              recently changed (for example, SSC&apos;s move to live photo capture).
+            </li>
+            <li>
+              <strong>Corrections:</strong> if a portal rejects a file made with KbSnap, or you spot a spec that has
+              changed, please <a href="/contact" className="text-blue-700 underline">tell us</a>. We review every report and
+              update the preset when the current notification confirms the change.
+            </li>
+            <li>
+              <strong>Independence:</strong> KbSnap is not affiliated with UPSC, SSC, NTA, IBPS, any PSC or any
+              government body. Always confirm the final requirement in your official notification.
+            </li>
+          </ul>
         </div>
       </section>
 
