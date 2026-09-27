@@ -7,7 +7,7 @@ resize photos and signatures to exact pixels and KB limits, add name and date, c
 images and PDFs, and convert JPG to PDF. Files are processed on the visitor's device and
 never uploaded.
 
-## Stack 
+## Stack  
 
 - Next.js 16 (App Router, Turbopack), React 18, TypeScript, Tailwind CSS
 - `pdf-lib` / `pdfjs-dist` for PDFs, `heic2any` for iPhone photos
