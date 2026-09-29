@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: 'What size should an exam signature be?',
-    answer: 'There is no universal signature size. SSC and banking forms often use 140×60px, while other authorities use different dimensions. Always verify the current notification and edit the values before processing.',
+    answer: 'There is no universal signature size. The IBPS bank notification, for example, asks for 140×60px and 10–20KB, while other authorities use different dimensions. Always verify the current notification and edit the values before processing.',
   },
   {
     question: 'How do I resize a signature in KB?',
@@ -95,7 +95,7 @@ export default function SignatureResizePage() {
           <SingleDocumentTool
             initialTarget={{ width: 140, height: 60, targetKB: 20 }}
             presets={[
-              { label: 'SSC / Banking', width: 140, height: 60, targetKB: 20 },
+              { label: 'IBPS / Banks (140×60)', width: 140, height: 60, targetKB: 20 },
               { label: 'Wide signature', width: 350, height: 150, targetKB: 50 },
               { label: 'Square signature', width: 400, height: 400, targetKB: 100 },
             ]}

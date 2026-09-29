@@ -38,8 +38,8 @@ export default function ExamRequirementsTable() {
 
   return (
     <section className="max-w-6xl mx-auto px-4 py-12">
-      <h2 className="text-3xl font-bold mb-2 text-center">Supported Exam Requirements</h2>
-      <p className="text-center text-gray-600 mb-6">We automatically handle these specifications for you</p>
+      <h2 className="text-3xl font-bold mb-2 text-center">Exam Presets</h2>
+      <p className="text-center text-gray-600 mb-6">Starting sizes for each exam. Confirm them in your notification before you upload.</p>
 
       {/* Search Box */}
       <div className="mb-6 relative">
@@ -123,7 +123,7 @@ export default function ExamRequirementsTable() {
         <div className="text-center py-8 text-gray-500">No exams found matching your search</div>
       )}
 
-      <p className="text-xs text-center text-gray-500 mt-6">* Requirements may change. Always check the official notification.</p>
+      <p className="text-xs text-center text-gray-500 mt-6">* These are KbSnap presets. Only the exams listed on <a href="/spec-updates" className="underline">Spec Updates</a> have been checked against the official notification.</p>
     </section>
   );
 }

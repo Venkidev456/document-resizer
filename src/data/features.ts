@@ -9,7 +9,7 @@ export const FEATURES: Feature[] = [
   {
     id: 'exact-dimensions',
     title: 'Exact Dimensions',
-    description: 'We crop and resize your images to the exact pixel specifications required by the exam board.',
+    description: 'We crop and resize your images to the exact pixel size you choose — an exam preset or the numbers from your notification.',
     icon: '📏',
   },
   {

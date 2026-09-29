@@ -38,7 +38,7 @@ function transformExamSpecs(): Exam[] {
         type: 'photo',
         label: 'Photo',
         spec: rawExam.photo,
-        dopOverlay: ['ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ssc-mts', 'tnpsc', 'neet-ug'].includes(rawExam.id),
+        dopOverlay: rawExam.id === 'tnpsc',
       });
     }
 

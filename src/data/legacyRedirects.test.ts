@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { getLegacyRedirectMap, getLegacyRedirects } from './legacyRedirects.js';
-import { PRESETS } from './presets.js';
+import { LEGACY_PRESET_SLUGS } from './legacyPresetSlugs.js';
 import { getExamById } from './exams';
 
 describe('legacy redirects', () => {
   const map = getLegacyRedirectMap();
 
   it('covers every legacy /resizer/<slug> preset URL', () => {
-    for (const preset of PRESETS) {
-      expect(map[`/resizer/${preset.slug}`], preset.slug).toBeTruthy();
+    for (const slug of LEGACY_PRESET_SLUGS) {
+      expect(map[`/resizer/${slug}`], slug).toBeTruthy();
     }
   });
 
@@ -27,7 +27,7 @@ describe('legacy redirects', () => {
 
   it('produces permanent Next.js redirect rules', () => {
     const rules = getLegacyRedirects();
-    expect(rules.length).toBeGreaterThan(PRESETS.length);
+    expect(rules.length).toBeGreaterThan(LEGACY_PRESET_SLUGS.length);
     expect(rules.every((rule) => rule.permanent === true)).toBe(true);
   });
 });

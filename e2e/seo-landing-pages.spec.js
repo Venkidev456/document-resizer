@@ -31,6 +31,24 @@ const LANDING_SLUGS = [
   'webp-to-jpg',
 ];
 
+const NOINDEX_SLUGS = [
+  'resize-image-to-10kb',
+  'resize-image-to-30kb',
+  'resize-image-to-200kb',
+  'compress-pdf-to-50kb',
+  'compress-pdf-to-200kb',
+  'compress-pdf-to-300kb',
+  'compress-pdf-to-500kb',
+  'jpg-to-pdf-under-50kb',
+  'jpg-to-pdf-under-100kb',
+  'jpg-to-pdf-under-200kb',
+  'jpg-to-pdf-under-300kb',
+  'pdf-to-jpg-under-100kb',
+  'pdf-to-jpg-under-200kb',
+  'heic-to-jpg-under-50kb',
+  'merge-pdf-under-200kb',
+];
+
 const LEGACY_REDIRECTS = [
   ['/guides/getting-started', '/guides/passport-vs-exam-photo'],
   ['/resizer/ssc-cgl-signature/', '/resize/ssc-cgl'],
@@ -94,11 +112,24 @@ test.describe('SEO landing pages', () => {
     expect(response.status()).toBe(404);
   });
 
-  test('sitemap lists every landing page', async ({ request }) => {
+  test('sitemap lists indexable landing pages and leaves out noindexed size variants', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
-    for (const slug of LANDING_SLUGS) {
+    for (const slug of LANDING_SLUGS.filter((s) => !NOINDEX_SLUGS.includes(s))) {
       expect(xml).toContain(`https://www.kbsnap.in/tools/${slug}</loc>`);
     }
+    for (const slug of NOINDEX_SLUGS) {
+      expect(xml).not.toContain(`https://www.kbsnap.in/tools/${slug}</loc>`);
+    }
+  });
+
+  test('noindexed size variants carry noindex and load no ads; indexed pages keep ads', async ({ page }) => {
+    await page.goto('/tools/resize-image-to-30kb');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
+    await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
+
+    await page.goto('/tools/resize-image-to-50kb');
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(1);
   });
 
   test('SSC hub table links to SSC exam pages', async ({ page }) => {
@@ -118,7 +149,7 @@ test.describe('exam page SEO upgrades', () => {
       scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
     );
     expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage', 'BreadcrumbList']));
-    await expect(page.getByText(/What's the exact photo size for SSC CGL/)).toBeVisible();
+    await expect(page.getByText(/What photo size does KbSnap use for SSC CGL/)).toBeVisible();
   });
 
   test('non-SSC exam page has no live-capture notice', async ({ page }) => {
@@ -128,12 +159,21 @@ test.describe('exam page SEO upgrades', () => {
 
   test('exam pages show spec analysis and an honest verification status', async ({ page }) => {
     await page.goto('/resize/ssc-cgl');
-    await expect(page.getByTestId('spec-verification')).toHaveAttribute('data-status', 'conflict');
+    await expect(page.getByTestId('spec-verification')).toHaveAttribute('data-status', 'verified');
     await expect(page.getByTestId('exam-insights')).toContainText('SSC CGL');
 
     await page.goto('/resize/upsc');
     const notice = page.getByTestId('spec-verification');
     await expect(notice).toHaveAttribute('data-status', 'unverified');
     await expect(notice.getByRole('link', { name: /official .* website/ })).toHaveAttribute('href', 'https://upsc.gov.in');
+
+    await page.goto('/resize/gate');
+    const verified = page.getByTestId('spec-verification');
+    await expect(verified).toHaveAttribute('data-status', 'verified');
+    await expect(verified.getByRole('link', { name: 'View the official page' })).toHaveAttribute(
+      'href',
+      'https://gate2026.iitg.ac.in/photograph-and-signature.html'
+    );
+    await expect(page.getByTestId('official-summary')).toContainText('580×180');
   });
 });

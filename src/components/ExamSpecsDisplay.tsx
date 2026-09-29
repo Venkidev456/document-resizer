@@ -81,7 +81,7 @@ export default function ExamSpecsDisplay({ documents, notes }: ExamSpecsDisplayP
       {/* Disclaimer */}
       <div className="mt-6 pt-6 border-t-2 border-blue-200">
         <p className="text-xs text-gray-600 italic">
-          ⚠️ These specifications are based on official exam notifications. Requirements may change. Always verify with the latest official notification before uploading.
+          ⚠️ These are KbSnap presets. Only presets marked as checked have been compared with the official notification. Always verify with the latest official notification before uploading.
         </p>
       </div>
     </div>

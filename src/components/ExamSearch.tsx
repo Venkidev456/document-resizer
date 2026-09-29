@@ -52,7 +52,7 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
 
   // Popular exam placeholders that rotate
   const placeholderExams = useMemo(() => {
-    const popular = ['upsc', 'ssc-cgl', 'neet-ug', 'neet-pg', 'ibps-po', 'jee-main', 'gate', 'rrb-ntpc'];
+    const popular = ['upsc', 'ssc-cgl', 'neet-ug', 'neet-pg', 'ibps', 'jee-main', 'gate', 'rrb-ntpc'];
     return popular
       .map(id => allExams.find(e => e.id === id))
       .filter(Boolean) as Exam[];

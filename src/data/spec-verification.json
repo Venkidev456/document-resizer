@@ -1,70 +1,110 @@
 {
-  "howToUse": "Record the result of checking an exam preset against its official notification. status 'verified' = a person read the official notice and the preset matches (needs checkedOn, checkedBy, sourceUrl pointing to the official notice/portal). status 'conflict' = sources disagree and the preset needs a human decision (publicNote is shown on the exam page). Exams not listed are shown as not yet verified. secondaryCheck records what third-party sources said; it is never shown as verification. Export a worksheet with: npm run specs:review > spec-review.csv",
+  "howToUse": "Record an exam preset here only after a person has read the official notification or information bulletin and the preset matches it. Every entry needs status 'verified', checkedOn, checkedBy, sourceUrl (the official notice or portal, never a third-party site) and officialSummary (the official rule in plain words). Exams not listed are shown as not yet verified. Only listed exams are indexed by search engines and show ads; they are listed on /spec-updates. Export a worksheet with: npm run specs:review > spec-review.csv",
   "exams": {
     "gate": {
-      "status": "conflict",
-      "checkedOn": "2026-09-26",
-      "publicNote": "GATE 2026 allows signature images between 250×80 and 580×180 pixels with a width about 2.75–3.75 times the height. KbSnap now outputs 560×160 to stay inside that range.",
-      "secondaryCheck": "Search results citing gate2026.iitg.ac.in/photograph-and-signature.html give photo 200×260 to 530×690 px, 5–600KB; signature 250×80 to 580×180 px, 3–300KB. Old preset 700×200 exceeded the maximum and was changed to 560×160. Confirm on the official page, then mark verified."
-    },
-    "ssc-cgl": {
-      "status": "conflict",
-      "checkedOn": "2026-09-26",
-      "publicNote": "Some published guides list a 200×230 pixel photo for SSC CGL instead of 275×354. SSC now captures the photo live in most cases, but if your form asks for an upload, use the size shown in your notification.",
-      "secondaryCheck": "Third-party guides (examreadyindia.com, trydocsy.com) list photo 200×230 px, 20–50KB; signature 140×60 px, 10–20KB. Signature matches; photo pixels differ."
-    },
-    "neet-pg": {
-      "status": "conflict",
-      "checkedOn": "2026-09-26",
-      "publicNote": "Some published guides list a 200×230 pixel photo and 140×60 pixel signature (up to 80KB each) for NEET PG, smaller than the preset here. Check the current NBEMS information bulletin before you upload.",
-      "secondaryCheck": "Third-party guides (correctform.in, getmyuni.com) list photo 200×230 px, max 80KB; signature 140×60 px, max 80KB; thumb impression max 80KB. Preset is 350×450 / 350×150."
-    },
-    "afcat": {
-      "status": "conflict",
-      "checkedOn": "2026-09-26",
-      "publicNote": "Some published guides list a 350×450 pixel photo and a 350×150 pixel signature for AFCAT. Check the current AFCAT notification for the exact pixel size before you upload.",
-      "secondaryCheck": "Third-party guides (photokb.in, toolzerhub.com) list photo 350×450 px, signature 350×150 px, thumb 350×150 px, all 10–50KB. Preset is 413×531 / 400×200; KB range matches."
-    },
-    "rrb-ntpc": {
-      "status": "conflict",
-      "checkedOn": "2026-09-26",
-      "publicNote": "Published guides disagree on the RRB NTPC signature limit (some say 30–49KB, others up to 70KB). Keeping the signature under 49KB is the safest choice until you confirm it in your CEN notice.",
-      "secondaryCheck": "Third-party guides (exactpic.com, sarkaritools.org) list signature 140×60 px, 30–49KB (sometimes 70KB); photo 30–70KB with varying pixel sizes (320×240 or 200×230). Preset: photo 240×240 30–70KB, signature 140×60 30–70KB."
-    },
-    "upsc": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides say photo and signature must be square, 350×350 to 1000×1000 px, 20–300KB (signature sometimes 20–100KB). Preset 400×400, photo 20–300KB, signature 20–100KB fits inside every reported range."
-    },
-    "neet-ug": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides citing the NEET UG 2025 bulletin: photo 3.5×4.5 cm, 10–200KB; postcard 4×6 in, 10–200KB; signature 4–30KB. KB ranges match the preset; no pixel size is fixed."
-    },
-    "jee-main": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides: photo 10–200KB, signature 10–100KB, 3.5×4.5 cm / 3.5×1.5 cm. KB ranges match the preset."
-    },
-    "ugc-net": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides: photo 10–200KB (3.5×4.5 cm), signature 4–30KB (3.5×1.5 cm). KB ranges match the preset."
+      "status": "verified",
+      "checkedOn": "2026-09-27",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://gate2026.iitg.ac.in/photograph-and-signature.html",
+      "officialSummary": "GATE 2026 (IIT Guwahati): colour photo, white background, face covering 60–70% of the image, JPG, aspect ratio (width:height) between 0.66 and 0.89, between 200×260 and 530×690 pixels, 5–600KB. Signature in black or dark blue ink, JPG, width 2.75–3.75 times the height, between 250×80 and 580×180 pixels, 3–300KB. KbSnap outputs a 413×531 photo and a 560×160 signature, which fit these limits."
     },
     "ctet": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides: photo 10–100KB (3.5×4.5 cm), signature 3–30KB. KB ranges match the preset."
+      "status": "verified",
+      "checkedOn": "2026-09-27",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3443dec3062d0286986e21dc0631734c9/uploads/2026/05/202605111250310617.pdf",
+      "officialSummary": "CTET September 2026 Information Bulletin (CBSE): photograph and signature in JPG/JPEG. Photo 10–100KB, 3.5 cm wide × 4.5 cm high. Signature 3–30KB, 3.5 cm × 1.5 cm. KbSnap outputs a 350×450 photo and a 350×150 signature, which keep these proportions and KB limits."
     },
     "ibps": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides (careerpower.in, bankopedia.co.in): photo 200×230 px 20–50KB, signature 140×60 px 10–20KB, left thumb 240×240 px 20–50KB, declaration 800×400 px 50–100KB. Matches the preset and the bank exam guide."
+      "status": "verified",
+      "checkedOn": "2026-09-27",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+      "officialSummary": "IBPS CRP-PO/MTs-XVI notification, scanning guidelines: photo 200×230 pixels (preferred), 20–50KB; signature in black ink, 140×60 pixels (preferred), 10–20KB; left thumb impression 240×240 pixels, 20–50KB; handwritten declaration 800×400 pixels, 50–100KB. A live photo is also captured during the application."
+    },
+    "ssc-cgl": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+      "officialSummary": "SSC Notice of Combined Graduate Level Examination, 2026: the photograph is captured live through a webcam or mobile device while filling in the form (no cap, mask or spectacles, plain background), so no photo file is uploaded. The signature is uploaded in JPEG/JPG, 10–20KB, about 6.0 cm wide × 2.0 cm high; blurred or miniature signatures are rejected. KbSnap's signature preset is 708×236 pixels (6 × 2 cm at 300 DPI)."
+    },
+    "ssc-chsl": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2025.pdf",
+      "officialSummary": "SSC Notice of Combined Higher Secondary (10+2) Level Examination, 2025 (latest CHSL notice): the photograph is captured live in the application. The signature is uploaded in JPEG/JPG, 10–20KB, about 6.0 cm wide × 2.0 cm high; blurred or miniature signatures are rejected. KbSnap's signature preset is 708×236 pixels (6 × 2 cm at 300 DPI)."
+    },
+    "ssc-mts": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf",
+      "officialSummary": "SSC Notice of Multi-Tasking (Non-Technical) Staff and Havaldar Examination, 2025 (latest MTS notice): the application module captures the candidate's photograph live; a pre-existing photograph must not be used. The signature is uploaded in JPEG/JPG, 10–20KB, about 6.0 cm wide × 2.0 cm high. KbSnap's signature preset is 708×236 pixels (6 × 2 cm at 300 DPI)."
+    },
+    "ssc-gd": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf",
+      "officialSummary": "SSC Notice of Constable (GD) in CAPFs, SSF and Rifleman (GD) in Assam Rifles Examination, 2026: the photograph is captured live in the application. The signature is uploaded in JPEG/JPG, 10–20KB, about 6.0 cm wide × 2.0 cm high at 300 DPI, horizontally aligned; miniature signatures are the major reason for rejection. KbSnap's signature preset is 708×236 pixels (6 × 2 cm at 300 DPI)."
+    },
+    "ssc-steno": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf",
+      "officialSummary": "SSC Notice of Stenographer Grade 'C' and 'D' Examination, 2026: the photograph is captured live in the application. The signature is uploaded in JPEG/JPG, 10–20KB, about 6.0 cm wide × 2.0 cm high; blurred or miniature signatures are rejected. KbSnap's signature preset is 708×236 pixels (6 × 2 cm at 300 DPI)."
+    },
+    "ssc-selection-post": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_RHQ_2026_phase_xiv.pdf",
+      "officialSummary": "SSC Notice for Phase-XIV/2026/Selection Posts: the photograph is captured live in the application (no cap, mask or spectacles). The signature is uploaded in JPEG format, 10–20KB, about 6.0 cm wide × 2.0 cm high. KbSnap's signature preset is 708×236 pixels (6 × 2 cm at 300 DPI)."
+    },
+    "neet-ug": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+      "officialSummary": "NEET (UG) 2026 Information Bulletin (NTA): recent passport-size photograph in colour or black & white, face (without mask, ears visible) covering 80% of the image, white background, JPG/JPEG, 10–200KB. Signature JPG/JPEG, 10–100KB. Left and right hand fingers and thumb impressions JPG/JPEG, 10–200KB. A live photograph is also captured while filling in the form. No pixel size is fixed; KbSnap uses a 275×354 photo and a 275×118 signature."
+    },
+    "jee-main": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/11/202511021649722475.pdf",
+      "officialSummary": "JEE (Main) 2026 Information Bulletin (NTA): recent passport-size photograph in colour, face (without mask, ears visible) covering 80% of the image, white background, JPG/JPEG, 10–200KB. Signature JPG/JPEG, 10–100KB. A live photograph is also captured while filling in the form. No pixel size is fixed; KbSnap uses a 275×354 photo and a 275×118 signature."
+    },
+    "ugc-net": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s301eee509ee2f68dc6014898c309e86bf/uploads/2026/04/202604301078678748.pdf",
+      "officialSummary": "UGC-NET June 2026 Information Bulletin (NTA): recent photograph in colour or black & white, face (without mask, ears visible) covering 80% of the image, white background, 10–200KB. Signature in running handwriting with blue or black ink on white paper; the detailed upload instructions give 10–50KB, while the summary on page 5 says 4–30KB. KbSnap targets 10–30KB so the file satisfies both. A live photograph is also captured."
+    },
+    "neet-pg": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://nbe.edu.in/IB/IB%20NEET-PG%202025.pdf",
+      "officialSummary": "NEET-PG 2025 Information Bulletin (NBEMS, latest bulletin on natboard.edu.in): colour photograph with white background, face covering 70–80% of the frame, JPG/JPEG, less than 80KB, taken within the last 3 months (no selfies, spectacles or caps). Signature signed in black or dark blue ink inside a 3.5 cm wide × 1.5 cm high box, cropped to the box, JPG/JPEG, less than 80KB. Thumb impression in a 3.5 × 1.5 cm box, less than 80KB. KbSnap uses a 350×450 photo and a 350×150 signature, 10–80KB."
     },
     "sbi-clerk": {
-      "status": "unverified",
-      "checkedOn": "2026-09-26",
-      "secondaryCheck": "Third-party guides (bankopedia.co.in, careerpower.in): same four-document spec as IBPS. Matches the preset."
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
+      "officialSummary": "SBI Junior Associates (Customer Support & Sales) 2026 detailed advertisement: photo 200×230 pixels (preferred), 20–50KB, no caps, hats or dark glasses; signature in black ink, 140×60 pixels (preferred), 10–20KB; left thumb impression 240×240 pixels (3 × 3 cm at 200 DPI), 20–50KB; handwritten declaration in English, black ink, 800×400 pixels (10 × 5 cm at 200 DPI), 50–100KB. Signatures or declarations in capital letters are not accepted."
+    },
+    "sbi-po": {
+      "status": "verified",
+      "checkedOn": "2026-09-29",
+      "checkedBy": "KbSnap team",
+      "sourceUrl": "https://sbi.co.in/documents/77530/57941334/23062026_SBI+_+Detailed+Advt.+PO+26-27_09+-+Hindi.pdf/0f0ff4e1-2ef6-1e3f-719f-bb95ec1a2e13?t=1782216346313",
+      "officialSummary": "SBI Probationary Officers 2026-27 detailed advertisement (CRPD/PO/2026-27/09, Hindi version): photo 200×230 pixels (preferred), 20–50KB; signature 140×60 pixels (preferred), 10–20KB, not in capital letters; left thumb impression 240×240 pixels (3 × 3 cm at 200 DPI), 20–50KB; handwritten declaration in English, black ink, 800×400 pixels (10 × 5 cm at 200 DPI), 50–100KB."
     }
   }
 }

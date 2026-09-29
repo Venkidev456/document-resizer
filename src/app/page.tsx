@@ -5,6 +5,9 @@ import CategoryGrid from '@/components/CategoryGrid';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
 import ExamRequirementsTable from '@/components/ExamRequirementsTable';
 import ComparisonTable from '@/components/ComparisonTable';
+import { CONTACT_EMAIL, OWNER_PERSON_SCHEMA } from '@/lib/site';
+import { getVerifiedExamIds } from '@/data/specVerification';
+import { isLandingIndexable } from '@/lib/indexing';
 
 export const metadata = {
   title: 'Free Exam Photo Resize Online | SSC, NEET, UPSC, IBPS | KbSnap',
@@ -38,6 +41,7 @@ const POPULAR_TOOLS = [
 
 export default function Home() {
   const exams = getAllExams();
+  const verifiedCount = getVerifiedExamIds().length;
   const featuredExams = ['upsc', 'ssc-cgl', 'neet-ug', 'ibps'].map(
     (id) => exams.find((e) => e.id === id)
   );
@@ -49,7 +53,7 @@ export default function Home() {
     },
     {
       q: 'Will this work for my exam?',
-      a: 'We support 100+ Indian government exams (SSC, NEET, UPSC, IBPS, RRB, GATE, TNPSC, and many more). Check the full exam list.',
+      a: `KbSnap has presets for ${exams.length} Indian exams (SSC, NEET, UPSC, IBPS, RRB, GATE, state PSCs and more); ${verifiedCount} of them are checked against the current official notification. For any other exam, enter the pixel size and KB limit from your notification. Always confirm the final rule in the official notice.`,
     },
     {
       q: 'Can I adjust brightness and contrast?',
@@ -90,32 +94,20 @@ export default function Home() {
     url: 'https://www.kbsnap.in',
     logo: 'https://www.kbsnap.in/kbsnap-logo.svg',
     description: 'Free exam photo resizer for Indian government exams - 100% private, client-side processing',
-    sameAs: [
-      'https://twitter.com/kbsnapin',
-      'https://www.facebook.com/kbsnapin',
-    ],
+    founder: OWNER_PERSON_SCHEMA,
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'Customer Service',
-      email: 'support@kbsnap.in',
+      email: CONTACT_EMAIL,
     },
   };
 
-  // Schema.org WebSite with SearchAction
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'KbSnap.in',
     url: 'https://www.kbsnap.in',
     description: 'Free exam photo resizer for Indian government exams',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: 'https://www.kbsnap.in?search={search_term_string}',
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 
   // Schema.org FAQPage
@@ -183,7 +175,7 @@ export default function Home() {
       <section className="max-w-6xl mx-auto px-3 sm:px-4 pb-8 sm:pb-12">
         <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Popular Tools</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {POPULAR_TOOLS.map((tool) => (
+          {POPULAR_TOOLS.filter((tool) => isLandingIndexable(tool.href.replace('/tools/', ''))).map((tool) => (
             <a
               key={tool.href}
               href={tool.href}

@@ -103,6 +103,11 @@ const STATIC_LEGACY = {
   '/guides/exam-prep-tips': '/guides',
   '/guides/common-mistakes': '/guides/photo-rejection-reasons',
   '/guides/mobile-vs-desktop': '/guides/live-photo-capture-guide',
+  // Exam-rule guides removed because their claims could not be checked against official notices.
+  '/guides/ssc-signature-guidelines': '/guides/name-and-date-on-exam-photo',
+  '/guides/upsc-photo-resize': '/resize/upsc',
+  '/guides/rrb-photo-resize': '/guides/photo-rejection-reasons',
+  '/guides/neet-jee-photo-guidelines': '/guides/name-and-date-on-exam-photo',
 };
 
 export function getLegacyRedirectMap() {

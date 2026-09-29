@@ -1,5 +1,5 @@
-// Dedicated pages for high-intent exact-match queries (e.g. "resize image to 20kb") that
-// competitors rank with one URL per query. Each entry must carry genuinely distinct content.
+// Dedicated pages for high-intent exact-match queries (e.g. "resize image to 20kb").
+// Each entry must carry genuinely distinct content.
 
 export interface LandingFaq {
   q: string;
@@ -519,7 +519,7 @@ export const LANDING_PAGES: LandingPage[] = [
     breadcrumb: 'Signature Resize 10KB to 20KB',
     title: 'Signature Resize 10KB to 20KB Online Free | KbSnap',
     description:
-      'Resize your signature to between 10KB and 20KB for SSC, banking, and railway forms. Cleans the paper background, enforces the minimum and maximum. Free, no upload.',
+      'Resize your signature to between 10KB and 20KB for SSC and bank application forms. Cleans the paper background, enforces the minimum and maximum. Free, no upload.',
     keywords: ['signature resize 10kb to 20kb', 'signature 10 to 20 kb', 'resize signature 20kb', 'signature size 10kb 20kb', 'signature compressor'],
     h1: 'Signature Resize 10KB to 20KB',
     intro:
@@ -552,9 +552,9 @@ export const LANDING_PAGES: LandingPage[] = [
       examColumns: ['signature'],
       caption: 'Values from KbSnap exam pages. Always confirm with the current official notification.',
     },
-    examIds: ['ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ibps', 'sbi-clerk', 'rrb-ntpc'],
+    examIds: ['ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ibps', 'sbi-clerk', 'sbi-po'],
     steps: [
-      'Sign on plain white paper with black or dark blue ink and take a clear photo or scan.',
+      'Sign on plain white paper in the ink colour your form asks for (black is the safest choice) and take a clear photo or scan.',
       'Upload it and choose a preset or type the pixel size from your form.',
       'Crop tightly so the signature fills most of the box, and keep background cleanup on.',
       'Process and confirm the result is between 10KB and 20KB, then download the JPG.',
@@ -702,7 +702,7 @@ export const LANDING_PAGES: LandingPage[] = [
       'Pick your SSC exam to get the exact photo and signature sizes, or use the signature presets below. Processing is done in your browser.',
     tool: {
       kind: 'image',
-      initialTarget: { width: 140, height: 60, targetKB: 20 },
+      initialTarget: { width: 708, height: 236, targetKB: 20 },
       quickTargets: [20, 50],
       presetsFromExams: 'signature',
       enableSignatureCleanup: true,
@@ -714,7 +714,7 @@ export const LANDING_PAGES: LandingPage[] = [
       heading: 'SSC now captures your photo live',
       paragraphs: [
         'According to SSC\'s recent notices, the photograph is captured live through the online application module or the mySSC app — you stand or sit in front of the camera when prompted. In that case you do not upload a photo file at all.',
-        'Your signature is still uploaded as an image. SSC\'s instructions warn that "miniature" signatures are a frequent reason for rejection and ask that the signature fills most of the box. Use the presets here, crop tightly, and keep the file inside the KB range.',
+        'Your signature is still uploaded as an image: JPEG, 10–20KB, about 6.0 cm wide × 2.0 cm high. SSC\'s notices say blurred or "miniature" signatures are rejected. The presets here are 708×236 pixels (6 × 2 cm at 300 DPI); crop tightly so the signature fills the box.',
       ],
     },
     table: {
@@ -735,22 +735,22 @@ export const LANDING_PAGES: LandingPage[] = [
       heading: 'Before you apply on ssc.gov.in',
       items: [
         'For live capture, sit in good light facing the camera with a plain background behind you.',
-        'Remove caps and spectacles unless the notice allows them.',
-        'Sign in running handwriting, not capital letters.',
+        'Remove caps, masks and spectacles before the live photo is captured.',
+        'Sign on plain white paper and keep the signature horizontal.',
         'Keep the same signature style you will use in the exam hall.',
       ],
     },
     faq: [
       { q: 'Do I need to upload a photo for SSC exams?', a: 'SSC\'s recent notices say the photo is captured live during the application. If your form still shows a photo upload field, use the photo size listed for your exam.' },
-      { q: 'What is the SSC signature size in KB?', a: 'Most SSC exam pages on KbSnap list 10–20KB. Check the table above and your current notification for the exact range.' },
-      { q: 'Why was my SSC signature rejected?', a: 'Common reasons are a miniature signature that does not fill the box, capital letters, a blurry image, or a file outside the KB range.' },
+      { q: 'What is the SSC signature size in KB?', a: 'SSC\'s 2025–2026 notices for CGL, CHSL, MTS, GD, Stenographer and Selection Posts all ask for a JPEG signature of 10–20KB, about 6.0 cm wide × 2.0 cm high.' },
+      { q: 'Why was my SSC signature rejected?', a: 'SSC\'s notices name blurred and "miniature" signatures as the main reasons. Crop so the signature fills the box, and keep the file inside 10–20KB.' },
       { q: 'Can I resize my SSC signature on my phone?', a: 'Yes. Take a clear photo of your signature and upload it here in your mobile browser.' },
       { q: 'Is my signature uploaded to KbSnap?', a: 'No. It is processed on your device.' },
       { q: 'Which SSC exams are covered?', a: 'CGL, CHSL, GD, MTS, Stenographer, and Selection Post — open each exam page for its specific sizes.' },
     ],
     related: [
       { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Enforces the SSC-style minimum and maximum.' },
-      { href: '/guides/ssc-signature-guidelines', label: 'SSC signature guidelines', description: 'What SSC checks.' },
+      { href: '/guides/how-to-scan-signature', label: 'How to scan a signature', description: 'Get a clean signature image first.' },
       { href: '/guides/photo-rejection-reasons', label: 'Why exam photos get rejected', description: '10 common reasons.' },
       { href: '/exams/central', label: 'All central government exams', description: 'UPSC, RRB, and more.' },
     ],
@@ -1345,13 +1345,13 @@ export const LANDING_PAGES: LandingPage[] = [
       ],
     },
     table: {
-      heading: 'Photo specs on exam pages that support name & date',
+      heading: 'Photo presets for popular exams',
       headers: ['Exam', 'Photo (pixels · size)'],
       rows: [],
       examColumns: ['photo'],
-      caption: 'Values from KbSnap exam pages. Always confirm with the current official notification.',
+      caption: 'Add a name and date only if your notification asks for it. Always confirm with the current official notification.',
     },
-    examIds: ['neet-ug', 'tnpsc', 'ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ssc-mts'],
+    examIds: ['ibps', 'sbi-clerk', 'neet-ug', 'jee-main', 'ctet', 'tnpsc'],
     steps: [
       'Upload a recent photo with a plain light background.',
       'Choose your exam preset or enter the width, height, and KB limit.',
@@ -1378,9 +1378,9 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
-      { href: '/resize/neet-ug', label: 'NEET UG photo resizer', description: 'Photo with name & date, plus signature.' },
+      { href: '/resize/neet-ug', label: 'NEET UG photo resizer', description: 'Photo and signature sizes from the 2026 bulletin.' },
       { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Without name and date.' },
-      { href: '/guides/ssc-signature-guidelines', label: 'Date on photo guide', description: 'Formats and rejection reasons.' },
+      { href: '/guides/name-and-date-on-exam-photo', label: 'Name and date on photo guide', description: 'Formats and common mistakes.' },
     ],
   },
   {
@@ -1497,7 +1497,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Exam photo uploads.' },
-      { href: '/tools/pan-card-photo-resize', label: 'PAN card photo resize', description: 'NSDL / UTI photo and signature.' },
+      { href: '/tools/pan-card-photo-resize', label: 'PAN card photo resize', description: 'Photo and signature for PAN applications.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & signature joiner', description: 'One combined upload image.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
     ],

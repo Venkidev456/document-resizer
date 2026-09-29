@@ -5,8 +5,8 @@
  *
  * Usage: npm run specs:review > spec-review.csv
  *
- * After checking an exam, record the result in src/data/spec-verification.json
- * (status "verified" with checkedOn, checkedBy and sourceUrl, or "conflict" with a publicNote).
+ * After checking an exam against its official notification, record it in src/data/spec-verification.json
+ * (status "verified" with checkedOn, checkedBy, an official sourceUrl and officialSummary).
  */
 
 import fs from 'fs';
@@ -20,7 +20,7 @@ const specs = readJson('exam-specs-v2.json');
 const officialSites = readJson('official-sites.json');
 const verification = readJson('spec-verification.json').exams;
 
-const STATUS_ORDER = { conflict: 0, unverified: 1, verified: 2 };
+const STATUS_ORDER = { unverified: 0, verified: 1 };
 
 const fmt = (doc) => (doc ? `${doc.w}x${doc.h}px ${doc.minKB}-${doc.maxKB}KB` : '');
 const csvCell = (value) => {
@@ -30,7 +30,7 @@ const csvCell = (value) => {
 
 const headers = [
   'id', 'name', 'category', 'photo', 'signature', 'thumb_impression', 'declaration',
-  'official_site', 'status', 'checked_on', 'checked_by', 'source_url', 'secondary_check',
+  'official_site', 'status', 'checked_on', 'checked_by', 'source_url',
 ];
 
 const rows = specs.exams
@@ -39,7 +39,7 @@ const rows = specs.exams
     return [
       exam.id, exam.name, exam.category,
       fmt(exam.photo), fmt(exam.signature), fmt(exam.thumbImpression), fmt(exam.declaration),
-      officialSites[exam.id] ?? '', v.status, v.checkedOn ?? '', v.checkedBy ?? '', v.sourceUrl ?? '', v.secondaryCheck ?? '',
+      officialSites[exam.id] ?? '', v.status, v.checkedOn ?? '', v.checkedBy ?? '', v.sourceUrl ?? '',
     ];
   })
   .sort((a, b) => STATUS_ORDER[a[8]] - STATUS_ORDER[b[8]]);

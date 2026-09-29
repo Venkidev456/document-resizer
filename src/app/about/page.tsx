@@ -1,8 +1,10 @@
 import { Metadata } from 'next';
-import { CONTENT_UPDATED, SITE_URL } from '@/lib/site';
+import Link from 'next/link';
+import { CONTACT_EMAIL, CONTENT_UPDATED, OWNER, OWNER_PERSON_SCHEMA, SITE_URL } from '@/lib/site';
 import { getAllExams } from '@/data/exams';
 import { GUIDES } from '@/data/guides';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
+import { getVerifiedExamIds } from '@/data/specVerification';
 
 export const metadata: Metadata = {
   title: 'About KbSnap.in | Free Exam Photo Resizer',
@@ -30,8 +32,12 @@ export default function AboutPage() {
       name: 'KbSnap.in',
       url: SITE_URL,
       logo: `${SITE_URL}/kbsnap-logo.svg`,
+      founder: OWNER_PERSON_SCHEMA,
+      email: CONTACT_EMAIL,
     },
   };
+
+  const verifiedCount = getVerifiedExamIds().length;
 
   const toolCount = TOOL_CATALOG.reduce((total, group) => total + group.tools.length, 0);
   const reviewedOn = new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString('en-IN', {
@@ -56,12 +62,12 @@ export default function AboutPage() {
     },
     {
       icon: '⚡',
-      title: 'Lightning Fast',
-      description: 'Get results in milliseconds. No waiting, no queues, no registration needed.',
+      title: 'Fast',
+      description: 'Most photos are ready in a second or two. No waiting, no queues, no registration needed.',
     },
     {
       icon: '💯',
-      title: 'Precision Guaranteed',
+      title: 'Checked Before Download',
       description: 'Every output is checked against the pixel size and KB range you choose, with a clear pass/fail result before you download.',
     },
     {
@@ -88,6 +94,28 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Owner */}
+      <section className="max-w-4xl mx-auto px-4 pt-16" data-testid="site-owner">
+        <h2 className="text-3xl font-bold mb-6">Who Runs KbSnap</h2>
+        <div className="space-y-4 text-gray-700 text-lg leading-relaxed">
+          <p>
+            Hi, I&apos;m <strong>{OWNER.name}</strong>, a developer based in {OWNER.city}, {OWNER.region}. I&apos;m
+            passionate about building simple tools that are genuinely useful to people in their everyday tasks.
+          </p>
+          <p>
+            I built KbSnap after seeing how often applicants lose time — and sometimes a deadline — because a photo or
+            signature upload was rejected for being a few pixels or kilobytes outside the portal&apos;s rules. I wanted a
+            tool that keeps documents on your own device and shows the exact pixel and KB size before you download, so I
+            built one that runs entirely in your browser.
+          </p>
+          <p>
+            I write the guides, check exam presets against official notifications, and fix every reported problem myself.
+            If something on the site is wrong or out of date, email me at{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">{CONTACT_EMAIL}</a>.
+          </p>
+        </div>
+      </section>
+
       {/* Mission */}
       <section className="max-w-4xl mx-auto px-4 py-16">
         <div className="bg-blue-50 border-l-4 border-blue-600 rounded-lg p-8 mb-12">
@@ -96,7 +124,7 @@ export default function AboutPage() {
             Photo rejections shouldn't derail your career. Many candidates see an upload rejected — not because of their qualifications, but because a photo or signature is a few pixels or kilobytes outside the portal's rules.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
-            KbSnap.in exists to solve this problem. We built a free, privacy-first tool that automatically resizes and compresses exam photos to exact board specifications, so you can focus on what matters: your preparation.
+            KbSnap.in exists to solve this problem. It is a free, privacy-first tool that resizes and compresses exam photos to the exact pixel size and KB range in your notification, so you can focus on what matters: your preparation.
           </p>
         </div>
       </section>
@@ -173,8 +201,11 @@ export default function AboutPage() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong>Sources:</strong> presets are compiled from publicly available exam size requirements. Where
-              sources disagree or a value looks unusual, the exam page carries a note asking you to confirm it.
+              <strong>Sources:</strong> the starting presets were compiled from sizes commonly published for each exam.
+              I then check them one by one against the official notification or information bulletin. So far{' '}
+              {verifiedCount} of {getAllExams().length} exam presets have been checked this way; each exam page says
+              whether its preset is verified, and the full log with links to the official documents is on the{' '}
+              <Link href="/spec-updates" className="text-blue-700 underline">spec updates page</Link>.
             </li>
             <li>
               <strong>Reviews:</strong> presets, tools and guides were last reviewed on{' '}
@@ -206,7 +237,7 @@ export default function AboutPage() {
           <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border-l-4 border-green-600">
             <div className="text-3xl mb-3">🏦</div>
             <h3 className="font-bold mb-2">Banking & Finance</h3>
-            <p className="text-sm text-gray-700">IBPS, SBI, RBI, NABARD, and other banks.</p>
+            <p className="text-sm text-gray-700">IBPS, SBI, RBI, NICL, and other banks.</p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border-l-4 border-purple-600">
             <div className="text-3xl mb-3">📍</div>

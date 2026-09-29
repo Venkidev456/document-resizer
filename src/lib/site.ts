@@ -1,4 +1,28 @@
 export const SITE_URL = 'https://www.kbsnap.in';
 
 /** Date tool pages and specs were last reviewed (shown as "Updated <Month YYYY>"). */
-export const CONTENT_UPDATED = '2026-09-25';
+export const CONTENT_UPDATED = '2026-09-29';
+
+// The only public mailbox; support, privacy and legal requests all go here.
+export const CONTACT_EMAIL = 'support@kbsnap.in';
+
+export const OWNER = {
+  name: 'Venkatesh',
+  role: 'Founder & developer',
+  city: 'Hyderabad',
+  region: 'Telangana',
+  country: 'India',
+} as const;
+
+export const OWNER_PERSON_SCHEMA = {
+  '@type': 'Person',
+  name: OWNER.name,
+  jobTitle: OWNER.role,
+  url: `${SITE_URL}/about`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: OWNER.city,
+    addressRegion: OWNER.region,
+    addressCountry: 'IN',
+  },
+} as const;

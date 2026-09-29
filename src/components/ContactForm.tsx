@@ -35,7 +35,8 @@ export default function ContactForm() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to send message');
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'Failed to send message');
       }
 
       setStatus('success');

@@ -38,12 +38,16 @@ export default function Footer() {
               <li><a href="/guides/passport-vs-exam-photo" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo Guide</a></li>
               <li><a href="/guides/photo-rejection-reasons" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Rejection Reasons</a></li>
               <li><a href="/guides/how-to-scan-signature" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Scan Signature</a></li>
+              <li><a href="/guides/reduce-photo-size-in-kb-on-phone" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Reduce Photo KB on Phone</a></li>
+              <li><a href="/guides/compress-pdf-for-online-application" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Compress PDF for Forms</a></li>
+              <li><a href="/guides" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All Guides</a></li>
             </ul>
           </div>
           <div>
             <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Company</h2>
             <ul className="text-xs sm:text-sm">
               <li><a href="/about" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">About</a></li>
+              <li><a href="/spec-updates" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Spec Updates</a></li>
               <li><a href="/contact" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Contact</a></li>
               <li><a href="/privacy" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Privacy Policy</a></li>
               <li><a href="/terms" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Terms of Service</a></li>

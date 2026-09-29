@@ -8,7 +8,7 @@ import { TOOL_CATALOG } from '@/data/toolCatalog';
 
 export const metadata: Metadata = {
   title: 'Free Image, PDF & Exam Photo Tools — Exam Directory | KbSnap',
-  description: 'Resize images in KB, compress PDFs, convert JPG to PDF and get exact photo and signature specs for SSC, UPSC, NEET, IBPS and other Indian exams. Files never leave your device.',
+  description: 'Resize images in KB, compress PDFs, convert JPG to PDF and prepare photos and signatures for SSC, UPSC, NEET, IBPS and other Indian exam forms. Files never leave your device.',
   keywords: ['exam photo resize tool', 'signature resize', 'document resizer', 'exam finder'],
   alternates: {
     canonical: 'https://www.kbsnap.in/tools',
@@ -67,7 +67,7 @@ export default function ToolsPage() {
       <div className="mb-10 text-center">
         <h1 className="text-3xl sm:text-4xl font-bold mb-4">Free Image, PDF &amp; Exam Tools</h1>
         <p className="text-gray-600 text-lg">
-          Resize, compress and convert files for online forms — plus official photo and signature specs for {allExams.length}+ exams.
+          Resize, compress and convert files for online forms — plus photo and signature presets for {allExams.length}+ exams.
           Everything runs in your browser.
         </p>
       </div>

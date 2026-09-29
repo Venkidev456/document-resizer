@@ -1,22 +1,29 @@
 import { getAllExams } from '@/data/exams';
-import { getGuideStaticParams, getGuidesForExams } from '@/data/guides';
+import { GUIDES } from '@/data/guides';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
 import { CONTENT_UPDATED, SITE_URL } from '@/lib/site';
+import {
+  isExamCategoryIndexable,
+  isExamIndexable,
+  isGuideCategoryIndexable,
+  isGuideIndexable,
+  isLandingIndexable,
+} from '@/lib/indexing';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const exams = getAllExams();
-  const guides = getGuideStaticParams();
-  const guideCategories = CATEGORY_DESCRIPTIONS;
+  const guides = GUIDES.filter(isGuideIndexable);
+  const guideCategories = CATEGORY_DESCRIPTIONS.filter((category) => isGuideCategoryIndexable(category.id));
   const baseUrl = SITE_URL;
   // Real date content was last reviewed, not the build time — avoids a fake freshness signal.
   const lastModified = new Date(`${CONTENT_UPDATED}T00:00:00Z`);
 
-  // Individual exam routes
-  const examRoutes = exams.map((exam) => ({
+  // Individual exam routes (noindexed long-tail exams are left out)
+  const examRoutes = exams.filter(isExamIndexable).map((exam) => ({
     url: `${baseUrl}/resize/${exam.id}`,
     lastModified,
     changeFrequency: 'monthly' as const,
@@ -24,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Category routes
-  const categoryRoutes = CATEGORY_DESCRIPTIONS.map((category) => ({
+  const categoryRoutes = CATEGORY_DESCRIPTIONS.filter((category) => isExamCategoryIndexable(category.id)).map((category) => ({
     url: `${baseUrl}/exams/${category.slug}`,
     lastModified,
     changeFrequency: 'weekly' as const,
@@ -40,23 +47,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Guide category routes
-  const guideCategoryRoutes = guideCategories.flatMap((category) => {
-    const categoryExamIds = exams
-      .filter((exam) => exam.category === category.id)
-      .map((exam) => exam.id);
-
-    if (getGuidesForExams(categoryExamIds).length === 0) return [];
-
-    return [{
-      url: `${baseUrl}/guides/category/${category.slug}`,
-      lastModified,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    }];
-  });
+  const guideCategoryRoutes = guideCategories.map((category) => ({
+    url: `${baseUrl}/guides/category/${category.slug}`,
+    lastModified,
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
 
   // Static pages
-  const landingRoutes = LANDING_PAGES.map((page) => ({
+  const landingRoutes = LANDING_PAGES.filter((page) => isLandingIndexable(page.slug)).map((page) => ({
     url: `${baseUrl}/tools/${page.slug}`,
     lastModified,
     changeFrequency: 'monthly' as const,
@@ -84,12 +83,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/tools/signature-resize`,
-      lastModified,
-      changeFrequency: 'monthly' as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tools/pan-card-photo-resize`,
       lastModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
@@ -153,6 +146,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: 'monthly' as const,
       priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/spec-updates`,
+      lastModified,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy`,
