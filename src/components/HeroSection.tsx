@@ -27,7 +27,7 @@ export default function HeroSection() {
               <span className="bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">Exact KB!</span>
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-blue-50 mb-6 sm:mb-8 leading-relaxed">
-              Get your exam photos approved instantly. Perfect dimensions, compressed file size, ready to upload.
+              Crop and compress your exam photo to the exact pixel size and KB range your form asks for, and see the result before you download.
             </p>
 
             {/* Key Features */}

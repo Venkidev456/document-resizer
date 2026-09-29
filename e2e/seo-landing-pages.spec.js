@@ -36,13 +36,17 @@ const NOINDEX_SLUGS = [
   'resize-image-to-30kb',
   'resize-image-to-200kb',
   'compress-pdf-to-50kb',
+  'compress-pdf-to-200kb',
   'compress-pdf-to-300kb',
   'compress-pdf-to-500kb',
   'jpg-to-pdf-under-50kb',
+  'jpg-to-pdf-under-100kb',
   'jpg-to-pdf-under-200kb',
   'jpg-to-pdf-under-300kb',
+  'pdf-to-jpg-under-100kb',
   'pdf-to-jpg-under-200kb',
   'heic-to-jpg-under-50kb',
+  'merge-pdf-under-200kb',
 ];
 
 const LEGACY_REDIRECTS = [
@@ -145,7 +149,7 @@ test.describe('exam page SEO upgrades', () => {
       scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
     );
     expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage', 'BreadcrumbList']));
-    await expect(page.getByText(/What's the exact photo size for SSC CGL/)).toBeVisible();
+    await expect(page.getByText(/What photo size does KbSnap use for SSC CGL/)).toBeVisible();
   });
 
   test('non-SSC exam page has no live-capture notice', async ({ page }) => {
@@ -155,7 +159,7 @@ test.describe('exam page SEO upgrades', () => {
 
   test('exam pages show spec analysis and an honest verification status', async ({ page }) => {
     await page.goto('/resize/ssc-cgl');
-    await expect(page.getByTestId('spec-verification')).toHaveAttribute('data-status', 'conflict');
+    await expect(page.getByTestId('spec-verification')).toHaveAttribute('data-status', 'verified');
     await expect(page.getByTestId('exam-insights')).toContainText('SSC CGL');
 
     await page.goto('/resize/upsc');

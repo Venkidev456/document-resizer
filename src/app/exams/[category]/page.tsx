@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
+import { isExamCategoryIndexable } from '@/lib/indexing';
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   const description = categoryInfo.id === 'Other'
     ? 'Resize photos and signatures for IOCL, police clearance, and other government applications to the required pixels and KB size.'
-    : `${categoryInfo.description} Resize and compress your exam photos to exact specifications.`;
+    : `${categoryInfo.description} Resize and compress your exam photos to the size in your notification.`;
 
   return {
     title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     alternates: {
       canonical: `/exams/${categoryInfo.slug}`,
     },
+    robots: isExamCategoryIndexable(categoryInfo.id) ? undefined : { index: false, follow: true },
     openGraph: {
       title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
       description,
@@ -244,7 +246,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <div className="border rounded-lg p-4 sm:p-6">
             <h3 className="font-bold text-base sm:text-lg mb-2 sm:mb-3">Are these specifications official?</h3>
             <p className="text-gray-700 text-sm sm:text-base leading-relaxed">
-              We pull specifications from official exam notifications. However, requirements can change. Always verify with the latest official notification before submitting your application.
+              Not all of them. They are KbSnap&apos;s starting presets, and each exam page says whether its preset has
+              been checked against the official notification (see the <a href="/spec-updates" className="text-blue-700 underline">spec updates</a> log).
+              Requirements change between cycles, so always verify with the latest official notification before you upload.
             </p>
           </div>
           <div className="border rounded-lg p-6">

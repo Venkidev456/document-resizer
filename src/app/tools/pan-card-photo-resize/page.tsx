@@ -6,7 +6,7 @@ import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'PAN Card Photo & Signature Resize Online (NSDL/UTI) | KbSnap',
-  description: 'Resize your photo to 213x213px and signature for PAN card NSDL or UTIITSL applications. Free, instant, no signup — the final size is shown before you download.',
+  description: 'Resize a photo and signature for a PAN card application (Protean or UTIITSL). Start from the commonly published cm sizes, enter the KB limit on your form, and check the result before you download.',
   keywords: [
     'pan card photo resize',
     'pan card resize',
@@ -25,37 +25,38 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/tools/pan-card-photo-resize',
   },
+  // Sizes are commonly published cm values converted at 200 DPI; index once checked against Protean/UTIITSL.
+  robots: { index: false, follow: true },
   openGraph: {
-    title: 'PAN Card Photo & Signature Resizer — NSDL & UTI Size (Free)',
-    description: 'Resize a photo or signature to NSDL/UTIITSL PAN card specifications privately in your browser.',
+    title: 'PAN Card Photo & Signature Resizer (Protean/NSDL & UTIITSL)',
+    description: 'Resize a photo or signature for a PAN card application privately in your browser.',
     type: 'website',
     url: '/tools/pan-card-photo-resize',
   },
 };
 
+// Pixels are the cm size at 200 DPI (cm ÷ 2.54 × 200).
 const sizeTable = [
-  { document: 'Photo (NSDL)', cm: '3.5cm × 2.5cm', px: '213 × 213 px', kb: 'Under 30KB' },
-  { document: 'Photo (UTI)', cm: '3.5cm × 2.5cm', px: '213 × 213 px', kb: 'Under 30KB' },
-  { document: 'Signature (NSDL)', cm: '4.5cm × 2cm', px: '531 × 236 px', kb: 'Under 20KB' },
-  { document: 'Signature (UTI)', cm: '4.5cm × 2cm', px: '531 × 236 px', kb: 'Under 20KB' },
+  { document: 'Photograph', cm: '2.5cm wide × 3.5cm tall', px: '197 × 276 px' },
+  { document: 'Signature', cm: '4.5cm wide × 2cm tall', px: '354 × 157 px' },
 ];
 
 const faqItems = [
   {
     question: 'What is the PAN card photo size in cm?',
-    answer: 'The commonly required photo size is 3.5cm × 2.5cm (213 × 213 px), under 30KB. Always confirm against the current NSDL or UTIITSL notification before applying, since portals occasionally revise limits.',
+    answer: 'The photo size commonly published for PAN applications is 3.5cm × 2.5cm (2.5cm wide and 3.5cm tall). KbSnap has not yet checked this against the current Protean or UTIITSL instructions, so confirm the size and KB limit shown on your application form.',
   },
   {
-    question: 'What is the PAN card photo size in inches and mm?',
-    answer: '3.5cm × 2.5cm is approximately 1.38in × 0.98in, or 35mm × 25mm. KbSnap works in pixels and KB, which is what the upload form actually validates.',
+    question: 'How are the pixel sizes calculated?',
+    answer: 'Pixels = centimetres ÷ 2.54 × DPI. At 200 DPI, 2.5cm × 3.5cm becomes 197 × 276 pixels and 4.5cm × 2cm becomes 354 × 157 pixels. If your form states a different DPI or pixel size, enter that instead.',
   },
   {
     question: 'What is the PAN card signature size?',
-    answer: 'A commonly requested signature size is 4.5cm × 2cm (roughly 531 × 236 px), under 20KB. Verify the current NSDL/UTIITSL spec before publishing your application, as the two portals do not always state identical requirements.',
+    answer: 'The signature size commonly published for PAN applications is 4.5cm wide × 2cm tall. Confirm it, and the KB limit, on your application form before uploading.',
   },
   {
-    question: 'Do NSDL and UTIITSL PAN applications need different photo sizes?',
-    answer: 'Both issuers currently expect a similar photo and signature size, but the exact KB ceiling and upload validation can differ by portal and by the application form version. Use the NSDL or UTI preset as a starting point, then check your form before submitting.',
+    question: 'Do Protean (NSDL) and UTIITSL need different sizes?',
+    answer: 'Use the size and KB limit shown on the portal you are applying through. The tool works the same way for both — enter the numbers from your form.',
   },
   {
     question: 'Is my photo uploaded to a server?',
@@ -117,10 +118,10 @@ export default function PanCardPhotoResizePage() {
             <Link href="/tools">Tools</Link><span aria-hidden="true" className="mx-2">/</span><span>PAN Card Photo Resize</span>
           </nav>
           <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">
-            PAN Card Photo &amp; Signature Resizer — NSDL &amp; UTI Size
+            PAN Card Photo &amp; Signature Resizer (Protean/NSDL &amp; UTIITSL)
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
-            Choose an NSDL or UTI preset, crop your photo or signature, and download a JPEG sized for your PAN card application. No signup or server upload.
+            Choose the photo or signature preset, enter the KB limit from your application form, crop, and download a JPEG. No signup or server upload.
           </p>
         </div>
       </section>
@@ -128,12 +129,10 @@ export default function PanCardPhotoResizePage() {
       <section className="bg-gray-100 py-8 sm:py-12" aria-label="PAN card resizing tool">
         <div className="mx-auto max-w-5xl px-4">
           <SingleDocumentTool
-            initialTarget={{ width: 213, height: 213, targetKB: 30 }}
+            initialTarget={{ width: 197, height: 276, targetKB: 50 }}
             presets={[
-              { label: 'Photo (NSDL)', width: 213, height: 213, targetKB: 30 },
-              { label: 'Photo (UTI)', width: 213, height: 213, targetKB: 30 },
-              { label: 'Signature (NSDL)', width: 531, height: 236, targetKB: 20 },
-              { label: 'Signature (UTI)', width: 531, height: 236, targetKB: 20 },
+              { label: 'Photo 2.5×3.5cm @200 DPI', width: 197, height: 276, targetKB: 50 },
+              { label: 'Signature 4.5×2cm @200 DPI', width: 354, height: 157, targetKB: 50 },
             ]}
             quickTargets={[20, 30, 50]}
             enableSignatureCleanup
@@ -144,34 +143,33 @@ export default function PanCardPhotoResizePage() {
             <TrustBlock />
           </div>
           <p className="mt-4 text-sm text-gray-600">
-            Presets reflect commonly published NSDL/UTIITSL specifications. Confirm the current application notification before submitting.
+            Presets convert the commonly published cm sizes to pixels at 200 DPI and start at 50KB. They have not been checked against the current Protean or UTIITSL instructions — enter the size and KB limit printed on your form.
           </p>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-2 md:py-16">
         <div>
-          <h2 className="text-2xl font-bold">NSDL vs UTI: which do I need?</h2>
+          <h2 className="text-2xl font-bold">Protean (NSDL) or UTIITSL?</h2>
           <p className="mt-4 leading-7 text-gray-700">
-            PAN applications are processed through two issuers, Protean (formerly NSDL) and UTIITSL. Use whichever preset matches the portal shown on your application form — both currently expect a similar photo and signature size, but always check the KB limit stated on your specific form before uploading.
+            PAN applications are processed through two agencies, Protean (formerly NSDL) and UTIITSL. The tool works the same way for both: use the pixel size and KB limit shown on the portal you are applying through.
           </p>
           <ol className="mt-5 space-y-4 text-gray-700">
             <li><strong>1. Upload:</strong> choose a JPG, PNG, HEIC, or WebP photo or signature image.</li>
-            <li><strong>2. Pick a preset:</strong> select the NSDL or UTI photo/signature preset, or enter custom pixels and KB.</li>
+            <li><strong>2. Pick a preset:</strong> select the photo or signature preset, or enter the pixels and KB from your form.</li>
             <li><strong>3. Adjust:</strong> crop, rotate, or clean the background before processing.</li>
             <li><strong>4. Download:</strong> verify the actual dimensions and KB size before submitting the JPEG.</li>
           </ol>
         </div>
         <div>
-          <h2 className="text-2xl font-bold">Exact size table</h2>
+          <h2 className="text-2xl font-bold">Size table</h2>
           <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="PAN card photo specifications">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-300">
                   <th className="py-3 pr-4">Document</th>
-                  <th className="py-3 pr-4">Size (cm)</th>
-                  <th className="py-3 pr-4">Pixels</th>
-                  <th className="py-3">Max size</th>
+                  <th className="py-3 pr-4">Commonly published size</th>
+                  <th className="py-3">Pixels at 200 DPI</th>
                 </tr>
               </thead>
               <tbody className="text-gray-700">
@@ -179,14 +177,13 @@ export default function PanCardPhotoResizePage() {
                   <tr key={row.document} className="border-b border-gray-200">
                     <td className="py-3 pr-4 font-semibold">{row.document}</td>
                     <td className="py-3 pr-4">{row.cm}</td>
-                    <td className="py-3 pr-4">{row.px}</td>
-                    <td className="py-3">{row.kb}</td>
+                    <td className="py-3">{row.px}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit printed on your current NSDL or UTIITSL application form.</p>
+          <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit printed on your current Protean or UTIITSL application form.</p>
         </div>
       </section>
 

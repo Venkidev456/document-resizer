@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('exam page crops to the exact spec and prints name and date on the photo', async ({ page }) => {
-  await page.goto('/resize/neet-ug');
+  await page.goto('/resize/tnpsc');
   const step = page.getByTestId('exam-step-photo');
   await expect(step.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByTestId('exam-step-signature').getByTestId('name-date-controls')).toHaveCount(0);

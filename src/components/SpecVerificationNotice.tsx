@@ -37,19 +37,10 @@ export default function SpecVerificationNotice({ examName, verification, officia
     );
   }
 
-  if (verification.status === 'conflict' && verification.publicNote) {
-    return (
-      <div className="mb-8 border-l-4 border-amber-500 bg-amber-50 p-4 text-sm text-amber-950" data-testid="spec-verification" data-status="conflict">
-        <p className="font-bold">Check the {examName} size before you upload</p>
-        <p className="mt-1 leading-6">{verification.publicNote}</p>
-      </div>
-    );
-  }
-
   return (
     <p className="mb-8 border-l-4 border-gray-400 bg-gray-50 p-4 text-sm text-gray-700" data-testid="spec-verification" data-status="unverified">
-      <strong>Not yet checked against the latest official notification.</strong> These sizes come from published
-      requirements for recent cycles. Please confirm them{' '}
+      <strong>Not yet checked against the latest official notification.</strong> These are KbSnap&apos;s starting
+      presets for this exam, not official figures. Please confirm the size and KB range{' '}
       {officialSite ? (
         <>
           on the{' '}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { GUIDES, getGuideBySlug, getGuideStaticParams, getGuidesByExam, type Guide } from '@/data/guides';
-import { CONTENT_UPDATED } from '@/lib/site';
+import { CONTENT_UPDATED, OWNER, OWNER_PERSON_SCHEMA } from '@/lib/site';
+import { isGuideIndexable } from '@/lib/indexing';
 import { getAllExams } from '@/data/exams';
 import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -134,26 +135,13 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
     };
   }
 
-  const exams = getAllExams();
-  const relatedExamNames = guide.relatedExams
-    .map(id => exams.find(e => e.id === id)?.name || '')
-    .filter(Boolean);
-
-  const keywords = [
-    guide.title,
-    'exam photo',
-    'document resize',
-    'exam photo guidelines',
-    'exam photo preparation',
-    guide.category.replace('-', ' '),
-    ...relatedExamNames,
-  ];
+  const keywords = [guide.title, ...(guide.shortTitle ? [guide.shortTitle] : [])];
 
   return {
     title: guide.title.length > 48 ? guide.title : `${guide.title} | KbSnap.in`,
     description: guide.description,
     keywords,
-    authors: [{ name: 'KbSnap.in' }],
+    authors: [{ name: OWNER.name, url: '/about' }],
     openGraph: {
       title: guide.title,
       description: guide.description,
@@ -179,17 +167,19 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
     alternates: {
       canonical: `https://www.kbsnap.in/guides/${slug}`,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-snippet': -1,
-        'max-image-preview': 'large',
-        'max-video-preview': -1,
-      },
-    },
+    robots: isGuideIndexable(guide)
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-snippet': -1,
+            'max-image-preview': 'large',
+            'max-video-preview': -1,
+          },
+        }
+      : { index: false, follow: true },
   };
 }
 
@@ -224,11 +214,13 @@ async function GuidePage({ params }: GuidePageProps) {
     image: 'https://www.kbsnap.in/kbsnap-social.png',
     datePublished: guide.published ?? updated,
     dateModified: updated,
-    author: {
+    author: OWNER_PERSON_SCHEMA,
+    publisher: {
       '@type': 'Organization',
       name: 'KbSnap.in',
       url: 'https://www.kbsnap.in',
     },
+    ...(guide.sources?.length ? { citation: guide.sources.map((source) => source.url) } : {}),
   };
 
   // HowTo Schema for tutorial guides
@@ -267,13 +259,36 @@ async function GuidePage({ params }: GuidePageProps) {
               <h1 className="text-4xl font-bold mb-4 text-gray-900">{guide.title}</h1>
               <p className="text-lg text-gray-600 mb-3 leading-relaxed">{guide.description}</p>
               <p className="mb-8 text-sm text-gray-500" data-testid="guide-updated">
-                By the KbSnap team · Updated <time dateTime={updated}>{updatedLabel}</time>
+                By <Link href="/about" className="underline">{OWNER.name}</Link> · Updated{' '}
+                <time dateTime={updated}>{updatedLabel}</time>
               </p>
+
+              {!isGuideIndexable(guide) && (
+                <p className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="guide-unverified">
+                  This guide has not yet been re-checked against the current official notification. Rules change between
+                  recruitment cycles, so confirm every size and rule in your notification before you upload.
+                </p>
+              )}
 
               {/* Render formatted markdown content */}
               <div className="text-base leading-relaxed text-gray-700">
                 {guide.content ? parseMarkdown(guide.content) : <p>No content available</p>}
               </div>
+
+              {guide.sources && guide.sources.length > 0 && (
+                <section className="mt-10 border-t pt-6" data-testid="guide-sources">
+                  <h2 className="text-xl font-bold mb-3">Sources</h2>
+                  <ul className="list-disc space-y-2 pl-6 text-sm text-gray-700">
+                    {guide.sources.map((source) => (
+                      <li key={source.url}>
+                        <a href={source.url} className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+                          {source.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </article>
 
             {/* Related Exams */}

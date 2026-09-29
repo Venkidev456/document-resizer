@@ -1,9 +1,8 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { getAllExams } from '@/data/exams';
-import { GUIDES, getGuidesForExams, type Guide } from '@/data/guides';
+import { GUIDES, type Guide } from '@/data/guides';
 import { getCategoryBySlug } from '@/data/categoryDescriptions';
-import { MIN_GUIDES_FOR_CATEGORY_INDEX } from '@/lib/indexing';
+import { isGuideCategoryIndexable } from '@/lib/indexing';
 
 export const metadata: Metadata = {
   title: 'Exam Photo, Signature & Document Upload Guides | KbSnap.in',
@@ -33,14 +32,9 @@ const CATEGORIES = [
 ];
 
 export default function GuidesPage() {
-  const allExams = getAllExams();
   const visibleCategories = CATEGORIES.filter((category) => {
     const categoryInfo = getCategoryBySlug(category.slug);
-    if (!categoryInfo) return false;
-    const examIds = allExams
-      .filter((exam) => exam.category === categoryInfo.id)
-      .map((exam) => exam.id);
-    return getGuidesForExams(examIds).length >= MIN_GUIDES_FOR_CATEGORY_INDEX;
+    return categoryInfo ? isGuideCategoryIndexable(categoryInfo.id) : false;
   });
 
   return (

@@ -25,7 +25,7 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },
       { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Clean paper shadows and resize signatures.' },
-      { href: '/tools/pan-card-photo-resize', label: 'PAN Card Photo Resize', description: 'NSDL/UTI photo and signature presets.' },
+      { href: '/tools/pan-card-photo-resize', label: 'PAN Card Photo Resize', description: 'Photo and signature for PAN applications.' },
     ],
   },
   {
@@ -43,9 +43,9 @@ export const TOOL_CATALOG: CatalogGroup[] = [
     id: 'exam',
     label: 'Exam tools',
     tools: [
-      { href: '/tools/ssc-photo-resizer', label: 'SSC Photo Resizer', description: 'SSC CGL, CHSL, GD and MTS photo sizes.' },
+      { href: '/tools/ssc-photo-resizer', label: 'SSC Photo Resizer', description: 'SSC signature size (10–20KB, about 6 × 2 cm) from the 2025–26 notices.' },
       { href: '/resize/upsc', label: 'UPSC', description: 'Photo and signature for UPSC CSE forms.' },
-      { href: '/resize/neet-ug', label: 'NEET UG', description: 'Photo with name and date of photo, plus signature.' },
+      { href: '/resize/neet-ug', label: 'NEET UG', description: 'Photo and signature sizes from the NEET (UG) 2026 bulletin.' },
       { href: '/resize/ibps', label: 'IBPS', description: 'IBPS PO and Clerk photo and signature.' },
       { href: '/tools#exam-directory', label: 'All exams', description: 'Every exam with its official document specs.' },
     ],

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import ContactForm from '@/components/ContactForm';
-import { SITE_URL } from '@/lib/site';
+import { CONTACT_EMAIL, OWNER, OWNER_PERSON_SCHEMA, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Contact KbSnap | Exam Updates, Support & Feedback',
@@ -22,10 +22,11 @@ export default function ContactPage() {
       '@type': 'Organization',
       name: 'KbSnap.in',
       url: SITE_URL,
+      founder: OWNER_PERSON_SCHEMA,
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer support',
-        email: 'support@kbsnap.in',
+        email: CONTACT_EMAIL,
         availableLanguage: ['English', 'Hindi'],
       },
     },
@@ -91,20 +92,18 @@ export default function ContactPage() {
             <div>
               <h3 className="font-semibold text-gray-900 mb-2">Email</h3>
               <p className="text-gray-600">
-                <a href="mailto:support@kbsnap.in" className="text-blue-600 hover:underline">
-                  support@kbsnap.in
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 hover:underline">
+                  {CONTACT_EMAIL}
                 </a>
               </p>
-              <p className="text-sm text-gray-500 mt-1">For general inquiries and feedback</p>
+              <p className="text-sm text-gray-500 mt-1">Support, spec corrections, privacy and legal requests</p>
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">Privacy & Policy</h3>
+              <h3 className="font-semibold text-gray-900 mb-2">Who reads your message</h3>
               <p className="text-gray-600">
-                <a href="mailto:privacy@kbsnap.in" className="text-blue-600 hover:underline">
-                  privacy@kbsnap.in
-                </a>
+                {OWNER.name}, who builds and maintains KbSnap from {OWNER.city}, {OWNER.region}.
               </p>
-              <p className="text-sm text-gray-500 mt-1">For data and privacy concerns</p>
+              <p className="text-sm text-gray-500 mt-1">Replies usually within 2–3 working days</p>
             </div>
           </div>
         </div>

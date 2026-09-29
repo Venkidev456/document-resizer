@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { CONTACT_EMAIL, OWNER } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | KbSnap',
@@ -119,13 +120,15 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-bold mb-3">11. Contact Us</h2>
             <p className="text-gray-700">
-              For questions about these Terms, email us at <strong>legal@kbsnap.in</strong>
+              For questions about these Terms, email{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">{CONTACT_EMAIL}</a>. KbSnap.in is
+              operated by {OWNER.name}, {OWNER.city}, {OWNER.region}, {OWNER.country}.
             </p>
           </section>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-8">
             <p className="text-sm text-blue-900">
-              <strong>Last Updated:</strong> September 5, 2026
+              <strong>Last Updated:</strong> September 29, 2026
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { CONTACT_EMAIL } from '@/lib/site';
 
 // Rate limiting map (simple in-memory, resets on server restart)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -77,14 +78,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Use Web3Forms to send email (no backend server needed)
+    const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      console.error('Contact form: WEB3FORMS_ACCESS_KEY is not set');
+      return NextResponse.json(
+        { error: `The contact form is unavailable right now. Please email ${CONTACT_EMAIL}.` },
+        { status: 503 }
+      );
+    }
+
     const web3FormsResponse = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        access_key: process.env.WEB3FORMS_ACCESS_KEY || 'default_key',
+        access_key: accessKey,
         name,
         email,
         subject: `[KbSnap Contact] ${subject}`,
@@ -107,16 +116,19 @@ User Agent: ${request.headers.get('user-agent')}
 
     if (!web3FormsResponse.ok) {
       console.error('Web3Forms error:', await web3FormsResponse.text());
-      // Still return success to user to avoid exposing backend issues
-      return NextResponse.json({ success: true });
+      return NextResponse.json(
+        { error: `Your message could not be sent. Please email ${CONTACT_EMAIL}.` },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Contact form error:', error);
-    // Return success even on error to avoid exposing backend details
-    // In production, you'd want proper logging
-    return NextResponse.json({ success: true });
+    return NextResponse.json(
+      { error: `Your message could not be sent. Please email ${CONTACT_EMAIL}.` },
+      { status: 500 }
+    );
   }
 }
 

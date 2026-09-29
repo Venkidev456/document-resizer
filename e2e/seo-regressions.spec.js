@@ -17,8 +17,12 @@ test('every sitemap URL resolves and self-canonicalizes', async ({ request }, te
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 
-  expect(urls.length).toBeGreaterThan(80);
+  expect(urls.length).toBeGreaterThan(35);
   expect(urls).not.toContain(`${SITE_URL}/guides/category/other`);
+  expect(urls).toContain(`${SITE_URL}/spec-updates`);
+  expect(urls).toContain(`${SITE_URL}/resize/gate`);
+  expect(urls).toContain(`${SITE_URL}/resize/ssc-cgl`);
+  expect(urls).not.toContain(`${SITE_URL}/resize/upsc`);
 
   for (const url of urls) {
     const pathname = new URL(url).pathname;
@@ -42,6 +46,45 @@ test('empty guide categories are noindex but links remain followable', async ({ 
     'href',
     `${SITE_URL}/guides/category/other`
   );
+});
+
+test('unverified exam pages are noindex and ad-free; removed exam guides redirect', async ({ page, request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  for (const pathname of ['/resize/upsc', '/exams/police', '/tools/pan-card-photo-resize']) {
+    await page.goto(pathname);
+    await expect(page.locator('meta[name="robots"]'), pathname).toHaveAttribute('content', /noindex, follow/);
+    await expect(page.locator('script[src*="adsbygoogle"]'), pathname).toHaveCount(0);
+  }
+
+  for (const [source, target] of [
+    ['/guides/upsc-photo-resize', '/resize/upsc'],
+    ['/guides/ssc-signature-guidelines', '/guides/name-and-date-on-exam-photo'],
+  ]) {
+    const response = await request.get(source);
+    expect(new URL(response.url()).pathname, source).toBe(target);
+  }
+
+  await page.goto('/guides/bank-exam-document-upload');
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="guide-sources"] a[href^="https://www.ibps.in/"]')).toBeVisible();
+  await expect(page.locator('[data-testid="guide-updated"]')).toContainText('Venkatesh');
+});
+
+test('site owner is named and spec updates list verified exams', async ({ page, request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  await page.goto('/about');
+  await expect(page.locator('[data-testid="site-owner"]')).toContainText('Venkatesh');
+  await expect(page.locator('[data-testid="site-owner"]')).toContainText('Hyderabad');
+
+  await page.goto('/spec-updates');
+  await expect(page.locator('[data-testid="verified-specs"] a[href="/resize/gate"]')).toBeVisible();
+
+  const html = await (await request.get('/')).text();
+  expect(html).not.toContain('sameAs');
+  expect(html).not.toContain('SearchAction');
+  expect(html).not.toMatch(/(privacy|legal)@kbsnap\.in/);
 });
 
 test('representative structured data is valid JSON', async ({ request }, testInfo) => {

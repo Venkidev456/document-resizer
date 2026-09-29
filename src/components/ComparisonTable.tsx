@@ -31,13 +31,13 @@ const comparisons: ComparisonRow[] = [
   {
     feature: 'Add Name & Date',
     kbsnap: true,
-    onlineUpload: 'Rarely',
+    onlineUpload: 'Varies',
     desktopSoftware: 'Manual editing',
   },
   {
     feature: 'iPhone HEIC/HEIF Support',
     kbsnap: 'Built in',
-    onlineUpload: 'Requires converter',
+    onlineUpload: 'Varies',
     desktopSoftware: 'Depends on OS',
   },
   {
@@ -47,16 +47,10 @@ const comparisons: ComparisonRow[] = [
     desktopSoftware: 'Your computer',
   },
   {
-    feature: 'Ease of Use',
-    kbsnap: 'Easiest',
-    onlineUpload: 'Moderate',
-    desktopSoftware: 'Difficult',
-  },
-  {
     feature: 'Cost',
-    kbsnap: '100% Free',
-    onlineUpload: 'Often Freemium/Ads',
-    desktopSoftware: 'Expensive',
+    kbsnap: 'Free (ad-supported)',
+    onlineUpload: 'Varies',
+    desktopSoftware: 'Free or paid',
   },
 ];
 

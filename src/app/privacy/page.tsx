@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CONTACT_EMAIL, OWNER } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | KbSnap',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   },
 };
 
-const UPDATED = '27 September 2026';
+const UPDATED = '29 September 2026';
 
 export default function PrivacyPage() {
   return (
@@ -27,7 +28,9 @@ export default function PrivacyPage() {
             KbSnap.in (&quot;KbSnap&quot;, &quot;we&quot;, &quot;us&quot;) provides free browser-based tools to resize photos
             and signatures, compress images and PDFs, and convert files for online application forms. This policy explains
             what information is handled when you use{' '}
-            <Link href="/" className="text-blue-700 underline">www.kbsnap.in</Link> and the choices you have.
+            <Link href="/" className="text-blue-700 underline">www.kbsnap.in</Link> and the choices you have. KbSnap is
+            run by {OWNER.name}, based in {OWNER.city}, {OWNER.region}, {OWNER.country}, who is responsible for this
+            website and the personal data described below.
           </p>
         </section>
 
@@ -154,7 +157,7 @@ export default function PrivacyPage() {
           <p>
             Depending on where you live, including under India&apos;s Digital Personal Data Protection Act, 2023, you may have
             the right to access, correct or delete personal data we hold about you (for example a contact-form message) and
-            to withdraw consent. Email <a href="mailto:privacy@kbsnap.in" className="text-blue-700 underline">privacy@kbsnap.in</a>{' '}
+            to withdraw consent. Email <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">{CONTACT_EMAIL}</a>{' '}
             and we will respond within 30 days.
           </p>
         </section>
@@ -169,8 +172,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-3 text-2xl font-bold text-gray-900">10. Contact</h2>
           <p>
-            Questions about this policy: <a href="mailto:privacy@kbsnap.in" className="text-blue-700 underline">privacy@kbsnap.in</a>.
-            General support: <a href="mailto:support@kbsnap.in" className="text-blue-700 underline">support@kbsnap.in</a>.
+            Questions about this policy or your data:{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">{CONTACT_EMAIL}</a>.
           </p>
         </section>
       </article>

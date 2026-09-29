@@ -66,7 +66,7 @@ test.describe('KbSnap - Exam Resizer Workflow', () => {
     const guides = [
       '/guides/passport-vs-exam-photo',
       '/guides/photo-rejection-reasons',
-      '/guides/ssc-signature-guidelines'
+      '/guides/bank-exam-document-upload'
     ];
     
     for (const guide of guides) {

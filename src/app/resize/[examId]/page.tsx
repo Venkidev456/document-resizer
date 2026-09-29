@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { getAllExams, getExamById, getExamStaticParams, getExamsByCategory, type Exam } from '@/data/exams';
 import { getOfficialSite } from '@/data/officialSites';
-import { getSpecVerification } from '@/data/specVerification';
+import { getSpecVerification, isSpecVerified } from '@/data/specVerification';
 import SpecVerificationNotice from '@/components/SpecVerificationNotice';
 import { buildExamInsights } from '@/lib/examInsights';
 import { getCategoryInfo } from '@/data/categoryDescriptions';
@@ -74,8 +74,8 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
   const title = buildExamTitle(exam);
 
   const description = photoDoc
-    ? `Resize your ${exam.name} photo to the exact ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB required for ${exam.name}${signatureDoc ? ' photo and signature' : ''}. Automatic EXIF fix, HEIC support, and instant pass/fail validation \u2014 100% free.`
-    : `Resize ${documentTypes} for ${exam.name} to the exact pixels and KB limit. Automatic EXIF correction, HEIC support, and instant pass/fail validation.`;
+    ? `Resize your ${exam.name} photo${signatureDoc ? ' and signature' : ''} in your browser. Starts from ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB${isSpecVerified(exam.id) ? ', checked against the official notification' : ' \u2014 confirm the size in your notification'}. HEIC support and a pass/fail check before download. Free.`
+    : `Resize ${documentTypes} for ${exam.name} to the pixel size and KB limit in your notification. HEIC support and a pass/fail check before download.`;
 
   return {
     title,
@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
       canonical: `https://www.kbsnap.in/resize/${exam.id}`,
     },
     robots: isExamIndexable(exam) ? undefined : { index: false, follow: true },
-    keywords: [`${exam.name} photo resize`, `${exam.name}`, 'document resize', 'photo resize', 'signature', exam.id],
+    keywords: [`${exam.name} photo resize`, `${exam.name} signature resize`, `${exam.name} photo size`],
     openGraph: {
       title,
       description,
@@ -200,7 +200,7 @@ async function ExamPage({ params }: ExamPageProps) {
             {exam.name} {exam.documents.some((d) => d.type === 'signature') ? 'Photo & Signature Resize' : 'Photo Resize'} Online
           </h1>
           <p className="text-gray-600">
-            Resize your {exam.documents.map((d) => d.label || d.type).join(', ')} to the exact size and KB limit required for {exam.name}
+            Resize your {exam.documents.map((d) => d.label || d.type).join(', ')} to the pixel size and KB limit in your {exam.name} notification
           </p>
         </div>
 

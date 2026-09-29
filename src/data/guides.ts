@@ -1,3 +1,8 @@
+export interface GuideSource {
+  title: string;
+  url: string;
+}
+
 export interface Guide {
   slug: string;
   title: string;
@@ -9,6 +14,8 @@ export interface Guide {
   /** ISO dates; `updated` defaults to CONTENT_UPDATED. */
   published?: string;
   updated?: string;
+  /** Official documents the guide's exam rules were checked against. */
+  sources?: GuideSource[];
   content?: string;
 }
 
@@ -74,276 +81,54 @@ Sizes change between recruitment cycles, and different posts under the same body
     slug: 'photo-rejection-reasons',
     title: 'Why Was My Exam Photo Rejected? 10 Common Reasons',
     shortTitle: 'Photo Rejection Reasons',
-    description: 'The 10 most common reasons exam portals reject photos — and how to avoid them.',
+    description: 'The 10 most common reasons exam portals reject photos and signatures — and how to fix each one before you upload.',
     category: 'guidance',
     relatedExams: ['ssc-cgl', 'neet-ug', 'upsc', 'ibps'],
+    updated: '2026-09-29',
     content: `# Why Was My Exam Photo Rejected? 10 Common Reasons
 
-Exam portals reject photos for specific, predictable reasons. Here are the 10 most common causes and how to fix them.
-
-## Universal Rejection Reasons (All Exams)
-
-1. **Wrong Dimensions (Most Common)**
-   - Exam asks for 275×354px, you submit 413×531px → **Rejected**
-   - Solution: Use a tool like kbsnap.in that crops to the exact target dimensions before upload.
-
-2. **File Size Out of Range**
-   - Exam allows 20–50KB, you submit 150KB → **Rejected**
-   - Solution: Compress via binary-search JPEG quality until the file size lands in the allowed range.
-
-3. **Not a Real JPEG**
-   - You rename a PNG as "photo.jpg" → Portal detects and **Rejects**
-   - Solution: Always re-encode to a real JPEG, never just rename the extension.
-
-4. **Orientation Wrong (Mobile Photos)**
-   - iPhone photo uploads sideways or upside-down → **Rejected** at validation
-   - Solution: Use a tool that fixes EXIF orientation automatically (createImageBitmap API).
-
-5. **HEIC Format (iPhone Default)**
-   - Modern iPhones save as HEIC; portal doesn't accept HEIC uploaded as ".heic" or renamed ".jpg" → **Rejected**
-   - Solution: Convert HEIC to JPEG before upload, or use a tool with built-in HEIC decode.
-
-6. **Face Not Centered or Visible**
-   - Head too small, tilted, or partially cut off → **Rejected**
-   - Solution: Reposition during the crop phase so your face fills the frame proportionally.
-
-7. **Bad Lighting, Too Dark, or Too Bright**
-   - Exam portal's contrast check fails → **Rejected**
-   - Solution: Adjust brightness/contrast sliders before processing; signature-cleanup threshold slider for faint ink.
-
-8. **Background Not Plain**
-   - Exam portal expects white/light background, but you have a colored wall or shadows → **Rejected**
-   - Solution: Retake the photo against a plain white or light wall in even daylight so there are no shadows behind you.
-
-9. **Specs Drift (Notification Changed)**
-   - Exam changed photo size rules between notifications, you used old specs → **Rejected**
-   - Solution: Always verify against the current official notification before submitting.
-
-10. **Glare, Glasses Reflection, or Obscured Eyes**
-    - Portal's auto-validation flags the photo as unclear → **Rejected**
-    - Solution: Retake without glasses (or remove glare in photo), or angle the camera to avoid reflection.
-
-## Signature-Specific Rejection Reasons
-
-- **Blue Ink (Some Exams):** RRB NTPC, for example, rejects blue ink in favor of black only.
-- **Signature Too Light:** Faint ink fails contrast validation → use the signature-cleanup slider.
-- **Signature Too Large:** Fills entire crop frame; portal expects margin → reposition during crop.
-- **Multiple Signatures in One Image:** Some exams (such as UPSC) want the signature repeated three times in one image — sign three times on one sheet of paper, then scan and resize that single image.
-- **Signature Frame Aspect Ratio Wrong:** Exam specifies 4:1 ratio (e.g., 400×200px), but you crop 1:1 → Rejected.
-
-## How kbsnap.in Prevents These
-
-- ✓ **Always crops to exact target pixels** (fixes #1)
-- ✓ **Binary-search compresses to KB range** (fixes #2)
-- ✓ **Always re-encodes to real JPEG** (fixes #3)
-- ✓ **EXIF orientation automatic** (fixes #4)
-- ✓ **HEIC decode built-in** (fixes #5)
-- ✓ **Brightness/contrast sliders** (fixes #7)
-- ✓ **Signature cleanup slider** (helps faint signatures)
-- ✓ **Aspect ratio locked during crop** (fixes #6 and wrong signature ratios)
-`,
-  },
-  {
-    slug: 'ssc-signature-guidelines',
-    title: 'SSC Signature Guidelines: The Date Rule',
-    shortTitle: 'SSC Signature & Date Rule',
-    description: 'SSC exams (CGL, CHSL, GD, MTS) have a mandatory Date-of-Photo requirement. Learn what you need and how to add it.',
-    category: 'exam-specific',
-    relatedExams: ['ssc-cgl', 'ssc-chsl', 'ssc-gd', 'ssc-mts'],
-    content: `# SSC Signature Guidelines: The Date Rule
-
-## The #1 SSC Rejection Reason: Missing Date
-
-**SSC is unique.** SSC CGL, CHSL, GD, and MTS have long required the date of photo to appear on the photo itself. Missing the date was one of the most common reasons SSC photos were rejected.
-
-**2025 update:** recent SSC notices say the photograph is captured live through the online application or the mySSC app. If your application captures your photo live, you only need to upload the signature. Follow this guide when your form still asks you to upload a photo file, and always check the official SSC notice board (ssc.gov.in).
-
-## What You Need
-
-- **Photo dimensions:** varies (CGL: 275×354px, CHSL: 200×240px)
-- **File size:** 20–50KB
-- **Date format:** DD/MM/YYYY or DD-MM-YYYY, handwritten or printed in the corner
-- **Ink:** Black ink preferred
-
-## How to Add the Date
-
-### Option 1: Handwrite Before Photographing
-1. Print a small copy of your photo (4×5 cm).
-2. Handwrite the date in the corner (black ink).
-3. Photograph the printout with your phone.
-4. Upload it to kbsnap.in and crop so the date stays inside the frame.
-
-### Option 2: Add Digitally (kbsnap.in Method)
-1. Upload your original photo (without date) on your exam page or the Add Name & Date on Photo tool.
-2. Tick "Print name & date on photo".
-3. Enter your name and the date the photo was taken — it is printed as DD/MM/YYYY.
-4. Choose a white strip below the photo or text over the bottom of the photo.
-5. Process and download.
+Most rejections come from a short list of predictable problems. Some are caught by the portal the moment you upload; others are caught later by a person checking your application, which is worse because you may not find out until the admit card stage. Work through this list before you submit.
 
-## Dates Rejected by SSC Portals
+## Problems the Portal Catches Immediately
 
-- ❌ No date at all
-- ❌ Date too light (fails contrast check)
-- ❌ Date in wrong format (e.g., "September 5, 2026" instead of "05/09/2026")
-- ❌ Date outside the photo frame (cut off during crop)
-- ❌ Date upside down or rotated
-`,
-  },
-  {
-    slug: 'upsc-photo-resize',
-    title: 'UPSC Photo Resize: Square, Slate Overlay, and Triple Signatures',
-    shortTitle: 'UPSC Photo & Signature',
-    description: 'UPSC uses a square photo (400×400px for civil services, 350×350px for NDA and CAPF) with optional name/date, plus three stacked signatures. Full guide to the UPSC spec.',
-    category: 'exam-specific',
-    relatedExams: ['upsc', 'upsc-nda', 'upsc-capf'],
-    content: `# UPSC Photo Resize: Square, Overlay, and Triple Signatures
+1. **Wrong pixel size.** The notification asks for, say, 200×230 pixels and the file is 413×531. Crop to the exact size, and crop rather than stretch — stretching makes faces look too wide or too thin.
 
-UPSC (IAS, IPS, and other civil services) has one of the most distinctive photo specs: a **square photo** with optional name & date slate overlay, and a unique **triple-signature requirement**.
+2. **File size outside the KB range.** A 150KB file for a 20–50KB slot is rejected, and so is a 12KB file when the minimum is 20KB. Aim for the middle of the range, not the edge.
 
-## Photo Spec
+3. **Not a real JPG.** Renaming \`photo.png\` to \`photo.jpg\` does not change the format inside the file, and many portals check the contents. Re-save or convert the image instead.
 
-- **Dimensions:** 400×400px for the Civil Services preset; 350×350px for UPSC NDA and CAPF (always a 1:1 square). Some notifications list 350×350px for civil services too — use the size in your current notification.
-- **File size:** 20–300KB (one of the most generous limits)
-- **Format:** JPEG
-- **Special:** Optional slate overlay — your name and date of photo can be printed or handwritten on a card held in the photo, or added digitally before upload
+4. **iPhone HEIC files.** iPhones save photos as HEIC by default, which most portals do not accept. Convert to JPG first — see [HEIC vs JPG on iPhone](/guides/heic-to-jpg-iphone-photo-uploads).
 
-## Name & Date Overlay Options
+5. **Sideways or upside-down photo.** Phones store rotation as a tag that some portals ignore, so a photo that looks upright on your phone arrives sideways. Re-save it with a tool that applies the rotation to the pixels.
 
-UPSC accepts four options:
-1. **Name only** — candidate's name printed or handwritten
-2. **Date only** — date of photo taken, in DD/MM/YYYY format
-3. **Both name & date** — both printed/handwritten on a small card held in the corner
-4. **No overlay** — plain portrait, also acceptable
+## Problems a Verifier Catches Later
 
-### How to Add Name & Date in kbsnap.in
+6. **Face too small, cut off or tilted.** Your face and the top of your shoulders should fill most of the frame, looking straight at the camera.
 
-1. Open the Add Name & Date on Photo tool and set the square size from your notification (400×400px or 350×350px).
-2. Tick "Print name & date on photo".
-3. Enter your name and the date of photo, or leave either field empty to skip it.
-4. Choose a white strip below the photo or text over the bottom of the photo.
-5. Process and download.
+7. **Too dark, too bright or harsh shadows.** Take the photo in daylight facing a window, not under a ceiling light and not with the window behind you. See [Taking Exam Photos at Home](/guides/live-photo-capture-guide).
 
-## The Triple Signature Requirement
+8. **Background not plain.** Most notifications ask for a plain white or light background. A patterned wall, a door frame or a visible room behind you is a common reason for rejection at verification.
 
-UPSC asks for your signature **three times in one image**. The signatures should look the same and be clearly readable.
+9. **Glare on glasses, caps, dark glasses.** Remove anything that hides your eyes or forehead unless your notification allows it.
 
-### How to Submit
+10. **Old or wrong requirements.** Rules change between recruitment cycles, and different posts under the same body can differ. A size copied from last year's form, or from a website, can be out of date. Always check the current notification.
 
-- Sign three times, one below the other, on a single sheet of plain white paper.
-- Photograph or scan that sheet in good light.
-- Upload the single image to kbsnap.in, crop it to the three signatures, and compress it to the KB limit in the notification.
+## Signature Problems
 
-## Why UPSC's Spec is Generous
+- **Wrong ink colour.** Many notifications specify black ink (some allow dark blue). Follow the wording in yours.
+- **Signature too small in the box.** A tiny signature surrounded by empty paper is hard to read at 140×60 pixels. Crop close so the signature fills most of the box.
+- **Faint or grey ink.** Light pressure or a scan in poor light makes the signature fade. Sign firmly and scan in daylight, then increase contrast if needed.
+- **Signature in CAPITAL letters.** Several recruitment bodies, including IBPS, do not accept block-letter signatures. Use your normal running signature.
+- **Wrong shape.** Signature boxes are wide rectangles. Squeezing a signature into a square, or a square scan into a wide box, distorts it.
 
-UPSC's 300KB ceiling (vs. 50KB for SSC) reflects that its larger square photo holds more pixels than typical 275×354px portraits. You have plenty of room to add overlays and maintain image quality.
-`,
-  },
-  {
-    slug: 'rrb-photo-resize',
-    title: 'RRB Photo Resize: Black Ink Only and Size Splits',
-    shortTitle: 'RRB Photo Resize',
-    description: 'RRB has three separate exams (ALP, NTPC, Group D) with different photo/signature specs. Learn the black-ink rule and avoid signature rejection.',
-    category: 'exam-specific',
-    relatedExams: ['rrb-alp', 'rrb-ntpc', 'rrb-group-d'],
-    content: `# RRB Photo Resize: Black Ink Only and Size Splits
+## Before You Click Submit
 
-RRB (Railway Recruitment Board) runs three distinct exams with three different photo and signature specs. A critical rule: **RRB NTPC rejects blue ink signatures** (black ink only, starting 2026).
+- Open the downloaded file and check its pixel size and KB size.
+- Look at it at 100% zoom: is your face sharp and is the signature readable?
+- Compare every number with the current notification, not a guide or preset.
+- Keep the original photo so you can make a new copy if the portal still refuses it.
 
-## Three RRB Exams, Three Specs
-
-| Exam | Photo | Signature | Max KB |
-|------|-------|-----------|--------|
-| **RRB ALP** | 275×354px | 275×157px | 150KB |
-| **RRB NTPC** | 240×240px (square) | 140×60px | 70KB |
-| **RRB Group D** | 240×240px (square) | 140×60px | 50KB |
-
-Note: NTPC and Group D use square photos (1:1), while ALP uses a portrait photo (3.5:4.5, the same shape as a 35×45mm passport photo).
-
-## Black Ink Rule (NTPC & Group D)
-
-From 2026 notifications: **Blue ink signatures are rejected.** Use only **black ink** when signing.
-
-- ✓ Black ink (all ballpoints, gel pens with black ink)
-- ❌ Blue ink (all shades rejected)
-- ❌ Pencil (smudges, fades during scanning)
-
-## Signature Size Warning
-
-RRB's signature specs are quite small: 140×60px (width × height). If your signature is large or loopy, it may not fit properly in the crop frame.
-
-**Solution:** When cropping your signature in kbsnap.in:
-1. Position your entire signature within the outlined crop frame (140×60px).
-2. If your signature is very large, retake it with smaller, more compact handwriting.
-3. Let the tool resize to exactly 140×60px; don't try to pre-crop manually.
-
-## File Size Pressure
-
-RRB's KB ceilings are moderate to tight:
-- ALP: up to 150KB (generous)
-- NTPC/Group D: 50–70KB (moderate)
-
-If your signature is dark/heavy ink on white paper, it compresses well. If it's light or faint, you might hit the ceiling.
-
-**Tip:** Use the brightness/contrast sliders in kbsnap.in to darken faint signatures (improves compression).
-`,
-  },
-  {
-    slug: 'neet-jee-photo-guidelines',
-    title: 'NEET & JEE Photo Guidelines: Postcard and Name & Date',
-    shortTitle: 'NEET & JEE Photos',
-    description: 'NEET UG and JEE Main both require a name/date overlay. NEET UG also needs a separate 4×6 inch postcard. Learn what you need.',
-    category: 'exam-specific',
-    relatedExams: ['neet-ug', 'neet-pg', 'jee-main'],
-    content: `# NEET & JEE Photo Guidelines: Postcard and Name & Date
-
-NEET UG and JEE Main have a shared requirement that sets them apart: **your name and date of photo must appear on every submitted photo**, and NEET UG additionally requires a separate **4×6 inch postcard-size print version**.
-
-NEET PG is run by a different body (NBEMS) and uses a different preset: a 350×450px photo and 350×150px signature, each 10–80KB.
-
-## NEET UG Spec
-
-- **Photo:** 275×354px
-- **File size:** 10–200KB (wide range)
-- **Date & Name:** Mandatory (digitally added or handwritten)
-- **Postcard:** Must also submit a 4×6 inch (1200×1800px @ 300 DPI) postcard with the same photo, name, and date
-
-## JEE Main Spec
-
-- **Photo:** 275×354px
-- **File size:** 10–200KB
-- **Date & Name:** Mandatory
-- **Postcard:** No postcard requirement (unique to NEET UG)
-
-## How to Comply
-
-### Step 1: Add Name & Date to Photo (kbsnap.in)
-
-1. Upload your original photo on the NEET exam page.
-2. Tick "Print name & date on photo".
-3. Enter your full name and the date of photo (printed as DD/MM/YYYY).
-4. The tool prints both on the photo before compressing.
-5. Process to get your digital photo (275×354px, 10–200KB).
-
-### Step 2: Postcard Photo (NEET Only)
-
-1. Use the same photo, name, and date as your uploaded photo.
-2. Get a 4×6 inch print made at a photo studio, or print it yourself at 300 DPI (1200×1800px).
-3. Follow your current NEET information bulletin for how the postcard photo is submitted.
-
-## Common Mistakes
-
-- ❌ Submitting photo without name/date → **Rejected**
-- ❌ Adding name/date in wrong format (e.g., "John Doe, 5/9/26" instead of legible, formatted text) → **Rejected**
-- ❌ Postcard photo not matching portal photo → **Inconsistency flag** (exam body may contact you)
-- ❌ Postcard dimensions wrong (using 8×10 instead of 4×6 inch) → **Printing error** when hall-ticket prints
-
-## NEET Postcard Printing
-
-Once you download the postcard:
-1. **Print on standard 4×6 inch glossy photo paper** (available at any photo shop or Amazon).
-2. Trim the margins if needed.
-3. Bring one copy to your exam center (some NEET notifications make this optional; check your state notification).
-4. Alternatively, some state portals accept a digital postcard submission alongside the photo.
+KbSnap's tools crop to an exact pixel size, compress to a KB range, convert HEIC and fix rotation in your browser, and show the final size before you download — but the requirement you enter should always come from your notification.
 `,
   },
   {
@@ -498,6 +283,12 @@ A studio photo (usually ₹50–150 for a set) is a safe fallback, but not neces
     description: 'IBPS, SBI and RBI forms ask for four documents. Exact sizes, how to write the handwritten declaration, thumb impression rules and the mistakes that get uploads rejected.',
     category: 'exam-specific',
     relatedExams: ['ibps', 'sbi-clerk', 'sbi-po', 'rbi-assistant'],
+    sources: [
+      {
+        title: 'IBPS CRP-PO/MTs-XVI detailed notification (June 2026), scanning and upload guidelines',
+        url: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
+      },
+    ],
     content: `# IBPS & Bank Exam Uploads: Photo, Signature, Thumb and Declaration
 
 Most exams ask for a photo and a signature. Bank recruitment forms from IBPS, and often SBI and RBI, ask for **four documents**: photograph, signature, left thumb impression and a handwritten declaration. The application cannot be submitted until all four pass the portal's checks.
