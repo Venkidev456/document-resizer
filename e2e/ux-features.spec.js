@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createPngBuffer } from './helpers/imageFixtures.js';
+import { createValidPdfBuffer } from './helpers/pdfFixtures.js';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -152,6 +153,61 @@ test('feedback is asked once per session after a download and scrubs personal da
   await Promise.all([page.waitForEvent('download'), againResult.getByRole('button', { name: 'Download JPG' }).click()]);
   await expect(again.getByRole('button', { name: 'Download JPG' })).toBeVisible();
   await expect(again.getByTestId('download-feedback')).toHaveCount(0);
+});
+
+test('every PDF tool asks for feedback after download, even after another tool already asked in the same tab', async ({ page }) => {
+  test.setTimeout(120_000);
+  const pdf = (name, pages = 2) => ({ name, mimeType: 'application/pdf', buffer: null, pages });
+  const tools = [
+    {
+      path: '/tools/compress-pdf',
+      tool: 'compress-pdf',
+      files: [pdf('a.pdf', 3)],
+      run: (p) => p.getByRole('button', { name: /Compress to \d+KB/ }).click(),
+      download: 'Download PDF',
+    },
+    {
+      path: '/tools/merge-pdf',
+      tool: 'merge-pdf',
+      files: [pdf('a.pdf'), pdf('b.pdf')],
+      run: (p) => p.getByRole('button', { name: 'Merge 2 files' }).click(),
+      download: 'Download merged PDF',
+    },
+    {
+      path: '/tools/split-pdf',
+      tool: 'split-pdf',
+      files: [pdf('a.pdf', 3)],
+      run: (p) => p.getByRole('button', { name: 'Split PDF' }).click(),
+      download: /^Download (PDF|all)/,
+    },
+    {
+      path: '/tools/pdf-to-jpg',
+      tool: 'pdf-to-jpg',
+      files: [pdf('a.pdf', 1)],
+      run: (p) => p.getByRole('button', { name: 'Convert 1 page to JPG' }).click(),
+      download: 'Download JPG',
+    },
+  ];
+
+  for (const entry of tools) {
+    await page.goto(entry.path);
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    const files = await Promise.all(entry.files.map(async (f) => ({ ...f, buffer: await createValidPdfBuffer(f.pages), pages: undefined })));
+    await page.getByTestId('tool-file-input').setInputFiles(files.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })));
+    await entry.run(page);
+    const result = page.getByTestId('tool-result');
+    await expect(page.getByTestId('download-feedback')).toHaveCount(0);
+    await Promise.all([
+      page.waitForEvent('download'),
+      result.getByRole('button', { name: entry.download }).first().click({ timeout: 60_000 }),
+    ]);
+    const feedback = result.getByTestId('download-feedback');
+    await expect(feedback).toContainText('Did it work for you?');
+    expect(await events(page, 'feedback_shown')).toEqual([{ tool: entry.tool }]);
+    await feedback.getByRole('button', { name: 'Yes, it worked' }).click();
+    await expect(feedback).toContainText('Thanks for the feedback.');
+    expect(await events(page, 'feedback_submitted')).toEqual([{ tool: entry.tool, result: 'up' }]);
+  }
 });
 
 test('homepage exam search matches loose wording, opens the exam with Enter and reports the search', async ({ page }) => {

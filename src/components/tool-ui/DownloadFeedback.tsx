@@ -5,7 +5,7 @@ import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { FEEDBACK_NOTE_MAX, scrubFeedbackNote } from '@/lib/feedback';
 
-const SESSION_KEY = 'kbsnap-feedback-asked';
+const SESSION_KEY_PREFIX = 'kbsnap-feedback-asked:';
 
 interface DownloadFeedbackProps {
   /** True once the user has downloaded the current result. */
@@ -17,24 +17,29 @@ interface DownloadFeedbackProps {
 
 type Step = 'idle' | 'ask' | 'note' | 'done';
 
-function claimSessionSlot(): boolean {
+/** One ask per tool per tab session, so each tool (images, PDF, passport...) gets its own feedback. */
+function claimSessionSlot(tool: string): boolean {
   try {
-    if (window.sessionStorage.getItem(SESSION_KEY)) return false;
-    window.sessionStorage.setItem(SESSION_KEY, '1');
+    const key = SESSION_KEY_PREFIX + tool;
+    if (window.sessionStorage.getItem(key)) return false;
+    window.sessionStorage.setItem(key, '1');
     return true;
   } catch {
     return false;
   }
 }
 
-/** "Did it work for you?" with icon-only thumbs up/down buttons, shown right below the download button, asked once per session after a download. Never blocks the download. */
+/** "Did it work for you?" with icon-only thumbs up/down buttons, shown right below the download button, asked once per tool per session after a download. Never blocks the download. */
 export default function DownloadFeedback({ visible, tool, exam }: DownloadFeedbackProps) {
   const [step, setStep] = useState<Step>('idle');
   const [note, setNote] = useState('');
 
   useEffect(() => {
-    if (visible && step === 'idle' && claimSessionSlot()) setStep('ask');
-  }, [visible, step]);
+    if (visible && step === 'idle' && claimSessionSlot(tool)) {
+      setStep('ask');
+      trackEvent('feedback_shown', { tool, ...(exam ? { exam } : {}) });
+    }
+  }, [visible, step, tool, exam]);
 
   if (!visible || step === 'idle') return null;
 

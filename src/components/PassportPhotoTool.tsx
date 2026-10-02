@@ -67,6 +67,7 @@ export default function PassportPhotoTool() {
   // Tied to the result it explains, so changing a setting (which clears the result) also clears a target failure.
   const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null; job: 'photo' | 'jpg' | 'pdf' } | null>(null);
   const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
+  const [sheetDownloaded, setSheetDownloaded] = useState(false);
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
@@ -214,6 +215,7 @@ export default function PassportPhotoTool() {
       }
       trackEvent('processing_completed', { tool: TOOL, mode: `sheet_${format}` });
       trackEvent('download_completed', { tool: TOOL, mode: `sheet_${format}` });
+      setSheetDownloaded(true);
     } catch (sheetError) {
       setFailure({ reason: errorTypeOf(sheetError), result, job: format });
       trackEvent('processing_failed', {
@@ -239,6 +241,7 @@ export default function PassportPhotoTool() {
     setResult(null);
     setError('');
     setFailure(null);
+    setSheetDownloaded(false);
   }
 
   const failedWithoutOutput = result?.status === 'fail' && result.blob.size === 0;
@@ -433,6 +436,7 @@ export default function PassportPhotoTool() {
               </button>
             </div>
             {busy === 'sheet' && <p className="mt-2 text-xs text-gray-600" data-testid="tool-progress">Creating print sheet...</p>}
+            <DownloadFeedback visible={sheetDownloaded && busy !== 'sheet'} tool={TOOL} />
           </div>
 
           <button
