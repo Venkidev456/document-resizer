@@ -73,6 +73,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
 
     setIsAdding(true);
     setResult(null);
+    setFailure(null);
     const newErrors: string[] = [];
     const added: MergeItem[] = [];
     const room = MAX_MERGE_FILES - items.length;
@@ -100,6 +101,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
   function moveItem(from: number, to: number) {
     setItems((current) => moveInArray(current, from, to));
     setResult(null);
+    setFailure(null);
   }
 
   function removeItem(id: string) {
@@ -109,12 +111,14 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
       return current.filter((item) => item.id !== id);
     });
     setResult(null);
+    setFailure(null);
   }
 
   function resetAll() {
     items.forEach(revoke);
     setItems([]);
     setResult(null);
+    setFailure(null);
     setErrors([]);
     setFailure(null);
   }
@@ -125,6 +129,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
     setErrors([]);
     setFailure(null);
     setResult(null);
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, file_count: items.length, max_kb: maxKB ?? 'none' });
 
     try {
@@ -334,6 +339,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 onClick={() => {
                   setMaxKB(limit.value);
                   setResult(null);
+                  setFailure(null);
                 }}
                 aria-pressed={maxKB === limit.value}
                 className={`min-h-10 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}

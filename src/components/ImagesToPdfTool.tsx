@@ -64,6 +64,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   function invalidateResult() {
     setResult(null);
+    setFailure(null);
   }
 
   async function handleFiles(fileList: FileList | null) {
@@ -73,6 +74,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
     setIsAdding(true);
     setResult(null);
+    setFailure(null);
     const newErrors: string[] = [];
     const added: ImageItem[] = [];
     const room = MAX_IMAGE_COUNT - items.length;
@@ -121,6 +123,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     items.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     setItems([]);
     setResult(null);
+    setFailure(null);
     setErrors([]);
     setFailure(null);
     setProgressLabel('');
@@ -133,6 +136,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     setErrors([]);
     setFailure(null);
     setResult(null);
+    setFailure(null);
     trackEvent('processing_started', { tool: 'jpg-to-pdf', file_count: items.length });
 
     try {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { explainError, type ErrorContext } from '@/lib/errorMessages';
 import { trackEvent } from '@/lib/analytics';
@@ -23,13 +23,17 @@ interface ProcessingErrorNoticeProps {
 export default function ProcessingErrorNotice({ reason, context, tool, fileType, onRetry }: ProcessingErrorNoticeProps) {
   const { message, fix, retryable } = explainError(reason, context);
 
+  // Read at send time, not as an effect dependency, so a later change to the file list can't resend the event.
+  const fileTypeRef = useRef(fileType);
+  fileTypeRef.current = fileType;
+
   useEffect(() => {
     trackEvent('processing_error', {
       tool,
       processing_error_reason: reason,
-      ...(fileType ? { file_type: fileType } : {}),
+      ...(fileTypeRef.current ? { file_type: fileTypeRef.current } : {}),
     });
-  }, [reason, tool, fileType]);
+  }, [reason, tool]);
 
   return (
     <div role="alert" data-testid="processing-error" data-reason={reason} className="mt-4 border border-red-200 bg-red-50 p-4 text-sm">

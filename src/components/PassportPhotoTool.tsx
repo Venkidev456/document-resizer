@@ -65,7 +65,7 @@ export default function PassportPhotoTool() {
   const [busy, setBusy] = useState<'' | 'photo' | 'sheet'>('');
   const [result, setResult] = useState<ProcessResult | null>(null);
   // Tied to the result it explains, so changing a setting (which clears the result) also clears a target failure.
-  const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null; retry: () => void } | null>(null);
+  const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null; job: 'photo' | 'jpg' | 'pdf' } | null>(null);
   const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
@@ -156,7 +156,7 @@ export default function PassportPhotoTool() {
         trackEvent('processing_completed', { tool: TOOL, mode: 'photo', output_size_bucket: sizeBucket(photo.blob.size) });
       } else {
         const errorType = photo.blob.size === 0 ? errorTypeOf(photo.error) : 'target_too_large';
-        setFailure({ reason: errorType, result: photo, retry: handleSinglePhoto });
+        setFailure({ reason: errorType, result: photo, job: 'photo' });
         trackEvent('processing_failed', {
           tool: TOOL,
           mode: 'photo',
@@ -165,7 +165,7 @@ export default function PassportPhotoTool() {
         });
       }
     } catch (photoError) {
-      setFailure({ reason: errorTypeOf(photoError), result: null, retry: handleSinglePhoto });
+      setFailure({ reason: errorTypeOf(photoError), result: null, job: 'photo' });
       trackEvent('processing_failed', { tool: TOOL, mode: 'photo', error_type: errorTypeOf(photoError), file_type: fileTypeOf(file) });
     } finally {
       setBusy('');
@@ -214,7 +214,7 @@ export default function PassportPhotoTool() {
       trackEvent('processing_completed', { tool: TOOL, mode: `sheet_${format}` });
       trackEvent('download_completed', { tool: TOOL, mode: `sheet_${format}` });
     } catch (sheetError) {
-      setFailure({ reason: errorTypeOf(sheetError), result, retry: () => handleSheet(format) });
+      setFailure({ reason: errorTypeOf(sheetError), result, job: format });
       trackEvent('processing_failed', {
         tool: TOOL,
         mode: `sheet_${format}`,
@@ -247,7 +247,8 @@ export default function PassportPhotoTool() {
       context={{ maxKB, width: photoPx.w, height: photoPx.h, kind: 'image' }}
       tool={TOOL}
       fileType={fileTypeOf(file)}
-      onRetry={failure.retry}
+      // Resolved at render time so Retry always uses the current settings.
+      onRetry={() => (failure.job === 'photo' ? handleSinglePhoto() : handleSheet(failure.job))}
     />
   ) : null;
 
