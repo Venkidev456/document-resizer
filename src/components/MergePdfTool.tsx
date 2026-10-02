@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Combine, Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ResultSummary from './tool-ui/ResultSummary';
@@ -39,6 +41,8 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<MergeResult | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<MergeResult | null>(null);
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<MergeItem[]>([]);
@@ -112,12 +116,14 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
     setItems([]);
     setResult(null);
     setErrors([]);
+    setFailure(null);
   }
 
   async function handleMerge() {
     if (items.length < 2 || isProcessing) return;
     setIsProcessing(true);
     setErrors([]);
+    setFailure(null);
     setResult(null);
     trackEvent('processing_started', { tool: TOOL, file_count: items.length, max_kb: maxKB ?? 'none' });
 
@@ -139,13 +145,9 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
         output_size_bucket: sizeBucket(merged.blob.size),
       });
     } catch (error) {
-      setErrors([
-        error instanceof MergeInputError
-          ? error.message
-          : error instanceof Error && /memory/i.test(error.message)
-            ? 'Your browser ran out of memory. Try fewer or smaller files.'
-            : 'Unable to merge these files. Remove any unusual files and try again.',
-      ]);
+      // Input errors already name the file and the problem; everything else gets a reason and a fix.
+      if (error instanceof MergeInputError) setErrors([error.message]);
+      else setFailure(errorTypeOf(error));
       trackEvent('processing_failed', {
         tool: TOOL,
         error_type: errorTypeOf(error),
@@ -161,6 +163,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
     if (!result) return;
     downloadBlob(result.blob, 'kbsnap-merged.pdf');
     trackEvent('download_completed', { tool: TOOL });
+    setDownloadedFor(result);
   }
 
   const busy = isAdding || isProcessing;
@@ -260,6 +263,16 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
             </div>
           )}
 
+          {failure && !isProcessing && (
+            <ProcessingErrorNotice
+              reason={failure}
+              context={{ kind: 'pdf' }}
+              tool={TOOL}
+              fileType={[...new Set(items.map((item) => item.type))].join(',')}
+              onRetry={handleMerge}
+            />
+          )}
+
           {isProcessing && (
             <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -303,6 +316,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
               </button>
             </div>
           )}
+          <DownloadFeedback visible={result !== null && downloadedFor === result} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

@@ -3,6 +3,7 @@
 import SingleDocumentTool from './SingleDocumentTool';
 import { EXAM_NEXT_STEPS } from './ResultNextSteps';
 import type { Exam } from '@/data/exams';
+import { isSpecVerified } from '@/data/specVerification';
 
 interface ProcessingWorkflowProps {
   exam: Exam;
@@ -35,6 +36,18 @@ export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
                 downloadName={`${exam.id}-${doc.type}`}
                 analyticsTool="exam-resizer"
                 nextSteps={nextSteps}
+                specCheck={{
+                  rules: {
+                    width: doc.spec.w,
+                    height: doc.spec.h,
+                    minKB: doc.spec.minKB,
+                    maxKB: doc.spec.maxKB,
+                    format: doc.spec.format,
+                  },
+                  ruleSource: `${exam.name} ${label.toLowerCase()}`,
+                  verified: isSpecVerified(exam.id),
+                  exam: exam.id,
+                }}
               />
             </div>
           </section>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Download, ImageDown, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import BeforeAfterSlider from './tool-ui/BeforeAfterSlider';
 import ResultSummary from './tool-ui/ResultSummary';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
@@ -53,6 +54,7 @@ export default function ImageCompressorTool({
   const [isHydrated, setIsHydrated] = useState(false);
   const [items, setItems] = useState<ImageItem[]>([]);
   const [results, setResults] = useState<Record<string, ItemResult>>({});
+  const [downloadedFor, setDownloadedFor] = useState<Record<string, ItemResult> | null>(null);
   const [modeKind, setModeKind] = useState<CompressMode['kind']>(initialMode ?? (converter ? 'quality' : 'target'));
   const [targetKB, setTargetKB] = useState(initialTargetKB);
   const [customKB, setCustomKB] = useState('');
@@ -217,6 +219,7 @@ export default function ImageCompressorTool({
   function downloadOne(output: CompressedImage) {
     downloadBlob(output.blob, output.name);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
+    setDownloadedFor(results);
   }
 
   async function downloadAll() {
@@ -224,6 +227,7 @@ export default function ImageCompressorTool({
     const zip = await createZip(successful.map(({ output }) => ({ name: output.name, data: output.blob })));
     downloadBlob(zip, converter ? 'kbsnap-converted-images.zip' : 'kbsnap-compressed-images.zip');
     trackEvent('download_completed', { tool: TOOL, file_count: successful.length, zip: true });
+    setDownloadedFor(results);
   }
 
   const busy = isAdding || progress !== null;
@@ -429,6 +433,7 @@ export default function ImageCompressorTool({
               )}
             </div>
           )}
+          <DownloadFeedback visible={!progress && successful.length > 0 && downloadedFor === results} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import {
   PdfCorruptError,
@@ -45,6 +47,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState<(PdfCompressionResult & { textKept: boolean }) | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<typeof result>(null);
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -69,6 +73,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     }
 
     setError('');
+
+    setFailure(null);
     setResult(null);
     setFile(selectedFile);
     setPageCount(null);
@@ -98,6 +104,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
       return;
     }
     setError('');
+    setFailure(null);
     setResult(null);
     setPhase('rendering');
     setProgressLabel('Reading PDF...');
@@ -155,7 +162,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
         output_size_bucket: sizeBucket(compressed.blob.size),
       });
     } catch (processError) {
-      setError(describeError(processError));
+      setFailure(errorTypeOf(processError));
       trackEvent('processing_failed', { tool: 'compress-pdf', error_type: errorTypeOf(processError), file_type: fileTypeOf(file) });
     } finally {
       setPhase('idle');
@@ -168,6 +175,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
     downloadBlob(result.blob, `${base}-compressed.pdf`);
     trackEvent('download_completed', { tool: 'compress-pdf' });
+    setDownloadedFor(result);
   }
 
   function resetAll() {
@@ -175,6 +183,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     setPageCount(null);
     setResult(null);
     setError('');
+    setFailure(null);
     setPhase('idle');
     setProgressLabel('');
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -225,6 +234,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
             </p>
           )}
 
+          {failure && !isProcessing && (
+            <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool="compress-pdf" fileType={fileTypeOf(file)} onRetry={handleProcess} />
+          )}
+
           {isProcessing && (
             <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -258,6 +271,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
               <ResultNextSteps from="compress-pdf" steps={PDF_NEXT_STEPS} />
             </div>
           )}
+          <DownloadFeedback visible={result !== null && downloadedFor === result} tool="compress-pdf" />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

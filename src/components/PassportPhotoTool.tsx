@@ -7,6 +7,10 @@ import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import ResultPreview from './tool-ui/ResultPreview';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
+import { smartFileName } from '@/lib/fileNames';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 import {
   decodeHeic,
@@ -60,6 +64,9 @@ export default function PassportPhotoTool() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<'' | 'photo' | 'sheet'>('');
   const [result, setResult] = useState<ProcessResult | null>(null);
+  // Tied to the result it explains, so changing a setting (which clears the result) also clears a target failure.
+  const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null; retry: () => void } | null>(null);
+  const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
@@ -101,6 +108,7 @@ export default function PassportPhotoTool() {
     }
     setError('');
     setResult(null);
+    setFailure(null);
     setFile(selected);
     trackEvent('upload_started', { tool: TOOL, file_type: fileTypeOf(selected), input_size_bucket: sizeBucket(selected!.size) });
     try {
@@ -139,6 +147,7 @@ export default function PassportPhotoTool() {
     setBusy('photo');
     setError('');
     setResult(null);
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, mode: 'photo' });
     try {
       const photo = await renderPhoto(maxKB);
@@ -146,15 +155,17 @@ export default function PassportPhotoTool() {
       if (photo.status === 'pass') {
         trackEvent('processing_completed', { tool: TOOL, mode: 'photo', output_size_bucket: sizeBucket(photo.blob.size) });
       } else {
+        const errorType = photo.blob.size === 0 ? errorTypeOf(photo.error) : 'target_too_large';
+        setFailure({ reason: errorType, result: photo, retry: handleSinglePhoto });
         trackEvent('processing_failed', {
           tool: TOOL,
           mode: 'photo',
-          error_type: photo.blob.size === 0 ? errorTypeOf(photo.error) : 'target_too_large',
+          error_type: errorType,
           file_type: fileTypeOf(file),
         });
       }
     } catch (photoError) {
-      setError('This photo could not be processed. Try a JPG or PNG copy of it.');
+      setFailure({ reason: errorTypeOf(photoError), result: null, retry: handleSinglePhoto });
       trackEvent('processing_failed', { tool: TOOL, mode: 'photo', error_type: errorTypeOf(photoError), file_type: fileTypeOf(file) });
     } finally {
       setBusy('');
@@ -165,6 +176,7 @@ export default function PassportPhotoTool() {
     if (!file || !crop || !sizeValid || layout.positions.length === 0) return;
     setBusy('sheet');
     setError('');
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, mode: `sheet_${format}` });
     try {
       const photo = await renderPhoto(5000);
@@ -202,7 +214,7 @@ export default function PassportPhotoTool() {
       trackEvent('processing_completed', { tool: TOOL, mode: `sheet_${format}` });
       trackEvent('download_completed', { tool: TOOL, mode: `sheet_${format}` });
     } catch (sheetError) {
-      setError(sheetError instanceof Error ? sheetError.message : 'The print sheet could not be created.');
+      setFailure({ reason: errorTypeOf(sheetError), result, retry: () => handleSheet(format) });
       trackEvent('processing_failed', {
         tool: TOOL,
         mode: `sheet_${format}`,
@@ -225,7 +237,19 @@ export default function PassportPhotoTool() {
     setBrightness(0);
     setResult(null);
     setError('');
+    setFailure(null);
   }
+
+  const failedWithoutOutput = result?.status === 'fail' && result.blob.size === 0;
+  const errorNotice = failure && failure.result === result && !busy ? (
+    <ProcessingErrorNotice
+      reason={failure.reason}
+      context={{ maxKB, width: photoPx.w, height: photoPx.h, kind: 'image' }}
+      tool={TOOL}
+      fileType={fileTypeOf(file)}
+      onRetry={failure.retry}
+    />
+  ) : null;
 
   const ready = Boolean(file && crop && sizeValid) && !busy;
 
@@ -274,27 +298,37 @@ export default function PassportPhotoTool() {
           )}
 
           {error && <p role="alert" data-testid="tool-error" className="mt-4 text-sm font-medium text-red-700">{error}</p>}
+          {(!result || result.status === 'pass') && errorNotice}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
-              <PassFailSeal status={result.status} message={result.status === 'pass' ? 'Ready to download' : 'Target not reached'} details={result.message} />
-              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-gray-500">Dimensions</dt>
-                  <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">Actual size</dt>
-                  <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
-                </div>
-              </dl>
+              <PassFailSeal
+                status={result.status}
+                message={result.status === 'pass' ? 'Ready to download' : 'Target not reached'}
+                details={failedWithoutOutput ? undefined : result.message}
+              />
+              {!failedWithoutOutput && (
+                <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <dt className="text-gray-500">Dimensions</dt>
+                    <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
+                  </div>
+                  <div>
+                    <dt className="text-gray-500">Actual size</dt>
+                    <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
+                  </div>
+                </dl>
+              )}
+              {result.status !== 'pass' && errorNotice}
+              {result.status === 'pass' && file && <ResultPreview originalSize={file.size} output={result.blob} alt="Preview of your passport photo" />}
               {result.status === 'pass' && (
                 <button
                   ref={downloadRef}
                   type="button"
                   onClick={() => {
-                    saveBlob(result.blob, 'kbsnap-passport-photo.jpg');
+                    saveBlob(result.blob, smartFileName(`passport-photo-${sizeMm.w}x${sizeMm.h}mm`, result.blob.size, 'jpg'));
                     trackEvent('download_completed', { tool: TOOL, mode: 'photo' });
+                    setDownloadedResult(result);
                   }}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
                 >
@@ -303,6 +337,7 @@ export default function PassportPhotoTool() {
                 </button>
               )}
               {result.status === 'pass' && <ResultNextSteps from={TOOL} steps={PASSPORT_NEXT_STEPS} />}
+              <DownloadFeedback visible={downloadedResult === result} tool={TOOL} />
             </div>
           )}
         </div>

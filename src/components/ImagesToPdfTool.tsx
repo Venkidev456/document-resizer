@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import {
@@ -47,6 +49,8 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<BuiltPdf | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<BuiltPdf | null>(null);
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<ImageItem[]>([]);
@@ -118,6 +122,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     setItems([]);
     setResult(null);
     setErrors([]);
+    setFailure(null);
     setProgressLabel('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
@@ -126,6 +131,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     if (items.length === 0 || isProcessing) return;
     setIsProcessing(true);
     setErrors([]);
+    setFailure(null);
     setResult(null);
     trackEvent('processing_started', { tool: 'jpg-to-pdf', file_count: items.length });
 
@@ -144,10 +150,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
       setResult(built);
       trackEvent('processing_completed', { tool: 'jpg-to-pdf', output_size_bucket: sizeBucket(built.blob.size) });
     } catch (error) {
-      const message = error instanceof Error && /memory/i.test(error.message)
-        ? 'Your browser ran out of memory. Try fewer or smaller images.'
-        : 'Unable to create the PDF. Try removing any unusual images and convert again.';
-      setErrors([message]);
+      setFailure(errorTypeOf(error));
       trackEvent('processing_failed', {
         tool: 'jpg-to-pdf',
         error_type: errorTypeOf(error),
@@ -163,6 +166,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     if (!result) return;
     downloadBlob(result.blob, 'kbsnap-images.pdf');
     trackEvent('download_completed', { tool: 'jpg-to-pdf' });
+    setDownloadedFor(result);
   }
 
   const controlsDisabled = isProcessing || isAdding;
@@ -251,6 +255,16 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
             </div>
           )}
 
+          {failure && !isProcessing && (
+            <ProcessingErrorNotice
+              reason={failure}
+              context={{ kind: 'image' }}
+              tool="jpg-to-pdf"
+              fileType={[...new Set(items.map((item) => item.kind))].join(',')}
+              onRetry={handleCreate}
+            />
+          )}
+
           {isProcessing && (
             <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -278,6 +292,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
               </button>
             </div>
           )}
+          <DownloadFeedback visible={result !== null && downloadedFor === result} tool="jpg-to-pdf" />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

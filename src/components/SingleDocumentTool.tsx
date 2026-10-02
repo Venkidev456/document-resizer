@@ -7,6 +7,12 @@ import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ResultNextSteps, { EXAM_NEXT_STEPS, type NextStep } from './ResultNextSteps';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import ResultPreview from './tool-ui/ResultPreview';
+import SpecChecklist from './tool-ui/SpecChecklist';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
+import { smartFileName } from '@/lib/fileNames';
+import type { SpecRules } from '@/lib/specChecks';
 import {
   decodeHeic,
   isHeicFile,
@@ -28,6 +34,14 @@ interface ToolPreset extends ToolTarget {
   label: string;
 }
 
+export interface SpecCheckConfig {
+  rules: SpecRules;
+  /** e.g. "SSC CGL photo". */
+  ruleSource: string;
+  verified: boolean;
+  exam: string;
+}
+
 interface SingleDocumentToolProps {
   initialTarget: ToolTarget;
   quickTargets?: number[];
@@ -45,6 +59,8 @@ interface SingleDocumentToolProps {
   analyticsTool?: string;
   /** Links shown after a successful result. */
   nextSteps?: NextStep[];
+  /** Exam preset rules to tick off against the finished file. */
+  specCheck?: SpecCheckConfig;
 }
 
 function todayInputValue(): string {
@@ -55,14 +71,6 @@ function todayInputValue(): string {
 
 const EMPTY_SIZE = { w: 0, h: 0 };
 const MAX_SIDE = 4000;
-
-/** Reuses the uploaded file's name (minus extension) so JPG and PDF downloads match the source file. */
-function getDownloadBaseName(sourceFile: File | null, fallback: string): string {
-  if (!sourceFile?.name) return fallback;
-  const dotIndex = sourceFile.name.lastIndexOf('.');
-  const base = dotIndex > 0 ? sourceFile.name.slice(0, dotIndex) : sourceFile.name;
-  return base || fallback;
-}
 
 export default function SingleDocumentTool({
   initialTarget,
@@ -78,6 +86,7 @@ export default function SingleDocumentTool({
   overlayDefaultOn = false,
   analyticsTool = 'resize-image',
   nextSteps = EXAM_NEXT_STEPS,
+  specCheck,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -101,6 +110,9 @@ export default function SingleDocumentTool({
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  // Tied to the result it explains, so changing a setting (which clears the result) also clears a target failure.
+  const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null } | null>(null);
+  const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
@@ -160,6 +172,7 @@ export default function SingleDocumentTool({
 
     setError('');
     setResult(null);
+    setFailure(null);
     setFile(selectedFile);
     trackEvent('upload_started', {
       tool: analyticsTool,
@@ -211,6 +224,7 @@ export default function SingleDocumentTool({
     setCrop(null);
     setResult(null);
     setError('');
+    setFailure(null);
     setWidth(initialTarget.width);
     setHeight(initialTarget.height);
     setTargetKB(initialTarget.targetKB);
@@ -222,6 +236,7 @@ export default function SingleDocumentTool({
     setIsProcessing(true);
     setError('');
     setResult(null);
+    setFailure(null);
     const minKB = minTargetKB < targetKBValue ? minTargetKB : 0;
     const failureParams = { tool: analyticsTool, document: downloadName, file_type: fileTypeOf(file) };
     trackEvent('processing_started', { tool: analyticsTool, document: downloadName, output: outputFormat });
@@ -251,11 +266,13 @@ export default function SingleDocumentTool({
         const errorType = processed.blob.size === 0
           ? errorTypeOf(processed.error)
           : processed.sizeKB > targetKBValue ? 'target_too_large' : 'target_too_small';
+        setFailure({ reason: errorType, result: processed });
         trackEvent('processing_failed', { ...failureParams, error_type: errorType });
       }
     } catch (processError) {
-      setError('This image could not be processed. Try a JPG or PNG copy of it, or a smaller photo.');
-      trackEvent('processing_failed', { ...failureParams, error_type: errorTypeOf(processError) });
+      const errorType = errorTypeOf(processError);
+      setFailure({ reason: errorType, result: null });
+      trackEvent('processing_failed', { ...failureParams, error_type: errorType });
     } finally {
       setIsProcessing(false);
     }
@@ -263,9 +280,27 @@ export default function SingleDocumentTool({
 
   function handleDownload() {
     if (!result || result.status !== 'pass' || result.blob.size === 0) return;
-    downloadBlob(result.blob, `${getDownloadBaseName(file, downloadName)}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`);
+    downloadBlob(result.blob, smartFileName(downloadName, result.blob.size, outputFormat === 'pdf' ? 'pdf' : 'jpg'));
     trackEvent('download_completed', { tool: analyticsTool, document: downloadName });
+    setDownloadedResult(result);
   }
+
+  const failedWithoutOutput = result?.status === 'fail' && result.blob.size === 0;
+  const errorNotice = failure && failure.result === result && !isProcessing ? (
+    <ProcessingErrorNotice
+      reason={failure.reason}
+      context={{
+        maxKB: targetKBValue,
+        minKB: minTargetKB < targetKBValue ? minTargetKB : 0,
+        width: widthValue,
+        height: heightValue,
+        kind: 'image',
+      }}
+      tool={analyticsTool}
+      fileType={fileTypeOf(file)}
+      onRetry={handleProcess}
+    />
+  ) : null;
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
@@ -313,24 +348,42 @@ export default function SingleDocumentTool({
           )}
 
           {error && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{error}</p>}
+          {!result && errorNotice}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
               <PassFailSeal
                 status={result.status}
                 message={result.status === 'pass' ? 'Ready to download' : 'Target not reached'}
-                details={result.message}
+                details={failedWithoutOutput ? undefined : result.message}
               />
-              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-gray-500">Dimensions</dt>
-                  <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">Actual size</dt>
-                  <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
-                </div>
-              </dl>
+              {!failedWithoutOutput && (
+                <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <dt className="text-gray-500">Dimensions</dt>
+                    <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
+                  </div>
+                  <div>
+                    <dt className="text-gray-500">Actual size</dt>
+                    <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
+                  </div>
+                </dl>
+              )}
+              {result.status !== 'pass' && errorNotice}
+              {result.status === 'pass' && specCheck && (
+                <SpecChecklist
+                  output={result.blob}
+                  rules={specCheck.rules}
+                  ruleSource={specCheck.ruleSource}
+                  verified={specCheck.verified}
+                  tool={analyticsTool}
+                  exam={specCheck.exam}
+                  document={downloadName}
+                />
+              )}
+              {result.status === 'pass' && file && (
+                <ResultPreview originalSize={file.size} output={result.blob} showImage={outputFormat !== 'pdf'} />
+              )}
               {result.status === 'pass' && (
                 <button
                   ref={downloadRef}
@@ -343,6 +396,7 @@ export default function SingleDocumentTool({
                 </button>
               )}
               {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
+              <DownloadFeedback visible={downloadedResult === result} tool={analyticsTool} exam={specCheck?.exam} />
             </div>
           )}
         </div>

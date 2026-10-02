@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { getAllExams, searchExams, getExamCategories, type Exam, type DocumentSpec } from '@/data/exams';
 import { ChevronDown, Search, X, Plus } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 
 interface ExamSearchProps {
   onSelect: (exam: Exam) => void;
@@ -33,6 +34,8 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
     format: 'jpg',
   });
   const containerRef = useRef<HTMLDivElement>(null);
+  // The typed term not yet reported to GA4 as `exam_search`.
+  const pendingSearchRef = useRef('');
 
   // Memoize data fetching to prevent unnecessary recalculations
   const allExams = useMemo(() => getAllExams(), []);
@@ -63,12 +66,30 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
     setIsMounted(true);
   }, []);
 
+  useEffect(() => {
+    pendingSearchRef.current = searchQuery;
+  }, [searchQuery]);
+
+  /** Sends `exam_search` once per typed term: when a result is chosen, or when the list closes without one. */
+  function reportSearch(clickedExam?: Exam) {
+    const term = pendingSearchRef.current.trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 50);
+    pendingSearchRef.current = '';
+    if (!term) return;
+    trackEvent('exam_search', {
+      search_term: term,
+      result_clicked: Boolean(clickedExam),
+      result_count: searchExams(term).length,
+      ...(clickedExam ? { exam_id: clickedExam.id } : {}),
+    });
+  }
+
   // Close dropdown when clicking outside
   useEffect(() => {
     if ((!isOpen && !showCustomSize) || !isMounted) return;
 
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        reportSearch();
         setIsOpen(false);
         setShowCustomSize(false);
       }
@@ -119,6 +140,7 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
   const selectedExam = allExams.find(e => e.id === selectedExamId);
 
   const handleSelect = (exam: Exam) => {
+    if (exam.id !== 'custom-spec') reportSearch(exam);
     onSelect(exam);
     setIsOpen(false);
     setSearchQuery('');
@@ -181,7 +203,10 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
     <div className="relative" ref={containerRef}>
       {/* Exam Search Dropdown */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          if (isOpen) reportSearch();
+          setIsOpen(!isOpen);
+        }}
         className="w-full px-4 py-3 sm:py-4 border-2 border-white border-opacity-30 rounded-xl bg-white bg-opacity-5 backdrop-blur-sm text-white text-left flex items-center gap-3 hover:bg-opacity-10 hover:border-opacity-50 focus:outline-none focus:ring-2 focus:ring-yellow-300 transition min-h-12 sm:min-h-14"
         aria-expanded={isOpen}
         suppressHydrationWarning
@@ -204,6 +229,17 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
               placeholder={currentPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim() && filteredExams.length > 0) {
+                  e.preventDefault();
+                  handleSelect(filteredExams[0]);
+                } else if (e.key === 'Escape') {
+                  reportSearch();
+                  setIsOpen(false);
+                }
+              }}
+              aria-label="Search exams"
+              data-testid="exam-search-input"
               autoFocus
               className="flex-1 outline-none text-sm font-medium text-gray-900 placeholder-gray-400"
             />

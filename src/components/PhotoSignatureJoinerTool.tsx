@@ -6,6 +6,10 @@ import { useRevealDownload } from './tool-ui/useRevealDownload';
 import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import ResultPreview from './tool-ui/ResultPreview';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
+import { smartFileName } from '@/lib/fileNames';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 import { decodeHeic, isHeicFile, validateImageFile, type ProcessResult } from '@/processing/processingEngine';
 import { joinPhotoAndSignature, type JoinLayout } from '@/processing/photoSignatureJoin';
@@ -45,6 +49,9 @@ export default function PhotoSignatureJoinerTool() {
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  // Tied to the result it explains, so changing a setting (which clears the result) also clears a target failure.
+  const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null } | null>(null);
+  const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const [resultUrl, setResultUrl] = useState('');
 
@@ -70,6 +77,7 @@ export default function PhotoSignatureJoinerTool() {
     }
     setError('');
     clearResult();
+    setFailure(null);
     try {
       trackEvent('upload_started', { tool: TOOL, file_type: fileTypeOf(file), input_size_bucket: sizeBucket(file!.size) });
       const previewBlob = isHeicFile(file!) ? await decodeHeic(file!) : file!;
@@ -86,6 +94,7 @@ export default function PhotoSignatureJoinerTool() {
     setIsProcessing(true);
     setError('');
     clearResult();
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, layout });
     const fileTypes = `${fileTypeOf(photo.file)},${fileTypeOf(signature.file)}`;
     try {
@@ -104,14 +113,16 @@ export default function PhotoSignatureJoinerTool() {
       if (joined.status === 'pass') {
         trackEvent('processing_completed', { tool: TOOL, output_size_bucket: sizeBucket(joined.blob.size) });
       } else {
+        const errorType = joined.blob.size === 0 ? errorTypeOf(joined.error) : 'target_too_large';
+        setFailure({ reason: errorType, result: joined });
         trackEvent('processing_failed', {
           tool: TOOL,
-          error_type: joined.blob.size === 0 ? errorTypeOf(joined.error) : 'target_too_large',
+          error_type: errorType,
           file_type: fileTypes,
         });
       }
     } catch (joinError) {
-      setError('These images could not be combined. Try JPG or PNG copies of them.');
+      setFailure({ reason: errorTypeOf(joinError), result: null });
       trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(joinError), file_type: fileTypes });
     } finally {
       setIsProcessing(false);
@@ -120,8 +131,9 @@ export default function PhotoSignatureJoinerTool() {
 
   function handleDownload() {
     if (!result || result.status !== 'pass') return;
-    downloadBlob(result.blob, 'kbsnap-photo-signature.jpg');
+    downloadBlob(result.blob, smartFileName('photo-signature', result.blob.size, 'jpg'));
     trackEvent('download_completed', { tool: TOOL });
+    setDownloadedResult(result);
   }
 
   function resetAll() {
@@ -129,7 +141,19 @@ export default function PhotoSignatureJoinerTool() {
     setSignature(EMPTY);
     setError('');
     clearResult();
+    setFailure(null);
   }
+
+  const failedWithoutOutput = result?.status === 'fail' && result.blob.size === 0;
+  const errorNotice = failure && failure.result === result && !isProcessing ? (
+    <ProcessingErrorNotice
+      reason={failure.reason}
+      context={{ maxKB, width, height, kind: 'image' }}
+      tool={TOOL}
+      fileType={`${fileTypeOf(photo.file)},${fileTypeOf(signature.file)}`}
+      onRetry={handleJoin}
+    />
+  ) : null;
 
   const slots = [
     { key: 'photo', label: 'Photo', hint: 'Passport-style photo', icon: ImagePlus, slot: photo, set: setPhoto },
@@ -166,28 +190,35 @@ export default function PhotoSignatureJoinerTool() {
           </div>
 
           {error && <p role="alert" data-testid="tool-error" className="mt-4 text-sm font-medium text-red-700">{error}</p>}
+          {!result && errorNotice}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
               <PassFailSeal
                 status={result.status}
                 message={result.status === 'pass' ? 'Ready to download' : 'Target not reached'}
-                details={result.message}
+                details={failedWithoutOutput ? undefined : result.message}
               />
               {resultUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={resultUrl} alt="Combined photo and signature" className="mt-5 max-h-80 border border-gray-200" />
               )}
-              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-gray-500">Dimensions</dt>
-                  <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">Actual size</dt>
-                  <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
-                </div>
-              </dl>
+              {!failedWithoutOutput && (
+                <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <dt className="text-gray-500">Dimensions</dt>
+                    <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
+                  </div>
+                  <div>
+                    <dt className="text-gray-500">Actual size</dt>
+                    <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
+                  </div>
+                </dl>
+              )}
+              {result.status !== 'pass' && errorNotice}
+              {result.status === 'pass' && photo.file && signature.file && (
+                <ResultPreview originalSize={photo.file.size + signature.file.size} output={result.blob} showImage={false} />
+              )}
               {result.status === 'pass' && (
                 <button
                   ref={downloadRef}
@@ -200,6 +231,7 @@ export default function PhotoSignatureJoinerTool() {
                 </button>
               )}
               {result.status === 'pass' && <ResultNextSteps from={TOOL} steps={JOINER_NEXT_STEPS} />}
+              <DownloadFeedback visible={downloadedResult === result} tool={TOOL} />
             </div>
           )}
         </div>

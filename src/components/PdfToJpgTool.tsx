@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Archive, Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import {
   MAX_PDF_SIZE_MB,
   PdfPasswordProtectedError,
@@ -50,6 +52,8 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [results, setResults] = useState<ResultImage[]>([]);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<ResultImage[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<ResultImage[]>([]);
 
@@ -74,6 +78,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     if (!selected) return;
     clearResults();
     setError('');
+    setFailure(null);
     setFile(null);
     setPageCount(null);
 
@@ -122,6 +127,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     if (!file || pages.length === 0 || progress) return;
     clearResults();
     setError('');
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, page_count: pages.length, dpi, format, max_kb: maxKB ?? 'none' });
     try {
       const images = await convertPdfToImages(
@@ -136,11 +142,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
         output_size_bucket: sizeBucket(images.reduce((sum, image) => sum + image.blob.size, 0)),
       });
     } catch (caught) {
-      setError(
-        caught instanceof Error && /memory/i.test(caught.message)
-          ? 'Your browser ran out of memory. Try fewer pages or a lower DPI.'
-          : 'Unable to convert this PDF. Try a lower DPI or fewer pages.'
-      );
+      setFailure(errorTypeOf(caught));
       trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(caught), file_type: fileTypeOf(file) });
     } finally {
       setProgress(null);
@@ -152,11 +154,13 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     const zip = await createZip(results.map((image) => ({ name: image.name, data: image.blob })));
     const base = (file?.name ?? 'document').replace(/\.pdf$/i, '');
     downloadBlob(zip, `${base}-images.zip`);
+    setDownloadedFor(results);
     trackEvent('download_completed', { tool: TOOL, file_count: results.length, zip: true });
   }
 
   function downloadOne(image: ResultImage) {
     downloadBlob(image.blob, image.name);
+    setDownloadedFor(results);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
   }
 
@@ -165,6 +169,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     setFile(null);
     setPageCount(null);
     setError('');
+    setFailure(null);
     setPageMode('all');
   }
 
@@ -226,6 +231,10 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
             <p role="alert" data-testid="tool-error" className="mt-4 text-sm font-medium text-red-700">
               {error || selectionError}
             </p>
+          )}
+
+          {failure && !progress && (
+            <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool={TOOL} fileType={fileTypeOf(file)} onRetry={handleConvert} />
           )}
 
           {progress && (
@@ -303,6 +312,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               )}
             </div>
           )}
+          <DownloadFeedback visible={!progress && results.length > 0 && downloadedFor === results} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
