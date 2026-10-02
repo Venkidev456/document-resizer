@@ -3,10 +3,19 @@
 import { useEffect, useState } from 'react';
 import { Download, ImagePlus, PenLine, RotateCcw } from 'lucide-react';
 import PassFailSeal from './PassFailSeal';
-import { decodeHeic, validateImageFile, type ProcessResult } from '@/processing/processingEngine';
+import { downloadBlob } from '@/lib/download';
+import ResultNextSteps from './ResultNextSteps';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { decodeHeic, isHeicFile, validateImageFile, type ProcessResult } from '@/processing/processingEngine';
 import { joinPhotoAndSignature, type JoinLayout } from '@/processing/photoSignatureJoin';
 
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+const TOOL = 'photo-signature-joiner';
+const JOINER_NEXT_STEPS = [
+  { href: '/tools/compress-pdf', label: 'Compress a certificate PDF' },
+  { href: '/tools/jpg-to-pdf', label: 'Convert a marksheet JPG to PDF' },
+  { href: '/tools/add-name-date-on-photo', label: 'Add name and date on a photo' },
+];
+const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
 
 const PRESETS: { label: string; width: number; height: number; layout: JoinLayout; maxKB: number }[] = [
   { label: 'Photo above signature', width: 350, height: 450, layout: 'stacked', maxKB: 50 },
@@ -60,7 +69,8 @@ export default function PhotoSignatureJoinerTool() {
     setError('');
     clearResult();
     try {
-      const previewBlob = file!.type === 'image/heic' || file!.type === 'image/heif' ? await decodeHeic(file!) : file!;
+      trackEvent('upload_started', { tool: TOOL, file_type: fileTypeOf(file), input_size_bucket: sizeBucket(file!.size) });
+      const previewBlob = isHeicFile(file!) ? await decodeHeic(file!) : file!;
       setSlot({ file, preview: URL.createObjectURL(previewBlob) });
     } catch {
       setError(`${file!.name} could not be opened. Try a JPG or PNG image.`);
@@ -72,31 +82,42 @@ export default function PhotoSignatureJoinerTool() {
     setIsProcessing(true);
     setError('');
     clearResult();
-    const joined = await joinPhotoAndSignature(photo.file, signature.file, {
-      width,
-      height,
-      layout,
-      photoShare: photoShare / 100,
-      gap: Math.round((layout === 'stacked' ? height : width) * 0.02),
-      border,
-      maxKB,
-      cleanupSignature: cleanup,
-    });
-    setResult(joined);
-    if (joined.blob.size > 0) setResultUrl(URL.createObjectURL(joined.blob));
-    setIsProcessing(false);
+    trackEvent('processing_started', { tool: TOOL, layout });
+    const fileTypes = `${fileTypeOf(photo.file)},${fileTypeOf(signature.file)}`;
+    try {
+      const joined = await joinPhotoAndSignature(photo.file, signature.file, {
+        width,
+        height,
+        layout,
+        photoShare: photoShare / 100,
+        gap: Math.round((layout === 'stacked' ? height : width) * 0.02),
+        border,
+        maxKB,
+        cleanupSignature: cleanup,
+      });
+      setResult(joined);
+      if (joined.blob.size > 0) setResultUrl(URL.createObjectURL(joined.blob));
+      if (joined.status === 'pass') {
+        trackEvent('processing_completed', { tool: TOOL, output_size_bucket: sizeBucket(joined.blob.size) });
+      } else {
+        trackEvent('processing_failed', {
+          tool: TOOL,
+          error_type: joined.blob.size === 0 ? errorTypeOf(joined.error) : 'target_too_large',
+          file_type: fileTypes,
+        });
+      }
+    } catch (joinError) {
+      setError('These images could not be combined. Try JPG or PNG copies of them.');
+      trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(joinError), file_type: fileTypes });
+    } finally {
+      setIsProcessing(false);
+    }
   }
 
   function handleDownload() {
     if (!result || result.status !== 'pass') return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'kbsnap-photo-signature.jpg';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, 'kbsnap-photo-signature.jpg');
+    trackEvent('download_completed', { tool: TOOL });
   }
 
   function resetAll() {
@@ -173,6 +194,7 @@ export default function PhotoSignatureJoinerTool() {
                   Download JPG
                 </button>
               )}
+              {result.status === 'pass' && <ResultNextSteps from={TOOL} steps={JOINER_NEXT_STEPS} />}
             </div>
           )}
         </div>

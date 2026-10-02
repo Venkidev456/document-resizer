@@ -5,7 +5,7 @@ import { Archive, Download, RotateCcw, Scissors, Upload } from 'lucide-react';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
 import { downloadBlob, formatBytes } from '@/lib/download';
-import { trackEvent } from '@/lib/analytics';
+import { errorTypeOf, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'split-pdf';
 type ModeKind = SplitMode['kind'];
@@ -78,9 +78,9 @@ export default function SplitPdfTool() {
       const result = await splitPdf(source.bytes, source.name, groups);
       setParts(result);
       trackEvent('processing_completed', { tool: TOOL, part_count: result.length });
-    } catch {
+    } catch (error) {
       setError('Unable to split this PDF. The file may be damaged.');
-      trackEvent('processing_failed', { tool: TOOL });
+      trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(error), file_type: 'application/pdf' });
     } finally {
       setIsBusy(false);
     }

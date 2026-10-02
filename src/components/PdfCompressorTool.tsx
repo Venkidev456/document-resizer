@@ -15,7 +15,15 @@ import {
 } from '@/processing/pdfCompressor';
 import { sanitizeFilename } from '@/lib/fileValidation';
 import { compressPdfKeepingText } from '@/processing/pdfKeepText';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { downloadBlob } from '@/lib/download';
+import ResultNextSteps from './ResultNextSteps';
+
+const PDF_NEXT_STEPS = [
+  { href: '/tools/merge-pdf', label: 'Merge PDFs into one file' },
+  { href: '/tools/jpg-to-pdf', label: 'Convert a JPG scan to PDF' },
+  { href: '/tools/photo-signature-joiner', label: 'Join photo + signature in one image' },
+];
 
 type Phase = 'idle' | 'rendering' | 'compressing';
 
@@ -121,7 +129,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
       });
     } catch (processError) {
       setError(describeError(processError));
-      trackEvent('processing_failed', { tool: 'compress-pdf' });
+      trackEvent('processing_failed', { tool: 'compress-pdf', error_type: errorTypeOf(processError), file_type: fileTypeOf(file) });
     } finally {
       setPhase('idle');
       setProgressLabel('');
@@ -130,15 +138,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
 
   function handleDownload() {
     if (!result || result.blob.size === 0) return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
     const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
-    anchor.download = `${base}-compressed.pdf`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, `${base}-compressed.pdf`);
     trackEvent('download_completed', { tool: 'compress-pdf' });
   }
 
@@ -226,6 +227,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 <Download size={18} aria-hidden="true" />
                 Download PDF
               </button>
+              <ResultNextSteps from="compress-pdf" steps={PDF_NEXT_STEPS} />
             </div>
           )}
         </div>

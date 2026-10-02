@@ -103,6 +103,7 @@ export default function SignatureResizePage() {
             quickTargets={[20, 50, 100]}
             enableSignatureCleanup
             downloadName="kbsnap-signature"
+            analyticsTool="signature-resize"
           />
           <div className="mt-6">
             <TrustBlock />

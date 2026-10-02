@@ -35,6 +35,8 @@ export interface ProcessResult {
   sizeKB: number;
   status: 'pass' | 'fail';
   message: string;
+  /** Set when processing threw (as opposed to finishing outside the KB range). */
+  error?: unknown;
 }
 
 export interface CompressionResult {
@@ -46,9 +48,20 @@ export interface CompressionResult {
   sizeValid: boolean;
 }
 
+const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|heic|heif)$/i;
+
+/** HEIC/HEIF by MIME type, or by extension when the browser reports no type (common on Windows and some Android pickers). */
+export function isHeicFile(file: Pick<File, 'type' | 'name'>): boolean {
+  const type = file.type.toLowerCase();
+  if (type === 'image/heic' || type === 'image/heif' || type === 'image/heic-sequence' || type === 'image/heif-sequence') return true;
+  return !type && /\.(heic|heif)$/i.test(file.name);
+}
+
 export function validateImageFile(file: File | null, maxSizeMB: number = 20): string {
   if (!file) return 'Choose an image to continue.';
-  if (!file.type.startsWith('image/')) return 'Please choose a JPG, PNG, HEIC, or WebP image.';
+  const looksLikeImage = file.type.startsWith('image/') || (!file.type && IMAGE_EXTENSIONS.test(file.name));
+  if (!looksLikeImage) return 'Please choose a JPG, PNG, HEIC, or WebP image.';
+  if (file.size === 0) return 'This file is empty. Choose the photo again.';
   if (file.size > maxSizeMB * 1024 * 1024) {
     return `That image is larger than ${maxSizeMB} MB. Choose a smaller file.`;
   }
@@ -209,7 +222,7 @@ export async function decodeHeic(file: File): Promise<Blob> {
 /** Decodes HEIC when needed and loads the image with EXIF orientation applied. */
 export async function loadImageBitmap(file: File): Promise<ImageBitmap> {
   let imageFile = file;
-  if (file.type === 'image/heic' || file.type === 'image/heif') {
+  if (isHeicFile(file)) {
     const decodedBlob = await decodeHeic(file);
     const arrayBuffer = await decodedBlob.arrayBuffer();
     imageFile = new File([new Uint8Array(arrayBuffer)], file.name, { type: 'image/jpeg' });
@@ -320,6 +333,7 @@ export async function processImage(
       sizeKB: 0,
       status: 'fail',
       message: `Error: ${errorMsg}`,
+      error,
     };
   }
 }
@@ -361,6 +375,7 @@ export async function processImageToPdf(
       sizeKB: 0,
       status: 'fail',
       message: `Error: ${errorMsg}`,
+      error,
     };
   }
 }

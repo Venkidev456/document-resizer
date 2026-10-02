@@ -138,6 +138,7 @@ export default function PanCardPhotoResizePage() {
             enableSignatureCleanup
             cleanupDefaultOn={false}
             downloadName="kbsnap-pan-card"
+            analyticsTool="pan-card-photo-resize"
           />
           <div className="mt-6">
             <TrustBlock />

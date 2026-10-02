@@ -139,6 +139,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
               nameDateOverlay={tool.nameDateOverlay}
               overlayDefaultOn={tool.nameDateOverlay}
               downloadName={tool.downloadName}
+              analyticsTool={page.slug}
             />
           )}
           {page.toolNote && <p className="mt-4 text-sm text-gray-600">{page.toolNote}</p>}

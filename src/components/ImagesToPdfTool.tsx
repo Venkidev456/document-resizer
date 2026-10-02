@@ -16,7 +16,8 @@ import {
   type PageSize,
 } from '@/processing/imagesToPdf';
 import type { BuiltPdf } from '@/processing/pdfBuildRunner';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { downloadBlob } from '@/lib/download';
 
 const SIZE_LIMITS: { label: string; value: number | null }[] = [
   { label: 'No limit', value: null },
@@ -145,7 +146,11 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
         ? 'Your browser ran out of memory. Try fewer or smaller images.'
         : 'Unable to create the PDF. Try removing any unusual images and convert again.';
       setErrors([message]);
-      trackEvent('processing_failed', { tool: 'jpg-to-pdf' });
+      trackEvent('processing_failed', {
+        tool: 'jpg-to-pdf',
+        error_type: errorTypeOf(error),
+        file_type: [...new Set(items.map((item) => item.kind))].join(','),
+      });
     } finally {
       setIsProcessing(false);
       setProgressLabel('');
@@ -154,14 +159,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   function handleDownload() {
     if (!result) return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'kbsnap-images.pdf';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, 'kbsnap-images.pdf');
     trackEvent('download_completed', { tool: 'jpg-to-pdf' });
   }
 

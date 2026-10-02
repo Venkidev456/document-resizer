@@ -4,8 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, Printer, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
+import { downloadBlob } from '@/lib/download';
+import ResultNextSteps from './ResultNextSteps';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 import {
   decodeHeic,
+  isHeicFile,
   processImage,
   validateImageFile,
   type ProcessResult,
@@ -19,16 +23,15 @@ import {
 } from '@/processing/passportPhoto';
 
 const QUICK_KB = [50, 100, 200];
+const TOOL = 'passport-size-photo-maker';
+const PASSPORT_NEXT_STEPS = [
+  { href: '/tools/photo-signature-joiner', label: 'Join photo + signature in one image' },
+  { href: '/tools/signature-resize', label: 'Resize your signature' },
+  { href: '/tools/jpg-to-pdf', label: 'Convert the photo to PDF' },
+];
 
 function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = name;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, name);
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
@@ -97,8 +100,9 @@ export default function PassportPhotoTool() {
     setError('');
     setResult(null);
     setFile(selected);
+    trackEvent('upload_started', { tool: TOOL, file_type: fileTypeOf(selected), input_size_bucket: sizeBucket(selected!.size) });
     try {
-      const previewBlob = selected!.type === 'image/heic' || selected!.type === 'image/heif' ? await decodeHeic(selected!) : selected!;
+      const previewBlob = isHeicFile(selected!) ? await decodeHeic(selected!) : selected!;
       const url = URL.createObjectURL(previewBlob);
       const image = new Image();
       image.onload = () => {
@@ -132,14 +136,33 @@ export default function PassportPhotoTool() {
     if (!file || !crop || !sizeValid) return;
     setBusy('photo');
     setError('');
-    setResult(await renderPhoto(maxKB));
-    setBusy('');
+    trackEvent('processing_started', { tool: TOOL, mode: 'photo' });
+    try {
+      const photo = await renderPhoto(maxKB);
+      setResult(photo);
+      if (photo.status === 'pass') {
+        trackEvent('processing_completed', { tool: TOOL, mode: 'photo', output_size_bucket: sizeBucket(photo.blob.size) });
+      } else {
+        trackEvent('processing_failed', {
+          tool: TOOL,
+          mode: 'photo',
+          error_type: photo.blob.size === 0 ? errorTypeOf(photo.error) : 'target_too_large',
+          file_type: fileTypeOf(file),
+        });
+      }
+    } catch (photoError) {
+      setError('This photo could not be processed. Try a JPG or PNG copy of it.');
+      trackEvent('processing_failed', { tool: TOOL, mode: 'photo', error_type: errorTypeOf(photoError), file_type: fileTypeOf(file) });
+    } finally {
+      setBusy('');
+    }
   }
 
   async function handleSheet(format: 'jpg' | 'pdf') {
     if (!file || !crop || !sizeValid || layout.positions.length === 0) return;
     setBusy('sheet');
     setError('');
+    trackEvent('processing_started', { tool: TOOL, mode: `sheet_${format}` });
     try {
       const photo = await renderPhoto(5000);
       if (photo.blob.size === 0) throw new Error(photo.message);
@@ -173,8 +196,16 @@ export default function PassportPhotoTool() {
         const bytes = await pdf.save();
         saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `kbsnap-passport-sheet-${sheet.id}.pdf`);
       }
+      trackEvent('processing_completed', { tool: TOOL, mode: `sheet_${format}` });
+      trackEvent('download_completed', { tool: TOOL, mode: `sheet_${format}` });
     } catch (sheetError) {
       setError(sheetError instanceof Error ? sheetError.message : 'The print sheet could not be created.');
+      trackEvent('processing_failed', {
+        tool: TOOL,
+        mode: `sheet_${format}`,
+        error_type: errorTypeOf(sheetError),
+        file_type: fileTypeOf(file),
+      });
     } finally {
       setBusy('');
     }
@@ -207,7 +238,7 @@ export default function PassportPhotoTool() {
               <input
                 data-testid="tool-file-input"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -257,13 +288,17 @@ export default function PassportPhotoTool() {
               {result.status === 'pass' && (
                 <button
                   type="button"
-                  onClick={() => saveBlob(result.blob, 'kbsnap-passport-photo.jpg')}
+                  onClick={() => {
+                    saveBlob(result.blob, 'kbsnap-passport-photo.jpg');
+                    trackEvent('download_completed', { tool: TOOL, mode: 'photo' });
+                  }}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
                 >
                   <Download size={18} aria-hidden="true" />
                   Download JPG
                 </button>
               )}
+              {result.status === 'pass' && <ResultNextSteps from={TOOL} steps={PASSPORT_NEXT_STEPS} />}
             </div>
           )}
         </div>

@@ -14,7 +14,7 @@ import {
 } from '@/processing/imageCompress';
 import { compressImageOffThread } from '@/processing/imageCompressRunner';
 import { downloadBlob, formatBytes, percentSaved } from '@/lib/download';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 const TOOL_DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
 const QUICK_TARGETS = [20, 50, 100, 200, 500];
@@ -170,6 +170,7 @@ export default function ImageCompressorTool({
 
     const next: Record<string, ItemResult> = {};
     let totalOut = 0;
+    let firstErrorType = '';
     for (let i = 0; i < items.length; i += 1) {
       setProgress({ current: i + 1, total: items.length });
       const item = items[i];
@@ -178,6 +179,7 @@ export default function ImageCompressorTool({
         next[item.id] = { ok: true, output, url: trackUrl(URL.createObjectURL(output.blob)) };
         totalOut += output.blob.size;
       } catch (error) {
+        if (!firstErrorType) firstErrorType = errorTypeOf(error);
         const message =
           error instanceof Error && /webp/i.test(error.message)
             ? error.message
@@ -191,8 +193,13 @@ export default function ImageCompressorTool({
     }
     setProgress(null);
     const failed = Object.values(next).filter((r) => !r.ok).length;
-    if (failed === items.length) trackEvent('processing_failed', { tool: TOOL });
-    else trackEvent('processing_completed', { tool: TOOL, file_count: items.length - failed, output_size_bucket: sizeBucket(totalOut) });
+    if (failed === items.length) {
+      trackEvent('processing_failed', {
+        tool: TOOL,
+        error_type: firstErrorType || 'unknown',
+        file_type: [...new Set(items.map((item) => item.kind))].join(','),
+      });
+    } else trackEvent('processing_completed', { tool: TOOL, file_count: items.length - failed, output_size_bucket: sizeBucket(totalOut) });
     const first = items.find((item) => next[item.id]?.ok);
     if (first) setCompareId(first.id);
   }

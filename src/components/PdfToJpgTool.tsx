@@ -18,7 +18,7 @@ import {
 } from '@/processing/pdfToImages';
 import { parsePageSelection } from '@/lib/pageSelection';
 import { downloadBlob, formatBytes } from '@/lib/download';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'pdf-to-jpg';
 const SIZE_LIMITS: { label: string; value: number | null }[] = [
@@ -140,7 +140,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
           ? 'Your browser ran out of memory. Try fewer pages or a lower DPI.'
           : 'Unable to convert this PDF. Try a lower DPI or fewer pages.'
       );
-      trackEvent('processing_failed', { tool: TOOL });
+      trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(caught), file_type: fileTypeOf(file) });
     } finally {
       setProgress(null);
     }

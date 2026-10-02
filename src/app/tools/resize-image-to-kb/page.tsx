@@ -132,6 +132,7 @@ export default function ResizeImageToKBPage() {
             quickTargets={[10, 20, 30, 50, 100, 200]}
             preserveOriginalDimensions
             downloadName="kbsnap-resized-image"
+            analyticsTool="resize-image-to-kb"
           />
           <div className="mt-6">
             <TrustBlock />

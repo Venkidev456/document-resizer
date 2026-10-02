@@ -4,14 +4,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
+import { downloadBlob } from '@/lib/download';
+import ResultNextSteps, { EXAM_NEXT_STEPS, type NextStep } from './ResultNextSteps';
 import {
   decodeHeic,
+  isHeicFile,
   processImage,
   processImageToPdf,
   validateImageFile,
   type ProcessResult,
 } from '@/processing/processingEngine';
 import { getPhotoArea, type NameDateOverlay, type OverlayPlacement } from '@/processing/nameDateOverlay';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 interface ToolTarget {
   width: number;
@@ -36,6 +40,10 @@ interface SingleDocumentToolProps {
   /** Shows name / date-of-photo inputs that are printed on the output. */
   nameDateOverlay?: boolean;
   overlayDefaultOn?: boolean;
+  /** GA4 `tool` parameter. */
+  analyticsTool?: string;
+  /** Links shown after a successful result. */
+  nextSteps?: NextStep[];
 }
 
 function todayInputValue(): string {
@@ -66,6 +74,8 @@ export default function SingleDocumentTool({
   minTargetKB = 0,
   nameDateOverlay = false,
   overlayDefaultOn = false,
+  analyticsTool = 'resize-image',
+  nextSteps = EXAM_NEXT_STEPS,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -146,9 +156,15 @@ export default function SingleDocumentTool({
     setError('');
     setResult(null);
     setFile(selectedFile);
+    trackEvent('upload_started', {
+      tool: analyticsTool,
+      document: downloadName,
+      file_type: fileTypeOf(selectedFile),
+      input_size_bucket: sizeBucket(selectedFile!.size),
+    });
 
     try {
-      const previewBlob = selectedFile!.type === 'image/heic' || selectedFile!.type === 'image/heif'
+      const previewBlob = isHeicFile(selectedFile!)
         ? await decodeHeic(selectedFile!)
         : selectedFile!;
       const nextPreviewUrl = URL.createObjectURL(previewBlob);
@@ -199,36 +215,47 @@ export default function SingleDocumentTool({
     setIsProcessing(true);
     setError('');
     setResult(null);
+    const minKB = minTargetKB < targetKBValue ? minTargetKB : 0;
+    const failureParams = { tool: analyticsTool, document: downloadName, file_type: fileTypeOf(file) };
+    trackEvent('processing_started', { tool: analyticsTool, document: downloadName, output: outputFormat });
 
-    const process = outputFormat === 'pdf' ? processImageToPdf : processImage;
-    const processed = await process(file, {
-      crop,
-      targetWidth: widthValue,
-      targetHeight: heightValue,
-      minKB: minTargetKB < targetKBValue ? minTargetKB : 0,
-      maxKB: targetKBValue,
-      rotation,
-      brightness,
-      contrast,
-      cleanupEnabled,
-      cleanupThreshold,
-      overlay,
-    });
+    try {
+      const process = outputFormat === 'pdf' ? processImageToPdf : processImage;
+      const processed = await process(file, {
+        crop,
+        targetWidth: widthValue,
+        targetHeight: heightValue,
+        minKB,
+        maxKB: targetKBValue,
+        rotation,
+        brightness,
+        contrast,
+        cleanupEnabled,
+        cleanupThreshold,
+        overlay,
+      });
 
-    setResult(processed);
-    setIsProcessing(false);
+      setResult(processed);
+      if (processed.status === 'pass') {
+        trackEvent('processing_completed', { tool: analyticsTool, document: downloadName, output_size_bucket: sizeBucket(processed.blob.size) });
+      } else {
+        const errorType = processed.blob.size === 0
+          ? errorTypeOf(processed.error)
+          : processed.sizeKB > targetKBValue ? 'target_too_large' : 'target_too_small';
+        trackEvent('processing_failed', { ...failureParams, error_type: errorType });
+      }
+    } catch (processError) {
+      setError('This image could not be processed. Try a JPG or PNG copy of it, or a smaller photo.');
+      trackEvent('processing_failed', { ...failureParams, error_type: errorTypeOf(processError) });
+    } finally {
+      setIsProcessing(false);
+    }
   }
 
   function handleDownload() {
     if (!result || result.status !== 'pass' || result.blob.size === 0) return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `${getDownloadBaseName(file, downloadName)}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, `${getDownloadBaseName(file, downloadName)}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`);
+    trackEvent('download_completed', { tool: analyticsTool, document: downloadName });
   }
 
   return (
@@ -243,7 +270,7 @@ export default function SingleDocumentTool({
               <input
                 data-testid="tool-file-input"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -305,6 +332,7 @@ export default function SingleDocumentTool({
                   Download {outputFormat === 'pdf' ? 'PDF' : 'JPG'}
                 </button>
               )}
+              {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
             </div>
           )}
         </div>

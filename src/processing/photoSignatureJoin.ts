@@ -128,6 +128,7 @@ export async function joinPhotoAndSignature(photoFile: File, signatureFile: File
       sizeKB: 0,
       status: 'fail',
       message: `Error: ${error instanceof Error ? error.message : 'The images could not be combined.'}`,
+      error,
     };
   }
 }

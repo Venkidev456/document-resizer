@@ -16,7 +16,7 @@ import {
   type MergeResult,
 } from '@/processing/pdfMerge';
 import { downloadBlob, formatBytes } from '@/lib/download';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'merge-pdf';
 const ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
@@ -144,7 +144,11 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
             ? 'Your browser ran out of memory. Try fewer or smaller files.'
             : 'Unable to merge these files. Remove any unusual files and try again.',
       ]);
-      trackEvent('processing_failed', { tool: TOOL });
+      trackEvent('processing_failed', {
+        tool: TOOL,
+        error_type: errorTypeOf(error),
+        file_type: [...new Set(items.map((item) => item.type))].join(','),
+      });
     } finally {
       setIsProcessing(false);
       setProgressLabel('');

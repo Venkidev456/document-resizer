@@ -3,6 +3,7 @@ import {
   applySignatureCleanup,
   compressToTarget,
   getSizeState,
+  isHeicFile,
   validateImageFile,
 } from './processingEngine.ts';
 
@@ -57,5 +58,20 @@ describe('TypeScript processing engine', () => {
     expect(getSizeState(10.2, 10, 20)).toBe('warn');
     expect(getSizeState(15, 10, 20)).toBe('good');
     expect(getSizeState(21, 10, 20)).toBe('bad');
+  });
+
+  it('accepts images the browser reports without a MIME type and rejects empty files', () => {
+    expect(validateImageFile(new File(['photo'], 'IMG_0001.HEIC', { type: '' }))).toBe('');
+    expect(validateImageFile(new File(['photo'], 'scan.jpeg', { type: '' }))).toBe('');
+    expect(validateImageFile(new File(['data'], 'notes', { type: '' }))).toContain('image');
+    expect(validateImageFile(new File([], 'photo.jpg', { type: 'image/jpeg' }))).toContain('empty');
+  });
+
+  it('detects HEIC by MIME type or, when the type is missing, by extension', () => {
+    expect(isHeicFile({ type: 'image/heic', name: 'a.jpg' })).toBe(true);
+    expect(isHeicFile({ type: 'image/HEIF', name: 'a' })).toBe(true);
+    expect(isHeicFile({ type: '', name: 'IMG_1234.heic' })).toBe(true);
+    expect(isHeicFile({ type: 'image/jpeg', name: 'IMG_1234.heic' })).toBe(false);
+    expect(isHeicFile({ type: '', name: 'photo.jpg' })).toBe(false);
   });
 });
