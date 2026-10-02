@@ -7,6 +7,7 @@ import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
+import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
 import { errorTypeOf, trackEvent } from '@/lib/analytics';
 
@@ -97,15 +98,15 @@ export default function SplitPdfTool() {
   const toBlob = (part: SplitPart) => new Blob([part.bytes as BlobPart], { type: 'application/pdf' });
 
   function downloadOne(part: SplitPart) {
-    downloadBlob(toBlob(part), part.name);
+    downloadBlob(toBlob(part), smartNameFromFile(part.name, part.bytes.length, 'document'));
     setDownloadedFor(parts);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
   }
 
   async function downloadAll() {
     const { createZip } = await import('@/lib/zip');
-    const zip = await createZip(parts.map((part) => ({ name: part.name, data: part.bytes })));
-    downloadBlob(zip, `${(source?.name ?? 'document').replace(/\.pdf$/i, '')}-split.zip`);
+    const zip = await createZip(parts.map((part) => ({ name: smartNameFromFile(part.name, part.bytes.length, 'document'), data: part.bytes })));
+    downloadBlob(zip, smartNameFromFile(`${(source?.name ?? 'document').replace(/\.pdf$/i, '')}-split.zip`, zip.size, 'document-split'));
     setDownloadedFor(parts);
     trackEvent('download_completed', { tool: TOOL, file_count: parts.length, zip: true });
   }

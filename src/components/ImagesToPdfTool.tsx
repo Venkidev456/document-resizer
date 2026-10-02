@@ -20,6 +20,7 @@ import {
 } from '@/processing/imagesToPdf';
 import type { BuiltPdf } from '@/processing/pdfBuildRunner';
 import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { smartFileName } from '@/lib/fileNames';
 import { downloadBlob } from '@/lib/download';
 
 const SIZE_LIMITS: { label: string; value: number | null }[] = [
@@ -168,7 +169,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   function handleDownload() {
     if (!result) return;
-    downloadBlob(result.blob, 'kbsnap-images.pdf');
+    downloadBlob(result.blob, smartFileName('images-to-pdf', result.blob.size, 'pdf'));
     trackEvent('download_completed', { tool: 'jpg-to-pdf' });
     setDownloadedFor(result);
   }

@@ -20,6 +20,7 @@ import { sanitizeFilename } from '@/lib/fileValidation';
 import { compressPdfKeepingText } from '@/processing/pdfKeepText';
 import { isInputError } from '@/processing/recovery';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
 
@@ -173,7 +174,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   function handleDownload() {
     if (!result || result.blob.size === 0) return;
     const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
-    downloadBlob(result.blob, `${base}-compressed.pdf`);
+    downloadBlob(result.blob, smartNameFromFile(`${base}-compressed.pdf`, result.blob.size, 'document'));
     trackEvent('download_completed', { tool: 'compress-pdf' });
     setDownloadedFor(result);
   }

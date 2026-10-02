@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { FEEDBACK_NOTE_MAX, scrubFeedbackNote } from '@/lib/feedback';
 
@@ -26,7 +27,7 @@ function claimSessionSlot(): boolean {
   }
 }
 
-/** "Did it work for you? 👍 / 👎", asked once per session after a download. Never blocks the download. */
+/** "Did it work for you? Yes / No" with thumbs icons, asked once per session after a download. Never blocks the download. */
 export default function DownloadFeedback({ visible, tool, exam }: DownloadFeedbackProps) {
   const [step, setStep] = useState<Step>('idle');
   const [note, setNote] = useState('');
@@ -58,18 +59,20 @@ export default function DownloadFeedback({ visible, tool, exam }: DownloadFeedba
           <button
             type="button"
             onClick={() => answer('up')}
-            className="min-h-10 border border-gray-300 bg-white px-4 font-semibold hover:border-green-600"
+            className="inline-flex min-h-10 items-center gap-2 border border-gray-300 bg-white px-4 font-semibold text-gray-800 hover:border-green-600 hover:text-green-700"
             aria-label="Yes, it worked"
           >
-            👍 Yes
+            <ThumbsUp size={18} aria-hidden="true" />
+            Yes
           </button>
           <button
             type="button"
             onClick={() => answer('down')}
-            className="min-h-10 border border-gray-300 bg-white px-4 font-semibold hover:border-red-600"
+            className="inline-flex min-h-10 items-center gap-2 border border-gray-300 bg-white px-4 font-semibold text-gray-800 hover:border-red-600 hover:text-red-700"
             aria-label="No, it didn't work"
           >
-            👎 No
+            <ThumbsDown size={18} aria-hidden="true" />
+            No
           </button>
         </div>
       )}

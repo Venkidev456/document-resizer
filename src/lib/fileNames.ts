@@ -24,3 +24,15 @@ export function smartFileName(label: string, sizeBytes: number, extension: strin
   const ext = slugify(extension) || 'jpg';
   return `${base}-${kb}kb.${ext}`;
 }
+
+/**
+ * Smart name from an existing output name, keeping its extension:
+ * `beach-compressed.jpg` (28KB) → `beach-compressed-28kb.jpg`, `Marks 2024-page-1.jpg` → `marks-2024-page-1-120kb.jpg`.
+ */
+export function smartNameFromFile(fileName: string, sizeBytes: number, fallback = 'file'): string {
+  const name = fileName.replace(/^.*[\\/]/, '');
+  const dot = name.lastIndexOf('.');
+  const base = dot >= 0 ? name.slice(0, dot) : name;
+  const extension = dot >= 0 ? name.slice(dot + 1).toLowerCase() : '';
+  return smartFileName(slugify(base) ? base : fallback, sizeBytes, extension || 'bin');
+}

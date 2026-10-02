@@ -20,6 +20,7 @@ import {
   type PdfImageFormat,
 } from '@/processing/pdfToImages';
 import { parsePageSelection } from '@/lib/pageSelection';
+import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
@@ -151,15 +152,15 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
 
   async function downloadAll() {
     const { createZip } = await import('@/lib/zip');
-    const zip = await createZip(results.map((image) => ({ name: image.name, data: image.blob })));
+    const zip = await createZip(results.map((image) => ({ name: smartNameFromFile(image.name, image.blob.size, 'document'), data: image.blob })));
     const base = (file?.name ?? 'document').replace(/\.pdf$/i, '');
-    downloadBlob(zip, `${base}-images.zip`);
+    downloadBlob(zip, smartNameFromFile(`${base}-images.zip`, zip.size, 'document-images'));
     setDownloadedFor(results);
     trackEvent('download_completed', { tool: TOOL, file_count: results.length, zip: true });
   }
 
   function downloadOne(image: ResultImage) {
-    downloadBlob(image.blob, image.name);
+    downloadBlob(image.blob, smartNameFromFile(image.name, image.blob.size, 'document'));
     setDownloadedFor(results);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
   }

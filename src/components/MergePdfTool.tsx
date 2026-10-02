@@ -18,6 +18,7 @@ import {
   type MergeItem,
   type MergeResult,
 } from '@/processing/pdfMerge';
+import { smartFileName } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
 import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
@@ -166,7 +167,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
 
   function handleDownload() {
     if (!result) return;
-    downloadBlob(result.blob, 'kbsnap-merged.pdf');
+    downloadBlob(result.blob, smartFileName('merged', result.blob.size, 'pdf'));
     trackEvent('download_completed', { tool: TOOL });
     setDownloadedFor(result);
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { explainError } from './errorMessages';
-import { slugify, smartFileName } from './fileNames';
+import { slugify, smartFileName, smartNameFromFile } from './fileNames';
 import { buildSpecChecks, formatFromBytes } from './specChecks';
 import { scrubFeedbackNote } from './feedback';
 import { searchExams } from '@/data/exams';
@@ -55,6 +55,18 @@ describe('smartFileName', () => {
 
   it('never reports 0KB', () => {
     expect(smartFileName('photo', 100, 'jpg')).toBe('photo-1kb.jpg');
+  });
+
+  it('builds smart names from existing output names, keeping the extension', () => {
+    expect(smartNameFromFile('beach-compressed.jpg', 28 * 1024)).toBe('beach-compressed-28kb.jpg');
+    expect(smartNameFromFile('Marks 2024-page-1.jpg', 120 * 1024)).toBe('marks-2024-page-1-120kb.jpg');
+    expect(smartNameFromFile('docs-pages-2_4-5.pdf', 3000)).toBe('docs-pages-2-4-5-3kb.pdf');
+    expect(smartNameFromFile('photo-50kb-compressed.webp', 30 * 1024)).toBe('photo-compressed-30kb.webp');
+  });
+
+  it('falls back when the source name has no safe characters', () => {
+    expect(smartNameFromFile('फोटो.jpg', 10 * 1024, 'image')).toBe('image-10kb.jpg');
+    expect(smartNameFromFile('C:\\x\\.pdf', 2048, 'document')).toBe('document-2kb.pdf');
   });
 });
 

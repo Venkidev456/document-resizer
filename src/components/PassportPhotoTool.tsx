@@ -201,7 +201,7 @@ export default function PassportPhotoTool() {
       canvas.height = 0;
 
       if (format === 'jpg') {
-        saveBlob(jpeg, `kbsnap-passport-sheet-${sheet.id}.jpg`);
+        saveBlob(jpeg, smartFileName(`passport-sheet-${sheet.id}`, jpeg.size, 'jpg'));
       } else {
         const { PDFDocument } = await import('pdf-lib');
         const pdf = await PDFDocument.create();
@@ -209,7 +209,8 @@ export default function PassportPhotoTool() {
         const page = pdf.addPage([sheet.widthPt, sheet.heightPt]);
         page.drawImage(image, { x: 0, y: 0, width: sheet.widthPt, height: sheet.heightPt });
         const bytes = await pdf.save();
-        saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `kbsnap-passport-sheet-${sheet.id}.pdf`);
+        const pdfBlob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
+        saveBlob(pdfBlob, smartFileName(`passport-sheet-${sheet.id}`, pdfBlob.size, 'pdf'));
       }
       trackEvent('processing_completed', { tool: TOOL, mode: `sheet_${format}` });
       trackEvent('download_completed', { tool: TOOL, mode: `sheet_${format}` });

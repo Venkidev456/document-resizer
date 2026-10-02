@@ -56,9 +56,14 @@ test('compresses a batch under the KB limit, locally, and downloads a ZIP', asyn
   const { bytes, name } = await download(page, () =>
     page.getByRole('button', { name: /Download all \(3\) as ZIP/ }).click()
   );
-  expect(name).toBe('kbsnap-compressed-images.zip');
+  expect(name).toMatch(/^compressed-images-\d+kb\.zip$/);
   const files = unzipSync(new Uint8Array(bytes));
-  expect(Object.keys(files).sort()).toEqual(['beach-compressed (2).jpg', 'beach-compressed.jpg', 'forest-compressed.jpg']);
+  expect(Object.keys(files).every((file) => /-\d+kb(?: \(\d+\))?\.jpg$/.test(file))).toBe(true);
+  expect(Object.keys(files).map((file) => file.replace(/-\d+kb(?: \(\d+\))?/, '')).sort()).toEqual([
+    'beach-compressed.jpg',
+    'beach-compressed.jpg',
+    'forest-compressed.jpg',
+  ]);
   for (const data of Object.values(files)) {
     expect(Array.from(data.subarray(0, 3))).toEqual([0xff, 0xd8, 0xff]);
     expect(data.byteLength).toBeLessThanOrEqual(50 * 1024);
@@ -86,7 +91,7 @@ test('quality mode keeps PNG as PNG and never returns a bigger file', async ({ p
   const result = page.getByTestId('item-result');
   await expect(result).toBeVisible({ timeout: 30_000 });
   const { bytes, name } = await download(page, () => page.getByRole('button', { name: 'Download image' }).click());
-  expect(name).toBe('flat-compressed.png');
+  expect(name).toMatch(/^flat-compressed-\d+kb\.png$/);
   expect(bytes.byteLength).toBeLessThanOrEqual(flat.buffer.byteLength);
 });
 

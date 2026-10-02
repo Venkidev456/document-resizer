@@ -15,6 +15,7 @@ import {
   type OutputFormat,
 } from '@/processing/imageCompress';
 import { compressImageOffThread } from '@/processing/imageCompressRunner';
+import { smartFileName, smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes, percentSaved } from '@/lib/download';
 import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
@@ -217,15 +218,17 @@ export default function ImageCompressorTool({
   );
 
   function downloadOne(output: CompressedImage) {
-    downloadBlob(output.blob, output.name);
+    downloadBlob(output.blob, smartNameFromFile(output.name, output.blob.size, 'image'));
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
     setDownloadedFor(results);
   }
 
   async function downloadAll() {
     const { createZip } = await import('@/lib/zip');
-    const zip = await createZip(successful.map(({ output }) => ({ name: output.name, data: output.blob })));
-    downloadBlob(zip, converter ? 'kbsnap-converted-images.zip' : 'kbsnap-compressed-images.zip');
+    const zip = await createZip(
+      successful.map(({ output }) => ({ name: smartNameFromFile(output.name, output.blob.size, 'image'), data: output.blob }))
+    );
+    downloadBlob(zip, smartFileName(converter ? 'converted-images' : 'compressed-images', zip.size, 'zip'));
     trackEvent('download_completed', { tool: TOOL, file_count: successful.length, zip: true });
     setDownloadedFor(results);
   }
