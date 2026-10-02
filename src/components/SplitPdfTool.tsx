@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Archive, Download, RotateCcw, Scissors, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
 import { downloadBlob, formatBytes } from '@/lib/download';
@@ -26,6 +27,7 @@ export default function SplitPdfTool() {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
   const [parts, setParts] = useState<SplitPart[]>([]);
+  const downloadRef = useRevealDownload(parts.length > 0);
 
   useEffect(() => {
     setIsHydrated(true);
@@ -188,6 +190,7 @@ export default function SplitPdfTool() {
                 ))}
               </ul>
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={() => (parts.length === 1 ? downloadOne(parts[0]) : downloadAll())}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Download, ImagePlus, PenLine, RotateCcw } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
@@ -44,6 +45,7 @@ export default function PhotoSignatureJoinerTool() {
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  const downloadRef = useRevealDownload(result?.status === 'pass');
   const [resultUrl, setResultUrl] = useState('');
 
   useEffect(() => setIsHydrated(true), []);
@@ -188,6 +190,7 @@ export default function PhotoSignatureJoinerTool() {
               </dl>
               {result.status === 'pass' && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={handleDownload}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

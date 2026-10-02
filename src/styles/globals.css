@@ -75,3 +75,19 @@ canvas {
 .spinner {
   @apply inline-block h-4 w-4 animate-spin rounded-full border-2 border-solid border-current border-r-transparent;
 }
+
+/* Brief glow on the download button when a result becomes ready (see useRevealDownload). */
+@keyframes download-ready-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(21, 128, 61, 0); }
+}
+
+.download-ready-pulse {
+  animation: download-ready-pulse 0.8s ease-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download-ready-pulse {
+    animation: none;
+  }
+}

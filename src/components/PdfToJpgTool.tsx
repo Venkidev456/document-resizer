@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Archive, Download, FileImage, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import {
   MAX_PDF_SIZE_MB,
   PdfPasswordProtectedError,
@@ -168,6 +169,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
   }
 
   const busy = isReading || progress !== null;
+  const downloadRef = useRevealDownload(!progress && results.length > 0);
   const settingChange = <T,>(setter: (value: T) => void) => (value: T) => {
     setter(value);
     clearResults();
@@ -279,6 +281,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               </ul>
               {!progress && results.length > 1 && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={downloadAll}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -289,6 +292,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               )}
               {!progress && results.length === 1 && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={() => downloadOne(results[0])}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

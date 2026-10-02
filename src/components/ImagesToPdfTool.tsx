@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import {
@@ -46,6 +47,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<BuiltPdf | null>(null);
+  const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<ImageItem[]>([]);
 
@@ -266,6 +268,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 details={`${result.pageCount} page${result.pageCount === 1 ? '' : 's'} · ${formatKB(result.blob.size)}`}
               />
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={handleDownload}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

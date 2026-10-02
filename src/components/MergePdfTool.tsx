@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Combine, Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ResultSummary from './tool-ui/ResultSummary';
@@ -38,6 +39,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<MergeResult | null>(null);
+  const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<MergeItem[]>([]);
 
@@ -291,6 +293,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 </p>
               )}
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={handleDownload}
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

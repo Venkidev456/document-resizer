@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, Printer, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
@@ -59,6 +60,7 @@ export default function PassportPhotoTool() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<'' | 'photo' | 'sheet'>('');
   const [result, setResult] = useState<ProcessResult | null>(null);
+  const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
 
@@ -287,6 +289,7 @@ export default function PassportPhotoTool() {
               </dl>
               {result.status === 'pass' && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={() => {
                     saveBlob(result.blob, 'kbsnap-passport-photo.jpg');

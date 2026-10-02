@@ -5,6 +5,7 @@ import { Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ResultNextSteps, { EXAM_NEXT_STEPS, type NextStep } from './ResultNextSteps';
 import {
   decodeHeic,
@@ -100,6 +101,7 @@ export default function SingleDocumentTool({
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
 
@@ -331,6 +333,7 @@ export default function SingleDocumentTool({
               </dl>
               {result.status === 'pass' && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={handleDownload}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

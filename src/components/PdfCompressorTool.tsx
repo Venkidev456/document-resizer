@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import PassFailSeal from './PassFailSeal';
 import {
   PdfCorruptError,
@@ -44,6 +45,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState<(PdfCompressionResult & { textKept: boolean }) | null>(null);
+  const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => setIsHydrated(true), []);
@@ -245,6 +247,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                   : 'Pages were converted to compressed images to reach this size, so text is no longer selectable.'}
               </p>
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={handleDownload}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"

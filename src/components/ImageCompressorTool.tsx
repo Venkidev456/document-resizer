@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Download, ImageDown, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
 import BeforeAfterSlider from './tool-ui/BeforeAfterSlider';
 import ResultSummary from './tool-ui/ResultSummary';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
@@ -228,6 +229,7 @@ export default function ImageCompressorTool({
   const busy = isAdding || progress !== null;
   const compareEntry = successful.find(({ item }) => item.id === compareId);
   const hasResults = Object.keys(results).length > 0;
+  const downloadRef = useRevealDownload(hasResults && !progress && successful.length > 0);
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
@@ -406,6 +408,7 @@ export default function ImageCompressorTool({
               )}
               {successful.length === 1 ? (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={() => downloadOne(successful[0].output)}
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -415,6 +418,7 @@ export default function ImageCompressorTool({
                 </button>
               ) : (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={downloadAll}
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
