@@ -230,8 +230,8 @@ export default function PhotoSignatureJoinerTool() {
                   Download JPG
                 </button>
               )}
-              {result.status === 'pass' && <ResultNextSteps from={TOOL} steps={JOINER_NEXT_STEPS} />}
               <DownloadFeedback visible={downloadedResult === result} tool={TOOL} />
+              {result.status === 'pass' && <ResultNextSteps from={TOOL} steps={JOINER_NEXT_STEPS} />}
             </div>
           )}
         </div>

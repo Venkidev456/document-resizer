@@ -269,10 +269,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 <Download size={18} aria-hidden="true" />
                 Download PDF
               </button>
+              <DownloadFeedback visible={result !== null && downloadedFor === result} tool="compress-pdf" />
               <ResultNextSteps from="compress-pdf" steps={PDF_NEXT_STEPS} />
             </div>
           )}
-          <DownloadFeedback visible={result !== null && downloadedFor === result} tool="compress-pdf" />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

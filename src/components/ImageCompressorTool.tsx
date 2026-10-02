@@ -434,9 +434,9 @@ export default function ImageCompressorTool({
                   Download all ({successful.length}) as ZIP
                 </button>
               )}
+              <DownloadFeedback visible={!progress && successful.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}
-          <DownloadFeedback visible={!progress && successful.length > 0 && downloadedFor === results} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

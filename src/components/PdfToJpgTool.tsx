@@ -311,9 +311,9 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                   Download {extension}
                 </button>
               )}
+              <DownloadFeedback visible={!progress && results.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}
-          <DownloadFeedback visible={!progress && results.length > 0 && downloadedFor === results} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

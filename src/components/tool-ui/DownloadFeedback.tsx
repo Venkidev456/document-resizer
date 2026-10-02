@@ -27,7 +27,7 @@ function claimSessionSlot(): boolean {
   }
 }
 
-/** "Did it work for you? Yes / No" with thumbs icons, asked once per session after a download. Never blocks the download. */
+/** "Did it work for you?" with icon-only thumbs up/down buttons, shown right below the download button, asked once per session after a download. Never blocks the download. */
 export default function DownloadFeedback({ visible, tool, exam }: DownloadFeedbackProps) {
   const [step, setStep] = useState<Step>('idle');
   const [note, setNote] = useState('');
@@ -52,28 +52,30 @@ export default function DownloadFeedback({ visible, tool, exam }: DownloadFeedba
   }
 
   return (
-    <section data-testid="download-feedback" aria-label="Feedback" className="mt-8 border border-gray-200 bg-gray-50 p-4 text-sm">
+    <section data-testid="download-feedback" aria-label="Feedback" className="mt-3 border border-gray-200 bg-gray-50 p-4 text-sm">
       {step === 'ask' && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
           <p className="font-semibold text-gray-900">Did it work for you?</p>
-          <button
-            type="button"
-            onClick={() => answer('up')}
-            className="inline-flex min-h-10 items-center gap-2 border border-gray-300 bg-white px-4 font-semibold text-gray-800 hover:border-green-600 hover:text-green-700"
-            aria-label="Yes, it worked"
-          >
-            <ThumbsUp size={18} aria-hidden="true" />
-            Yes
-          </button>
-          <button
-            type="button"
-            onClick={() => answer('down')}
-            className="inline-flex min-h-10 items-center gap-2 border border-gray-300 bg-white px-4 font-semibold text-gray-800 hover:border-red-600 hover:text-red-700"
-            aria-label="No, it didn't work"
-          >
-            <ThumbsDown size={18} aria-hidden="true" />
-            No
-          </button>
+          <div className="flex flex-none items-center gap-2">
+            <button
+              type="button"
+              onClick={() => answer('up')}
+              className="inline-flex h-10 w-10 items-center justify-center border border-gray-300 bg-white text-gray-800 hover:border-green-600 hover:text-green-700"
+              aria-label="Yes, it worked"
+              title="Yes, it worked"
+            >
+              <ThumbsUp size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => answer('down')}
+              className="inline-flex h-10 w-10 items-center justify-center border border-gray-300 bg-white text-gray-800 hover:border-red-600 hover:text-red-700"
+              aria-label="No, it didn't work"
+              title="No, it didn't work"
+            >
+              <ThumbsDown size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
       {step === 'note' && (

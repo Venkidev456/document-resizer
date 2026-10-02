@@ -395,8 +395,8 @@ export default function SingleDocumentTool({
                   Download {outputFormat === 'pdf' ? 'PDF' : 'JPG'}
                 </button>
               )}
-              {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
               <DownloadFeedback visible={downloadedResult === result} tool={analyticsTool} exam={specCheck?.exam} />
+              {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
             </div>
           )}
         </div>

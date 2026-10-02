@@ -320,9 +320,9 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 <Download size={18} aria-hidden="true" />
                 Download merged PDF
               </button>
+              <DownloadFeedback visible={result !== null && downloadedFor === result} tool={TOOL} />
             </div>
           )}
-          <DownloadFeedback visible={result !== null && downloadedFor === result} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">

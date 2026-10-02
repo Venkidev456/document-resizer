@@ -211,9 +211,9 @@ export default function SplitPdfTool() {
                 {parts.length === 1 ? <Download size={18} aria-hidden="true" /> : <Archive size={18} aria-hidden="true" />}
                 {parts.length === 1 ? 'Download PDF' : `Download all (${parts.length}) as ZIP`}
               </button>
+              <DownloadFeedback visible={parts.length > 0 && downloadedFor === parts} tool={TOOL} />
             </div>
           )}
-          <DownloadFeedback visible={parts.length > 0 && downloadedFor === parts} tool={TOOL} />
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
