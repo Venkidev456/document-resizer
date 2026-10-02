@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ['pdf to jpg', 'pdf to jpg converter', 'convert pdf to jpg', 'pdf to image', 'pdf to png', 'pdf to jpg high quality'],
   alternates: { canonical: '/tools/pdf-to-jpg' },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: '/tools/pdf-to-jpg' },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: '/tools/pdf-to-jpg', images: ['/kbsnap-social.png'] },
 };
 
 const faqItems = [

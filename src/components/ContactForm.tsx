@@ -1,6 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+
+const SUBJECTS = [
+  { value: 'missing-exam', label: 'Request an exam or document type' },
+  { value: 'exam-requirement-change', label: 'Report a wrong or changed exam spec' },
+  { value: 'technical-issue', label: 'Technical issue / bug' },
+  { value: 'feature-request', label: 'Feature request' },
+  { value: 'feedback', label: 'General feedback' },
+  { value: 'other', label: 'Other' },
+];
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -11,6 +20,19 @@ export default function ContactForm() {
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Links such as /contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form preselect the form.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const subject = params.get('subject') ?? '';
+    const exam = (params.get('exam') ?? '').replace(/[^\w\s&().,/-]/g, '').slice(0, 80).trim();
+    if (!SUBJECTS.some((option) => option.value === subject)) return;
+    setFormData((prev) => ({
+      ...prev,
+      subject,
+      message: prev.message || (exam ? `Exam: ${exam}\n` : ''),
+    }));
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -51,7 +73,7 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-8">
+    <div id="contact-form" className="scroll-mt-24 bg-white rounded-lg border border-gray-200 shadow-sm p-8">
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Status Messages */}
         {status === 'success' && (
@@ -118,12 +140,9 @@ export default function ContactForm() {
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
           >
             <option value="">Select a subject...</option>
-            <option value="exam-requirement-change">Exam requirement changed</option>
-            <option value="technical-issue">Technical issue / bug</option>
-            <option value="missing-exam">Missing exam or document type</option>
-            <option value="feature-request">Feature request</option>
-            <option value="feedback">General feedback</option>
-            <option value="other">Other</option>
+            {SUBJECTS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
           </select>
         </div>
 

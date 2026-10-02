@@ -35,13 +35,12 @@ export const metadata: Metadata = {
     ],
     apple: '/kbsnap-icon.svg',
   },
+  // No title/description/url here: Next.js fills og:/twitter: title and description from each page's own
+  // metadata, so pages that don't set openGraph/twitter don't inherit the exam-resizer text.
   openGraph: {
-    title: 'KbSnap.in — Exam Photo & Signature Resizer',
-    description: 'Crop and compress your exam photos to exact spec. Client-side only, never uploaded.',
     type: 'website',
     locale: 'en_IN',
     siteName: 'KbSnap.in',
-    url: '/',
     images: [
       {
         url: '/kbsnap-social.png',
@@ -53,8 +52,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'KbSnap.in — Exam Photo & Signature Resizer',
-    description: 'Crop and compress exam photos to exact specifications without uploading them.',
     images: ['/kbsnap-social.png'],
   },
 };

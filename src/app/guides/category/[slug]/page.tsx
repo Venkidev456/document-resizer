@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: CategoryGuidesPageProps): Pro
       follow: true,
     },
     openGraph: {
+      images: ['/kbsnap-social.png'],
       title: `${categoryInfo.name} Guides | KbSnap.in`,
       description: `Photo and signature preparation guides for ${categoryInfo.name}.`,
       type: 'website',

@@ -5,6 +5,7 @@
 import type { ImageKind } from '@/lib/fileValidation';
 import type { ImageItem } from './imagesToPdf';
 import { createCanvasJpegEncoder, searchJpegUnderLimit } from './jpegEncoder';
+import { capToCanvasLimit } from './recovery';
 
 export const MAX_COMPRESS_FILES = 20;
 
@@ -105,6 +106,7 @@ export function nextDownscale(width: number, height: number, currentBytes: numbe
 
 const MIN_SIDE = 48;
 const MAX_DOWNSCALE_ATTEMPTS = 6;
+const MAX_MEMORY_RETRIES = 3;
 
 let webpSupport: boolean | null = null;
 
@@ -207,7 +209,23 @@ export async function compressBitmap(
   maxSide: number | null
 ): Promise<{ blob: Blob; width: number; height: number; fits: boolean }> {
   let { width, height } = fitWithin(bitmap.width, bitmap.height, maxSide);
-  let { blob, fits } = await encodeAtSize(bitmap, width, height, mime, mode);
+  let blob: Blob;
+  let fits: boolean;
+  // A canvas the device can't allocate (iOS caps area at ~16.7MP; low-end Android runs out of
+  // memory) fails to draw or encode. Only then, shrink until it works instead of failing.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      ({ blob, fits } = await encodeAtSize(bitmap, width, height, mime, mode));
+      break;
+    } catch (error) {
+      const capped = attempt === 0 ? capToCanvasLimit(width, height) : { width: Math.round(width * 0.7), height: Math.round(height * 0.7) };
+      const next = capped.width === width && capped.height === height
+        ? { width: Math.round(width * 0.7), height: Math.round(height * 0.7) }
+        : capped;
+      if (attempt >= MAX_MEMORY_RETRIES || Math.min(next.width, next.height) < MIN_SIDE) throw error;
+      ({ width, height } = next);
+    }
+  }
 
   if (mode.kind === 'target') {
     const maxBytes = mode.maxKB * 1024;
@@ -224,10 +242,11 @@ export async function compressBitmap(
 export type CompressInput = Pick<ImageItem, 'source' | 'kind' | 'name' | 'size'>;
 
 export async function compressImage(item: CompressInput, options: CompressImageOptions): Promise<CompressedImage> {
-  const mime = resolveOutputMime(item.kind, options.format);
+  let mime = resolveOutputMime(item.kind, options.format);
   // Workers have no DOM to probe; the main thread checks WebP support before dispatching.
+  // Browsers that can't write WebP get a JPG instead of an error.
   if (mime === 'image/webp' && typeof document !== 'undefined' && !canEncodeWebp()) {
-    throw new Error('This browser cannot create WebP images. Choose JPG output instead.');
+    mime = 'image/jpeg';
   }
 
   const bitmap = await decode(item);

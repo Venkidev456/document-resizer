@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import {
@@ -16,7 +19,9 @@ import {
   type PageSize,
 } from '@/processing/imagesToPdf';
 import type { BuiltPdf } from '@/processing/pdfBuildRunner';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { smartFileName } from '@/lib/fileNames';
+import { downloadBlob } from '@/lib/download';
 
 const SIZE_LIMITS: { label: string; value: number | null }[] = [
   { label: 'No limit', value: null },
@@ -45,6 +50,9 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<BuiltPdf | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<BuiltPdf | null>(null);
+  const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<ImageItem[]>([]);
 
@@ -57,6 +65,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   function invalidateResult() {
     setResult(null);
+    setFailure(null);
   }
 
   async function handleFiles(fileList: FileList | null) {
@@ -66,6 +75,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
     setIsAdding(true);
     setResult(null);
+    setFailure(null);
     const newErrors: string[] = [];
     const added: ImageItem[] = [];
     const room = MAX_IMAGE_COUNT - items.length;
@@ -114,7 +124,9 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     items.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     setItems([]);
     setResult(null);
+    setFailure(null);
     setErrors([]);
+    setFailure(null);
     setProgressLabel('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
@@ -123,7 +135,9 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     if (items.length === 0 || isProcessing) return;
     setIsProcessing(true);
     setErrors([]);
+    setFailure(null);
     setResult(null);
+    setFailure(null);
     trackEvent('processing_started', { tool: 'jpg-to-pdf', file_count: items.length });
 
     try {
@@ -141,11 +155,12 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
       setResult(built);
       trackEvent('processing_completed', { tool: 'jpg-to-pdf', output_size_bucket: sizeBucket(built.blob.size) });
     } catch (error) {
-      const message = error instanceof Error && /memory/i.test(error.message)
-        ? 'Your browser ran out of memory. Try fewer or smaller images.'
-        : 'Unable to create the PDF. Try removing any unusual images and convert again.';
-      setErrors([message]);
-      trackEvent('processing_failed', { tool: 'jpg-to-pdf' });
+      setFailure(errorTypeOf(error));
+      trackEvent('processing_failed', {
+        tool: 'jpg-to-pdf',
+        error_type: errorTypeOf(error),
+        file_type: [...new Set(items.map((item) => item.kind))].join(','),
+      });
     } finally {
       setIsProcessing(false);
       setProgressLabel('');
@@ -154,15 +169,9 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   function handleDownload() {
     if (!result) return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'kbsnap-images.pdf';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, smartFileName('images-to-pdf', result.blob.size, 'pdf'));
     trackEvent('download_completed', { tool: 'jpg-to-pdf' });
+    setDownloadedFor(result);
   }
 
   const controlsDisabled = isProcessing || isAdding;
@@ -251,6 +260,16 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
             </div>
           )}
 
+          {failure && !isProcessing && (
+            <ProcessingErrorNotice
+              reason={failure}
+              context={{ kind: 'image' }}
+              tool="jpg-to-pdf"
+              fileType={[...new Set(items.map((item) => item.kind))].join(',')}
+              onRetry={handleCreate}
+            />
+          )}
+
           {isProcessing && (
             <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -268,6 +287,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 details={`${result.pageCount} page${result.pageCount === 1 ? '' : 's'} · ${formatKB(result.blob.size)}`}
               />
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={handleDownload}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -275,6 +295,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 <Download size={18} aria-hidden="true" />
                 Download PDF
               </button>
+              <DownloadFeedback visible={result !== null && downloadedFor === result} tool="jpg-to-pdf" />
             </div>
           )}
         </div>

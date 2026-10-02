@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Download, ImageDown, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import BeforeAfterSlider from './tool-ui/BeforeAfterSlider';
 import ResultSummary from './tool-ui/ResultSummary';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
@@ -13,8 +15,9 @@ import {
   type OutputFormat,
 } from '@/processing/imageCompress';
 import { compressImageOffThread } from '@/processing/imageCompressRunner';
+import { smartFileName, smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes, percentSaved } from '@/lib/download';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 const TOOL_DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
 const QUICK_TARGETS = [20, 50, 100, 200, 500];
@@ -52,6 +55,7 @@ export default function ImageCompressorTool({
   const [isHydrated, setIsHydrated] = useState(false);
   const [items, setItems] = useState<ImageItem[]>([]);
   const [results, setResults] = useState<Record<string, ItemResult>>({});
+  const [downloadedFor, setDownloadedFor] = useState<Record<string, ItemResult> | null>(null);
   const [modeKind, setModeKind] = useState<CompressMode['kind']>(initialMode ?? (converter ? 'quality' : 'target'));
   const [targetKB, setTargetKB] = useState(initialTargetKB);
   const [customKB, setCustomKB] = useState('');
@@ -170,6 +174,7 @@ export default function ImageCompressorTool({
 
     const next: Record<string, ItemResult> = {};
     let totalOut = 0;
+    let firstErrorType = '';
     for (let i = 0; i < items.length; i += 1) {
       setProgress({ current: i + 1, total: items.length });
       const item = items[i];
@@ -178,6 +183,7 @@ export default function ImageCompressorTool({
         next[item.id] = { ok: true, output, url: trackUrl(URL.createObjectURL(output.blob)) };
         totalOut += output.blob.size;
       } catch (error) {
+        if (!firstErrorType) firstErrorType = errorTypeOf(error);
         const message =
           error instanceof Error && /webp/i.test(error.message)
             ? error.message
@@ -191,8 +197,13 @@ export default function ImageCompressorTool({
     }
     setProgress(null);
     const failed = Object.values(next).filter((r) => !r.ok).length;
-    if (failed === items.length) trackEvent('processing_failed', { tool: TOOL });
-    else trackEvent('processing_completed', { tool: TOOL, file_count: items.length - failed, output_size_bucket: sizeBucket(totalOut) });
+    if (failed === items.length) {
+      trackEvent('processing_failed', {
+        tool: TOOL,
+        error_type: firstErrorType || 'unknown',
+        file_type: [...new Set(items.map((item) => item.kind))].join(','),
+      });
+    } else trackEvent('processing_completed', { tool: TOOL, file_count: items.length - failed, output_size_bucket: sizeBucket(totalOut) });
     const first = items.find((item) => next[item.id]?.ok);
     if (first) setCompareId(first.id);
   }
@@ -207,20 +218,25 @@ export default function ImageCompressorTool({
   );
 
   function downloadOne(output: CompressedImage) {
-    downloadBlob(output.blob, output.name);
+    downloadBlob(output.blob, smartNameFromFile(output.name, output.blob.size, 'image'));
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
+    setDownloadedFor(results);
   }
 
   async function downloadAll() {
     const { createZip } = await import('@/lib/zip');
-    const zip = await createZip(successful.map(({ output }) => ({ name: output.name, data: output.blob })));
-    downloadBlob(zip, converter ? 'kbsnap-converted-images.zip' : 'kbsnap-compressed-images.zip');
+    const zip = await createZip(
+      successful.map(({ output }) => ({ name: smartNameFromFile(output.name, output.blob.size, 'image'), data: output.blob }))
+    );
+    downloadBlob(zip, smartFileName(converter ? 'converted-images' : 'compressed-images', zip.size, 'zip'));
     trackEvent('download_completed', { tool: TOOL, file_count: successful.length, zip: true });
+    setDownloadedFor(results);
   }
 
   const busy = isAdding || progress !== null;
   const compareEntry = successful.find(({ item }) => item.id === compareId);
   const hasResults = Object.keys(results).length > 0;
+  const downloadRef = useRevealDownload(hasResults && !progress && successful.length > 0);
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
@@ -399,6 +415,7 @@ export default function ImageCompressorTool({
               )}
               {successful.length === 1 ? (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={() => downloadOne(successful[0].output)}
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -408,6 +425,7 @@ export default function ImageCompressorTool({
                 </button>
               ) : (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={downloadAll}
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -416,6 +434,7 @@ export default function ImageCompressorTool({
                   Download all ({successful.length}) as ZIP
                 </button>
               )}
+              <DownloadFeedback visible={!progress && successful.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}
         </div>

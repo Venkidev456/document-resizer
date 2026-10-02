@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Combine, Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ResultSummary from './tool-ui/ResultSummary';
@@ -15,8 +18,9 @@ import {
   type MergeItem,
   type MergeResult,
 } from '@/processing/pdfMerge';
+import { smartFileName } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'merge-pdf';
 const ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
@@ -38,6 +42,9 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [progressLabel, setProgressLabel] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<MergeResult | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<MergeResult | null>(null);
+  const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<MergeItem[]>([]);
 
@@ -67,6 +74,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
 
     setIsAdding(true);
     setResult(null);
+    setFailure(null);
     const newErrors: string[] = [];
     const added: MergeItem[] = [];
     const room = MAX_MERGE_FILES - items.length;
@@ -94,6 +102,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
   function moveItem(from: number, to: number) {
     setItems((current) => moveInArray(current, from, to));
     setResult(null);
+    setFailure(null);
   }
 
   function removeItem(id: string) {
@@ -103,20 +112,25 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
       return current.filter((item) => item.id !== id);
     });
     setResult(null);
+    setFailure(null);
   }
 
   function resetAll() {
     items.forEach(revoke);
     setItems([]);
     setResult(null);
+    setFailure(null);
     setErrors([]);
+    setFailure(null);
   }
 
   async function handleMerge() {
     if (items.length < 2 || isProcessing) return;
     setIsProcessing(true);
     setErrors([]);
+    setFailure(null);
     setResult(null);
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, file_count: items.length, max_kb: maxKB ?? 'none' });
 
     try {
@@ -137,14 +151,14 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
         output_size_bucket: sizeBucket(merged.blob.size),
       });
     } catch (error) {
-      setErrors([
-        error instanceof MergeInputError
-          ? error.message
-          : error instanceof Error && /memory/i.test(error.message)
-            ? 'Your browser ran out of memory. Try fewer or smaller files.'
-            : 'Unable to merge these files. Remove any unusual files and try again.',
-      ]);
-      trackEvent('processing_failed', { tool: TOOL });
+      // Input errors already name the file and the problem; everything else gets a reason and a fix.
+      if (error instanceof MergeInputError) setErrors([error.message]);
+      else setFailure(errorTypeOf(error));
+      trackEvent('processing_failed', {
+        tool: TOOL,
+        error_type: errorTypeOf(error),
+        file_type: [...new Set(items.map((item) => item.type))].join(','),
+      });
     } finally {
       setIsProcessing(false);
       setProgressLabel('');
@@ -153,8 +167,9 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
 
   function handleDownload() {
     if (!result) return;
-    downloadBlob(result.blob, 'kbsnap-merged.pdf');
+    downloadBlob(result.blob, smartFileName('merged', result.blob.size, 'pdf'));
     trackEvent('download_completed', { tool: TOOL });
+    setDownloadedFor(result);
   }
 
   const busy = isAdding || isProcessing;
@@ -254,6 +269,16 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
             </div>
           )}
 
+          {failure && !isProcessing && (
+            <ProcessingErrorNotice
+              reason={failure}
+              context={{ kind: 'pdf' }}
+              tool={TOOL}
+              fileType={[...new Set(items.map((item) => item.type))].join(',')}
+              onRetry={handleMerge}
+            />
+          )}
+
           {isProcessing && (
             <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -287,6 +312,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 </p>
               )}
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={handleDownload}
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -294,6 +320,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 <Download size={18} aria-hidden="true" />
                 Download merged PDF
               </button>
+              <DownloadFeedback visible={result !== null && downloadedFor === result} tool={TOOL} />
             </div>
           )}
         </div>
@@ -313,6 +340,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 onClick={() => {
                   setMaxKB(limit.value);
                   setResult(null);
+                  setFailure(null);
                 }}
                 aria-pressed={maxKB === limit.value}
                 className={`min-h-10 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}

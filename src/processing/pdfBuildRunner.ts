@@ -16,8 +16,13 @@ export interface BuiltPdf {
   pageCount: number;
 }
 
+// Set once the worker fails (module workers blocked, OffscreenCanvas without JPEG support, worker
+// out of memory) so later builds in this session go straight to the main thread.
+let workerBroken = false;
+
 function canUseWorker(): boolean {
   return (
+    !workerBroken &&
     typeof Worker !== 'undefined' &&
     typeof (globalThis as unknown as { OffscreenCanvas?: unknown }).OffscreenCanvas !== 'undefined'
   );
@@ -72,7 +77,24 @@ async function runOnMainThread(
   }
 }
 
-/** Takes ownership of the page bitmaps — they are closed or transferred once the build finishes. */
-export function buildPdf(pages: PdfPageInput[], target: BuildTarget, onPass?: (pass: number) => void): Promise<BuiltPdf> {
-  return canUseWorker() ? runInWorker(pages, target, onPass) : runOnMainThread(pages, target, onPass);
+/**
+ * Takes ownership of the page bitmaps — they are closed or transferred once the build finishes.
+ * Transferred bitmaps are gone if the worker fails, so `reloadPages` re-creates them for a
+ * main-thread retry; without it a worker failure is rethrown.
+ */
+export async function buildPdf(
+  pages: PdfPageInput[],
+  target: BuildTarget,
+  onPass?: (pass: number) => void,
+  reloadPages?: () => Promise<PdfPageInput[]>
+): Promise<BuiltPdf> {
+  if (!canUseWorker()) return runOnMainThread(pages, target, onPass);
+  try {
+    return await runInWorker(pages, target, onPass);
+  } catch (error) {
+    workerBroken = true;
+    if (!reloadPages) throw error;
+    console.warn('PDF worker failed, retrying on the main thread:', error);
+    return runOnMainThread(await reloadPages(), target, onPass);
+  }
 }

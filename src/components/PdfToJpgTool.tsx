@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Archive, Download, FileImage, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import {
   MAX_PDF_SIZE_MB,
   PdfPasswordProtectedError,
@@ -17,8 +20,9 @@ import {
   type PdfImageFormat,
 } from '@/processing/pdfToImages';
 import { parsePageSelection } from '@/lib/pageSelection';
+import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'pdf-to-jpg';
 const SIZE_LIMITS: { label: string; value: number | null }[] = [
@@ -49,6 +53,8 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [results, setResults] = useState<ResultImage[]>([]);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<ResultImage[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<ResultImage[]>([]);
 
@@ -73,6 +79,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     if (!selected) return;
     clearResults();
     setError('');
+    setFailure(null);
     setFile(null);
     setPageCount(null);
 
@@ -121,6 +128,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     if (!file || pages.length === 0 || progress) return;
     clearResults();
     setError('');
+    setFailure(null);
     trackEvent('processing_started', { tool: TOOL, page_count: pages.length, dpi, format, max_kb: maxKB ?? 'none' });
     try {
       const images = await convertPdfToImages(
@@ -135,12 +143,8 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
         output_size_bucket: sizeBucket(images.reduce((sum, image) => sum + image.blob.size, 0)),
       });
     } catch (caught) {
-      setError(
-        caught instanceof Error && /memory/i.test(caught.message)
-          ? 'Your browser ran out of memory. Try fewer pages or a lower DPI.'
-          : 'Unable to convert this PDF. Try a lower DPI or fewer pages.'
-      );
-      trackEvent('processing_failed', { tool: TOOL });
+      setFailure(errorTypeOf(caught));
+      trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(caught), file_type: fileTypeOf(file) });
     } finally {
       setProgress(null);
     }
@@ -148,14 +152,16 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
 
   async function downloadAll() {
     const { createZip } = await import('@/lib/zip');
-    const zip = await createZip(results.map((image) => ({ name: image.name, data: image.blob })));
+    const zip = await createZip(results.map((image) => ({ name: smartNameFromFile(image.name, image.blob.size, 'document'), data: image.blob })));
     const base = (file?.name ?? 'document').replace(/\.pdf$/i, '');
-    downloadBlob(zip, `${base}-images.zip`);
+    downloadBlob(zip, smartNameFromFile(`${base}-images.zip`, zip.size, 'document-images'));
+    setDownloadedFor(results);
     trackEvent('download_completed', { tool: TOOL, file_count: results.length, zip: true });
   }
 
   function downloadOne(image: ResultImage) {
-    downloadBlob(image.blob, image.name);
+    downloadBlob(image.blob, smartNameFromFile(image.name, image.blob.size, 'document'));
+    setDownloadedFor(results);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
   }
 
@@ -164,10 +170,12 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     setFile(null);
     setPageCount(null);
     setError('');
+    setFailure(null);
     setPageMode('all');
   }
 
   const busy = isReading || progress !== null;
+  const downloadRef = useRevealDownload(!progress && !error && results.length > 0);
   const settingChange = <T,>(setter: (value: T) => void) => (value: T) => {
     setter(value);
     clearResults();
@@ -226,6 +234,10 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
             </p>
           )}
 
+          {failure && !progress && (
+            <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool={TOOL} fileType={fileTypeOf(file)} onRetry={handleConvert} />
+          )}
+
           {progress && (
             <div data-testid="tool-progress" role="status" className="mt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -279,6 +291,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               </ul>
               {!progress && results.length > 1 && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={downloadAll}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -289,6 +302,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               )}
               {!progress && results.length === 1 && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={() => downloadOne(results[0])}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -297,6 +311,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                   Download {extension}
                 </button>
               )}
+              <DownloadFeedback visible={!progress && results.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}
         </div>

@@ -1,13 +1,19 @@
 'use client';
 
 import SingleDocumentTool from './SingleDocumentTool';
+import { EXAM_NEXT_STEPS } from './ResultNextSteps';
 import type { Exam } from '@/data/exams';
+import { isSpecVerified } from '@/data/specVerification';
 
 interface ProcessingWorkflowProps {
   exam: Exam;
 }
 
 export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
+  const hasSignature = exam.documents.some((doc) => doc.type === 'signature');
+  const nextSteps = hasSignature
+    ? EXAM_NEXT_STEPS
+    : EXAM_NEXT_STEPS.filter((step) => step.href !== '/tools/photo-signature-joiner');
   return (
     <div className="space-y-10">
       {exam.documents.map((doc, idx) => {
@@ -28,6 +34,20 @@ export default function ProcessingWorkflow({ exam }: ProcessingWorkflowProps) {
                 enableSignatureCleanup={doc.type === 'signature' || doc.type === 'thumbImpression'}
                 nameDateOverlay={Boolean(doc.dopOverlay)}
                 downloadName={`${exam.id}-${doc.type}`}
+                analyticsTool="exam-resizer"
+                nextSteps={nextSteps}
+                specCheck={{
+                  rules: {
+                    width: doc.spec.w,
+                    height: doc.spec.h,
+                    minKB: doc.spec.minKB,
+                    maxKB: doc.spec.maxKB,
+                    format: doc.spec.format,
+                  },
+                  ruleSource: `${exam.name} ${label.toLowerCase()}`,
+                  verified: isSpecVerified(exam.id),
+                  exam: exam.id,
+                }}
               />
             </div>
           </section>

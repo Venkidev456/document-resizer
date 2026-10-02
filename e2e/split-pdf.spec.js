@@ -35,7 +35,7 @@ test('extracts chosen pages into one PDF', async ({ page }) => {
   await expect(page.getByTestId('split-plan')).toContainText('Creates 1 PDF');
   await page.getByRole('button', { name: 'Split PDF' }).click();
   const { bytes, name } = await download(page, () => page.getByRole('button', { name: 'Download PDF' }).click());
-  expect(name).toBe('docs-pages-2_4-5.pdf');
+  expect(name).toMatch(/^docs-pages-2-4-5-\d+kb\.pdf$/);
   expect(await widthsOf(bytes)).toEqual([200, 400, 500]);
 });
 
@@ -54,8 +54,9 @@ test('splits every 2 pages and downloads a ZIP', async ({ page }) => {
 
   const { bytes } = await download(page, () => page.getByRole('button', { name: 'Download all (3) as ZIP' }).click());
   const files = unzipSync(new Uint8Array(bytes));
-  expect(Object.keys(files).sort()).toEqual(['docs-page-5.pdf', 'docs-pages-1-2.pdf', 'docs-pages-3-4.pdf']);
-  expect(await widthsOf(files['docs-pages-3-4.pdf'])).toEqual([300, 400]);
+  const entries = Object.keys(files);
+  expect(entries.map((file) => file.replace(/-\d+kb/, '')).sort()).toEqual(['docs-page-5.pdf', 'docs-pages-1-2.pdf', 'docs-pages-3-4.pdf']);
+  expect(await widthsOf(files[entries.find((file) => file.startsWith('docs-pages-3-4-'))])).toEqual([300, 400]);
 });
 
 test('shows range errors and rejects non-PDF files', async ({ page }) => {

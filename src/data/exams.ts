@@ -99,13 +99,30 @@ export function getExamCategories() {
   return data.categories;
 }
 
+function normaliseSearchText(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * Type-ahead search over exam names and ids. Every word must match, in any order, and
+ * spacing or punctuation is ignored, so "cgl ssc", "ssc-cgl" and "ssccgl" all find SSC CGL.
+ * Exams whose name starts with the query are listed first.
+ */
 export function searchExams(query: string): Exam[] {
-  const lowerQuery = query.toLowerCase();
-  return EXAMS.filter(
-    (exam) =>
-      exam.name.toLowerCase().includes(lowerQuery) ||
-      exam.id.toLowerCase().includes(lowerQuery)
-  );
+  const normalised = normaliseSearchText(query);
+  if (!normalised) return EXAMS;
+  const words = normalised.split(' ');
+  const compactQuery = normalised.replace(/ /g, '');
+
+  const matches = EXAMS.filter((exam) => {
+    const haystack = normaliseSearchText(`${exam.name} ${exam.id}`);
+    const compact = haystack.replace(/ /g, '');
+    return words.every((word) => haystack.includes(word)) || compact.includes(compactQuery);
+  });
+
+  const startsWith = (exam: Exam) =>
+    normaliseSearchText(exam.name).startsWith(normalised) || normaliseSearchText(exam.id).startsWith(normalised);
+  return [...matches.filter(startsWith), ...matches.filter((exam) => !startsWith(exam))];
 }
 
 // For SSG: generate static params for all exams

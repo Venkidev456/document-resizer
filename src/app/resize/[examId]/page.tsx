@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { getAllExams, getExamById, getExamStaticParams, getExamsByCategory, type Exam } from '@/data/exams';
 import { getOfficialSite } from '@/data/officialSites';
+import { getExamGuide } from '@/data/examGuides';
 import { getSpecVerification, isSpecVerified } from '@/data/specVerification';
 import SpecVerificationNotice, { formatDate } from '@/components/SpecVerificationNotice';
 import { buildExamInsights } from '@/lib/examInsights';
@@ -115,6 +116,7 @@ async function ExamPage({ params }: ExamPageProps) {
   const insights = buildExamInsights(exam, getAllExams());
   const officialSite = getOfficialSite(exam.id);
   const verification = getSpecVerification(exam.id);
+  const examGuide = getExamGuide(exam.id);
 
   // Schema.org JSON-LD markup
   const schemaMarkup = {
@@ -209,6 +211,17 @@ async function ExamPage({ params }: ExamPageProps) {
         <ExamSpecsDisplay documents={exam.documents} notes={exam.notes} />
 
         <SpecVerificationNotice examName={exam.name} verification={verification} officialSite={officialSite} />
+        <p className="-mt-5 mb-8 text-sm text-gray-600">
+          Does your notification show a different size?{' '}
+          <a
+            href={`/contact?subject=exam-requirement-change&exam=${encodeURIComponent(exam.name)}#contact-form`}
+            className="font-semibold text-blue-700 underline"
+            data-testid="report-wrong-spec"
+          >
+            Report a wrong spec
+          </a>
+          .
+        </p>
 
         {liveCapture && (
           <div className="mb-8 border-l-4 border-amber-500 bg-amber-50 p-4 sm:p-5" data-testid="live-capture-notice">
@@ -277,6 +290,19 @@ async function ExamPage({ params }: ExamPageProps) {
             )}
           </p>
         </section>
+
+        {examGuide && (
+          <section className="mb-12 max-w-3xl" data-testid="exam-guide">
+            {examGuide.map((section) => (
+              <React.Fragment key={section.heading}>
+                <h2 className="text-2xl font-bold mb-4 mt-8 first:mt-0">{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph.slice(0, 40)} className="mb-4 leading-7 text-gray-700">{paragraph}</p>
+                ))}
+              </React.Fragment>
+            ))}
+          </section>
+        )}
 
         {verification.status === 'verified' && verification.sourceUrl && (verification.rejectionRisks?.length ?? 0) > 0 && (
           <section className="mb-12" data-testid="rejection-risks">

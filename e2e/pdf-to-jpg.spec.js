@@ -57,10 +57,11 @@ test('converts selected pages to JPG at 150 DPI and zips them, without uploading
   await expect(page.getByTestId('page-image')).toHaveCount(2, { timeout: 60_000 });
 
   const { bytes, name } = await download(page, () => page.getByRole('button', { name: 'Download all (2) as ZIP' }).click());
-  expect(name).toBe('marks-images.zip');
+  expect(name).toMatch(/^marks-images-\d+kb\.zip$/);
   const files = unzipSync(new Uint8Array(bytes));
-  expect(Object.keys(files).sort()).toEqual(['marks-page-1.jpg', 'marks-page-3.jpg']);
-  expect(jpegSize(Buffer.from(files['marks-page-1.jpg']))).toEqual({ width: 1240, height: 1754 });
+  const entries = Object.keys(files).sort();
+  expect(entries.map((file) => file.replace(/-\d+kb/, ''))).toEqual(['marks-page-1.jpg', 'marks-page-3.jpg']);
+  expect(jpegSize(Buffer.from(files[entries[0]]))).toEqual({ width: 1240, height: 1754 });
   expect(uploads).toEqual([]);
 });
 
@@ -75,7 +76,7 @@ test('100KB landing page keeps every JPG under the limit', async ({ page }) => {
   await expect(page.getByTestId('page-image')).toHaveCount(1, { timeout: 60_000 });
 
   const { bytes, name } = await download(page, () => page.getByRole('button', { name: 'Download JPG' }).click());
-  expect(name).toBe('id-page-1.jpg');
+  expect(name).toMatch(/^id-page-1-\d+kb\.jpg$/);
   expect(bytes.byteLength).toBeLessThanOrEqual(100 * 1024);
   expect(Array.from(bytes.subarray(0, 3))).toEqual([0xff, 0xd8, 0xff]);
 });

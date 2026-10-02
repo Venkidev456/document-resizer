@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     canonical: '/tools/resize-image-to-kb',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'Resize Image in KB — Reduce Photo Size to 10KB–200KB | KbSnap',
     description: 'Choose a KB limit and compress a photo privately in your browser.',
     type: 'website',
@@ -132,6 +133,7 @@ export default function ResizeImageToKBPage() {
             quickTargets={[10, 20, 30, 50, 100, 200]}
             preserveOriginalDimensions
             downloadName="kbsnap-resized-image"
+            analyticsTool="resize-image-to-kb"
           />
           <div className="mt-6">
             <TrustBlock />

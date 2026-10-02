@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { Archive, Download, RotateCcw, Scissors, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
+import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
-import { trackEvent } from '@/lib/analytics';
+import { errorTypeOf, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'split-pdf';
 type ModeKind = SplitMode['kind'];
@@ -26,6 +30,9 @@ export default function SplitPdfTool() {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
   const [parts, setParts] = useState<SplitPart[]>([]);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<SplitPart[] | null>(null);
+  const downloadRef = useRevealDownload(parts.length > 0);
 
   useEffect(() => {
     setIsHydrated(true);
@@ -35,6 +42,7 @@ export default function SplitPdfTool() {
   async function handleFile(file: File | null) {
     if (!file) return;
     setError('');
+    setFailure(null);
     setParts([]);
     setIsBusy(true);
     try {
@@ -72,15 +80,16 @@ export default function SplitPdfTool() {
     if (!source || groups.length === 0 || isBusy) return;
     setIsBusy(true);
     setError('');
+    setFailure(null);
     setParts([]);
     trackEvent('processing_started', { tool: TOOL, mode: modeKind, part_count: groups.length });
     try {
       const result = await splitPdf(source.bytes, source.name, groups);
       setParts(result);
       trackEvent('processing_completed', { tool: TOOL, part_count: result.length });
-    } catch {
-      setError('Unable to split this PDF. The file may be damaged.');
-      trackEvent('processing_failed', { tool: TOOL });
+    } catch (error) {
+      setFailure(errorTypeOf(error));
+      trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(error), file_type: 'application/pdf' });
     } finally {
       setIsBusy(false);
     }
@@ -89,14 +98,16 @@ export default function SplitPdfTool() {
   const toBlob = (part: SplitPart) => new Blob([part.bytes as BlobPart], { type: 'application/pdf' });
 
   function downloadOne(part: SplitPart) {
-    downloadBlob(toBlob(part), part.name);
+    downloadBlob(toBlob(part), smartNameFromFile(part.name, part.bytes.length, 'document'));
+    setDownloadedFor(parts);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
   }
 
   async function downloadAll() {
     const { createZip } = await import('@/lib/zip');
-    const zip = await createZip(parts.map((part) => ({ name: part.name, data: part.bytes })));
-    downloadBlob(zip, `${(source?.name ?? 'document').replace(/\.pdf$/i, '')}-split.zip`);
+    const zip = await createZip(parts.map((part) => ({ name: smartNameFromFile(part.name, part.bytes.length, 'document'), data: part.bytes })));
+    downloadBlob(zip, smartNameFromFile(`${(source?.name ?? 'document').replace(/\.pdf$/i, '')}-split.zip`, zip.size, 'document-split'));
+    setDownloadedFor(parts);
     trackEvent('download_completed', { tool: TOOL, file_count: parts.length, zip: true });
   }
 
@@ -162,6 +173,10 @@ export default function SplitPdfTool() {
             </p>
           )}
 
+          {failure && !isBusy && (
+            <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool={TOOL} fileType="application/pdf" onRetry={handleSplit} />
+          )}
+
           {parts.length > 0 && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
               <p className="mb-3 text-sm font-semibold text-gray-900">
@@ -188,6 +203,7 @@ export default function SplitPdfTool() {
                 ))}
               </ul>
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={() => (parts.length === 1 ? downloadOne(parts[0]) : downloadAll())}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -195,6 +211,7 @@ export default function SplitPdfTool() {
                 {parts.length === 1 ? <Download size={18} aria-hidden="true" /> : <Archive size={18} aria-hidden="true" />}
                 {parts.length === 1 ? 'Download PDF' : `Download all (${parts.length}) as ZIP`}
               </button>
+              <DownloadFeedback visible={parts.length > 0 && downloadedFor === parts} tool={TOOL} />
             </div>
           )}
         </div>
@@ -264,6 +281,7 @@ export default function SplitPdfTool() {
                 setSource(null);
                 setParts([]);
                 setError('');
+                setFailure(null);
               }}
               disabled={isBusy}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-gray-300 bg-white px-5 py-3 font-semibold text-gray-800 hover:bg-gray-100 disabled:opacity-50"

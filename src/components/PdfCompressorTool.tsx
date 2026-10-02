@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, RotateCcw, Upload } from 'lucide-react';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import {
   PdfCorruptError,
@@ -15,11 +18,23 @@ import {
 } from '@/processing/pdfCompressor';
 import { sanitizeFilename } from '@/lib/fileValidation';
 import { compressPdfKeepingText } from '@/processing/pdfKeepText';
-import { sizeBucket, trackEvent } from '@/lib/analytics';
+import { isInputError } from '@/processing/recovery';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { smartNameFromFile } from '@/lib/fileNames';
+import { downloadBlob } from '@/lib/download';
+import ResultNextSteps from './ResultNextSteps';
+
+const PDF_NEXT_STEPS = [
+  { href: '/tools/merge-pdf', label: 'Merge PDFs into one file' },
+  { href: '/tools/jpg-to-pdf', label: 'Convert a JPG scan to PDF' },
+  { href: '/tools/photo-signature-joiner', label: 'Join photo + signature in one image' },
+];
 
 type Phase = 'idle' | 'rendering' | 'compressing';
 
 const QUICK_TARGETS = [50, 100, 200, 300, 500];
+/** Page render scales tried in order; lower ones only after a memory or canvas failure. */
+const RASTER_SCALES = [1.5, 1.0, 0.7];
 
 export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTargetKB?: number }) {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -33,6 +48,9 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState<(PdfCompressionResult & { textKept: boolean }) | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [downloadedFor, setDownloadedFor] = useState<typeof result>(null);
+  const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => setIsHydrated(true), []);
@@ -56,6 +74,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     }
 
     setError('');
+
+    setFailure(null);
     setResult(null);
     setFile(selectedFile);
     setPageCount(null);
@@ -85,6 +105,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
       return;
     }
     setError('');
+    setFailure(null);
     setResult(null);
     setPhase('rendering');
     setProgressLabel('Reading PDF...');
@@ -103,15 +124,37 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
         return;
       }
 
-      const rendered = await renderPdfPages(file, ({ page, total }) => {
-        setProgressLabel(`Processing page ${page} of ${total}`);
-      });
+      // Phones can run out of memory holding every page; retry at lower render resolutions
+      // before giving up. Password-protected or corrupt PDFs are not retried.
+      let compressed: PdfCompressionResult | null = null;
+      for (let attempt = 0; attempt < RASTER_SCALES.length && !compressed; attempt += 1) {
+        const scale = RASTER_SCALES[attempt];
+        try {
+          setPhase('rendering');
+          const rendered = await renderPdfPages(file, ({ page, total }) => {
+            setProgressLabel(`Processing page ${page} of ${total}`);
+          }, scale);
 
-      setPhase('compressing');
-      setProgressLabel('Optimizing file size...');
-      const compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
-        setProgressLabel(`Optimizing file size (pass ${pass})...`);
-      });
+          setPhase('compressing');
+          setProgressLabel('Optimizing file size...');
+          compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
+            setProgressLabel(`Optimizing file size (pass ${pass})...`);
+          }, () => renderPdfPages(file, undefined, scale));
+        } catch (attemptError) {
+          const lastAttempt = isInputError(attemptError) || attempt === RASTER_SCALES.length - 1;
+          // The text-keeping pass already produced a smaller (if not small enough) PDF: offer that instead of an error.
+          if (lastAttempt && kept) break;
+          if (lastAttempt) throw attemptError;
+          console.warn(`PDF compression failed at scale ${scale}, retrying smaller:`, attemptError);
+        }
+      }
+      if (!compressed && kept) {
+        const blob = new Blob([kept.bytes as BlobPart], { type: 'application/pdf' });
+        setResult({ blob, sizeKB: blob.size / 1024, sizeValid: false, pageCount: pageCount ?? 0, textKept: true });
+        trackEvent('processing_completed', { tool: 'compress-pdf', mode: 'keep-text-best-effort', output_size_bucket: sizeBucket(blob.size) });
+        return;
+      }
+      if (!compressed) throw new Error('PDF compression failed.');
 
       setResult({ ...compressed, textKept: false });
       trackEvent('processing_completed', {
@@ -120,8 +163,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
         output_size_bucket: sizeBucket(compressed.blob.size),
       });
     } catch (processError) {
-      setError(describeError(processError));
-      trackEvent('processing_failed', { tool: 'compress-pdf' });
+      setFailure(errorTypeOf(processError));
+      trackEvent('processing_failed', { tool: 'compress-pdf', error_type: errorTypeOf(processError), file_type: fileTypeOf(file) });
     } finally {
       setPhase('idle');
       setProgressLabel('');
@@ -130,16 +173,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
 
   function handleDownload() {
     if (!result || result.blob.size === 0) return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
     const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
-    anchor.download = `${base}-compressed.pdf`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, smartNameFromFile(`${base}-compressed.pdf`, result.blob.size, 'document'));
     trackEvent('download_completed', { tool: 'compress-pdf' });
+    setDownloadedFor(result);
   }
 
   function resetAll() {
@@ -147,6 +184,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     setPageCount(null);
     setResult(null);
     setError('');
+    setFailure(null);
     setPhase('idle');
     setProgressLabel('');
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -197,6 +235,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
             </p>
           )}
 
+          {failure && !isProcessing && (
+            <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool="compress-pdf" fileType={fileTypeOf(file)} onRetry={handleProcess} />
+          )}
+
           {isProcessing && (
             <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
               <div className="h-2 w-full overflow-hidden bg-gray-200">
@@ -219,6 +261,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                   : 'Pages were converted to compressed images to reach this size, so text is no longer selectable.'}
               </p>
               <button
+                ref={downloadRef}
                 type="button"
                 onClick={handleDownload}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -226,6 +269,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 <Download size={18} aria-hidden="true" />
                 Download PDF
               </button>
+              <DownloadFeedback visible={result !== null && downloadedFor === result} tool="compress-pdf" />
+              <ResultNextSteps from="compress-pdf" steps={PDF_NEXT_STEPS} />
             </div>
           )}
         </div>

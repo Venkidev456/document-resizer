@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     canonical: '/tools/signature-resize',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'Signature Resizer Online | KbSnap',
     description: 'Resize and clean a handwritten signature privately in your browser.',
     type: 'website',
@@ -103,6 +104,7 @@ export default function SignatureResizePage() {
             quickTargets={[20, 50, 100]}
             enableSignatureCleanup
             downloadName="kbsnap-signature"
+            analyticsTool="signature-resize"
           />
           <div className="mt-6">
             <TrustBlock />

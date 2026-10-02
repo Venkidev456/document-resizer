@@ -4,14 +4,25 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
+import { downloadBlob } from '@/lib/download';
+import { useRevealDownload } from './tool-ui/useRevealDownload';
+import ResultNextSteps, { EXAM_NEXT_STEPS, type NextStep } from './ResultNextSteps';
+import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import ResultPreview from './tool-ui/ResultPreview';
+import SpecChecklist from './tool-ui/SpecChecklist';
+import DownloadFeedback from './tool-ui/DownloadFeedback';
+import { smartFileName } from '@/lib/fileNames';
+import type { SpecRules } from '@/lib/specChecks';
 import {
   decodeHeic,
+  isHeicFile,
   processImage,
   processImageToPdf,
   validateImageFile,
   type ProcessResult,
 } from '@/processing/processingEngine';
 import { getPhotoArea, type NameDateOverlay, type OverlayPlacement } from '@/processing/nameDateOverlay';
+import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
 interface ToolTarget {
   width: number;
@@ -21,6 +32,14 @@ interface ToolTarget {
 
 interface ToolPreset extends ToolTarget {
   label: string;
+}
+
+export interface SpecCheckConfig {
+  rules: SpecRules;
+  /** e.g. "SSC CGL photo". */
+  ruleSource: string;
+  verified: boolean;
+  exam: string;
 }
 
 interface SingleDocumentToolProps {
@@ -36,6 +55,12 @@ interface SingleDocumentToolProps {
   /** Shows name / date-of-photo inputs that are printed on the output. */
   nameDateOverlay?: boolean;
   overlayDefaultOn?: boolean;
+  /** GA4 `tool` parameter. */
+  analyticsTool?: string;
+  /** Links shown after a successful result. */
+  nextSteps?: NextStep[];
+  /** Exam preset rules to tick off against the finished file. */
+  specCheck?: SpecCheckConfig;
 }
 
 function todayInputValue(): string {
@@ -45,14 +70,7 @@ function todayInputValue(): string {
 }
 
 const EMPTY_SIZE = { w: 0, h: 0 };
-
-/** Reuses the uploaded file's name (minus extension) so JPG and PDF downloads match the source file. */
-function getDownloadBaseName(sourceFile: File | null, fallback: string): string {
-  if (!sourceFile?.name) return fallback;
-  const dotIndex = sourceFile.name.lastIndexOf('.');
-  const base = dotIndex > 0 ? sourceFile.name.slice(0, dotIndex) : sourceFile.name;
-  return base || fallback;
-}
+const MAX_SIDE = 4000;
 
 export default function SingleDocumentTool({
   initialTarget,
@@ -66,6 +84,9 @@ export default function SingleDocumentTool({
   minTargetKB = 0,
   nameDateOverlay = false,
   overlayDefaultOn = false,
+  analyticsTool = 'resize-image',
+  nextSteps = EXAM_NEXT_STEPS,
+  specCheck,
 }: SingleDocumentToolProps) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -89,6 +110,10 @@ export default function SingleDocumentTool({
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  // Tied to the result it explains, so changing a setting (which clears the result) also clears a target failure.
+  const [failure, setFailure] = useState<{ reason: string; result: ProcessResult | null } | null>(null);
+  const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
+  const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
 
@@ -113,10 +138,12 @@ export default function SingleDocumentTool({
 
   const widthValue = width === '' ? 0 : width;
   const heightValue = height === '' ? 0 : height;
+  const keepsOriginalShape = naturalSize.w > 0 && heightValue > 0
+    && Math.abs(widthValue / heightValue - naturalSize.w / naturalSize.h) < 0.02;
   const targetKBValue = targetKB === '' ? 0 : targetKB;
 
-  const targetIsValid = widthValue >= 10 && widthValue <= 4000
-    && heightValue >= 10 && heightValue <= 4000
+  const targetIsValid = widthValue >= 10 && widthValue <= MAX_SIDE
+    && heightValue >= 10 && heightValue <= MAX_SIDE
     && targetKBValue >= 1 && targetKBValue <= 10_000;
 
   const overlay: NameDateOverlay | null = nameDateOverlay && overlayEnabled
@@ -145,10 +172,17 @@ export default function SingleDocumentTool({
 
     setError('');
     setResult(null);
+    setFailure(null);
     setFile(selectedFile);
+    trackEvent('upload_started', {
+      tool: analyticsTool,
+      document: downloadName,
+      file_type: fileTypeOf(selectedFile),
+      input_size_bucket: sizeBucket(selectedFile!.size),
+    });
 
     try {
-      const previewBlob = selectedFile!.type === 'image/heic' || selectedFile!.type === 'image/heif'
+      const previewBlob = isHeicFile(selectedFile!)
         ? await decodeHeic(selectedFile!)
         : selectedFile!;
       const nextPreviewUrl = URL.createObjectURL(previewBlob);
@@ -157,8 +191,10 @@ export default function SingleDocumentTool({
         const nextSize = { w: image.naturalWidth, h: image.naturalHeight };
         setNaturalSize(nextSize);
         if (preserveOriginalDimensions) {
-          setWidth(nextSize.w);
-          setHeight(nextSize.h);
+          // Phone photos above 4000px (48MP+) would otherwise leave the size fields invalid.
+          const scale = Math.min(1, MAX_SIDE / Math.max(nextSize.w, nextSize.h));
+          setWidth(Math.max(10, Math.round(nextSize.w * scale)));
+          setHeight(Math.max(10, Math.round(nextSize.h * scale)));
         }
         setPan({ x: 0, y: 0 });
         setZoom(1);
@@ -188,6 +224,7 @@ export default function SingleDocumentTool({
     setCrop(null);
     setResult(null);
     setError('');
+    setFailure(null);
     setWidth(initialTarget.width);
     setHeight(initialTarget.height);
     setTargetKB(initialTarget.targetKB);
@@ -199,37 +236,71 @@ export default function SingleDocumentTool({
     setIsProcessing(true);
     setError('');
     setResult(null);
+    setFailure(null);
+    const minKB = minTargetKB < targetKBValue ? minTargetKB : 0;
+    const failureParams = { tool: analyticsTool, document: downloadName, file_type: fileTypeOf(file) };
+    trackEvent('processing_started', { tool: analyticsTool, document: downloadName, output: outputFormat });
 
-    const process = outputFormat === 'pdf' ? processImageToPdf : processImage;
-    const processed = await process(file, {
-      crop,
-      targetWidth: widthValue,
-      targetHeight: heightValue,
-      minKB: minTargetKB < targetKBValue ? minTargetKB : 0,
-      maxKB: targetKBValue,
-      rotation,
-      brightness,
-      contrast,
-      cleanupEnabled,
-      cleanupThreshold,
-      overlay,
-    });
+    try {
+      const process = outputFormat === 'pdf' ? processImageToPdf : processImage;
+      const processed = await process(file, {
+        crop,
+        targetWidth: widthValue,
+        targetHeight: heightValue,
+        minKB,
+        maxKB: targetKBValue,
+        rotation,
+        brightness,
+        contrast,
+        cleanupEnabled,
+        cleanupThreshold,
+        overlay,
+        // KB pages keep the photo's own shape, so shrinking it to hit the KB limit is better than failing.
+        fitByDownscaling: preserveOriginalDimensions && keepsOriginalShape,
+      });
 
-    setResult(processed);
-    setIsProcessing(false);
+      setResult(processed);
+      if (processed.status === 'pass') {
+        trackEvent('processing_completed', { tool: analyticsTool, document: downloadName, output_size_bucket: sizeBucket(processed.blob.size) });
+      } else {
+        const errorType = processed.blob.size === 0
+          ? errorTypeOf(processed.error)
+          : processed.sizeKB > targetKBValue ? 'target_too_large' : 'target_too_small';
+        setFailure({ reason: errorType, result: processed });
+        trackEvent('processing_failed', { ...failureParams, error_type: errorType });
+      }
+    } catch (processError) {
+      const errorType = errorTypeOf(processError);
+      setFailure({ reason: errorType, result: null });
+      trackEvent('processing_failed', { ...failureParams, error_type: errorType });
+    } finally {
+      setIsProcessing(false);
+    }
   }
 
   function handleDownload() {
     if (!result || result.status !== 'pass' || result.blob.size === 0) return;
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `${getDownloadBaseName(file, downloadName)}.${outputFormat === 'pdf' ? 'pdf' : 'jpg'}`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, smartFileName(downloadName, result.blob.size, outputFormat === 'pdf' ? 'pdf' : 'jpg'));
+    trackEvent('download_completed', { tool: analyticsTool, document: downloadName });
+    setDownloadedResult(result);
   }
+
+  const failedWithoutOutput = result?.status === 'fail' && result.blob.size === 0;
+  const errorNotice = failure && failure.result === result && !isProcessing ? (
+    <ProcessingErrorNotice
+      reason={failure.reason}
+      context={{
+        maxKB: targetKBValue,
+        minKB: minTargetKB < targetKBValue ? minTargetKB : 0,
+        width: widthValue,
+        height: heightValue,
+        kind: 'image',
+      }}
+      tool={analyticsTool}
+      fileType={fileTypeOf(file)}
+      onRetry={handleProcess}
+    />
+  ) : null;
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
@@ -243,7 +314,7 @@ export default function SingleDocumentTool({
               <input
                 data-testid="tool-file-input"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -277,26 +348,45 @@ export default function SingleDocumentTool({
           )}
 
           {error && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{error}</p>}
+          {!result && errorNotice}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
               <PassFailSeal
                 status={result.status}
                 message={result.status === 'pass' ? 'Ready to download' : 'Target not reached'}
-                details={result.message}
+                details={failedWithoutOutput ? undefined : result.message}
               />
-              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-gray-500">Dimensions</dt>
-                  <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">Actual size</dt>
-                  <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
-                </div>
-              </dl>
+              {!failedWithoutOutput && (
+                <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <dt className="text-gray-500">Dimensions</dt>
+                    <dd className="mt-1 font-semibold">{result.width} × {result.height}px</dd>
+                  </div>
+                  <div>
+                    <dt className="text-gray-500">Actual size</dt>
+                    <dd className="mt-1 font-semibold">{result.sizeKB}KB</dd>
+                  </div>
+                </dl>
+              )}
+              {result.status !== 'pass' && errorNotice}
+              {result.status === 'pass' && specCheck && (
+                <SpecChecklist
+                  output={result.blob}
+                  rules={specCheck.rules}
+                  ruleSource={specCheck.ruleSource}
+                  verified={specCheck.verified}
+                  tool={analyticsTool}
+                  exam={specCheck.exam}
+                  document={downloadName}
+                />
+              )}
+              {result.status === 'pass' && file && (
+                <ResultPreview originalSize={file.size} output={result.blob} showImage={outputFormat !== 'pdf'} />
+              )}
               {result.status === 'pass' && (
                 <button
+                  ref={downloadRef}
                   type="button"
                   onClick={handleDownload}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
@@ -305,6 +395,8 @@ export default function SingleDocumentTool({
                   Download {outputFormat === 'pdf' ? 'PDF' : 'JPG'}
                 </button>
               )}
+              <DownloadFeedback visible={downloadedResult === result} tool={analyticsTool} exam={specCheck?.exam} />
+              {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
             </div>
           )}
         </div>
