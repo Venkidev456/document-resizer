@@ -114,8 +114,8 @@ export default function PassportPhotoTool() {
       image.onerror = () => setError('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = url;
       setPreviewUrl(url);
-    } catch {
-      setError('This image could not be opened.');
+    } catch (openError) {
+      setError(openError instanceof Error && /HEIC/.test(openError.message) ? openError.message : 'This image could not be opened.');
     }
   }
 

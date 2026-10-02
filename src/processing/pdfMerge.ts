@@ -150,12 +150,24 @@ export async function mergeFiles(
   const mergedFile = new File([merged as BlobPart], 'merged.pdf', { type: 'application/pdf' });
   let best: MergeResult | null = null;
   for (const scale of RASTER_SCALES) {
-    const rendered = await renderPdfPages(mergedFile, ({ page, total }) => onProgress?.({ stage: 'rendering', page, total }), scale);
-    const compressed = await compressRenderedPages(rendered, 0, maxKB, (pass) => onProgress?.({ stage: 'compressing', pass, scale }));
-    best = { blob: compressed.blob, pageCount: compressed.pageCount, sizeValid: compressed.sizeValid, rasterized: true };
-    if (compressed.sizeValid) break;
+    try {
+      const rendered = await renderPdfPages(mergedFile, ({ page, total }) => onProgress?.({ stage: 'rendering', page, total }), scale);
+      const compressed = await compressRenderedPages(
+        rendered,
+        0,
+        maxKB,
+        (pass) => onProgress?.({ stage: 'compressing', pass, scale }),
+        () => renderPdfPages(mergedFile, undefined, scale)
+      );
+      best = { blob: compressed.blob, pageCount: compressed.pageCount, sizeValid: compressed.sizeValid, rasterized: true };
+      if (compressed.sizeValid) break;
+    } catch (error) {
+      // Out of memory at this resolution: try the next, smaller one.
+      console.warn(`Merge size reduction failed at scale ${scale}:`, error);
+    }
   }
-  return best!;
+  // Re-rendering failed on this device: the lossless merge is still a valid (just larger) PDF.
+  return best ?? { ...lossless, sizeValid: false };
 }
 
 export function validateMergeQueue(items: MergeItem[]): string {

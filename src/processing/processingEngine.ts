@@ -2,6 +2,7 @@
 
 import { drawNameDateStrip, getPhotoArea, type NameDateOverlay } from './nameDateOverlay';
 import { createCanvasJpegEncoder, encodeCanvasToJpeg } from './jpegEncoder';
+import { padJpeg, paddingTarget } from './recovery';
 
 /**
  * Image processing engine with EXIF correction, HEIC decode, and compression
@@ -26,6 +27,11 @@ export interface ProcessImageOptions {
   cleanupEnabled?: boolean;
   cleanupThreshold?: number;
   overlay?: NameDateOverlay | null;
+  /**
+   * When the KB limit can't be met at the requested size, shrink the output (keeping its aspect
+   * ratio) instead of failing. Only for tools where the pixel size is not a portal requirement.
+   */
+  fitByDownscaling?: boolean;
 }
 
 export interface ProcessResult {
@@ -193,30 +199,30 @@ export async function compressToPdfTarget(
   };
 }
 
-/**
- * Decode HEIC/HEIF images to ImageBitmap compatible format
- */
+/** Thrown when a HEIC/HEIF photo can't be converted on this device. */
+export const HEIC_DECODE_ERROR =
+  'This HEIC photo could not be converted on this device. Save or share it as JPG from your Photos or Gallery app, then choose that copy.';
+
+/** Converts HEIC/HEIF to a browser-decodable image (returns the file itself when the browser decodes HEIC natively). */
 export async function decodeHeic(file: File): Promise<Blob> {
+  // Safari 17+ decodes HEIC natively, which is faster and avoids heic2any's memory use.
   try {
-    // Dynamically import heic2any only when needed
-    const heic2anyModule = await import('heic2any');
-    const heic2anyFn = heic2anyModule.default;
-    
-    // Try native heic2any library
-    const result = await heic2anyFn({ blob: file });
-    if (result instanceof Blob) {
-      return result;
-    }
-    // If result is an array of blobs or other format, take first or wrap
-    if (Array.isArray(result)) {
-      return result[0] instanceof Blob ? result[0] : new Blob([result[0]], { type: 'image/jpeg' });
-    }
-    // Fallback: wrap in Blob
-    return new Blob([result as BlobPart], { type: 'image/jpeg' });
-  } catch (error) {
-    console.error('HEIC decode failed, returning original file:', error);
+    const native = await createImageBitmap(file);
+    native.close();
     return file;
+  } catch {
+    // Not supported natively; convert below.
   }
+
+  try {
+    const heic2anyModule = await import('heic2any');
+    const result = await heic2anyModule.default({ blob: file });
+    const first = Array.isArray(result) ? result[0] : result;
+    if (first instanceof Blob && first.size > 0) return first;
+  } catch (error) {
+    console.error('HEIC decode failed:', error);
+  }
+  throw new Error(HEIC_DECODE_ERROR);
 }
 
 /** Decodes HEIC when needed and loads the image with EXIF orientation applied. */
@@ -234,9 +240,7 @@ export async function loadImageBitmap(file: File): Promise<ImageBitmap> {
  * Decode, crop, rotate, and apply adjustments onto a canvas sized to the target dimensions.
  * Shared by processImage (JPEG output) and processImageToPdf (PDF output).
  */
-async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<HTMLCanvasElement> {
-  const imageBitmap = await loadImageBitmap(file);
-
+function prepareCanvas(imageBitmap: ImageBitmap, options: ProcessImageOptions): HTMLCanvasElement {
   // Create canvas for processing
   const canvas = document.createElement('canvas');
   canvas.width = options.targetWidth;
@@ -296,30 +300,81 @@ async function prepareCanvas(file: File, options: ProcessImageOptions): Promise<
   return canvas;
 }
 
-/**
- * Process image: crop, resize, compress to exact KB range
- */
-export async function processImage(
-  file: File,
-  options: ProcessImageOptions
-): Promise<ProcessResult> {
-  try {
-    const canvas = await prepareCanvas(file, options);
+/** Pads a too-small JPEG with comment bytes (pixels unchanged) so it meets a portal's minimum size. */
+async function padJpegResult(compression: CompressionResult, minKB: number, maxKB: number): Promise<CompressionResult> {
+  const minBytes = minKB * 1024;
+  if (compression.sizeBytes >= minBytes || compression.sizeBytes > maxKB * 1024) return compression;
+  const bytes = padJpeg(new Uint8Array(await compression.blob.arrayBuffer()), paddingTarget(minBytes, maxKB * 1024));
+  const blob = new Blob([bytes as BlobPart], { type: 'image/jpeg' });
+  return { ...compression, blob, sizeBytes: blob.size, sizeKB: blob.size / 1024, sizeValid: blob.size >= minBytes && blob.size <= maxKB * 1024 };
+}
 
-    const compression = await compressToTarget(canvas, options.minKB, options.maxKB);
-    const sizeKB = compression.sizeKB;
-    const status = compression.sizeValid ? 'pass' : 'fail';
+/** Same as padJpegResult for the single-page PDF: pads the embedded JPEG and rebuilds the PDF. */
+async function padPdfResult(
+  compression: CompressionResult,
+  canvas: HTMLCanvasElement,
+  minKB: number,
+  maxKB: number
+): Promise<CompressionResult> {
+  const minBytes = minKB * 1024;
+  const maxBytes = maxKB * 1024;
+  if (compression.sizeBytes >= minBytes || compression.sizeBytes > maxBytes) return compression;
+  const jpeg = new Uint8Array(await (await createCanvasJpegEncoder(canvas)(compression.quality)).arrayBuffer());
+  const deficit = paddingTarget(minBytes, maxBytes) - compression.sizeBytes;
+  const pdfBytes = await buildPdfFromJpegBytes(padJpeg(jpeg, jpeg.length + deficit), canvas.width, canvas.height);
+  const blob = new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });
+  const sizeValid = blob.size >= minBytes && blob.size <= maxBytes;
+  return sizeValid ? { ...compression, blob, sizeBytes: blob.size, sizeKB: blob.size / 1024, sizeValid } : compression;
+}
+
+const MAX_FIT_ATTEMPTS = 6;
+const MIN_FIT_SIDE = 48;
+
+async function processToTarget(file: File, options: ProcessImageOptions, output: 'jpg' | 'pdf'): Promise<ProcessResult> {
+  let imageBitmap: ImageBitmap | null = null;
+  try {
+    imageBitmap = await loadImageBitmap(file);
+    let width = options.targetWidth;
+    let height = options.targetHeight;
+    let compression: CompressionResult | null = null;
+
+    for (let attempt = 0; attempt <= MAX_FIT_ATTEMPTS; attempt += 1) {
+      const canvas = prepareCanvas(imageBitmap, { ...options, targetWidth: width, targetHeight: height });
+      try {
+        compression = output === 'pdf'
+          ? await padPdfResult(await compressToPdfTarget(canvas, options.minKB, options.maxKB), canvas, options.minKB, options.maxKB)
+          : await padJpegResult(await compressToTarget(canvas, options.minKB, options.maxKB), options.minKB, options.maxKB);
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      if (compression.sizeValid || !options.fitByDownscaling || compression.sizeKB <= options.maxKB) break;
+      // Bytes scale roughly with pixel area, so shrink by the square root of the overshoot.
+      const factor = Math.min(0.85, Math.max(0.35, Math.sqrt((options.maxKB * 1024) / compression.sizeBytes) * 0.95));
+      const next = { width: Math.round(width * factor), height: Math.round(height * factor) };
+      if (Math.min(next.width, next.height) < MIN_FIT_SIDE) break;
+      width = next.width;
+      height = next.height;
+    }
+
+    const result = compression!;
+    const sizeKB = result.sizeKB;
+    const status = result.sizeValid ? 'pass' : 'fail';
+    const resized = width !== options.targetWidth || height !== options.targetHeight;
+    const suffix = output === 'pdf' ? 'KB PDF' : 'KB';
     const message =
       status === 'pass'
-        ? `✓ Perfect! ${options.targetWidth}×${options.targetHeight}px, ${Math.round(sizeKB)}KB`
+        ? resized
+          ? `✓ Done! Reduced to ${width}×${height}px so it fits ${options.maxKB}KB, ${Math.round(sizeKB)}${suffix}`
+          : `✓ Perfect! ${width}×${height}px, ${Math.round(sizeKB)}${suffix}`
         : sizeKB > options.maxKB
           ? `✗ Too large: ${Math.round(sizeKB)}KB (max: ${options.maxKB}KB)`
           : `✗ Too small: ${Math.round(sizeKB)}KB (min: ${options.minKB}KB)`;
 
     return {
-      blob: compression.blob,
-      width: options.targetWidth,
-      height: options.targetHeight,
+      blob: result.blob,
+      width,
+      height,
       sizeKB: Number(sizeKB.toFixed(2)),
       status,
       message,
@@ -335,49 +390,23 @@ export async function processImage(
       message: `Error: ${errorMsg}`,
       error,
     };
+  } finally {
+    imageBitmap?.close();
   }
+}
+
+/**
+ * Process image: crop, resize, compress to exact KB range
+ */
+export function processImage(file: File, options: ProcessImageOptions): Promise<ProcessResult> {
+  return processToTarget(file, options, 'jpg');
 }
 
 /**
  * Process image and wrap the result in a single-page PDF, compressed to the target KB range.
  */
-export async function processImageToPdf(
-  file: File,
-  options: ProcessImageOptions
-): Promise<ProcessResult> {
-  try {
-    const canvas = await prepareCanvas(file, options);
-
-    const compression = await compressToPdfTarget(canvas, options.minKB, options.maxKB);
-    const sizeKB = compression.sizeKB;
-    const status = compression.sizeValid ? 'pass' : 'fail';
-    const message =
-      status === 'pass'
-        ? `✓ Perfect! ${options.targetWidth}×${options.targetHeight}px, ${Math.round(sizeKB)}KB PDF`
-        : sizeKB > options.maxKB
-          ? `✗ Too large: ${Math.round(sizeKB)}KB (max: ${options.maxKB}KB)`
-          : `✗ Too small: ${Math.round(sizeKB)}KB (min: ${options.minKB}KB)`;
-
-    return {
-      blob: compression.blob,
-      width: options.targetWidth,
-      height: options.targetHeight,
-      sizeKB: Number(sizeKB.toFixed(2)),
-      status,
-      message,
-    };
-  } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
-    return {
-      blob: new Blob(),
-      width: 0,
-      height: 0,
-      sizeKB: 0,
-      status: 'fail',
-      message: `Error: ${errorMsg}`,
-      error,
-    };
-  }
+export function processImageToPdf(file: File, options: ProcessImageOptions): Promise<ProcessResult> {
+  return processToTarget(file, options, 'pdf');
 }
 
 /**

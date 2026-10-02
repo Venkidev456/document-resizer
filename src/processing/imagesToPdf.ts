@@ -3,7 +3,7 @@
 // JPG/PNG/WebP/HEIC → multi-page PDF: validation, page layout, and image loading. PDF assembly
 // itself is shared with the PDF compressor via pdfBuildRunner.
 import { readImageKind, type ImageKind } from '@/lib/fileValidation';
-import type { PageLayout, PdfPageInput } from './pdfBuild';
+import type { BuildTarget, PageLayout, PdfPageInput } from './pdfBuild';
 import { buildPdf, type BuiltPdf } from './pdfBuildRunner';
 
 export const MAX_IMAGE_SIZE_MB = 20;
@@ -178,18 +178,29 @@ export async function createPdfFromImages(
   onProgress?: (progress: ImagesToPdfProgress) => void
 ): Promise<BuiltPdf> {
   const onPass = (pass: number) => onProgress?.({ stage: 'building', pass });
+  const build = async (maxSide: number, target: BuildTarget) => {
+    const pages = await loadPages(items, layout, maxSide, onProgress);
+    return buildPdf(pages, target, onPass, () => loadPages(items, layout, maxSide));
+  };
 
-  if (maxKB === null) {
-    const pages = await loadPages(items, layout, MAX_IMAGE_SIDE, onProgress);
-    return buildPdf(pages, { minKB: 0, maxKB: Number.MAX_SAFE_INTEGER, fixedQuality: 0.9 }, onPass);
-  }
+  // Without a KB limit the first side is used; smaller sides are only tried when the device runs
+  // out of memory. With a limit they are also used to reach the size.
+  const target: BuildTarget = maxKB === null
+    ? { minKB: 0, maxKB: Number.MAX_SAFE_INTEGER, fixedQuality: 0.9 }
+    : { minKB: 0, maxKB };
 
   let result: BuiltPdf | null = null;
+  let lastError: unknown;
   for (const maxSide of SIZE_LIMIT_SIDES) {
-    if (result) onProgress?.({ stage: 'downscaling', maxSide });
-    const pages = await loadPages(items, layout, maxSide, onProgress);
-    result = await buildPdf(pages, { minKB: 0, maxKB }, onPass);
-    if (result.sizeValid) break;
+    if (result || lastError) onProgress?.({ stage: 'downscaling', maxSide });
+    try {
+      result = await build(maxSide, target);
+      if (result.sizeValid) break;
+    } catch (error) {
+      lastError = error;
+      console.warn(`PDF creation failed at ${maxSide}px, retrying smaller:`, error);
+    }
   }
-  return result!;
+  if (!result) throw lastError;
+  return result;
 }

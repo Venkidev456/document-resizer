@@ -15,6 +15,7 @@ import {
 } from '@/processing/pdfCompressor';
 import { sanitizeFilename } from '@/lib/fileValidation';
 import { compressPdfKeepingText } from '@/processing/pdfKeepText';
+import { isInputError } from '@/processing/recovery';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 import { downloadBlob } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
@@ -28,6 +29,8 @@ const PDF_NEXT_STEPS = [
 type Phase = 'idle' | 'rendering' | 'compressing';
 
 const QUICK_TARGETS = [50, 100, 200, 300, 500];
+/** Page render scales tried in order; lower ones only after a memory or canvas failure. */
+const RASTER_SCALES = [1.5, 1.0, 0.7];
 
 export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTargetKB?: number }) {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -111,15 +114,37 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
         return;
       }
 
-      const rendered = await renderPdfPages(file, ({ page, total }) => {
-        setProgressLabel(`Processing page ${page} of ${total}`);
-      });
+      // Phones can run out of memory holding every page; retry at lower render resolutions
+      // before giving up. Password-protected or corrupt PDFs are not retried.
+      let compressed: PdfCompressionResult | null = null;
+      for (let attempt = 0; attempt < RASTER_SCALES.length && !compressed; attempt += 1) {
+        const scale = RASTER_SCALES[attempt];
+        try {
+          setPhase('rendering');
+          const rendered = await renderPdfPages(file, ({ page, total }) => {
+            setProgressLabel(`Processing page ${page} of ${total}`);
+          }, scale);
 
-      setPhase('compressing');
-      setProgressLabel('Optimizing file size...');
-      const compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
-        setProgressLabel(`Optimizing file size (pass ${pass})...`);
-      });
+          setPhase('compressing');
+          setProgressLabel('Optimizing file size...');
+          compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
+            setProgressLabel(`Optimizing file size (pass ${pass})...`);
+          }, () => renderPdfPages(file, undefined, scale));
+        } catch (attemptError) {
+          const lastAttempt = isInputError(attemptError) || attempt === RASTER_SCALES.length - 1;
+          // The text-keeping pass already produced a smaller (if not small enough) PDF: offer that instead of an error.
+          if (lastAttempt && kept) break;
+          if (lastAttempt) throw attemptError;
+          console.warn(`PDF compression failed at scale ${scale}, retrying smaller:`, attemptError);
+        }
+      }
+      if (!compressed && kept) {
+        const blob = new Blob([kept.bytes as BlobPart], { type: 'application/pdf' });
+        setResult({ blob, sizeKB: blob.size / 1024, sizeValid: false, pageCount: pageCount ?? 0, textKept: true });
+        trackEvent('processing_completed', { tool: 'compress-pdf', mode: 'keep-text-best-effort', output_size_bucket: sizeBucket(blob.size) });
+        return;
+      }
+      if (!compressed) throw new Error('PDF compression failed.');
 
       setResult({ ...compressed, textKept: false });
       trackEvent('processing_completed', {

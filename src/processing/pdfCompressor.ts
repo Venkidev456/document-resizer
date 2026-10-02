@@ -79,6 +79,54 @@ export async function getPdfPageCount(file: File): Promise<number> {
   return pageCount;
 }
 
+/** Longest side cap for a single rendered page (~A4 at 300 DPI is 3508px). */
+const MAX_RENDER_SIDE = 4000;
+/** Pixel cap per page, under the iOS canvas limit with room to spare on low-memory phones. */
+const MAX_RENDER_PIXELS = 12_000_000;
+
+type PdfDocumentProxy = Awaited<ReturnType<typeof loadPdfDocument>>['doc'];
+
+/** Largest scale ≤ `scale` that keeps the page within the side and pixel caps. */
+function safeRenderScale(width: number, height: number, scale: number): number {
+  return Math.min(scale, MAX_RENDER_SIDE / Math.max(width, height), Math.sqrt(MAX_RENDER_PIXELS / (width * height)));
+}
+
+async function renderPageOnce(doc: PdfDocumentProxy, pageNumber: number, scale: number): Promise<RenderedPdfPage> {
+  const page = await doc.getPage(pageNumber);
+  const base = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: safeRenderScale(base.width, base.height, scale) });
+  const canvas = document.createElement('canvas');
+  try {
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Your browser could not create a canvas to render this PDF.');
+    // Transparent PDF backgrounds would turn black in JPEG.
+    context.fillStyle = '#FFFFFF';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvas, viewport }).promise;
+    const bitmap = await createImageBitmap(canvas);
+    return { bitmap, width: canvas.width, height: canvas.height };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    page.cleanup();
+  }
+}
+
+/** Renders one page, halving the scale (up to twice) when the browser runs out of canvas memory. */
+async function renderPage(doc: PdfDocumentProxy, pageNumber: number, scale: number): Promise<RenderedPdfPage> {
+  let lastError: unknown;
+  for (const factor of [1, 0.5, 0.25]) {
+    try {
+      return await renderPageOnce(doc, pageNumber, scale * factor);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
 /** Loads and rasterizes every page on the main thread (pdf.js offloads parsing to its own worker). */
 export async function renderPdfPages(
   file: File,
@@ -91,27 +139,18 @@ export async function renderPdfPages(
 
   try {
     for (let i = 1; i <= pageCount; i += 1) {
-      const page = await doc.getPage(i);
-      const viewport = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(viewport.width));
-      canvas.height = Math.max(1, Math.round(viewport.height));
-      const context = canvas.getContext('2d');
-      if (!context) throw new PdfCorruptError('Your browser could not render this PDF.');
-      await page.render({ canvas, viewport }).promise;
-      const bitmap = await createImageBitmap(canvas);
-      pages.push({ bitmap, width: canvas.width, height: canvas.height });
+      pages.push(await renderPage(doc, i, scale));
       onProgress?.({ page: i, total: pageCount });
     }
+  } catch (error) {
+    for (const page of pages) page.bitmap.close();
+    throw error;
   } finally {
     await loadingTask.destroy();
   }
 
   return { pageCount, pages };
 }
-
-/** Longest side cap for a single rendered page (~A4 at 300 DPI is 3508px). */
-const MAX_RENDER_SIDE = 4000;
 
 /**
  * Renders the chosen 1-based pages one at a time and hands each bitmap to `onPage`, which owns
@@ -128,23 +167,7 @@ export async function renderPdfPagesEach(
     for (let index = 0; index < pageNumbers.length; index += 1) {
       const pageNumber = pageNumbers[index];
       if (pageNumber < 1 || pageNumber > doc.numPages) continue;
-      const page = await doc.getPage(pageNumber);
-      const base = page.getViewport({ scale: 1 });
-      const safeScale = Math.min(scale, MAX_RENDER_SIDE / Math.max(base.width, base.height));
-      const viewport = page.getViewport({ scale: safeScale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(viewport.width));
-      canvas.height = Math.max(1, Math.round(viewport.height));
-      const context = canvas.getContext('2d');
-      if (!context) throw new PdfCorruptError('Your browser could not render this PDF.');
-      // Transparent PDF backgrounds would turn black in JPEG.
-      context.fillStyle = '#FFFFFF';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvas, viewport }).promise;
-      const bitmap = await createImageBitmap(canvas);
-      canvas.width = 0;
-      canvas.height = 0;
-      page.cleanup();
+      const { bitmap } = await renderPage(doc, pageNumber, scale);
       await onPage(bitmap, pageNumber, index);
     }
     return doc.numPages;
@@ -160,12 +183,16 @@ export interface PdfCompressionResult {
   pageCount: number;
 }
 
-/** Hands already-rendered page bitmaps to the shared build (worker, or main-thread fallback). */
+/**
+ * Hands already-rendered page bitmaps to the shared build (worker, or main-thread fallback).
+ * `rerender` re-creates the pages if the worker fails after taking them.
+ */
 export function compressRenderedPages(
   rendered: RenderedPdf,
   minKB: number,
   maxKB: number,
-  onProgress?: (pass: number) => void
+  onProgress?: (pass: number) => void,
+  rerender?: () => Promise<RenderedPdf>
 ): Promise<PdfCompressionResult> {
-  return buildPdf(rendered.pages, { minKB, maxKB }, onProgress);
+  return buildPdf(rendered.pages, { minKB, maxKB }, onProgress, rerender && (async () => (await rerender()).pages));
 }

@@ -72,8 +72,10 @@ export default function PhotoSignatureJoinerTool() {
       trackEvent('upload_started', { tool: TOOL, file_type: fileTypeOf(file), input_size_bucket: sizeBucket(file!.size) });
       const previewBlob = isHeicFile(file!) ? await decodeHeic(file!) : file!;
       setSlot({ file, preview: URL.createObjectURL(previewBlob) });
-    } catch {
-      setError(`${file!.name} could not be opened. Try a JPG or PNG image.`);
+    } catch (openError) {
+      setError(openError instanceof Error && /HEIC/.test(openError.message)
+        ? `${file!.name}: ${openError.message}`
+        : `${file!.name} could not be opened. Try a JPG or PNG image.`);
     }
   }
 

@@ -53,6 +53,7 @@ function todayInputValue(): string {
 }
 
 const EMPTY_SIZE = { w: 0, h: 0 };
+const MAX_SIDE = 4000;
 
 /** Reuses the uploaded file's name (minus extension) so JPG and PDF downloads match the source file. */
 function getDownloadBaseName(sourceFile: File | null, fallback: string): string {
@@ -123,10 +124,12 @@ export default function SingleDocumentTool({
 
   const widthValue = width === '' ? 0 : width;
   const heightValue = height === '' ? 0 : height;
+  const keepsOriginalShape = naturalSize.w > 0 && heightValue > 0
+    && Math.abs(widthValue / heightValue - naturalSize.w / naturalSize.h) < 0.02;
   const targetKBValue = targetKB === '' ? 0 : targetKB;
 
-  const targetIsValid = widthValue >= 10 && widthValue <= 4000
-    && heightValue >= 10 && heightValue <= 4000
+  const targetIsValid = widthValue >= 10 && widthValue <= MAX_SIDE
+    && heightValue >= 10 && heightValue <= MAX_SIDE
     && targetKBValue >= 1 && targetKBValue <= 10_000;
 
   const overlay: NameDateOverlay | null = nameDateOverlay && overlayEnabled
@@ -173,8 +176,10 @@ export default function SingleDocumentTool({
         const nextSize = { w: image.naturalWidth, h: image.naturalHeight };
         setNaturalSize(nextSize);
         if (preserveOriginalDimensions) {
-          setWidth(nextSize.w);
-          setHeight(nextSize.h);
+          // Phone photos above 4000px (48MP+) would otherwise leave the size fields invalid.
+          const scale = Math.min(1, MAX_SIDE / Math.max(nextSize.w, nextSize.h));
+          setWidth(Math.max(10, Math.round(nextSize.w * scale)));
+          setHeight(Math.max(10, Math.round(nextSize.h * scale)));
         }
         setPan({ x: 0, y: 0 });
         setZoom(1);
@@ -233,6 +238,8 @@ export default function SingleDocumentTool({
         cleanupEnabled,
         cleanupThreshold,
         overlay,
+        // KB pages keep the photo's own shape, so shrinking it to hit the KB limit is better than failing.
+        fitByDownscaling: preserveOriginalDimensions && keepsOriginalShape,
       });
 
       setResult(processed);
