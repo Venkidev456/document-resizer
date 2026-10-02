@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PdfToJpgTool from '@/components/PdfToJpgTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
 
@@ -171,6 +172,7 @@ export default function PdfToJpgPage() {
           ))}
         </div>
       </section>
+      <ToolGuides slugs={['compress-pdf-for-online-application', 'kb-pixels-dpi-explained']} />
     </main>
   );
 }

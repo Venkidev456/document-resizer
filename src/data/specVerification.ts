@@ -12,6 +12,8 @@ export interface SpecVerification {
   sourceUrl?: string;
   /** The official requirement in plain words, shown on verified exam pages. */
   officialSummary?: string;
+  /** Common reasons this exam's uploads are rejected, drawn from the same official source. */
+  rejectionRisks?: string[];
 }
 
 export const SPEC_VERIFICATION: Record<string, SpecVerification> = verificationData.exams as Record<

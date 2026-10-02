@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ImageCompressorTool from '@/components/ImageCompressorTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
 
@@ -208,6 +209,7 @@ export default function ImageCompressorPage() {
           ))}
         </div>
       </section>
+      <ToolGuides slugs={['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'heic-to-jpg-iphone-photo-uploads']} />
     </main>
   );
 }

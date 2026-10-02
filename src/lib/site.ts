@@ -3,6 +3,9 @@ export const SITE_URL = 'https://www.kbsnap.in';
 /** Date tool pages and specs were last reviewed (shown as "Updated <Month YYYY>"). */
 export const CONTENT_UPDATED = '2026-09-29';
 
+/** Date the verified exam pages and main tool pages were last edited (rejection reasons, guide links). */
+export const TOOL_PAGES_UPDATED = '2026-10-02';
+
 // The only public mailbox; support, privacy and legal requests all go here.
 export const CONTACT_EMAIL = 'support@kbsnap.in';
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PdfCompressorTool from '@/components/PdfCompressorTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -202,6 +203,7 @@ export default function CompressPdfPage() {
           </div>
         </div>
       </section>
+      <ToolGuides slugs={['compress-pdf-for-online-application', 'scan-documents-with-phone', 'bank-exam-document-upload']} />
     </main>
   );
 }
