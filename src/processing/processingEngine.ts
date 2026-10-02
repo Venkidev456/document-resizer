@@ -348,7 +348,7 @@ async function processToTarget(file: File, options: ProcessImageOptions, output:
         canvas.width = 0;
         canvas.height = 0;
       }
-      if (compression.sizeValid || !options.fitByDownscaling || compression.sizeKB <= options.maxKB) break;
+      if (compression.sizeValid || !options.fitByDownscaling || compression.sizeKB <= options.maxKB || attempt === MAX_FIT_ATTEMPTS) break;
       // Bytes scale roughly with pixel area, so shrink by the square root of the overshoot.
       const factor = Math.min(0.85, Math.max(0.35, Math.sqrt((options.maxKB * 1024) / compression.sizeBytes) * 0.95));
       const next = { width: Math.round(width * factor), height: Math.round(height * factor) };
