@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -144,6 +145,7 @@ export default function SignatureResizePage() {
           </div>
         </div>
       </section>
+      <ToolGuides slugs={['how-to-scan-signature', 'kb-pixels-dpi-explained', 'photo-rejection-reasons']} />
     </main>
   );
 }

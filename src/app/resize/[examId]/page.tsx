@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import { getAllExams, getExamById, getExamStaticParams, getExamsByCategory, type Exam } from '@/data/exams';
 import { getOfficialSite } from '@/data/officialSites';
 import { getSpecVerification, isSpecVerified } from '@/data/specVerification';
-import SpecVerificationNotice from '@/components/SpecVerificationNotice';
+import SpecVerificationNotice, { formatDate } from '@/components/SpecVerificationNotice';
 import { buildExamInsights } from '@/lib/examInsights';
 import { getCategoryInfo } from '@/data/categoryDescriptions';
 import { notFound } from 'next/navigation';
@@ -114,6 +114,7 @@ async function ExamPage({ params }: ExamPageProps) {
   const visibleFaq = [...examFaq, ...universalFAQ.slice(0, 2)];
   const insights = buildExamInsights(exam, getAllExams());
   const officialSite = getOfficialSite(exam.id);
+  const verification = getSpecVerification(exam.id);
 
   // Schema.org JSON-LD markup
   const schemaMarkup = {
@@ -207,7 +208,7 @@ async function ExamPage({ params }: ExamPageProps) {
         {/* Exam Specifications */}
         <ExamSpecsDisplay documents={exam.documents} notes={exam.notes} />
 
-        <SpecVerificationNotice examName={exam.name} verification={getSpecVerification(exam.id)} officialSite={officialSite} />
+        <SpecVerificationNotice examName={exam.name} verification={verification} officialSite={officialSite} />
 
         {liveCapture && (
           <div className="mb-8 border-l-4 border-amber-500 bg-amber-50 p-4 sm:p-5" data-testid="live-capture-notice">
@@ -276,6 +277,33 @@ async function ExamPage({ params }: ExamPageProps) {
             )}
           </p>
         </section>
+
+        {verification.status === 'verified' && verification.sourceUrl && (verification.rejectionRisks?.length ?? 0) > 0 && (
+          <section className="mb-12" data-testid="rejection-risks">
+            <h2 className="text-2xl font-bold mb-4">Common reasons {exam.name} uploads are rejected</h2>
+            <ul className="list-disc space-y-2 pl-6 text-gray-700">
+              {verification.rejectionRisks!.map((risk) => (
+                <li key={risk}>{risk}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-gray-600">
+              Based on the{' '}
+              <a href={verification.sourceUrl} className="font-semibold text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+                official {exam.name} notice
+              </a>
+              {verification.checkedOn && (
+                <>
+                  , last checked on <time dateTime={verification.checkedOn}>{formatDate(verification.checkedOn)}</time>
+                </>
+              )}
+              . For more general causes, read{' '}
+              <Link href="/guides/photo-rejection-reasons" className="font-semibold text-blue-700 hover:underline">
+                why exam photos get rejected
+              </Link>
+              .
+            </p>
+          </section>
+        )}
 
         <section className="mb-12 grid gap-8 md:grid-cols-2">
           <div>

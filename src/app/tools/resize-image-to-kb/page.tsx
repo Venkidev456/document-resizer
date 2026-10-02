@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -196,6 +197,7 @@ export default function ResizeImageToKBPage() {
           </div>
         </div>
       </section>
+      <ToolGuides slugs={['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'photo-rejection-reasons', 'passport-vs-exam-photo']} />
     </main>
   );
 }

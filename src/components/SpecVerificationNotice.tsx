@@ -1,6 +1,6 @@
 import type { SpecVerification } from '@/data/specVerification';
 
-function formatDate(isoDate: string): string {
+export function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'long',

@@ -19,13 +19,15 @@ describe('spec verification data', () => {
       expect(v.checkedOn, id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(v.checkedBy, id).toBeTruthy();
       expect(v.officialSummary?.length, id).toBeGreaterThan(40);
+      expect(v.rejectionRisks?.length, id).toBeGreaterThanOrEqual(3);
+      for (const risk of v.rejectionRisks ?? []) expect(risk.length, id).toBeGreaterThan(40);
     }
   });
 
   it('only records exams checked against an official source', () => {
     for (const [id, v] of entries) {
       expect(v.status, id).toBe('verified');
-      expect(Object.keys(v).sort(), id).toEqual(['checkedBy', 'checkedOn', 'officialSummary', 'sourceUrl', 'status']);
+      expect(Object.keys(v).sort(), id).toEqual(['checkedBy', 'checkedOn', 'officialSummary', 'rejectionRisks', 'sourceUrl', 'status']);
     }
   });
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ImagesToPdfTool from '@/components/ImagesToPdfTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -227,6 +228,7 @@ export default function JpgToPdfPage() {
           </Link>
         </div>
       </section>
+      <ToolGuides slugs={['scan-documents-with-phone', 'compress-pdf-for-online-application']} />
     </main>
   );
 }

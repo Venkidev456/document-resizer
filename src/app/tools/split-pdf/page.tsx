@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SplitPdfTool from '@/components/SplitPdfTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
 
@@ -169,6 +170,7 @@ export default function SplitPdfPage() {
           ))}
         </div>
       </section>
+      <ToolGuides slugs={['compress-pdf-for-online-application', 'scan-documents-with-phone']} />
     </main>
   );
 }

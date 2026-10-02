@@ -3,7 +3,7 @@ import { GUIDES } from '@/data/guides';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
-import { CONTENT_UPDATED, SITE_URL } from '@/lib/site';
+import { CONTENT_UPDATED, SITE_URL, TOOL_PAGES_UPDATED } from '@/lib/site';
 import {
   isExamCategoryIndexable,
   isExamIndexable,
@@ -21,11 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_URL;
   // Real date content was last reviewed, not the build time — avoids a fake freshness signal.
   const lastModified = new Date(`${CONTENT_UPDATED}T00:00:00Z`);
+  const toolPagesModified = new Date(`${TOOL_PAGES_UPDATED}T00:00:00Z`);
 
   // Individual exam routes (noindexed long-tail exams are left out)
   const examRoutes = exams.filter(isExamIndexable).map((exam) => ({
     url: `${baseUrl}/resize/${exam.id}`,
-    lastModified,
+    lastModified: toolPagesModified,
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
@@ -77,49 +78,49 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/tools/resize-image-to-kb`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/signature-resize`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/jpg-to-pdf`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/compress-pdf`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/image-compressor`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/merge-pdf`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/pdf-to-jpg`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/tools/split-pdf`,
-      lastModified,
+      lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
