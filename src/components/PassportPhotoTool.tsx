@@ -138,6 +138,7 @@ export default function PassportPhotoTool() {
     if (!file || !crop || !sizeValid) return;
     setBusy('photo');
     setError('');
+    setResult(null);
     trackEvent('processing_started', { tool: TOOL, mode: 'photo' });
     try {
       const photo = await renderPhoto(maxKB);

@@ -169,7 +169,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
   }
 
   const busy = isReading || progress !== null;
-  const downloadRef = useRevealDownload(!progress && results.length > 0);
+  const downloadRef = useRevealDownload(!progress && !error && results.length > 0);
   const settingChange = <T,>(setter: (value: T) => void) => (value: T) => {
     setter(value);
     clearResults();
