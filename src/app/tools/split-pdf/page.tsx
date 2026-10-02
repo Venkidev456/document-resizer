@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ['split pdf', 'extract pages from pdf', 'split pdf online', 'separate pdf pages', 'remove pages from pdf', 'split pdf into multiple files'],
   alternates: { canonical: '/tools/split-pdf' },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: '/tools/split-pdf' },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: '/tools/split-pdf', images: ['/kbsnap-social.png'] },
 };
 
 const faqItems = [

@@ -59,6 +59,11 @@ test('KB resizer uploads, crops, and processes a custom output', async ({ page }
   await expect(result).toContainText('Ready to download');
   await expect(result).toContainText('400 × 300px');
   await expect(result.getByRole('button', { name: 'Download JPG' })).toBeVisible();
+
+  const nextSteps = result.getByTestId('result-next-steps');
+  await expect(nextSteps.getByRole('link', { name: /Join photo \+ signature/ })).toHaveAttribute('href', '/tools/photo-signature-joiner');
+  const share = nextSteps.getByTestId('share-whatsapp');
+  await expect(share).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*%2Ftools%2Fresize-image-to-kb$/);
 });
 
 test('signature resizer exposes editable presets and cleanup controls', async ({ page }) => {
@@ -81,4 +86,13 @@ test('signature resizer exposes editable presets and cleanup controls', async ({
   await expect(page.getByLabel('Maximum file size (KB)')).toHaveValue('50');
   await expect(page.getByLabel('Clean paper background')).toBeChecked();
   await expect(page.getByLabel(/Cleanup threshold/)).toBeVisible();
+});
+test('contact page links preselect "Report a wrong spec" with the exam name', async ({ page }) => {
+  await page.goto('/resize/ssc-cgl');
+  const report = page.getByTestId('report-wrong-spec');
+  await expect(report).toHaveAttribute('href', '/contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form');
+  await page.goto('/contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form');
+  await expect(page.getByLabel(/Subject/)).toHaveValue('exam-requirement-change');
+  await expect(page.getByLabel(/Message/)).toHaveValue('Exam: SSC CGL\n');
+  await expect(page.getByTestId('request-exam').getByRole('link', { name: 'Request an exam' })).toBeVisible();
 });

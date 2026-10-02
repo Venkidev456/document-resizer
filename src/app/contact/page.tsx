@@ -71,6 +71,30 @@ export default function ContactPage() {
           </div>
         </div>
 
+        {/* Request an exam / report a wrong spec */}
+        <section className="mb-12 rounded-lg border border-blue-200 bg-white p-6" data-testid="request-exam">
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">Request an exam or report a wrong spec</h2>
+          <p className="text-gray-700 mb-4">
+            Can&apos;t find your exam, or does a size on KbSnap not match your notification? Tell us the exam name and,
+            if you can, a link to the official notice or the page number that shows the photo and signature rules.
+            We check every report against the official source before changing a preset.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <a
+              href="/contact?subject=missing-exam#contact-form"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700"
+            >
+              Request an exam
+            </a>
+            <a
+              href="/contact?subject=exam-requirement-change#contact-form"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-600 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50"
+            >
+              Report a wrong spec
+            </a>
+          </div>
+        </section>
+
         {/* What We Can Help With */}
         <section className="mb-12 rounded-lg border border-gray-200 bg-gray-50 p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-3">What We Can Help With</h2>

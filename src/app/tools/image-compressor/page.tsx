@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: '/tools/image-compressor' },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: TITLE,
     description: DESCRIPTION,
     type: 'website',

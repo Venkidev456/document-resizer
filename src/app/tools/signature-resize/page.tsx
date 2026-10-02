@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     canonical: '/tools/signature-resize',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'Signature Resizer Online | KbSnap',
     description: 'Resize and clean a handwritten signature privately in your browser.',
     type: 'website',

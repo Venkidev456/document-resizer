@@ -4,6 +4,7 @@ import PdfCompressorTool from '@/components/PdfCompressorTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
+import { COMPRESS_PDF_GUIDE } from '@/data/compressPdfGuide';
 
 export const metadata: Metadata = {
   title: 'Compress PDF Online Free — No Upload | KbSnap',
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     canonical: '/tools/compress-pdf',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'Compress PDF Online Free — No Upload | KbSnap',
     description: 'Reduce PDF file size directly in your browser. Your file stays on your device.',
     type: 'website',
@@ -150,6 +152,19 @@ export default function CompressPdfPage() {
             application instructions for the file size and format your portal requires.
           </p>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-12" data-testid="compress-pdf-guide">
+        {COMPRESS_PDF_GUIDE.map((section) => (
+          <div key={section.heading} className="mt-8 first:mt-0">
+            <h2 className="text-2xl font-bold">{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph.slice(0, 40)} className="mt-4 max-w-3xl leading-7 text-gray-700">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        ))}
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-12">

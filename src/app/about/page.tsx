@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     canonical: '/about',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'About KbSnap.in',
     description: 'A free, privacy-first exam photo and document resizer.',
     type: 'website',

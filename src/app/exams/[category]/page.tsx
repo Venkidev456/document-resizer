@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     },
     robots: isExamCategoryIndexable(categoryInfo.id) ? undefined : { index: false, follow: true },
     openGraph: {
+      images: ['/kbsnap-social.png'],
       title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
       description,
       type: 'website',

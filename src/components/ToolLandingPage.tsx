@@ -158,6 +158,21 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
         ))}
       </section>
 
+      {page.guide && (
+        <section className="mx-auto max-w-5xl px-4 pb-10" data-testid="landing-guide">
+          {page.guide.map((section) => (
+            <div key={section.heading} className="mt-8 first:mt-0">
+              <h2 className="text-2xl font-bold">{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph.slice(0, 40)} className="mt-4 max-w-3xl leading-7 text-gray-700">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          ))}
+        </section>
+      )}
+
       {page.table && (
         <section className="mx-auto max-w-5xl px-4 pb-10">
           <h2 className="text-2xl font-bold">{page.table.heading}</h2>

@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     canonical: '/tools/jpg-to-pdf',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'JPG to PDF Converter — Combine Images into One PDF | KbSnap',
     description: 'Combine photos and scans into one PDF privately in your browser.',
     type: 'website',

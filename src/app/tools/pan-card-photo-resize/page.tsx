@@ -28,6 +28,7 @@ export const metadata: Metadata = {
   // Sizes are commonly published cm values converted at 200 DPI; index once checked against Protean/UTIITSL.
   robots: { index: false, follow: true },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'PAN Card Photo & Signature Resizer (Protean/NSDL & UTIITSL)',
     description: 'Resize a photo or signature for a PAN card application privately in your browser.',
     type: 'website',

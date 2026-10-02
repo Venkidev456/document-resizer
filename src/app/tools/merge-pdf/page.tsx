@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ['merge pdf', 'combine pdf', 'merge pdf online', 'join pdf files', 'merge pdf and jpg', 'combine certificates into one pdf'],
   alternates: { canonical: '/tools/merge-pdf' },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: '/tools/merge-pdf' },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: '/tools/merge-pdf', images: ['/kbsnap-social.png'] },
 };
 
 const faqItems = [

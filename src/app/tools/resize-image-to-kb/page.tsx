@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     canonical: '/tools/resize-image-to-kb',
   },
   openGraph: {
+    images: ['/kbsnap-social.png'],
     title: 'Resize Image in KB — Reduce Photo Size to 10KB–200KB | KbSnap',
     description: 'Choose a KB limit and compress a photo privately in your browser.',
     type: 'website',
