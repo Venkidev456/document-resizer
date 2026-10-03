@@ -39,7 +39,7 @@
 ## 🎯 Next Steps (Week 1)
 
 ### 1. Set Up Google Search Console
-The canonical host is **https://www.kbsnap.in**. `kbsnap.in` and `http://` URLs 301 to it (see `netlify.toml`).
+The canonical host is **https://www.kbsnap.in**. `kbsnap.in` URLs 301 to it (`src/data/hostRules.js`); Vercel upgrades `http://` to `https://` automatically.
 
 1. Go to **https://search.google.com/search-console**
 2. Click "Add property" → choose **Domain** and enter **kbsnap.in** (covers www, non-www, http and https)

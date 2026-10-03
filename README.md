@@ -47,8 +47,10 @@ servers first so the tests run against a production build.
 npm run build
 ```
 
-Deployed on Netlify (`netlify.toml`, publish `.next`). The canonical host is
-`https://www.kbsnap.in` (`src/lib/site.ts`); apex requests are redirected to `www`.
+Deployed on Vercel (Next.js preset, no `vercel.json`). The canonical host is
+`https://www.kbsnap.in` (`src/lib/site.ts`). The apex → `www` 301 and the security headers
+(HSTS, report-only CSP, etc.) are defined in `src/data/hostRules.js` and wired up in
+`next.config.js`, so they don't depend on host-specific files.
 
 Environment variables:
 

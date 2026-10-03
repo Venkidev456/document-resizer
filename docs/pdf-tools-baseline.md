@@ -51,8 +51,8 @@ Sitemap: https://www.kbsnap.in/sitemap.xml
 ```
 No disallow rules exist that would block a new `/tools/*` route.
 
-**netlify.toml:** `npm run build` → publish `.next`; single redirect `kbsnap.in/*` → 301 →
-`www.kbsnap.in/:splat`. No other redirects/rewrites to worry about.
+**Hosting:** Vercel (previously Netlify). The `kbsnap.in/*` → 301 → `www.kbsnap.in/*` rule and
+the legacy `/resizer/*` redirects are in `next.config.js`. No rewrites to worry about.
 
 ## 3. Dependencies (`package.json`)
 
@@ -125,7 +125,7 @@ Each existing tool page (e.g. `src/app/tools/resize-image-to-kb/page.tsx`) follo
   and size only** — no magic-byte/file-signature validation exists anywhere in the codebase
   today (confirmed via grep). `src/data/rejectionReasons.ts` mentions magic-byte detection
   only in user-facing copy about exam portals, not as implemented validation logic.
-- `public/_headers` CSP is `Content-Security-Policy-Report-Only` (not enforced), scoped to
+- The CSP in `src/data/hostRules.js` (formerly `public/_headers`) is `Content-Security-Policy-Report-Only` (not enforced), scoped to
   `'self'` + Google Analytics/AdSense/web3forms domains. **No `worker-src` or `blob:`
   directive exists yet** — will need adding before shipping a real Web Worker or blob-based
   downloads in Phase 1, and re-verified for zero console violations before ever switching to
