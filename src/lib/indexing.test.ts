@@ -3,6 +3,7 @@ import { getAllExams } from '@/data/exams';
 import { GUIDES } from '@/data/guides';
 import { SPEC_VERIFICATION } from '@/data/specVerification';
 import sitemap from '@/app/sitemap';
+import robots from '@/app/robots';
 import { SITE_URL } from './site';
 import { getNoindexPaths, isExamIndexable, isGuideIndexable, isLandingIndexable } from './indexing';
 
@@ -43,5 +44,25 @@ describe('indexing rules', () => {
       expect(sitemapPaths.has(path), path).toBe(false);
     }
     expect(sitemapPaths.has('/spec-updates')).toBe(true);
+  });
+
+  it('lists only unique canonical https://www URLs in the sitemap', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(SITE_URL).toBe('https://www.kbsnap.in');
+    expect(new Set(urls).size).toBe(urls.length);
+    for (const url of urls) {
+      expect(url.startsWith(SITE_URL), url).toBe(true);
+      expect(url === SITE_URL || !url.endsWith('/'), url).toBe(true);
+    }
+    for (const entry of sitemap()) {
+      expect(Number.isNaN(new Date(entry.lastModified ?? '').getTime()), entry.url).toBe(false);
+    }
+  });
+
+  it('lets crawlers in and points robots.txt at the sitemap', () => {
+    const config = robots();
+    expect(config.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
+    const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
+    for (const rule of rules) expect(rule.disallow ?? [], 'robots disallow').toEqual([]);
   });
 });

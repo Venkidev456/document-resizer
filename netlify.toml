@@ -7,8 +7,22 @@
   NODE_VERSION = "20"
   NODE_ENV = "production"
 
+# Host hygiene: every non-canonical host/scheme goes to https://www.kbsnap.in in a single 301
+# (canonical origin is SITE_URL in src/lib/site.ts).
 [[redirects]]
   from = "https://kbsnap.in/*"
+  to = "https://www.kbsnap.in/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://kbsnap.in/*"
+  to = "https://www.kbsnap.in/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.kbsnap.in/*"
   to = "https://www.kbsnap.in/:splat"
   status = 301
   force = true
