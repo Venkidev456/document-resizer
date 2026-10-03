@@ -3,7 +3,7 @@ import { GUIDES } from '@/data/guides';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
-import { COMPRESS_PDF_UPDATED, CONTENT_UPDATED, SITE_URL, TOOL_PAGES_UPDATED } from '@/lib/site';
+import { COMPRESS_PDF_UPDATED, CONTENT_UPDATED, LEGAL_PAGES_UPDATED, SITE_URL, TOOL_PAGES_UPDATED } from '@/lib/site';
 import {
   isExamCategoryIndexable,
   isExamIndexable,
@@ -156,13 +156,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified,
+      lastModified: new Date(`${LEGAL_PAGES_UPDATED}T00:00:00Z`),
       changeFrequency: 'monthly' as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified,
+      lastModified: new Date(`${LEGAL_PAGES_UPDATED}T00:00:00Z`),
       changeFrequency: 'monthly' as const,
       priority: 0.3,
     },

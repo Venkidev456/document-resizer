@@ -3,10 +3,14 @@ import Link from 'next/link';
 import { GUIDES, type Guide } from '@/data/guides';
 import { getCategoryBySlug } from '@/data/categoryDescriptions';
 import { isGuideCategoryIndexable } from '@/lib/indexing';
+import { getGuidesHubSchemas } from '@/lib/structuredData';
+
+const DESCRIPTION =
+  'Practical guides for online application uploads: reduce photo size in KB, scan documents with your phone, compress PDFs, fix HEIC photos, and avoid common rejection reasons.';
 
 export const metadata: Metadata = {
   title: 'Exam Photo, Signature & Document Upload Guides | KbSnap.in',
-  description: 'Practical guides for online application uploads: reduce photo size in KB, scan documents with your phone, compress PDFs, fix HEIC photos, and avoid common rejection reasons.',
+  description: DESCRIPTION,
   keywords: 'exam photo rejected, exam photo guide, photo resize tutorial, rejection reasons',
   alternates: {
     canonical: '/guides',
@@ -39,6 +43,12 @@ export default function GuidesPage() {
 
   return (
     <main>
+      {getGuidesHubSchemas(
+        TOPICS.flatMap((topic) => GUIDES.filter((guide) => guide.category === topic.category)),
+        DESCRIPTION
+      ).map((schema) => (
+        <script key={schema['@type']} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      ))}
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">

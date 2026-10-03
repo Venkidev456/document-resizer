@@ -213,3 +213,32 @@ test('200KB image page is indexable with H1, intro, FAQ and verified exam links 
     expect(html, examId).toContain(`href="/resize/${examId}"`);
   }
 });
+
+test('guides hub, privacy and terms ship valid structured data in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const expected = { '/guides': 'CollectionPage', '/privacy': 'WebPage', '/terms': 'WebPage' };
+  for (const [path, pageType] of Object.entries(expected)) {
+    const html = await (await request.get(path)).text();
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const page = schemas.find((schema) => schema['@type'] === pageType);
+    expect(page, path).toBeTruthy();
+    expect(page.url, path).toBe(`https://www.kbsnap.in${path}`);
+    expect(html, path).toContain(`<link rel="canonical" href="https://www.kbsnap.in${path}"/>`);
+
+    const breadcrumb = schemas.find((schema) => schema['@type'] === 'BreadcrumbList');
+    expect(breadcrumb.itemListElement.at(-1).item, path).toBe(`https://www.kbsnap.in${path}`);
+
+    if (path === '/guides') {
+      expect(page.mainEntity.numberOfItems).toBe(page.mainEntity.itemListElement.length);
+      for (const item of page.mainEntity.itemListElement) {
+        expect(html, item.url).toContain(`href="${item.url.replace('https://www.kbsnap.in', '')}"`);
+      }
+    } else {
+      expect(page.dateModified, path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const [y, m, d] = page.dateModified.split('-').map(Number);
+      const shown = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      expect(html, `${path} shows the same last-updated date`).toContain(shown);
+    }
+  }
+});

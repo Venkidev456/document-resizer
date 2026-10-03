@@ -1,5 +1,8 @@
 export const SITE_URL = 'https://www.kbsnap.in';
 
+/** Date the privacy policy and terms were last changed (shown on the page, in structured data and in the sitemap). */
+export const LEGAL_PAGES_UPDATED = '2026-09-29';
+
 /** Date tool pages and specs were last reviewed (shown as "Updated <Month YYYY>"). */
 export const CONTENT_UPDATED = '2026-09-29';
 
