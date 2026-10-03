@@ -1,4 +1,5 @@
 import { getLegacyRedirects } from './src/data/legacyRedirects.js';
+import { getHostRedirects, getSecurityHeaders } from './src/data/hostRules.js';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -12,7 +13,11 @@ const nextConfig = {
     tsconfigPath: './tsconfig.json',
   },
   async redirects() {
-    return getLegacyRedirects();
+    const legacy = getLegacyRedirects();
+    return [...getHostRedirects(legacy), ...legacy];
+  },
+  async headers() {
+    return getSecurityHeaders();
   },
   // Generate static pages for all exams at build time
   experimental: {

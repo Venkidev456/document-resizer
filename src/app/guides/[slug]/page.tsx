@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getGuideRelatedTools } from '@/lib/internalLinks';
 import { getHowToSchema, TUTORIAL_GUIDES } from '@/lib/schema-helpers';
 
 // Markdown parser for guide content
@@ -196,6 +197,7 @@ async function GuidePage({ params }: GuidePageProps) {
     guide.relatedExams.includes(e.id)
   );
 
+  const relatedTools = getGuideRelatedTools(guide);
   const allGuides = GUIDES.map((g) => ({ slug: g.slug, title: g.shortTitle ?? g.title }));
   const updated = guide.updated ?? CONTENT_UPDATED;
   const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-IN', {
@@ -290,6 +292,24 @@ async function GuidePage({ params }: GuidePageProps) {
                 </section>
               )}
             </article>
+
+            {relatedTools.length > 0 && (
+              <div className="mt-12 pt-8 border-t" data-testid="guide-related-tools">
+                <h2 className="text-2xl font-bold mb-4">Tools for this guide</h2>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {relatedTools.map((tool) => (
+                    <li key={tool.href}>
+                      <Link
+                        href={tool.href}
+                        className="block p-3 border rounded-lg font-semibold text-blue-700 hover:bg-blue-50 hover:border-blue-400 transition"
+                      >
+                        {tool.label} →
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Related Exams */}
             {relatedExams.length > 0 && (

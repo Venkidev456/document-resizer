@@ -14,7 +14,6 @@ const LANDING_SLUGS = [
   'jpg-to-pdf-under-300kb',
   'resize-image-to-10kb',
   'resize-image-to-30kb',
-  'resize-image-to-200kb',
   'compress-pdf-to-50kb',
   'compress-pdf-to-300kb',
   'compress-pdf-to-500kb',
@@ -34,9 +33,7 @@ const LANDING_SLUGS = [
 const NOINDEX_SLUGS = [
   'resize-image-to-10kb',
   'resize-image-to-30kb',
-  'resize-image-to-200kb',
   'compress-pdf-to-50kb',
-  'compress-pdf-to-200kb',
   'compress-pdf-to-300kb',
   'compress-pdf-to-500kb',
   'jpg-to-pdf-under-50kb',

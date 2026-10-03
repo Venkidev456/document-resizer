@@ -130,3 +130,142 @@ test('social preview is a valid 1200 by 630 PNG', async ({ page, request }, test
 
   expect(dimensions).toEqual({ width: 1200, height: 630 });
 });
+test('SSC Selection Post follows the exam page model in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const html = await (await request.get('/resize/ssc-selection-post')).text();
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
+  expect(h1).toBe('SSC Selection Post Photo and Signature Size: Resize to the Exact Limit');
+  expect(h1).not.toMatch(/official/i);
+
+  const quick = html.indexOf('data-testid="exam-quick-answer"');
+  expect(quick, 'short answer box is server-rendered').toBeGreaterThan(html.indexOf('<h1'));
+  expect(quick, 'short answer box sits above the tool').toBeLessThan(html.indexOf('Process Your Documents'));
+  expect(html).toMatch(/Last verified: <time dateTime="2026-09-29">/);
+  expect(html).toContain('10–20KB');
+});
+
+const decodeHtml = (text) =>
+  text
+    .replace(/<!-- -->/g, '')
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+test('compress-PDF size pages are indexable with H1, intro and FAQ in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const intros = new Set();
+  for (const slug of ['compress-pdf-to-100kb', 'compress-pdf-to-200kb']) {
+    const html = await (await request.get(`/tools/${slug}`)).text();
+    expect(html, slug).not.toMatch(/<meta name="robots" content="noindex/);
+
+    const h1 = decodeHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
+    expect(h1).toMatch(/^Compress PDF to (100|200)KB Online$/);
+    const intro = decodeHtml(html.match(/<h1[^>]*>[\s\S]*?<\/h1><p[^>]*>([\s\S]*?)<\/p>/)[1]);
+    expect(intro.length, slug).toBeGreaterThan(80);
+    intros.add(intro);
+
+    const visibleQuestions = [...html.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map((m) => decodeHtml(m[1]));
+    const faqSchema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((m) => JSON.parse(m[1]))
+      .find((schema) => schema['@type'] === 'FAQPage');
+    expect(faqSchema.mainEntity.map((q) => q.name), `${slug} FAQ schema matches the visible FAQ`).toEqual(visibleQuestions);
+    expect(html, slug).toContain('data-testid="landing-fixes"');
+  }
+  expect(intros.size).toBe(2);
+});
+
+test('compress PDF hub has a short answer box and links only indexed size pages', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const html = await (await request.get('/tools/compress-pdf')).text();
+  const box = html.indexOf('data-testid="compress-pdf-quick-answer"');
+  expect(box).toBeGreaterThan(html.indexOf('<h1'));
+  expect(box).toBeLessThan(html.indexOf('aria-label="PDF compression tool"'));
+
+  const sizeLinks = html.match(/data-testid="compress-pdf-size-links"[\s\S]*?<\/div>/)[0];
+  const hrefs = [...sizeLinks.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  expect(hrefs).toEqual(['/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb']);
+});
+
+test('200KB image page is indexable with H1, intro, FAQ and verified exam links in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const html = await (await request.get('/tools/resize-image-to-200kb')).text();
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+  expect(html).toContain('<link rel="canonical" href="https://www.kbsnap.in/tools/resize-image-to-200kb"/>');
+  expect(decodeHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1])).toBe('Resize Image to 200KB Online');
+  const intro = decodeHtml(html.match(/<h1[^>]*>[\s\S]*?<\/h1><p[^>]*>([\s\S]*?)<\/p>/)[1]);
+  expect(intro).toContain('200KB');
+
+  const visibleQuestions = [...html.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map((m) => decodeHtml(m[1]));
+  const faqSchema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((m) => JSON.parse(m[1]))
+    .find((schema) => schema['@type'] === 'FAQPage');
+  expect(visibleQuestions.length).toBeGreaterThanOrEqual(6);
+  expect(faqSchema.mainEntity.map((q) => q.name)).toEqual(visibleQuestions);
+
+  expect(html).toContain('data-testid="landing-fixes"');
+  for (const examId of ['neet-ug', 'jee-main', 'ugc-net']) {
+    expect(html, examId).toContain(`href="/resize/${examId}"`);
+  }
+});
+
+test('guides hub, privacy and terms ship valid structured data in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const expected = { '/guides': 'CollectionPage', '/privacy': 'WebPage', '/terms': 'WebPage' };
+  for (const [path, pageType] of Object.entries(expected)) {
+    const html = await (await request.get(path)).text();
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const page = schemas.find((schema) => schema['@type'] === pageType);
+    expect(page, path).toBeTruthy();
+    expect(page.url, path).toBe(`https://www.kbsnap.in${path}`);
+    expect(html, path).toContain(`<link rel="canonical" href="https://www.kbsnap.in${path}"/>`);
+
+    const breadcrumb = schemas.find((schema) => schema['@type'] === 'BreadcrumbList');
+    expect(breadcrumb.itemListElement.at(-1).item, path).toBe(`https://www.kbsnap.in${path}`);
+
+    if (path === '/guides') {
+      expect(page.mainEntity.numberOfItems).toBe(page.mainEntity.itemListElement.length);
+      for (const item of page.mainEntity.itemListElement) {
+        expect(html, item.url).toContain(`href="${item.url.replace('https://www.kbsnap.in', '')}"`);
+      }
+    } else {
+      expect(page.dateModified, path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const [y, m, d] = page.dateModified.split('-').map(Number);
+      const shown = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      expect(html, `${path} shows the same last-updated date`).toContain(shown);
+    }
+  }
+});
+
+test('exam and guide pages link matching, indexable tools in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const relatedTools = async (path, testId) => {
+    const html = await (await request.get(path)).text();
+    const block = html.match(new RegExp(`data-testid="${testId}"[\\s\\S]*?</ul>`))[0];
+    return [...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  };
+
+  const neet = await relatedTools('/resize/neet-ug', 'exam-related-tools');
+  expect(neet).toContain('/tools/resize-image-to-200kb');
+  expect(neet).toContain('/tools/compress-pdf-to-100kb');
+  expect(neet).not.toContain('/tools/jpg-to-pdf-under-200kb');
+
+  const ssc = await relatedTools('/resize/ssc-cgl', 'exam-related-tools');
+  expect(ssc).toContain('/tools/resize-image-to-50kb');
+  expect(ssc).toContain('/tools/signature-resize-10kb-to-20kb');
+
+  const guideTools = await relatedTools('/guides/how-to-scan-signature', 'guide-related-tools');
+  expect(guideTools).toEqual(['/tools/signature-resize-10kb-to-20kb', '/tools/signature-resize']);
+
+  for (const href of [...neet, ...ssc, ...guideTools]) {
+    const html = await (await request.get(href)).text();
+    expect(html, href).not.toMatch(/<meta name="robots" content="noindex/);
+  }
+});

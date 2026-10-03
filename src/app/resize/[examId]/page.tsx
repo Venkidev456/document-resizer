@@ -5,6 +5,8 @@ import { getOfficialSite } from '@/data/officialSites';
 import { getExamGuide } from '@/data/examGuides';
 import { getSpecVerification, isSpecVerified } from '@/data/specVerification';
 import SpecVerificationNotice, { formatDate } from '@/components/SpecVerificationNotice';
+import ExamQuickAnswer from '@/components/ExamQuickAnswer';
+import { getExamPageContent } from '@/data/examPageContent';
 import { buildExamInsights } from '@/lib/examInsights';
 import { getCategoryInfo } from '@/data/categoryDescriptions';
 import { notFound } from 'next/navigation';
@@ -16,6 +18,7 @@ import RelatedExams from '@/components/RelatedExams';
 import Breadcrumb from '@/components/Breadcrumb';
 import TrustBlock from '@/components/TrustBlock';
 import { isExamIndexable } from '@/lib/indexing';
+import { getExamRelatedTools } from '@/lib/internalLinks';
 import Link from 'next/link';
 
 // Dynamically import ProcessingWorkflow to prevent server-side evaluation of heic2any
@@ -71,10 +74,13 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
   const teenAudienceExams = ['neet-ug', 'neet-pg', 'jee-main', 'jee-advanced', 'ctet'];
   const needsTFAT = teenAudienceExams.includes(examId);
 
-  // Query-first title: leads with the exact exam + action searchers type into Google
-  const title = buildExamTitle(exam);
+  // Hand-written copy (exam page model) wins over the generated title and description.
+  const pageContent = isSpecVerified(exam.id) ? getExamPageContent(exam.id) : undefined;
 
-  const description = photoDoc
+  // Query-first title: leads with the exact exam + action searchers type into Google
+  const title = pageContent?.title ?? buildExamTitle(exam);
+
+  const description = pageContent ? pageContent.description : photoDoc
     ? `Resize your ${exam.name} photo${signatureDoc ? ' and signature' : ''} in your browser. Starts from ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB${isSpecVerified(exam.id) ? ', checked against the official notification' : ' \u2014 confirm the size in your notification'}. HEIC support and a pass/fail check before download. Free.`
     : `Resize ${documentTypes} for ${exam.name} to the pixel size and KB limit in your notification. HEIC support and a pass/fail check before download.`;
 
@@ -109,7 +115,6 @@ async function ExamPage({ params }: ExamPageProps) {
   }
 
   const hasSignature = exam.documents.some((d) => d.type === 'signature');
-  const signatureSpec = exam.documents.find((d) => d.type === 'signature')?.spec;
   const liveCapture = LIVE_PHOTO_CAPTURE[exam.id];
   const examFaq = generateExamFAQ(exam);
   const visibleFaq = [...examFaq, ...universalFAQ.slice(0, 2)];
@@ -117,6 +122,7 @@ async function ExamPage({ params }: ExamPageProps) {
   const officialSite = getOfficialSite(exam.id);
   const verification = getSpecVerification(exam.id);
   const examGuide = getExamGuide(exam.id);
+  const pageContent = verification.status === 'verified' ? getExamPageContent(exam.id) : undefined;
 
   // Schema.org JSON-LD markup
   const schemaMarkup = {
@@ -140,6 +146,8 @@ async function ExamPage({ params }: ExamPageProps) {
       'Client-side processing (no server upload)',
     ],
   };
+
+  const relatedTools = getExamRelatedTools(exam);
 
   const relatedGuides = GUIDES.filter((g) =>
     g.relatedExams.includes(exam.id)
@@ -200,12 +208,23 @@ async function ExamPage({ params }: ExamPageProps) {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold mb-2">
-            {exam.name} {exam.documents.some((d) => d.type === 'signature') ? 'Photo & Signature Resize' : 'Photo Resize'} Online
+            {pageContent?.h1 ?? `${exam.name} ${hasSignature ? 'Photo & Signature Resize' : 'Photo Resize'} Online`}
           </h1>
           <p className="text-gray-600">
-            Resize your {exam.documents.map((d) => d.label || d.type).join(', ')} to the pixel size and KB limit in your {exam.name} notification
+            {pageContent?.intro ??
+              `Resize your ${exam.documents.map((d) => d.label || d.type).join(', ')} to the pixel size and KB limit in your ${exam.name} notification`}
           </p>
         </div>
+
+        {pageContent && verification.checkedOn && verification.sourceUrl && (
+          <ExamQuickAnswer
+            examName={exam.name}
+            rows={pageContent.quickAnswer}
+            note={pageContent.quickAnswerNote}
+            checkedOn={verification.checkedOn}
+            sourceUrl={verification.sourceUrl}
+          />
+        )}
 
         {/* Exam Specifications */}
         <ExamSpecsDisplay documents={exam.documents} notes={exam.notes} />
@@ -346,41 +365,14 @@ async function ExamPage({ params }: ExamPageProps) {
           </div>
           <div>
             <h2 className="text-2xl font-bold mb-4">Related tools</h2>
-            <ul className="space-y-3">
-              {signatureSpec && (
-                <li>
-                  <Link href="/tools/signature-resize-10kb-to-20kb" className="font-semibold text-blue-700 hover:underline">
-                    Signature resize 10KB–20KB →
+            <ul className="space-y-3" data-testid="exam-related-tools">
+              {relatedTools.map((tool) => (
+                <li key={tool.href}>
+                  <Link href={tool.href} className="font-semibold text-blue-700 hover:underline">
+                    {tool.label} →
                   </Link>
                 </li>
-              )}
-              <li>
-                <Link href="/tools/resize-image-to-20kb" className="font-semibold text-blue-700 hover:underline">
-                  Resize image to 20KB →
-                </Link>
-              </li>
-              <li>
-                <Link href="/tools/compress-pdf-to-100kb" className="font-semibold text-blue-700 hover:underline">
-                  Compress certificate PDF to 100KB →
-                </Link>
-              </li>
-              <li>
-                <Link href="/tools/jpg-to-pdf-under-200kb" className="font-semibold text-blue-700 hover:underline">
-                  Convert marksheet JPG to PDF under 200KB →
-                </Link>
-              </li>
-              {signatureSpec && (
-                <li>
-                  <Link href="/tools/photo-signature-joiner" className="font-semibold text-blue-700 hover:underline">
-                    Join photo and signature in one image →
-                  </Link>
-                </li>
-              )}
-              <li>
-                <Link href="/tools/add-name-date-on-photo" className="font-semibold text-blue-700 hover:underline">
-                  Add name and date on photo →
-                </Link>
-              </li>
+              ))}
             </ul>
           </div>
         </section>

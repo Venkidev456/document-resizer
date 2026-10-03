@@ -1,25 +1,34 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTACT_EMAIL, OWNER } from '@/lib/site';
+import { CONTACT_EMAIL, LEGAL_PAGES_UPDATED, OWNER } from '@/lib/site';
+import { formatLongDate, getBreadcrumbSchema, getWebPageSchema } from '@/lib/structuredData';
+
+const DESCRIPTION =
+  'How KbSnap handles your data: files are processed in your browser and never uploaded. Details on analytics, Google AdSense advertising cookies and your choices.';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | KbSnap',
-  description:
-    'How KbSnap handles your data: files are processed in your browser and never uploaded. Details on analytics, Google AdSense advertising cookies and your choices.',
+  description: DESCRIPTION,
   alternates: {
     canonical: '/privacy',
   },
 };
 
-const UPDATED = '29 September 2026';
+const SCHEMAS = [
+  getWebPageSchema({ name: 'Privacy Policy', description: DESCRIPTION, path: '/privacy', dateModified: LEGAL_PAGES_UPDATED }),
+  getBreadcrumbSchema([{ name: 'Privacy Policy', path: '/privacy' }]),
+];
 
 export default function PrivacyPage() {
   return (
     <main className="container-max py-12">
+      {SCHEMAS.map((schema) => (
+        <script key={schema['@type']} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      ))}
       <article className="max-w-3xl space-y-8 text-gray-700 leading-7">
         <header>
           <h1 className="text-4xl font-bold text-gray-900">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-gray-600">Last updated: {UPDATED}</p>
+          <p className="mt-2 text-sm text-gray-600">Last updated: {formatLongDate(LEGAL_PAGES_UPDATED)}</p>
         </header>
 
         <section>

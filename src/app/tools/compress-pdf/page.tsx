@@ -4,7 +4,14 @@ import PdfCompressorTool from '@/components/PdfCompressorTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
-import { COMPRESS_PDF_GUIDE } from '@/data/compressPdfGuide';
+import { COMPRESS_PDF_FAQ as faqItems, COMPRESS_PDF_GUIDE, COMPRESS_PDF_QUICK_ANSWER, COMPRESS_PDF_TOO_BIG } from '@/data/compressPdfGuide';
+import { getLandingPage } from '@/data/landingPages';
+import { isLandingIndexable } from '@/lib/indexing';
+
+// Only indexed size pages are linked as "compress to a size" targets; the rest are noindexed near-duplicates.
+const SIZE_PAGES = [50, 100, 200, 300, 500]
+  .map((kb) => ({ kb, slug: `compress-pdf-to-${kb}kb` }))
+  .filter(({ slug }) => getLandingPage(slug) && isLandingIndexable(slug));
 
 export const metadata: Metadata = {
   title: 'Compress PDF Online Free — No Upload | KbSnap',
@@ -29,29 +36,6 @@ export const metadata: Metadata = {
     url: '/tools/compress-pdf',
   },
 };
-
-const faqItems = [
-  {
-    question: 'Is this PDF compressor free?',
-    answer: 'Yes. Compression runs entirely in your browser and is free to use with no signup.',
-  },
-  {
-    question: 'Are my files uploaded to a server?',
-    answer: 'No. Your PDF is read, compressed, and rebuilt locally in your browser. It is never sent to KbSnap or any other server.',
-  },
-  {
-    question: 'Can I compress a PDF to exactly 100KB?',
-    answer: 'KbSnap targets your chosen size on a best-effort basis. Very text-heavy or high-page-count PDFs may not reach an exact target — the actual size is always shown before download.',
-  },
-  {
-    question: 'Does PDF compression reduce quality?',
-    answer: 'KbSnap first compresses only the images inside your PDF, so text stays sharp and selectable. If the target is still too small, pages are converted into compressed images; text then looks the same but can no longer be selected.',
-  },
-  {
-    question: 'Does the tool work on mobile?',
-    answer: 'Yes. Tap to upload works on Android and iPhone browsers without needing drag-and-drop.',
-  },
-];
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
@@ -117,6 +101,35 @@ export default function CompressPdfPage() {
             Reduce PDF file size directly in your browser. Your file stays on your device — nothing
             is uploaded to KbSnap.
           </p>
+
+          <div className="mt-6 max-w-3xl rounded-lg border border-blue-200 bg-blue-50/40 p-4 sm:p-5" data-testid="compress-pdf-quick-answer">
+            <h2 className="text-lg font-bold text-blue-950">Which size should you pick?</h2>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-blue-200 text-blue-900">
+                    <th scope="col" className="py-2 pr-4 font-semibold">Your form&apos;s limit</th>
+                    <th scope="col" className="py-2 font-semibold">What usually fits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPRESS_PDF_QUICK_ANSWER.map((row) => (
+                    <tr key={row.limit} className="border-b border-gray-100 last:border-0 text-gray-800">
+                      <th scope="row" className="py-2 pr-4 font-semibold">
+                        {row.href ? (
+                          <Link href={row.href} className="text-blue-700 hover:underline">{row.limit}</Link>
+                        ) : (
+                          row.limit
+                        )}
+                      </th>
+                      <td className="py-2">{row.fits}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-gray-700">{COMPRESS_PDF_TOO_BIG}</p>
+          </div>
         </div>
       </section>
 
@@ -169,26 +182,26 @@ export default function CompressPdfPage() {
 
       <section className="mx-auto max-w-5xl px-4 pb-12">
         <h2 className="text-2xl font-bold">Compress PDF to a specific size</h2>
-        <div className="mt-5 flex flex-wrap gap-3">
-          {[50, 100, 200, 300, 500].map((kb) => (
+        <div className="mt-5 flex flex-wrap gap-3" data-testid="compress-pdf-size-links">
+          {SIZE_PAGES.map(({ kb, slug }) => (
             <Link
               key={kb}
-              href={`/tools/compress-pdf-to-${kb}kb`}
+              href={`/tools/${slug}`}
               className="border border-gray-200 bg-white px-4 py-2 font-semibold text-blue-700 hover:border-blue-500"
             >
               Compress PDF to {kb}KB
             </Link>
           ))}
         </div>
+        <p className="mt-3 text-sm text-gray-600">
+          Each size page explains what fits at that limit and what to try when a PDF won&apos;t go lower.
+          For other sizes, pick a target in the tool above.
+        </p>
         <h2 className="mt-10 text-2xl font-bold">Related tools</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Link href="/tools/compress-pdf-to-100kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-            <span className="font-semibold text-blue-700">Compress PDF to 100KB →</span>
-            <p className="mt-2 text-sm text-gray-600">For certificates and marksheets with a strict 100KB limit.</p>
-          </Link>
-          <Link href="/tools/compress-pdf-to-200kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-            <span className="font-semibold text-blue-700">Compress PDF to 200KB →</span>
-            <p className="mt-2 text-sm text-gray-600">For multi-page documents with a 200KB cap.</p>
+          <Link href="/tools/split-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Split PDF →</span>
+            <p className="mt-2 text-sm text-gray-600">Keep only the pages the form asks for, so each page gets more of the size limit.</p>
           </Link>
           <Link href="/tools/jpg-to-pdf" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
             <span className="font-semibold text-blue-700">JPG to PDF Converter →</span>

@@ -39,31 +39,35 @@
 ## 🎯 Next Steps (Week 1)
 
 ### 1. Set Up Google Search Console
+The canonical host is **https://www.kbsnap.in**. `kbsnap.in` URLs 301 to it (`src/data/hostRules.js`); Vercel upgrades `http://` to `https://` automatically.
+
 1. Go to **https://search.google.com/search-console**
-2. Click "Add property"
-3. Enter: **https://kbsnap.in**
-4. Verify ownership (recommend HTML file method)
-5. Submit sitemap at: **https://kbsnap.in/sitemap.xml**
+2. Click "Add property" → choose **Domain** and enter **kbsnap.in** (covers www, non-www, http and https)
+3. Verify ownership with the DNS TXT record
+4. Submit sitemap: **https://www.kbsnap.in/sitemap.xml**
+5. URL Inspection → Request indexing for the homepage, one tool page (e.g. `/tools/compress-pdf`) and one exam page (e.g. `/resize/ssc-selection-post`)
+6. Search `site:kbsnap.in` in Google and compare with the URLs in the sitemap
+
+`/tools/pan-card-photo-resize` is intentionally `noindex` (and not in the sitemap) until its sizes are checked against Protean/UTIITSL; see `NOINDEX_STATIC_TOOL_PATHS` in `src/lib/indexing.ts`.
 
 **Actions in GSC:**
 ```
 - Performance tab → Check ranking keywords
-- Coverage tab → Ensure all 98 URLs are indexed
-- Enhancements tab → Check Rich Results (FAQSchema, etc.)
-- Settings → Preferred domain: kbsnap.in
+- Pages (indexing) tab → Every sitemap URL should be indexed; check "Duplicate, Google chose different canonical"
+- Enhancements tab → Check Rich Results (FAQ, Breadcrumbs, etc.)
 - Security issues → Monitor for problems
 ```
 
 ### 2. Set Up Google Analytics 4
 1. Go to **https://analytics.google.com**
-2. Create new property for **https://kbsnap.in**
+2. Create new property for **https://www.kbsnap.in**
 3. Get tracking ID: `G-XXXXXXXXXX`
 4. Add to index.html head: `<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>`
 5. Configure conversion tracking for exam searches
 
 ### 3. Set Up Bing Webmaster Tools
 1. Go to **https://www.bing.com/webmasters/home**
-2. Add site: **https://kbsnap.in**
+2. Add site: **https://www.kbsnap.in** (or import from Search Console)
 3. Verify ownership
 4. Submit sitemap
 5. Monitor "Keywords" section

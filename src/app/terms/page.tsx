@@ -1,10 +1,19 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { CONTACT_EMAIL, OWNER } from '@/lib/site';
+import { CONTACT_EMAIL, LEGAL_PAGES_UPDATED, OWNER } from '@/lib/site';
+import { formatLongDate, getBreadcrumbSchema, getWebPageSchema } from '@/lib/structuredData';
+
+const DESCRIPTION =
+  'The terms for using KbSnap’s free, in-browser photo, signature and PDF tools: acceptable use, no warranty that a portal will accept your file, and how to contact us.';
+
+const SCHEMAS = [
+  getWebPageSchema({ name: 'Terms of Service', description: DESCRIPTION, path: '/terms', dateModified: LEGAL_PAGES_UPDATED }),
+  getBreadcrumbSchema([{ name: 'Terms of Service', path: '/terms' }]),
+];
 
 export const metadata: Metadata = {
   title: 'Terms of Service | KbSnap',
-  description: 'KbSnap Terms of Service - Our legal agreement with you',
+  description: DESCRIPTION,
   alternates: {
     canonical: '/terms',
   },
@@ -13,6 +22,9 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <main className="container-max py-12">
+      {SCHEMAS.map((schema) => (
+        <script key={schema['@type']} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      ))}
       <div className="max-w-3xl">
         <h1 className="text-4xl font-bold mb-8">Terms of Service</h1>
 
@@ -128,7 +140,7 @@ export default function TermsPage() {
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-8">
             <p className="text-sm text-blue-900">
-              <strong>Last Updated:</strong> September 29, 2026
+              <strong>Last Updated:</strong> {formatLongDate(LEGAL_PAGES_UPDATED)}
             </p>
           </div>
         </div>
