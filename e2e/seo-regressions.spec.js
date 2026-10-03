@@ -130,3 +130,17 @@ test('social preview is a valid 1200 by 630 PNG', async ({ page, request }, test
 
   expect(dimensions).toEqual({ width: 1200, height: 630 });
 });
+test('SSC Selection Post follows the exam page model in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const html = await (await request.get('/resize/ssc-selection-post')).text();
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
+  expect(h1).toBe('SSC Selection Post Photo and Signature Size: Resize to the Exact Limit');
+  expect(h1).not.toMatch(/official/i);
+
+  const quick = html.indexOf('data-testid="exam-quick-answer"');
+  expect(quick, 'short answer box is server-rendered').toBeGreaterThan(html.indexOf('<h1'));
+  expect(quick, 'short answer box sits above the tool').toBeLessThan(html.indexOf('Process Your Documents'));
+  expect(html).toMatch(/Last verified: <time dateTime="2026-09-29">/);
+  expect(html).toContain('10–20KB');
+});

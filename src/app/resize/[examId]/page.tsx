@@ -5,6 +5,8 @@ import { getOfficialSite } from '@/data/officialSites';
 import { getExamGuide } from '@/data/examGuides';
 import { getSpecVerification, isSpecVerified } from '@/data/specVerification';
 import SpecVerificationNotice, { formatDate } from '@/components/SpecVerificationNotice';
+import ExamQuickAnswer from '@/components/ExamQuickAnswer';
+import { getExamPageContent } from '@/data/examPageContent';
 import { buildExamInsights } from '@/lib/examInsights';
 import { getCategoryInfo } from '@/data/categoryDescriptions';
 import { notFound } from 'next/navigation';
@@ -71,10 +73,13 @@ export async function generateMetadata({ params }: ExamPageProps): Promise<Metad
   const teenAudienceExams = ['neet-ug', 'neet-pg', 'jee-main', 'jee-advanced', 'ctet'];
   const needsTFAT = teenAudienceExams.includes(examId);
 
-  // Query-first title: leads with the exact exam + action searchers type into Google
-  const title = buildExamTitle(exam);
+  // Hand-written copy (exam page model) wins over the generated title and description.
+  const pageContent = isSpecVerified(exam.id) ? getExamPageContent(exam.id) : undefined;
 
-  const description = photoDoc
+  // Query-first title: leads with the exact exam + action searchers type into Google
+  const title = pageContent?.title ?? buildExamTitle(exam);
+
+  const description = pageContent ? pageContent.description : photoDoc
     ? `Resize your ${exam.name} photo${signatureDoc ? ' and signature' : ''} in your browser. Starts from ${photoDoc.spec.w}\u00d7${photoDoc.spec.h}px, ${photoDoc.spec.minKB}\u2013${photoDoc.spec.maxKB}KB${isSpecVerified(exam.id) ? ', checked against the official notification' : ' \u2014 confirm the size in your notification'}. HEIC support and a pass/fail check before download. Free.`
     : `Resize ${documentTypes} for ${exam.name} to the pixel size and KB limit in your notification. HEIC support and a pass/fail check before download.`;
 
@@ -117,6 +122,7 @@ async function ExamPage({ params }: ExamPageProps) {
   const officialSite = getOfficialSite(exam.id);
   const verification = getSpecVerification(exam.id);
   const examGuide = getExamGuide(exam.id);
+  const pageContent = verification.status === 'verified' ? getExamPageContent(exam.id) : undefined;
 
   // Schema.org JSON-LD markup
   const schemaMarkup = {
@@ -200,12 +206,23 @@ async function ExamPage({ params }: ExamPageProps) {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold mb-2">
-            {exam.name} {exam.documents.some((d) => d.type === 'signature') ? 'Photo & Signature Resize' : 'Photo Resize'} Online
+            {pageContent?.h1 ?? `${exam.name} ${hasSignature ? 'Photo & Signature Resize' : 'Photo Resize'} Online`}
           </h1>
           <p className="text-gray-600">
-            Resize your {exam.documents.map((d) => d.label || d.type).join(', ')} to the pixel size and KB limit in your {exam.name} notification
+            {pageContent?.intro ??
+              `Resize your ${exam.documents.map((d) => d.label || d.type).join(', ')} to the pixel size and KB limit in your ${exam.name} notification`}
           </p>
         </div>
+
+        {pageContent && verification.checkedOn && verification.sourceUrl && (
+          <ExamQuickAnswer
+            examName={exam.name}
+            rows={pageContent.quickAnswer}
+            note={pageContent.quickAnswerNote}
+            checkedOn={verification.checkedOn}
+            sourceUrl={verification.sourceUrl}
+          />
+        )}
 
         {/* Exam Specifications */}
         <ExamSpecsDisplay documents={exam.documents} notes={exam.notes} />
