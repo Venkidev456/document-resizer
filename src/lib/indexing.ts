@@ -32,7 +32,6 @@ const NOINDEX_LANDING_SLUGS = new Set([
   'resize-image-to-30kb',
   'resize-image-to-200kb',
   'compress-pdf-to-50kb',
-  'compress-pdf-to-200kb',
   'compress-pdf-to-300kb',
   'compress-pdf-to-500kb',
   'jpg-to-pdf-under-50kb',

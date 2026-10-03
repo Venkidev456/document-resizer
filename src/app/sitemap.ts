@@ -3,7 +3,7 @@ import { GUIDES } from '@/data/guides';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
-import { CONTENT_UPDATED, SITE_URL, TOOL_PAGES_UPDATED } from '@/lib/site';
+import { COMPRESS_PDF_UPDATED, CONTENT_UPDATED, SITE_URL, TOOL_PAGES_UPDATED } from '@/lib/site';
 import {
   isExamCategoryIndexable,
   isExamIndexable,
@@ -58,7 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Static pages
   const landingRoutes = LANDING_PAGES.filter((page) => isLandingIndexable(page.slug)).map((page) => ({
     url: `${baseUrl}/tools/${page.slug}`,
-    lastModified,
+    lastModified: page.updated ? new Date(`${page.updated}T00:00:00Z`) : lastModified,
     changeFrequency: 'monthly' as const,
     priority: 0.9,
   }));
@@ -96,7 +96,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/tools/compress-pdf`,
-      lastModified: toolPagesModified,
+      lastModified: new Date(`${COMPRESS_PDF_UPDATED}T00:00:00Z`),
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },

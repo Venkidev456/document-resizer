@@ -3,6 +3,9 @@ export const SITE_URL = 'https://www.kbsnap.in';
 /** Date tool pages and specs were last reviewed (shown as "Updated <Month YYYY>"). */
 export const CONTENT_UPDATED = '2026-09-29';
 
+/** Date /tools/compress-pdf was last edited (short answer box, size page links). */
+export const COMPRESS_PDF_UPDATED = '2026-10-03';
+
 /** Date the verified exam pages and main tool pages were last edited (rejection reasons, guide links). */
 export const TOOL_PAGES_UPDATED = '2026-10-02';
 

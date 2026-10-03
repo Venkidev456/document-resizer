@@ -216,6 +216,22 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
         </section>
       )}
 
+      {page.fixes && (
+        <section className="mx-auto max-w-5xl px-4 pb-10" data-testid="landing-fixes">
+          <h2 className="text-2xl font-bold">{page.fixes.heading}</h2>
+          <ol className="mt-5 list-decimal space-y-4 pl-5 text-gray-700">
+            {page.fixes.items.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="font-semibold text-blue-700 hover:underline">
+                  {item.label}
+                </Link>
+                <span>: {item.description}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <section className="mx-auto grid max-w-5xl gap-10 px-4 pb-12 md:grid-cols-2">
         <div>
           <h2 className="text-2xl font-bold">How to use it</h2>

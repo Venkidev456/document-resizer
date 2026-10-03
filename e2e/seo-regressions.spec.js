@@ -144,3 +144,49 @@ test('SSC Selection Post follows the exam page model in the raw HTML', async ({ 
   expect(html).toMatch(/Last verified: <time dateTime="2026-09-29">/);
   expect(html).toContain('10–20KB');
 });
+
+const decodeHtml = (text) =>
+  text
+    .replace(/<!-- -->/g, '')
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+test('compress-PDF size pages are indexable with H1, intro and FAQ in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const intros = new Set();
+  for (const slug of ['compress-pdf-to-100kb', 'compress-pdf-to-200kb']) {
+    const html = await (await request.get(`/tools/${slug}`)).text();
+    expect(html, slug).not.toMatch(/<meta name="robots" content="noindex/);
+
+    const h1 = decodeHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
+    expect(h1).toMatch(/^Compress PDF to (100|200)KB Online$/);
+    const intro = decodeHtml(html.match(/<h1[^>]*>[\s\S]*?<\/h1><p[^>]*>([\s\S]*?)<\/p>/)[1]);
+    expect(intro.length, slug).toBeGreaterThan(80);
+    intros.add(intro);
+
+    const visibleQuestions = [...html.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map((m) => decodeHtml(m[1]));
+    const faqSchema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((m) => JSON.parse(m[1]))
+      .find((schema) => schema['@type'] === 'FAQPage');
+    expect(faqSchema.mainEntity.map((q) => q.name), `${slug} FAQ schema matches the visible FAQ`).toEqual(visibleQuestions);
+    expect(html, slug).toContain('data-testid="landing-fixes"');
+  }
+  expect(intros.size).toBe(2);
+});
+
+test('compress PDF hub has a short answer box and links only indexed size pages', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const html = await (await request.get('/tools/compress-pdf')).text();
+  const box = html.indexOf('data-testid="compress-pdf-quick-answer"');
+  expect(box).toBeGreaterThan(html.indexOf('<h1'));
+  expect(box).toBeLessThan(html.indexOf('aria-label="PDF compression tool"'));
+
+  const sizeLinks = html.match(/data-testid="compress-pdf-size-links"[\s\S]*?<\/div>/)[0];
+  const hrefs = [...sizeLinks.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  expect(hrefs).toEqual(['/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb']);
+});

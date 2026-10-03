@@ -21,3 +21,38 @@ export const COMPRESS_PDF_GUIDE: { heading: string; paragraphs: string[] }[] = [
     ],
   },
 ];
+
+// Short answer box at the top of /tools/compress-pdf: which limit to pick and what usually fits.
+// General guidance only. Exam-specific limits belong on exam pages, with an official source.
+export const COMPRESS_PDF_QUICK_ANSWER: { limit: string; fits: string; href?: string }[] = [
+  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or a marksheet front and back', href: '/tools/compress-pdf-to-100kb' },
+  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a degree with marksheets or a multi-page letter', href: '/tools/compress-pdf-to-200kb' },
+  { limit: 'Any other limit', fits: 'Pick 50KB, 300KB or 500KB in the tool, or type a custom size' },
+];
+
+export const COMPRESS_PDF_TOO_BIG =
+  'Won’t go small enough? Remove pages the form does not ask for, rescan the heaviest page in greyscale and cropped to the paper edge, or check whether the form allows a larger limit. Always use the limit printed in your form’s instructions.';
+
+// FAQ shown (and marked up as FAQPage) on /tools/compress-pdf. Size pages must not repeat these questions.
+export const COMPRESS_PDF_FAQ: { question: string; answer: string }[] = [
+  {
+    question: 'Is this PDF compressor free?',
+    answer: 'Yes. Compression runs entirely in your browser and is free to use with no signup.',
+  },
+  {
+    question: 'Are my files uploaded to a server?',
+    answer: 'No. Your PDF is read, compressed, and rebuilt locally in your browser. It is never sent to KbSnap or any other server.',
+  },
+  {
+    question: 'Can I compress a PDF to exactly 100KB?',
+    answer: 'KbSnap targets your chosen size on a best-effort basis. Very text-heavy or high-page-count PDFs may not reach an exact target — the actual size is always shown before download.',
+  },
+  {
+    question: 'Does PDF compression reduce quality?',
+    answer: 'KbSnap first compresses only the images inside your PDF, so text stays sharp and selectable. If the target is still too small, pages are converted into compressed images; text then looks the same but can no longer be selected.',
+  },
+  {
+    question: 'Does the tool work on mobile?',
+    answer: 'Yes. Tap to upload works on Android and iPhone browsers without needing drag-and-drop.',
+  },
+];

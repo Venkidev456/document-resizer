@@ -32,10 +32,21 @@ describe('indexing rules', () => {
   });
 
   it('noindexes duplicate size variants', () => {
-    for (const slug of ['merge-pdf-under-200kb', 'jpg-to-pdf-under-100kb', 'compress-pdf-to-200kb']) {
+    for (const slug of ['merge-pdf-under-200kb', 'jpg-to-pdf-under-100kb', 'compress-pdf-to-300kb']) {
       expect(isLandingIndexable(slug), slug).toBe(false);
     }
     expect(isLandingIndexable('resize-image-to-20kb')).toBe(true);
+  });
+
+  it('indexes the 100KB and 200KB compress-PDF pages and lists them in the sitemap', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    for (const slug of ['compress-pdf-to-100kb', 'compress-pdf-to-200kb']) {
+      expect(isLandingIndexable(slug), slug).toBe(true);
+      expect(urls, slug).toContain(`${SITE_URL}/tools/${slug}`);
+    }
+    for (const slug of ['compress-pdf-to-50kb', 'compress-pdf-to-300kb', 'compress-pdf-to-500kb']) {
+      expect(urls, slug).not.toContain(`${SITE_URL}/tools/${slug}`);
+    }
   });
 
   it('never lists a noindexed path in the sitemap', () => {

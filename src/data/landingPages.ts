@@ -57,8 +57,12 @@ export interface LandingPage {
   examIds?: string[];
   steps: string[];
   tips: { heading: string; items: string[] };
+  /** What to try when the tool cannot reach the target, each linking to the tool or guide that helps. */
+  fixes?: { heading: string; items: LandingLink[] };
   faq: LandingFaq[];
   related: LandingLink[];
+  /** Date this page's content was last edited (YYYY-MM-DD), used as the sitemap lastmod. */
+  updated?: string;
 }
 
 const IMAGE_RELATED: LandingLink[] = [
@@ -591,51 +595,85 @@ export const LANDING_PAGES: LandingPage[] = [
     breadcrumb: 'Compress PDF to 100KB',
     title: 'Compress PDF to 100KB Online Free — No Upload | KbSnap',
     description:
-      'Reduce a PDF to 100KB or less in your browser for exam and government forms. Page-by-page progress, size check before download. Your file never leaves your device.',
+      'Get a one- or two-page certificate or marksheet PDF under 100KB in your browser. See what fits at 100KB and what to do if it won’t go lower. Free, no upload.',
     keywords: ['compress pdf to 100kb', 'reduce pdf size to 100kb', 'pdf to 100kb', 'pdf compressor 100kb', 'compress certificate pdf'],
     h1: 'Compress PDF to 100KB Online',
     intro:
-      'Upload a PDF and KbSnap compresses it toward 100KB directly in your browser, then shows the original and new size so you can check it before uploading to your form.',
+      'A 100KB limit is tight: it suits one or two scanned pages, not a whole file. The tool below is already set to 100KB. Further down you can see what fits at this size and what to do if your PDF still comes out too big.',
+    updated: '2026-10-03',
     tool: { kind: 'pdf', initialTargetKB: 100 },
-    toolNote: '100KB is a best-effort target. Very long or image-heavy PDFs may need fewer pages or a larger limit.',
+    toolNote: '100KB is a best-effort target. The size is checked and shown before you download.',
     why: {
-      heading: 'Is 100KB realistic for your PDF?',
+      heading: 'What fits in 100KB',
       paragraphs: [
-        '100KB limits are common for certificates, caste or category certificates, and marksheets on recruitment portals. A one- or two-page scanned document can usually be brought under 100KB with readable text.',
-        'KbSnap first compresses the images inside the PDF and keeps text selectable. When that is not enough, it converts each page into a compressed image; text looks the same but can no longer be selected, which is fine for most application uploads. A 10-page scan at 100KB, however, leaves only about 10KB per page — the text may become hard to read.',
+        'Think of the limit as a budget per page. One scanned page gets the full 100KB, two pages get about 50KB each, and four pages only 25KB each. At 50KB or more a normal A4 certificate stays clearly readable; around 25KB small print such as marks tables, seals and roll numbers starts to blur.',
+        'How the page was scanned matters as much as how many pages there are. A colour photo of a certificate taken on a phone is mostly background texture and shadow, and that costs bytes. The same page scanned in greyscale, cropped to the paper edge, at around 150–200 DPI, often starts below 300KB, and that compresses to 100KB with little visible loss.',
       ],
     },
+    guide: [
+      {
+        heading: 'Documents that usually fit a 100KB limit',
+        paragraphs: [
+          'Single-page documents are the natural fit: a caste or category certificate, an income or domicile certificate, a Class 10 or 12 marksheet, a one-page experience letter, or an ID card scanned front and back on one page. Your form decides the actual limit and the pages it wants, so use the number printed in the instructions, not this list.',
+          'If the form asks for several documents in one 100KB file, it is usually expecting only the key page of each. Upload exactly the pages it asks for. Every extra page cuts the budget for the ones that matter.',
+        ],
+      },
+      {
+        heading: 'Colour or greyscale for a 100KB file?',
+        paragraphs: [
+          'Use greyscale unless the form says the document must be in colour. A colour scan stores three channels of detail, including paper tint, shadows and the colours of the background pattern, and none of it helps anyone read the text. Greyscale keeps stamps, signatures and printed marks clear, so the same 100KB goes further.',
+          'If colour is required, for example for a photo ID or a certificate with a coloured seal, crop tightly and upload just that one page. A single colour page at 100KB is usually fine; three colour pages at 100KB usually are not.',
+        ],
+      },
+      {
+        heading: 'Check the result before you upload it',
+        paragraphs: [
+          'A file under 100KB is only useful if the person verifying it can read it. Open the compressed PDF and zoom in on the smallest details: your name, roll or registration number, the issue date, the seal and the signature of the issuing officer. If any of those are blurred, the file can be rejected even though it met the size limit.',
+          'Also check the order and orientation of the pages and that no page is missing. KbSnap compresses the file on your device and never uploads it, so you can try again with fewer pages or a cleaner scan as many times as you need.',
+        ],
+      },
+    ],
     table: {
       heading: 'What to expect at 100KB',
-      headers: ['PDF type', 'Pages', 'Likely result'],
+      headers: ['What you upload', 'Budget per page', 'Likely result'],
       rows: [
-        ['Scanned certificate', '1', 'Clear and readable'],
-        ['Marksheet or ID (front and back)', '2', 'Readable in most cases'],
-        ['Multi-page scanned document', '5+', 'May need a 200KB+ limit'],
+        ['1 scanned page (greyscale, cropped)', '~100KB', 'Sharp, text easy to read'],
+        ['2 pages (front and back of a marksheet or ID)', '~50KB', 'Readable; check small print'],
+        ['4 pages', '~25KB', 'Small text may blur; a 200KB limit fits better'],
+        ['Phone photo in colour, uncropped', 'Varies', 'Crop and rescan first, then compress'],
+      ],
+    },
+    fixes: {
+      heading: 'Still over 100KB? Try these in order',
+      items: [
+        { href: '/tools/split-pdf', label: 'Keep only the pages the form needs', description: 'Split the PDF and upload just the required page or pages. Fewer pages leave more KB for each.' },
+        { href: '/guides/scan-documents-with-phone', label: 'Rescan in greyscale at a lower resolution', description: 'Use your scanner app’s greyscale or B&W filter and crop to the paper edge. This usually saves more than any compression setting.' },
+        { href: '/tools/jpg-to-pdf-under-100kb', label: 'Rebuild the PDF from page photos', description: 'If the original PDF is a mix of large images, photograph each page and build a new PDF under 100KB.' },
+        { href: '/tools/compress-pdf-to-200kb', label: 'Check whether the form allows 200KB', description: 'Some forms allow a larger limit for multi-page documents. Use it rather than squeezing four pages into 100KB.' },
       ],
     },
     steps: [
       'Tap to choose your PDF (up to 50MB).',
-      'Keep 100KB selected, or pick 200KB, 300KB, or a custom size.',
-      'Press Compress and wait for page-by-page processing to finish.',
-      'Check the new size and download the compressed PDF.',
+      'Leave the 100KB target selected.',
+      'Press Compress and wait for each page to be processed.',
+      'Open the result, zoom in on the smallest text, and download only if it is readable.',
     ],
     tips: {
-      heading: 'Getting a smaller, readable PDF',
+      heading: 'Before you compress to 100KB',
       items: [
-        'Upload only the pages the form asks for — extra pages cost size.',
-        'Scan documents flat and in good light before making the PDF.',
-        'Password-protected PDFs must be unlocked in your PDF viewer first.',
-        'If the result is too blurry, try 150KB or 200KB if the form allows it.',
+        'Delete blank back sides and cover pages first.',
+        'Rotate pages upright: a sideways page still uses the same bytes.',
+        'Unlock password-protected PDFs in your PDF viewer before uploading here.',
+        'Name the file the way the form asks, for example caste_certificate.pdf.',
       ],
     },
     faq: [
-      { q: 'How do I compress a PDF to 100KB?', a: 'Upload the PDF, keep the 100KB target, press Compress, and download once the size check shows it is at or under 100KB.' },
-      { q: 'Will the PDF be exactly 100KB?', a: 'The tool aims for the best quality at or below 100KB. The exact size depends on the number of pages and content, and is always shown before download.' },
-      { q: 'Why is my text no longer selectable?', a: 'If compressing the images inside the PDF is not enough, pages are converted into images to reach small sizes. The text is still visible but cannot be copied. The result tells you which method was used.' },
-      { q: 'Can I compress a password-protected PDF?', a: 'No. Remove the password in your PDF viewer first, then upload the unlocked file.' },
-      { q: 'Is my PDF uploaded to a server?', a: 'No. The PDF is read and rebuilt entirely in your browser.' },
-      { q: 'Does it work on mobile?', a: 'Yes, in current Chrome, Edge, Firefox, and Safari on Android and iPhone.' },
+      { q: 'How many pages can I fit in a 100KB PDF?', a: 'One or two scanned pages stay comfortably readable. Three or four pages can fit, but each gets about 25–33KB, so small print may blur. Check the result before you upload it.' },
+      { q: 'My PDF is 2MB. Can it really go down to 100KB?', a: 'Usually yes, if it is one or two pages. Most of that 2MB is image data from the scan or phone camera, and that is what the tool shrinks. Long documents may not reach 100KB and still stay readable.' },
+      { q: 'The result is 100KB but blurry. What should I do?', a: 'Upload fewer pages, or rescan the page in greyscale and cropped to the paper edge, then compress again. A cleaner scan stays sharper at the same size.' },
+      { q: 'Will the text in my PDF still be selectable at 100KB?', a: 'In a scanned PDF there is no text to select anyway: every page is already a picture. In a typed PDF, KbSnap keeps the text selectable if shrinking the images alone reaches 100KB. Otherwise it turns the pages into images, and the result tells you which happened.' },
+      { q: 'Can I compress a password-protected PDF to 100KB?', a: 'Not directly. Open it in your PDF viewer, enter the password, and save or print an unlocked copy. Then compress that copy here.' },
+      { q: 'Is 100KB the same as 0.1MB?', a: 'Close enough for upload forms. Strictly, 100KB is 102,400 bytes and 0.1MB is about 104,858 bytes. Aim to finish a few KB under the stated limit and either reading is satisfied.' },
     ],
     related: without(PDF_RELATED, 'compress-pdf-to-100kb'),
   },
@@ -644,51 +682,85 @@ export const LANDING_PAGES: LandingPage[] = [
     breadcrumb: 'Compress PDF to 200KB',
     title: 'Compress PDF to 200KB Online Free — No Upload | KbSnap',
     description:
-      'Reduce a PDF to 200KB or less for online applications. Works well for multi-page certificates and scans. Browser-based, private, and free.',
+      'Bring a 3–6 page scanned PDF under 200KB with text still readable. Plan the KB per page, compress in your browser, check the size, then download. Free.',
     keywords: ['compress pdf to 200kb', 'reduce pdf size to 200kb', 'pdf to 200kb', 'pdf under 200kb', 'compress pdf for online application'],
     h1: 'Compress PDF to 200KB Online',
     intro:
-      'Bring a multi-page PDF under 200KB for your online application. Processing happens on your device and the new size is shown before download.',
+      'A 200KB limit is usually meant for documents of several pages: degree certificates, combined marksheets, experience letters or an ID proof with an address page. The tool is already set to 200KB. Below is how to plan the pages so every one stays readable.',
+    updated: '2026-10-03',
     tool: { kind: 'pdf', initialTargetKB: 200 },
-    toolNote: '200KB is a best-effort target — the result is shown before you download.',
+    toolNote: '200KB is a best-effort target. The size is checked and shown before you download.',
     why: {
-      heading: 'When 200KB is the limit',
+      heading: 'Plan the pages before you compress',
       paragraphs: [
-        'Portals often allow 200KB for documents that usually run to several pages, such as educational certificates, experience letters, or combined ID proofs. That gives more room per page than a 100KB limit.',
-        'As a rough guide, a 200KB target gives around 40KB per page for a five-page scan, which is usually enough for readable text. Images inside the PDF are compressed first; pages are converted into images only when needed, in which case text is not selectable.',
+        'Divide 200 by the number of pages to see each page’s budget. Up to about five pages, each page keeps 40KB or more, which is enough for typed text and printed marks tables. At eight to ten pages the budget drops to 20–25KB, and handwriting, faint stamps and photo IDs are the first to suffer.',
+        'Pages are not equal. A typed letter with a white background costs very little, while a colour scan of a certificate with a border and a hologram costs a lot. When KbSnap has to convert pages to images to reach the target, every page is treated the same, so one heavy page can pull the quality of all the others down. Rescan that page in greyscale first and the rest stay sharper.',
       ],
     },
+    guide: [
+      {
+        heading: 'Documents that usually fit a 200KB limit',
+        paragraphs: [
+          'Typical cases are a graduation degree with consolidated marksheets, several semester marksheets combined into one file, an experience or relieving letter of two or three pages, and an ID proof that includes an address page. These are examples only: your form decides the limit and which pages to include.',
+          'When a form asks for one combined PDF, put the pages in the order it lists and leave out anything it doesn’t ask for. If it allows separate uploads, a separate file for each document gives every one the full 200KB.',
+        ],
+      },
+      {
+        heading: 'One combined PDF or separate files?',
+        paragraphs: [
+          'The answer changes how much room each page gets. Five documents of one page each, uploaded separately, can each use the full 200KB and stay very sharp. The same five pages merged into one file share 200KB, about 40KB each. That is still readable, but there is far less margin for faint stamps or handwriting.',
+          'So read the upload section of the form carefully. If it shows a separate upload slot for each document, compress each file on its own. If it shows a single slot labelled with several documents, merge them first in the listed order and then compress the combined file once, rather than compressing each page and merging afterwards.',
+        ],
+      },
+      {
+        heading: 'Scanning a set of pages so they compress evenly',
+        paragraphs: [
+          'Scan every page the same way: the same app, the same greyscale or colour setting, and cropped to the paper edge. Pages that match compress evenly, so none of them ends up much blurrier than the rest. Mixing a flatbed scan with a few phone photos taken at an angle is the most common reason one page comes out poor.',
+          'Before compressing, flip through the PDF and remove blank backs, instruction sheets and second copies. Then compress, open the result, and zoom in on the last page as well as the first. Problems tend to show up on the heaviest page, not the first one.',
+        ],
+      },
+    ],
     table: {
-      heading: 'Approximate size per page at 200KB',
+      heading: 'Approximate budget per page at 200KB',
       headers: ['Pages', 'Approx. KB per page', 'Readability'],
       rows: [
         ['1–2', '100–200KB', 'Excellent'],
-        ['3–5', '40–65KB', 'Good'],
-        ['6–10', '20–33KB', 'Fair — check small text'],
+        ['3–5', '40–65KB', 'Good for typed and printed text'],
+        ['6–10', '20–33KB', 'Fair; check stamps, handwriting and small print'],
+        ['10+', 'Under 20KB', 'Split the file, or ask whether separate uploads are allowed'],
+      ],
+    },
+    fixes: {
+      heading: 'Still over 200KB? Try these in order',
+      items: [
+        { href: '/tools/split-pdf', label: 'Drop pages the form does not ask for', description: 'Split out instructions pages, blank backs and duplicate copies, then compress what is left.' },
+        { href: '/guides/scan-documents-with-phone', label: 'Rescan the heaviest page in greyscale', description: 'One colour photo-scan can use more than the rest of the file together. Rescan it cropped and in greyscale.' },
+        { href: '/tools/merge-pdf-under-200kb', label: 'Re-merge separate scans under 200KB', description: 'If the pages came from different PDFs, merge them again with a 200KB size limit set.' },
+        { href: '/tools/compress-pdf-to-100kb', label: 'Need it even smaller?', description: 'For a single page that must be under 100KB, use the 100KB page and its page-budget table.' },
       ],
     },
     steps: [
-      'Choose your PDF file.',
-      'Keep 200KB selected, or choose another target.',
+      'Put the pages in the order the form lists them, and remove extras.',
+      'Choose the PDF here; 200KB is already selected.',
       'Press Compress and follow the page-by-page progress.',
-      'Check the result size and download.',
+      'Scroll through every page of the result before you download and upload it.',
     ],
     tips: {
       heading: 'Tips for multi-page PDFs',
       items: [
-        'Remove blank or duplicate pages before compressing.',
-        'Scan at a normal resolution — extremely high-resolution scans take longer to process on phones.',
-        'Close other apps on low-memory phones when compressing long PDFs.',
-        'Check the official instructions for whether the form wants one combined PDF or separate files.',
+        'Check whether the form wants one combined PDF or one file per document.',
+        'On low-memory phones, close other apps before compressing a long PDF.',
+        'Very high-resolution scans take longer to process; 150–200 DPI is plenty for forms.',
+        'Keep the original file. Compress a fresh copy if you need to try another size.',
       ],
     },
     faq: [
-      { q: 'How can I reduce my PDF to under 200KB?', a: 'Upload it, keep the 200KB target, press Compress, and download when the size check confirms it is under the limit.' },
-      { q: 'How many pages can fit in 200KB?', a: 'It depends on content, but scanned documents up to about five pages usually stay readable at 200KB.' },
-      { q: 'Does compression change my document?', a: 'Layout and appearance stay the same. KbSnap compresses embedded images first; only if that is not enough do pages become images, and then text is no longer selectable.' },
-      { q: 'What if the result is still over 200KB?', a: 'Remove unnecessary pages or try a slightly larger limit if the form allows it.' },
-      { q: 'Is my PDF uploaded?', a: 'No. Everything happens in your browser.' },
-      { q: 'Is it free?', a: 'Yes, with no signup and no watermark.' },
+      { q: 'How do I fit 5 certificates into one 200KB PDF?', a: 'Merge them in the order the form lists, remove pages it does not need, then compress to 200KB. Each of five pages gets about 40KB, which keeps printed text readable.' },
+      { q: 'Why is one page blurry while the others look fine?', a: 'That page usually started as a colour or very high-resolution scan. Rescan just that page in greyscale, cropped to the paper edge, and replace it before compressing again.' },
+      { q: 'Should I compress each document separately or as one file?', a: 'Follow the form. If it allows separate uploads, compress each document on its own so each one gets the full 200KB. If it wants one file, merge first and compress the combined PDF.' },
+      { q: 'Will stamps and signatures stay visible at 200KB?', a: 'Usually, for up to about five pages. Faint blue or violet stamps fade first, so zoom in on them in the result. A greyscale rescan with slightly higher contrast keeps them darker.' },
+      { q: 'My certificate was downloaded, not scanned. Does that change anything?', a: 'Yes. A PDF issued digitally is mostly text and small graphics, so it is often already under 200KB, or gets there with the text still selectable. Scanned PDFs are pages of images, and those are what this target is mainly for.' },
+      { q: 'What if a 10-page PDF won’t go below 200KB?', a: 'That leaves under 20KB a page, which is very little for scanned pages. Remove pages the form does not ask for, or rescan in greyscale. Some forms set a larger limit for long documents, so check the instructions.' },
     ],
     related: without(PDF_RELATED, 'compress-pdf-to-200kb'),
   },

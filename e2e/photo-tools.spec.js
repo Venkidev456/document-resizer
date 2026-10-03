@@ -83,6 +83,8 @@ test('image and PDF size pages open with their size preselected', async ({ page 
     ['resize-image-to-30kb', '30KB'],
     ['resize-image-to-200kb', '200KB'],
     ['compress-pdf-to-50kb', '50KB'],
+    ['compress-pdf-to-100kb', '100KB'],
+    ['compress-pdf-to-200kb', '200KB'],
     ['compress-pdf-to-300kb', '300KB'],
     ['compress-pdf-to-500kb', '500KB'],
   ]) {
