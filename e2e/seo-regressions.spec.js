@@ -242,3 +242,30 @@ test('guides hub, privacy and terms ship valid structured data in the raw HTML',
     }
   }
 });
+
+test('exam and guide pages link matching, indexable tools in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const relatedTools = async (path, testId) => {
+    const html = await (await request.get(path)).text();
+    const block = html.match(new RegExp(`data-testid="${testId}"[\\s\\S]*?</ul>`))[0];
+    return [...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  };
+
+  const neet = await relatedTools('/resize/neet-ug', 'exam-related-tools');
+  expect(neet).toContain('/tools/resize-image-to-200kb');
+  expect(neet).toContain('/tools/compress-pdf-to-100kb');
+  expect(neet).not.toContain('/tools/jpg-to-pdf-under-200kb');
+
+  const ssc = await relatedTools('/resize/ssc-cgl', 'exam-related-tools');
+  expect(ssc).toContain('/tools/resize-image-to-50kb');
+  expect(ssc).toContain('/tools/signature-resize-10kb-to-20kb');
+
+  const guideTools = await relatedTools('/guides/how-to-scan-signature', 'guide-related-tools');
+  expect(guideTools).toEqual(['/tools/signature-resize-10kb-to-20kb', '/tools/signature-resize']);
+
+  for (const href of [...neet, ...ssc, ...guideTools]) {
+    const html = await (await request.get(href)).text();
+    expect(html, href).not.toMatch(/<meta name="robots" content="noindex/);
+  }
+});

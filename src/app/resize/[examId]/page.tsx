@@ -18,6 +18,7 @@ import RelatedExams from '@/components/RelatedExams';
 import Breadcrumb from '@/components/Breadcrumb';
 import TrustBlock from '@/components/TrustBlock';
 import { isExamIndexable } from '@/lib/indexing';
+import { getExamRelatedTools } from '@/lib/internalLinks';
 import Link from 'next/link';
 
 // Dynamically import ProcessingWorkflow to prevent server-side evaluation of heic2any
@@ -114,7 +115,6 @@ async function ExamPage({ params }: ExamPageProps) {
   }
 
   const hasSignature = exam.documents.some((d) => d.type === 'signature');
-  const signatureSpec = exam.documents.find((d) => d.type === 'signature')?.spec;
   const liveCapture = LIVE_PHOTO_CAPTURE[exam.id];
   const examFaq = generateExamFAQ(exam);
   const visibleFaq = [...examFaq, ...universalFAQ.slice(0, 2)];
@@ -146,6 +146,8 @@ async function ExamPage({ params }: ExamPageProps) {
       'Client-side processing (no server upload)',
     ],
   };
+
+  const relatedTools = getExamRelatedTools(exam);
 
   const relatedGuides = GUIDES.filter((g) =>
     g.relatedExams.includes(exam.id)
@@ -363,41 +365,14 @@ async function ExamPage({ params }: ExamPageProps) {
           </div>
           <div>
             <h2 className="text-2xl font-bold mb-4">Related tools</h2>
-            <ul className="space-y-3">
-              {signatureSpec && (
-                <li>
-                  <Link href="/tools/signature-resize-10kb-to-20kb" className="font-semibold text-blue-700 hover:underline">
-                    Signature resize 10KB–20KB →
+            <ul className="space-y-3" data-testid="exam-related-tools">
+              {relatedTools.map((tool) => (
+                <li key={tool.href}>
+                  <Link href={tool.href} className="font-semibold text-blue-700 hover:underline">
+                    {tool.label} →
                   </Link>
                 </li>
-              )}
-              <li>
-                <Link href="/tools/resize-image-to-20kb" className="font-semibold text-blue-700 hover:underline">
-                  Resize image to 20KB →
-                </Link>
-              </li>
-              <li>
-                <Link href="/tools/compress-pdf-to-100kb" className="font-semibold text-blue-700 hover:underline">
-                  Compress certificate PDF to 100KB →
-                </Link>
-              </li>
-              <li>
-                <Link href="/tools/jpg-to-pdf-under-200kb" className="font-semibold text-blue-700 hover:underline">
-                  Convert marksheet JPG to PDF under 200KB →
-                </Link>
-              </li>
-              {signatureSpec && (
-                <li>
-                  <Link href="/tools/photo-signature-joiner" className="font-semibold text-blue-700 hover:underline">
-                    Join photo and signature in one image →
-                  </Link>
-                </li>
-              )}
-              <li>
-                <Link href="/tools/add-name-date-on-photo" className="font-semibold text-blue-700 hover:underline">
-                  Add name and date on photo →
-                </Link>
-              </li>
+              ))}
             </ul>
           </div>
         </section>

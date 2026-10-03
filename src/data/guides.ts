@@ -11,6 +11,8 @@ export interface Guide {
   description: string;
   category: 'comparison' | 'exam-specific' | 'technique' | 'guidance';
   relatedExams: string[]; // exam IDs
+  /** /tools paths shown as "Tools for this guide"; noindexed tools are skipped. */
+  relatedTools?: string[];
   /** ISO dates; `updated` defaults to CONTENT_UPDATED. */
   published?: string;
   updated?: string;
@@ -27,6 +29,7 @@ export const GUIDES: Guide[] = [
     description: 'A printed passport photo and an exam upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
     category: 'comparison',
     relatedExams: ['upsc', 'ssc-cgl', 'neet-ug', 'jee-main'],
+    relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-50kb', '/tools/add-name-date-on-photo'],
     updated: '2026-09-27',
     content: `# Passport vs. Exam Photo: What's the Difference?
 
@@ -84,6 +87,7 @@ Sizes change between recruitment cycles, and different posts under the same body
     description: 'The 10 most common reasons exam portals reject photos and signatures — and how to fix each one before you upload.',
     category: 'guidance',
     relatedExams: ['ssc-cgl', 'neet-ug', 'upsc', 'ibps'],
+    relatedTools: ['/tools/resize-image-to-50kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
     updated: '2026-09-29',
     content: `# Why Was My Exam Photo Rejected? 10 Common Reasons
 
@@ -138,6 +142,7 @@ KbSnap's tools crop to an exact pixel size, compress to a KB range, convert HEIC
     description: 'Get your signature right: hardware tips, lighting, and best practices for scanning or photographing signatures for exam portals.',
     category: 'technique',
     relatedExams: [],
+    relatedTools: ['/tools/signature-resize-10kb-to-20kb', '/tools/signature-resize'],
     content: `# How to Scan a Signature Properly for Exam Upload
 
 Signatures are often the hardest document to get right for exam upload — lighting, ink visibility, and cropping are all critical. Here's how to do it correctly.
@@ -200,6 +205,7 @@ Some candidates sign differently every time. For exam upload:
     description: 'Phone camera tips, background setup, lighting angles, and post-processing to get a photo that passes exam portal validation on the first try.',
     category: 'technique',
     relatedExams: [],
+    relatedTools: ['/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
     content: `# Taking Exam Photos at Home: Camera Settings and Lighting
 
 Most candidates take exam photos at home using a smartphone. Here's how to get it right on the first try, without a visit to a professional photo studio.
@@ -283,6 +289,7 @@ A studio photo (usually ₹50–150 for a set) is a safe fallback, but not neces
     description: 'IBPS, SBI and RBI forms ask for four documents. Exact sizes, how to write the handwritten declaration, thumb impression rules and the mistakes that get uploads rejected.',
     category: 'exam-specific',
     relatedExams: ['ibps', 'sbi-clerk', 'sbi-po', 'rbi-assistant'],
+    relatedTools: ['/tools/resize-image-to-50kb', '/tools/signature-resize-10kb-to-20kb', '/tools/photo-signature-joiner'],
     sources: [
       {
         title: 'IBPS CRP-PO/MTs-XVI detailed notification (June 2026), scanning and upload guidelines',
@@ -364,6 +371,7 @@ Keep the original photos and papers. Bank exams often ask candidates to repeat t
     description: 'A step-by-step way to shrink a phone photo to 20KB, 50KB or 100KB for an online form without making it blurry — and why the obvious shortcuts fail.',
     category: 'technique',
     relatedExams: ['ssc-cgl', 'ibps', 'rrb-ntpc', 'neet-ug'],
+    relatedTools: ['/tools/resize-image-to-kb', '/tools/resize-image-to-20kb', '/tools/resize-image-to-200kb'],
     published: '2026-09-27',
     content: `# How to Reduce Photo Size in KB on Your Phone
 
@@ -417,6 +425,7 @@ Some Android galleries show "Edit → Resize", but the result is a fixed percent
     description: 'What "200×230 pixels, 20–50KB, 200 DPI" really means, which of those numbers the portal checks, and how to read any photo or signature requirement correctly.',
     category: 'guidance',
     relatedExams: ['upsc', 'ibps', 'sbi-clerk', 'gate'],
+    relatedTools: ['/tools/resize-image-to-kb', '/tools/image-compressor'],
     published: '2026-09-27',
     content: `# KB, Pixels and DPI Explained
 
@@ -485,6 +494,7 @@ The [exam directory](/tools#exam-directory) lists commonly published sizes for m
     description: 'Why certificate PDFs are too large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when a portal has a strict limit.',
     category: 'technique',
     relatedExams: ['ibps', 'sbi-po', 'upsc', 'ssc-cgl'],
+    relatedTools: ['/tools/compress-pdf', '/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb', '/tools/split-pdf'],
     published: '2026-09-27',
     content: `# How to Compress a PDF for an Online Application
 
@@ -549,6 +559,7 @@ See [How to Scan Documents With Your Phone](/guides/scan-documents-with-phone) f
     description: 'Get clean, readable, small scans of certificates, ID cards and marksheets using only your phone — lighting, framing, cropping and file-size tips.',
     category: 'technique',
     relatedExams: ['ibps', 'sbi-clerk', 'rrb-ntpc', 'ssc-cgl'],
+    relatedTools: ['/tools/jpg-to-pdf', '/tools/compress-pdf-to-200kb', '/tools/resize-image-to-200kb'],
     published: '2026-09-27',
     content: `# How to Scan Documents With Your Phone
 
@@ -606,6 +617,7 @@ Documents contain personal details. Be careful with apps that upload files to a 
     description: 'Why application portals reject iPhone photos, how to convert HEIC to JPG in seconds, and the camera setting that stops the problem for good.',
     category: 'technique',
     relatedExams: ['neet-ug', 'jee-main', 'ssc-cgl', 'upsc'],
+    relatedTools: ['/tools/heic-to-jpg', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
     content: `# iPhone Photos Rejected? HEIC vs JPG and How to Fix It
 
@@ -653,6 +665,7 @@ Renaming \`IMG_1234.HEIC\` to \`IMG_1234.jpg\` does not change the format inside
     description: 'When exams ask for your name and "date of photo" on the photograph, what they usually expect, how to add it neatly, and mistakes that lead to rejection.',
     category: 'guidance',
     relatedExams: ['neet-ug', 'ssc-cgl', 'ssc-chsl', 'tnpsc'],
+    relatedTools: ['/tools/add-name-date-on-photo', '/tools/resize-image-to-50kb'],
     published: '2026-09-27',
     content: `# How to Add Name and Date on an Exam Photo
 
