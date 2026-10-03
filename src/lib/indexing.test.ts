@@ -49,6 +49,16 @@ describe('indexing rules', () => {
     }
   });
 
+  it('indexes the 200KB image page and lists it in the sitemap, keeping 10KB and 30KB out', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(isLandingIndexable('resize-image-to-200kb')).toBe(true);
+    expect(urls).toContain(`${SITE_URL}/tools/resize-image-to-200kb`);
+    for (const slug of ['resize-image-to-10kb', 'resize-image-to-30kb']) {
+      expect(isLandingIndexable(slug), slug).toBe(false);
+      expect(urls, slug).not.toContain(`${SITE_URL}/tools/${slug}`);
+    }
+  });
+
   it('never lists a noindexed path in the sitemap', () => {
     const sitemapPaths = new Set(sitemap().map((entry) => entry.url.replace(SITE_URL, '') || '/'));
     for (const path of getNoindexPaths()) {

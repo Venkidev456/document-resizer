@@ -3,6 +3,7 @@ import { LANDING_PAGES } from './landingPages';
 import { getExamById } from './exams';
 import { countWords } from './examGuides';
 import { COMPRESS_PDF_FAQ } from './compressPdfGuide';
+import { isSpecVerified } from './specVerification';
 
 describe('landing pages data', () => {
   it('has unique slugs, titles, descriptions and H1s', () => {
@@ -84,5 +85,37 @@ describe('compress-PDF size pages', () => {
     expect(a.why.paragraphs.some((p) => b.why.paragraphs.includes(p))).toBe(false);
     expect(a.tips.items.some((tip) => b.tips.items.includes(tip))).toBe(false);
     expect(a.guide!.some((section) => b.guide!.some((other) => other.heading === section.heading))).toBe(false);
+  });
+});
+
+describe('resize-image-to-200kb page', () => {
+  const page = LANDING_PAGES.find((p) => p.slug === 'resize-image-to-200kb')!;
+  const normalise = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+  it('opens the tool at 200KB and links fixes for images that stay too big', () => {
+    expect(page.tool).toMatchObject({ kind: 'image', initialTarget: { targetKB: 200 } });
+    expect(page.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(page.fixes!.items.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('only lists verified exams whose photo limit really tops out at 200KB', () => {
+    expect(page.examIds!.length).toBeGreaterThan(0);
+    for (const examId of page.examIds!) {
+      expect(isSpecVerified(examId), examId).toBe(true);
+      const photo = getExamById(examId)!.documents.find((doc) => doc.type === 'photo');
+      expect(photo?.spec.maxKB, examId).toBe(200);
+    }
+  });
+
+  it('never repeats a question, intro or tip from the other image size pages', () => {
+    const others = LANDING_PAGES.filter((p) => /^resize-image-to-\d+kb$/.test(p.slug) && p.slug !== page.slug);
+    const otherQuestions = new Set(others.flatMap((p) => p.faq.map((item) => normalise(item.q))));
+    for (const item of page.faq) {
+      expect(otherQuestions.has(normalise(item.q)), item.q).toBe(false);
+    }
+    for (const other of others) {
+      expect(normalise(other.intro), other.slug).not.toBe(normalise(page.intro));
+      expect(page.tips.items.some((tip) => other.tips.items.includes(tip)), other.slug).toBe(false);
+    }
   });
 });

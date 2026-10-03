@@ -190,3 +190,26 @@ test('compress PDF hub has a short answer box and links only indexed size pages'
   const hrefs = [...sizeLinks.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   expect(hrefs).toEqual(['/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb']);
 });
+
+test('200KB image page is indexable with H1, intro, FAQ and verified exam links in the raw HTML', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const html = await (await request.get('/tools/resize-image-to-200kb')).text();
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+  expect(html).toContain('<link rel="canonical" href="https://www.kbsnap.in/tools/resize-image-to-200kb"/>');
+  expect(decodeHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1])).toBe('Resize Image to 200KB Online');
+  const intro = decodeHtml(html.match(/<h1[^>]*>[\s\S]*?<\/h1><p[^>]*>([\s\S]*?)<\/p>/)[1]);
+  expect(intro).toContain('200KB');
+
+  const visibleQuestions = [...html.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map((m) => decodeHtml(m[1]));
+  const faqSchema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((m) => JSON.parse(m[1]))
+    .find((schema) => schema['@type'] === 'FAQPage');
+  expect(visibleQuestions.length).toBeGreaterThanOrEqual(6);
+  expect(faqSchema.mainEntity.map((q) => q.name)).toEqual(visibleQuestions);
+
+  expect(html).toContain('data-testid="landing-fixes"');
+  for (const examId of ['neet-ug', 'jee-main', 'ugc-net']) {
+    expect(html, examId).toContain(`href="/resize/${examId}"`);
+  }
+});
