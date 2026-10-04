@@ -89,6 +89,9 @@ test('Add Page Numbers stamps the chosen style and skips the cover', async ({ pa
   await expect(page.getByTestId('page-number-example')).toContainText('Page 1 of 2');
 
   await page.getByRole('button', { name: 'Add page numbers', exact: true }).click();
+  const preview = page.getByTestId('pdf-page-preview');
+  await expect(preview).toContainText('Page 2 preview');
+  await expect(preview.locator('img')).toBeVisible();
   const { doc, fileName } = await download(page, 'Download numbered PDF');
   expect(fileName).toMatch(/^docs-numbered-\d+kb\.pdf$/);
   expect(doc.getPageCount()).toBe(3);

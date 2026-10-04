@@ -9,6 +9,7 @@ import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
+import PdfPagePreview from './tool-ui/PdfPagePreview';
 import { useSinglePdf } from './tool-ui/useSinglePdf';
 import { runPdfLibJob } from '@/processing/pdfLibRunner';
 import { formatPageNumber, type PageNumberFormat, type PageNumberPosition } from '@/processing/pdfAssemble';
@@ -187,6 +188,11 @@ export default function PageNumbersTool() {
                 Download numbered PDF
               </button>
               <ShareFileButton files={shareFiles} tool={TOOL} onShared={() => setDownloadedFor(result)} />
+              <PdfPagePreview
+                blob={blob}
+                pageNumber={skipFirst ? 2 : 1}
+                caption={`Page ${skipFirst ? 2 : 1} preview — check where the number sits`}
+              />
               <DownloadFeedback visible={Boolean(result) && downloadedFor === result} tool={TOOL} />
             </div>
           )}

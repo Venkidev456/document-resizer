@@ -27,6 +27,7 @@ import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
+import PdfPagePreview from './tool-ui/PdfPagePreview';
 
 const PDF_NEXT_STEPS = [
   { href: '/tools/merge-pdf', label: 'Merge PDFs into one file' },
@@ -291,6 +292,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 tool="compress-pdf"
                 onShared={() => setDownloadedFor(result)}
               />
+              <PdfPagePreview blob={result.blob} caption="Page 1 preview — check the text is readable" />
               <DownloadFeedback visible={result !== null && downloadedFor === result} tool="compress-pdf" />
               <ResultNextSteps from="compress-pdf" steps={PDF_NEXT_STEPS} />
             </div>

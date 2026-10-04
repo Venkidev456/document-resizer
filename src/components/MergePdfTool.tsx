@@ -12,6 +12,7 @@ import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
+import PdfPagePreview from './tool-ui/PdfPagePreview';
 import {
   MAX_MERGE_FILES,
   MAX_RASTER_PAGES,
@@ -338,6 +339,9 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 tool={TOOL}
                 onShared={() => setDownloadedFor(result)}
               />
+              {result.rasterized && (
+                <PdfPagePreview blob={result.blob} caption="Page 1 preview — check the text is readable" />
+              )}
               <DownloadFeedback visible={result !== null && downloadedFor === result} tool={TOOL} />
             </div>
           )}
