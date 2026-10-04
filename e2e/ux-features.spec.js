@@ -157,6 +157,9 @@ test('feedback is asked once per session after a download and scrubs personal da
 
 test('every PDF tool asks for feedback after download, even after another tool already asked in the same tab', async ({ page }) => {
   test.setTimeout(120_000);
+  // This checks the feedback prompt, not the reveal animation (download-reveal.spec.js covers that).
+  // Without motion the reveal scroll is instant, so WebKit can't move the button mid-click.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const pdf = (name, pages = 2) => ({ name, mimeType: 'application/pdf', buffer: null, pages });
   const tools = [
     {
