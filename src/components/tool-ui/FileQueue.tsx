@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
-import { ArrowDown, ChevronsDown, ArrowUp, ChevronsUp, Trash2 } from 'lucide-react';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { ArrowDown, ChevronsDown, ArrowUp, ChevronsUp, GripVertical, Trash2 } from 'lucide-react';
+import { dropIndexForY } from './mobileTools';
 
 export interface QueueItem {
   id: string;
@@ -11,7 +12,7 @@ export interface QueueItem {
   icon?: ReactNode;
 }
 
-/** Reorderable file list (drag on desktop, arrow buttons everywhere). */
+/** Reorderable file list (drag a row with the mouse, drag the grip on touch screens, arrow buttons everywhere). */
 export default function FileQueue({
   items,
   onMove,
@@ -32,9 +33,43 @@ export default function FileQueue({
   itemTestId?: string;
 }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  // Touch/pen drag via the grip handle (native HTML drag-and-drop doesn't fire for touch).
+  const [touchDrag, setTouchDrag] = useState<{ from: number; over: number } | null>(null);
+  const listRef = useRef<HTMLOListElement | null>(null);
+
+  function rowMidpoints(): number[] {
+    const rows = listRef.current?.querySelectorAll<HTMLElement>(':scope > li') ?? [];
+    return Array.from(rows, (row) => {
+      const rect = row.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    });
+  }
+
+  function startTouchDrag(event: PointerEvent<HTMLSpanElement>, index: number) {
+    if (disabled || event.pointerType === 'mouse') return;
+    event.preventDefault();
+    try {
+      // Keeps move/up events on the handle while the finger travels over other rows.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Unknown pointer id (e.g. synthetic events); dragging still works while over the handle.
+    }
+    setTouchDrag({ from: index, over: index });
+  }
+
+  function moveTouchDrag(event: PointerEvent<HTMLSpanElement>) {
+    if (!touchDrag) return;
+    const over = dropIndexForY(rowMidpoints(), touchDrag.from, event.clientY);
+    if (over !== touchDrag.over) setTouchDrag({ ...touchDrag, over });
+  }
+
+  function endTouchDrag() {
+    if (touchDrag && touchDrag.over !== touchDrag.from) onMove(touchDrag.from, touchDrag.over);
+    setTouchDrag(null);
+  }
 
   return (
-    <ol className="space-y-2" data-testid={listTestId} aria-label={listLabel}>
+    <ol ref={listRef} className="space-y-2" data-testid={listTestId} aria-label={listLabel}>
       {items.map((item, index) => (
         <li
           key={item.id}
@@ -47,8 +82,28 @@ export default function FileQueue({
             if (dragIndex !== null) onMove(dragIndex, index);
             setDragIndex(null);
           }}
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 border border-gray-200 bg-gray-50 p-2 tablet:flex-nowrap"
+          className={`flex flex-wrap items-center gap-x-3 gap-y-2 border p-2 tablet:flex-nowrap ${
+            touchDrag?.from === index
+              ? 'border-blue-700 bg-blue-50 opacity-70'
+              : touchDrag && touchDrag.over === index
+                ? 'border-blue-500 bg-blue-50'
+                : 'border-gray-200 bg-gray-50'
+          }`}
         >
+          {items.length > 1 && (
+            // Pointer-only shortcut; keyboard and screen-reader users have the move buttons.
+            <span
+              aria-hidden="true"
+              data-testid="queue-drag-handle"
+              onPointerDown={(event) => startTouchDrag(event, index)}
+              onPointerMove={moveTouchDrag}
+              onPointerUp={endTouchDrag}
+              onPointerCancel={() => setTouchDrag(null)}
+              className={`-ml-1 flex h-11 w-8 flex-none touch-none items-center justify-center text-gray-400 desktop:hidden ${disabled ? 'opacity-40' : 'cursor-grab'}`}
+            >
+              <GripVertical size={18} />
+            </span>
+          )}
           <span className="w-6 text-center text-sm font-bold text-gray-500" aria-hidden="true">
             {index + 1}
           </span>

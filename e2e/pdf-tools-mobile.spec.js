@@ -119,3 +119,48 @@ test('Compress PDF puts the tool before the size table on phones', async ({ page
   expect(toolTop).toBeLessThan(tableTop);
   expect(await pageWidth(page)).toBeLessThanOrEqual(361);
 });
+
+test('Merge PDF reorders files by dragging the grip on a touch screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: HEIGHT });
+  await page.goto('/tools/merge-pdf');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.getByTestId('tool-file-input').setInputFiles([await pdf('a.pdf', 1), await pdf('b.pdf', 1), await pdf('c.pdf', 1)]);
+  const rows = page.getByTestId('merge-item');
+  await expect(rows).toHaveCount(3);
+
+  const handle = rows.nth(0).getByTestId('queue-drag-handle');
+  const start = await handle.boundingBox();
+  const last = await rows.nth(2).boundingBox();
+  const touch = { pointerType: 'touch', pointerId: 7, isPrimary: true, bubbles: true };
+  await handle.dispatchEvent('pointerdown', { ...touch, clientX: start.x + 5, clientY: start.y + 5 });
+  await handle.dispatchEvent('pointermove', { ...touch, clientX: start.x + 5, clientY: last.y + last.height - 4 });
+  await handle.dispatchEvent('pointerup', { ...touch, clientX: start.x + 5, clientY: last.y + last.height - 4 });
+
+  await expect(rows.nth(0)).toContainText('b.pdf');
+  await expect(rows.nth(1)).toContainText('c.pdf');
+  await expect(rows.nth(2)).toContainText('a.pdf');
+});
+
+test('Split PDF shares every part at once where the browser supports file sharing', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      window.__shared.push(data.files.map((file) => file.name));
+    };
+  });
+  await page.setViewportSize({ width: 390, height: HEIGHT });
+  await page.goto('/tools/split-pdf');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.getByTestId('tool-file-input').setInputFiles(await pdf('long.pdf', 4));
+  await page.getByRole('button', { name: 'Every page' }).click();
+  await page.getByRole('button', { name: 'Split PDF', exact: true }).click();
+  await expect(page.getByTestId('split-part')).toHaveCount(4);
+
+  await page.getByRole('button', { name: 'Share all (4) / Save to Files' }).click();
+  const shared = await page.evaluate(() => window.__shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]).toHaveLength(4);
+  expect(shared[0].every((name) => name.endsWith('.pdf'))).toBe(true);
+});
+

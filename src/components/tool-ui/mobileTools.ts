@@ -27,3 +27,15 @@ export function canShareFiles(nav: ShareCapableNavigator | undefined, files: Fil
     return false;
   }
 }
+
+/**
+ * Index a dragged row should move to, given every row's vertical midpoint (including its own) and
+ * the pointer's y. Counts midpoints above the pointer; when moving down, the dragged row's own
+ * midpoint is one of them and doesn't count.
+ */
+export function dropIndexForY(rowMidpoints: number[], from: number, y: number): number {
+  if (rowMidpoints.length === 0) return 0;
+  const above = rowMidpoints.filter((mid) => mid < y).length;
+  const target = above > from ? above - 1 : above;
+  return Math.min(Math.max(target, 0), rowMidpoints.length - 1);
+}

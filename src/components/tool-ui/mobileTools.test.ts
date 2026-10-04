@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canShareFiles, progressPercent, shouldShowActionBar } from './mobileTools';
+import { canShareFiles, dropIndexForY, progressPercent, shouldShowActionBar } from './mobileTools';
 import { moveInArray } from './FileQueue';
 
 describe('progressPercent', () => {
@@ -58,5 +58,30 @@ describe('moveInArray (used by move to top/bottom)', () => {
     const list = ['a', 'b'];
     expect(moveInArray(list, 0, 0)).toBe(list);
     expect(moveInArray(list, 1, 2)).toBe(list);
+  });
+});
+
+describe('dropIndexForY', () => {
+  // Four 100px rows: midpoints at 50, 150, 250, 350.
+  const mids = [50, 150, 250, 350];
+
+  it('stays put while the pointer is still over its own row', () => {
+    expect(dropIndexForY(mids, 1, 120)).toBe(1);
+    expect(dropIndexForY(mids, 1, 180)).toBe(1);
+  });
+
+  it('moves down once past the next row\'s middle', () => {
+    expect(dropIndexForY(mids, 0, 160)).toBe(1);
+    expect(dropIndexForY(mids, 0, 360)).toBe(3);
+  });
+
+  it('moves up once above the previous row\'s middle', () => {
+    expect(dropIndexForY(mids, 3, 240)).toBe(2);
+    expect(dropIndexForY(mids, 3, 10)).toBe(0);
+  });
+
+  it('clamps to the list and handles an empty list', () => {
+    expect(dropIndexForY(mids, 0, 9999)).toBe(3);
+    expect(dropIndexForY([], 0, 10)).toBe(0);
   });
 });
