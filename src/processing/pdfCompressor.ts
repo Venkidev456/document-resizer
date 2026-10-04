@@ -154,13 +154,14 @@ export async function renderPdfPages(
 
 /**
  * Renders the chosen 1-based pages one at a time and hands each bitmap to `onPage`, which owns
- * (and must close) it. Keeps memory flat for long PDFs, unlike renderPdfPages.
+ * (and must close) it. Keeps memory flat for long PDFs, unlike renderPdfPages. `rerender` renders
+ * the same page again, for when the first bitmap was handed off (e.g. to a worker) and lost.
  */
 export async function renderPdfPagesEach(
   file: File,
   pageNumbers: number[],
   scale: number,
-  onPage: (bitmap: ImageBitmap, pageNumber: number, index: number) => Promise<void>
+  onPage: (bitmap: ImageBitmap, pageNumber: number, index: number, rerender: () => Promise<ImageBitmap>) => Promise<void>
 ): Promise<number> {
   const { doc, loadingTask } = await loadPdfDocument(file);
   try {
@@ -168,7 +169,7 @@ export async function renderPdfPagesEach(
       const pageNumber = pageNumbers[index];
       if (pageNumber < 1 || pageNumber > doc.numPages) continue;
       const { bitmap } = await renderPage(doc, pageNumber, scale);
-      await onPage(bitmap, pageNumber, index);
+      await onPage(bitmap, pageNumber, index, async () => (await renderPage(doc, pageNumber, scale)).bitmap);
     }
     return doc.numPages;
   } finally {

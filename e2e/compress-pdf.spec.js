@@ -51,6 +51,11 @@ test('compresses a valid multi-page PDF and downloads a valid result', async ({ 
   const result = page.getByTestId('tool-result');
   await expect(result).toBeVisible({ timeout: 30_000 });
 
+  const preview = result.getByTestId('pdf-page-preview');
+  await expect(preview.locator('img')).toBeVisible({ timeout: 20_000 });
+  await preview.getByRole('button', { name: 'Zoom' }).click();
+  await expect(preview.getByRole('button', { name: 'Fit' })).toHaveAttribute('aria-pressed', 'true');
+
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     result.getByRole('button', { name: 'Download PDF' }).click(),

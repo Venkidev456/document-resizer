@@ -18,6 +18,9 @@ const STATIC_TOOL_LABELS: Record<string, string> = {
   '/tools/resize-image-to-kb': 'Resize image to any KB',
   '/tools/signature-resize': 'Signature resizer',
   '/tools/split-pdf': 'Split PDF',
+  '/tools/organize-pdf': 'Organize PDF',
+  '/tools/rotate-pdf': 'Rotate PDF',
+  '/tools/add-page-numbers': 'Add Page Numbers',
 };
 
 const landingSlug = (href: string) => href.replace(/^\/tools\//, '');

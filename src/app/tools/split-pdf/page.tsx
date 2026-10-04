@@ -82,6 +82,7 @@ const related = [
   { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Make the split files smaller for uploads.' },
   { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Need images instead of PDFs?' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Turn photos into a PDF.' },
+  { href: '/tools/organize-pdf', label: 'Organize PDF', description: 'Reorder, remove or rotate pages in one PDF.' },
 ];
 
 export default function SplitPdfPage() {

@@ -303,14 +303,14 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
               type="button"
               data-testid="reset-button"
               onClick={onReset}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-50 transition"
+              className="min-h-11 flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-50 transition"
             >
               Reset
             </button>
             <button
               type="button"
               onClick={onRotate}
-              className="flex-1 px-3 py-2 bg-gray-100 rounded-lg text-sm font-semibold hover:bg-gray-200 transition"
+              className="min-h-11 flex-1 px-3 py-2 bg-gray-100 rounded-lg text-sm font-semibold hover:bg-gray-200 transition"
             >
               ↻ Rotate
             </button>

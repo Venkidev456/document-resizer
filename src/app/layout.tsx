@@ -6,9 +6,9 @@ import Footer from '@/components/Footer';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import GoogleAdsense from '@/components/GoogleAdsense';
 import { SITE_URL } from '../lib/site';
-import { getNoindexPaths } from '@/lib/indexing';
+import { getAdEligiblePaths } from '@/lib/ads';
 
-const NOINDEX_PATHS = getNoindexPaths();
+const AD_PATHS = getAdEligiblePaths();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <GoogleAdsense excludedPaths={NOINDEX_PATHS} />
+        <GoogleAdsense allowedPaths={AD_PATHS} />
       </head>
       <body>
         <GoogleAnalytics />

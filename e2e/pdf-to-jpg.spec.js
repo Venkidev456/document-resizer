@@ -81,6 +81,37 @@ test('100KB landing page keeps every JPG under the limit', async ({ page }) => {
   expect(Array.from(bytes.subarray(0, 3))).toEqual([0xff, 0xd8, 0xff]);
 });
 
+test('encodes pages in the image worker, and on the main thread where workers cannot draw', async ({ page }) => {
+  test.setTimeout(90_000);
+  // pdf.js always runs its own parser worker; any other worker is the image encoder (Turbopack
+  // loads it through a generic turbopack-worker script, so it can't be matched by name).
+  const workers = [];
+  page.on('worker', (worker) => {
+    if (!/pdf\.worker/.test(worker.url())) workers.push(worker.url());
+  });
+  const convertOnePage = async () => {
+    await page.goto('/tools/pdf-to-jpg-under-100kb');
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.pdf', mimeType: 'application/pdf', buffer: await samplePdf(1) });
+    await page.getByRole('button', { name: 'Convert 1 page to JPG' }).click();
+    await expect(page.getByTestId('page-image')).toHaveCount(1, { timeout: 60_000 });
+    const { bytes } = await download(page, () => page.getByRole('button', { name: 'Download JPG' }).click());
+    expect(bytes.byteLength).toBeLessThanOrEqual(100 * 1024);
+    expect(Array.from(bytes.subarray(0, 3))).toEqual([0xff, 0xd8, 0xff]);
+  };
+
+  await convertOnePage();
+  expect(workers).toHaveLength(1);
+
+  // Without OffscreenCanvas the worker is never started and the page is encoded on the main thread.
+  await page.addInitScript(() => {
+    delete window.OffscreenCanvas;
+  });
+  workers.length = 0;
+  await convertOnePage();
+  expect(workers).toEqual([]);
+});
+
 test('validates page ranges and rejects fake PDFs', async ({ page }) => {
   await page.goto('/tools/pdf-to-jpg');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();

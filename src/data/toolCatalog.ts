@@ -37,6 +37,9 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file, losslessly.' },
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn PDF pages into JPG or PNG images.' },
       { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract pages or split a PDF into parts.' },
+      { href: '/tools/organize-pdf', label: 'Organize PDF', description: 'Reorder, remove and rotate pages with previews.' },
+      { href: '/tools/rotate-pdf', label: 'Rotate PDF', description: 'Turn sideways or upside-down pages and save.' },
+      { href: '/tools/add-page-numbers', label: 'Add Page Numbers', description: 'Number pages in any corner, skip the cover.' },
     ],
   },
   {

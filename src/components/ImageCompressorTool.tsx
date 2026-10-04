@@ -6,6 +6,9 @@ import { useRevealDownload } from './tool-ui/useRevealDownload';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import BeforeAfterSlider from './tool-ui/BeforeAfterSlider';
 import ResultSummary from './tool-ui/ResultSummary';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import ShareFileButton from './tool-ui/ShareFileButton';
+import ToolProgress from './tool-ui/ToolProgress';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
 import {
   MAX_COMPRESS_FILES,
@@ -68,6 +71,7 @@ export default function ImageCompressorTool({
   const [errors, setErrors] = useState<string[]>([]);
   const [compareId, setCompareId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
   const urlsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -237,6 +241,15 @@ export default function ImageCompressorTool({
   const compareEntry = successful.find(({ item }) => item.id === compareId);
   const hasResults = Object.keys(results).length > 0;
   const downloadRef = useRevealDownload(hasResults && !progress && successful.length > 0);
+  const shareFiles = useMemo(
+    () => successful.map(({ output }) => ({ blob: output.blob, fileName: smartNameFromFile(output.name, output.blob.size, 'image') })),
+    [successful]
+  );
+  const actionLabel = converter
+    ? `Convert ${items.length > 1 ? `${items.length} images` : 'image'} to ${outputLabel}`
+    : items.length > 1
+      ? `Compress ${items.length} images`
+      : 'Compress image';
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
@@ -256,7 +269,7 @@ export default function ImageCompressorTool({
           {items.length === 0 ? (
             <label
               htmlFor="image-compressor-input"
-              className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50"
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -280,7 +293,7 @@ export default function ImageCompressorTool({
                 <div className="flex gap-2">
                   <label
                     htmlFor="image-compressor-input"
-                    className={`inline-flex min-h-10 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
+                    className={`inline-flex min-h-11 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
                   >
                     <Plus size={16} aria-hidden="true" /> Add more
                   </label>
@@ -288,7 +301,7 @@ export default function ImageCompressorTool({
                     type="button"
                     onClick={resetAll}
                     disabled={busy}
-                    className="min-h-10 border border-gray-300 px-3 text-sm font-semibold hover:border-red-500 disabled:opacity-50"
+                    className="min-h-11 border border-gray-300 px-3 text-sm font-semibold hover:border-red-500 disabled:opacity-50"
                   >
                     Clear all
                   </button>
@@ -353,7 +366,7 @@ export default function ImageCompressorTool({
                             <button
                               type="button"
                               onClick={() => setCompareId(item.id)}
-                              className="min-h-10 border border-gray-300 bg-white px-2 text-xs font-semibold hover:border-blue-500"
+                              className="min-h-11 border border-gray-300 bg-white px-2 text-xs font-semibold hover:border-blue-500"
                               aria-label={`Compare ${item.name}`}
                             >
                               Compare
@@ -361,7 +374,7 @@ export default function ImageCompressorTool({
                             <button
                               type="button"
                               onClick={() => downloadOne(result.output)}
-                              className="flex h-10 w-10 items-center justify-center bg-green-700 text-white hover:bg-green-800"
+                              className="flex h-11 w-11 items-center justify-center bg-green-700 text-white hover:bg-green-800"
                               aria-label={`Download ${result.output.name}`}
                             >
                               <Download size={16} aria-hidden="true" />
@@ -373,7 +386,7 @@ export default function ImageCompressorTool({
                           onClick={() => removeItem(item.id)}
                           disabled={busy}
                           aria-label={`Remove ${item.name}`}
-                          className="flex h-10 w-10 items-center justify-center border border-gray-300 bg-white text-red-700 disabled:opacity-40"
+                          className="flex h-11 w-11 items-center justify-center border border-gray-300 bg-white text-red-700 disabled:opacity-40"
                         >
                           <Trash2 size={16} aria-hidden="true" />
                         </button>
@@ -398,14 +411,11 @@ export default function ImageCompressorTool({
           )}
 
           {progress && (
-            <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
-              <div className="h-2 w-full overflow-hidden bg-gray-200">
-                <div className="h-full bg-blue-700 transition-all" style={{ width: `${(progress.current / progress.total) * 100}%` }} />
-              </div>
-              <p className="mt-3 text-sm font-medium text-gray-700">
-                {progressVerb} image {progress.current} of {progress.total}...
-              </p>
-            </div>
+            <ToolProgress
+              label={`${progressVerb} image ${progress.current} of ${progress.total}...`}
+              done={progress.current - 1}
+              total={progress.total}
+            />
           )}
 
           {hasResults && !progress && successful.length > 0 && (
@@ -434,6 +444,7 @@ export default function ImageCompressorTool({
                   Download all ({successful.length}) as ZIP
                 </button>
               )}
+              <ShareFileButton files={shareFiles} tool={TOOL} onShared={() => setDownloadedFor(results)} />
               <DownloadFeedback visible={!progress && successful.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}
@@ -454,7 +465,7 @@ export default function ImageCompressorTool({
                   type="button"
                   aria-pressed={modeKind === kind}
                   onClick={() => changeSetting(setModeKind)(kind)}
-                  className={`min-h-10 border px-2 text-sm font-semibold ${
+                  className={`min-h-11 border px-2 text-sm font-semibold ${
                     modeKind === kind ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'
                   }`}
                 >
@@ -477,7 +488,7 @@ export default function ImageCompressorTool({
                       setCustomKB('');
                       changeSetting(setTargetKB)(kb);
                     }}
-                    className={`min-h-10 border px-2 text-sm font-semibold ${
+                    className={`min-h-11 border px-2 text-sm font-semibold ${
                       targetKB === kb && customKB === '' ? 'border-blue-700 bg-blue-50 text-blue-800' : 'border-gray-300 bg-white hover:border-blue-500'
                     }`}
                   >
@@ -556,22 +567,19 @@ export default function ImageCompressorTool({
           </label>
 
           <button
+            ref={actionRef}
             type="button"
             onClick={handleCompress}
             disabled={items.length === 0 || busy}
             className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {converter
-              ? `Convert ${items.length > 1 ? `${items.length} images` : 'image'} to ${outputLabel}`
-              : items.length > 1
-                ? `Compress ${items.length} images`
-                : 'Compress image'}
+            {actionLabel}
           </button>
           {hasResults && !busy && (
             <button
               type="button"
               onClick={clearResults}
-              className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 border border-gray-300 bg-white text-sm font-semibold hover:border-blue-500"
+              className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 border border-gray-300 bg-white text-sm font-semibold hover:border-blue-500"
             >
               <RotateCcw size={16} aria-hidden="true" /> Change settings
             </button>
@@ -589,6 +597,14 @@ export default function ImageCompressorTool({
           )}
         </aside>
       </div>
+      <MobileActionBar
+        active={items.length > 0 && !hasResults}
+        targetRef={actionRef}
+        label={progress ? `${progressVerb}...` : actionLabel}
+        status={`${items.length} image${items.length === 1 ? '' : 's'} · ${formatBytes(items.reduce((sum, item) => sum + item.size, 0))}`}
+        disabled={items.length === 0 || busy}
+        onAction={handleCompress}
+      />
     </div>
   );
 }

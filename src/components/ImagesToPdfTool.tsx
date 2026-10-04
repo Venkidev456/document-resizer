@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
+import ToolProgress from './tool-ui/ToolProgress';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
+import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_IMAGE_COUNT,
   MAX_IMAGE_SIZE_MB,
@@ -48,6 +52,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
   const [isAdding, setIsAdding] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressLabel, setProgressLabel] = useState('');
+  const [progressStep, setProgressStep] = useState<{ done: number; total: number } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<BuiltPdf | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -55,6 +60,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemsRef = useRef<ImageItem[]>([]);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => setIsHydrated(true), []);
   useEffect(() => trackEvent('tool_view', { tool: 'jpg-to-pdf' }), []);
@@ -151,6 +157,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
               ? 'Creating PDF...'
               : `Optimizing file size (pass ${progress.pass})...`
         );
+        setProgressStep(progress.stage === 'preparing' ? { done: progress.current, total: progress.total } : null);
       });
       setResult(built);
       trackEvent('processing_completed', { tool: 'jpg-to-pdf', output_size_bucket: sizeBucket(built.blob.size) });
@@ -164,6 +171,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     } finally {
       setIsProcessing(false);
       setProgressLabel('');
+      setProgressStep(null);
     }
   }
 
@@ -174,6 +182,10 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     setDownloadedFor(result);
   }
 
+  const shareFiles = useMemo(
+    () => (result ? [{ blob: result.blob, fileName: smartFileName('images-to-pdf', result.blob.size, 'pdf') }] : []),
+    [result]
+  );
   const controlsDisabled = isProcessing || isAdding;
 
   return (
@@ -189,12 +201,12 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
         id="images-to-pdf-input"
         aria-label="Choose images to convert to PDF"
       />
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="p-4 sm:p-6 lg:p-8">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {items.length === 0 ? (
             <label
               htmlFor="images-to-pdf-input"
-              className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50"
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -216,7 +228,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 <div className="flex gap-2">
                   <label
                     htmlFor="images-to-pdf-input"
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500"
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500"
                   >
                     <Plus size={16} aria-hidden="true" /> Add more
                   </label>
@@ -224,7 +236,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                     type="button"
                     onClick={resetAll}
                     disabled={controlsDisabled}
-                    className="min-h-10 border border-gray-300 px-3 text-sm font-semibold hover:border-red-500 disabled:opacity-50"
+                    className="min-h-11 border border-gray-300 px-3 text-sm font-semibold hover:border-red-500 disabled:opacity-50"
                   >
                     Clear all
                   </button>
@@ -259,7 +271,9 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
               ))}
             </div>
           )}
+        </div>
 
+        <div className="min-w-0 px-4 pb-4 empty:hidden sm:px-6 sm:pb-6 lg:col-start-1 lg:row-start-2 lg:-mt-8 lg:px-8 lg:pb-8">
           {failure && !isProcessing && (
             <ProcessingErrorNotice
               reason={failure}
@@ -270,14 +284,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
             />
           )}
 
-          {isProcessing && (
-            <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
-              <div className="h-2 w-full overflow-hidden bg-gray-200">
-                <div className="h-full w-1/2 animate-pulse bg-blue-700" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-gray-700">{progressLabel}</p>
-            </div>
-          )}
+          {isProcessing && <ToolProgress label={progressLabel} done={progressStep?.done} total={progressStep?.total} />}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
@@ -295,12 +302,17 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 <Download size={18} aria-hidden="true" />
                 Download PDF
               </button>
+              <ShareFileButton
+                files={shareFiles}
+                tool="jpg-to-pdf"
+                onShared={() => setDownloadedFor(result)}
+              />
               <DownloadFeedback visible={result !== null && downloadedFor === result} tool="jpg-to-pdf" />
             </div>
           )}
         </div>
 
-        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0">
           <div className="mb-6 flex items-center gap-3">
             <FileText className="text-blue-700" size={24} aria-hidden="true" />
             <h2 className="text-lg font-bold">PDF settings</h2>
@@ -367,7 +379,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                     invalidateResult();
                   }}
                   aria-pressed={maxKB === limit.value}
-                  className={`min-h-10 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
+                  className={`min-h-11 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
                 >
                   {limit.label}
                 </button>
@@ -378,8 +390,11 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
             </p>
           </div>
 
+          <HeavyJobNotice job={items.length > 0 ? { totalBytes: items.reduce((sum, item) => sum + item.size, 0), pages: items.length, rendersPages: true } : null} />
+
           <div className="mt-6 space-y-3">
             <button
+              ref={actionRef}
               type="button"
               onClick={handleCreate}
               disabled={items.length === 0 || controlsDisabled}
@@ -403,6 +418,14 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
           </p>
         </aside>
       </div>
+      <MobileActionBar
+        active={items.length > 0 && !result}
+        targetRef={actionRef}
+        label={isProcessing ? 'Creating PDF...' : 'Create PDF'}
+        status={`${items.length} image${items.length === 1 ? '' : 's'}${maxKB ? ` · max ${maxKB}KB` : ''}`}
+        disabled={items.length === 0 || controlsDisabled}
+        onAction={handleCreate}
+      />
     </div>
   );
 }

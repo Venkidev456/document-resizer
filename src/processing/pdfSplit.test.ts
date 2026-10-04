@@ -35,4 +35,12 @@ describe('splitPdf', () => {
     );
     expect(widths).toEqual([[100, 200], [400]]);
   });
+
+  it('reports progress after each part', async () => {
+    const doc = await PDFDocument.create();
+    [1, 2, 3].forEach(() => doc.addPage([100, 100]));
+    const steps: [number, number][] = [];
+    await splitPdf(await doc.save(), 'in.pdf', [[1], [2], [3]], (done, total) => steps.push([done, total]));
+    expect(steps).toEqual([[1, 3], [2, 3], [3, 3]]);
+  });
 });

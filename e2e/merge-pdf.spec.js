@@ -75,6 +75,8 @@ test('merges PDFs and an image losslessly in the chosen order', async ({ page })
   const result = page.getByTestId('tool-result');
   await expect(result).toContainText('Ready to download', { timeout: 30_000 });
   await expect(result).toContainText('selectable');
+  // Pages were copied unchanged, so there's nothing new to preview.
+  await expect(result.getByTestId('pdf-page-preview')).toHaveCount(0);
   const bytes = await download(page, () => result.getByRole('button', { name: 'Download merged PDF' }).click());
 
   const merged = await PDFDocument.load(bytes);
@@ -108,6 +110,7 @@ test('merge under 200KB compresses image-heavy PDFs to fit', async ({ page }) =>
   const result = page.getByTestId('tool-result');
   await expect(result).toContainText('Ready to download', { timeout: 90_000 });
   await expect(result).toContainText('text is no longer selectable');
+  await expect(result.getByTestId('pdf-page-preview').locator('img')).toBeVisible({ timeout: 20_000 });
   const bytes = await download(page, () => result.getByRole('button', { name: 'Download merged PDF' }).click());
   expect(bytes.byteLength).toBeLessThanOrEqual(200 * 1024);
   expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2);

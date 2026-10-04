@@ -8,6 +8,8 @@ import { useEffect, useRef } from 'react';
 export const DOWNLOAD_READY_PULSE_CLASS = 'download-ready-pulse';
 const PULSE_MS = 2500;
 const LIVE_REGION_ID = 'download-ready-announcer';
+/** Longer than a smooth scroll takes; if the button still isn't visible by then, the scroll was cut short. */
+const SMOOTH_SCROLL_CHECK_MS = 900;
 
 /** One shared, visually hidden live region; it must exist before the message is set to be announced. */
 function getLiveRegion(): HTMLElement {
@@ -57,9 +59,17 @@ export function useRevealDownload<T extends HTMLElement = HTMLButtonElement>(
     if (!becameReady || !element) return;
 
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    let scrollCheckTimer: number | undefined;
     if (!isFullyVisible(element)) {
       // 'instant' overrides the site-wide `scroll-behavior: smooth` for reduced-motion users.
       element.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'instant' : 'smooth' });
+      if (!reduceMotion) {
+        // WebKit (Safari) abandons a smooth scroll when the layout shifts under it, which happens
+        // here as the result preview loads. Finish the job without animation in that case.
+        scrollCheckTimer = window.setTimeout(() => {
+          if (element.isConnected && !isFullyVisible(element)) element.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }, SMOOTH_SCROLL_CHECK_MS);
+      }
     }
     element.focus({ preventScroll: true });
 
@@ -76,6 +86,7 @@ export function useRevealDownload<T extends HTMLElement = HTMLButtonElement>(
     return () => {
       window.clearTimeout(announceTimer);
       window.clearTimeout(pulseTimer);
+      window.clearTimeout(scrollCheckTimer);
       element.classList.remove(DOWNLOAD_READY_PULSE_CLASS);
     };
   }, [ready, message]);

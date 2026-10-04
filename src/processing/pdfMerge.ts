@@ -5,6 +5,8 @@
 import { PDF_MAGIC_BYTES, checkMagicBytes } from '@/lib/fileValidation';
 import { MAX_IMAGE_SIDE, computePageLayout, createImageItem, validateImageForPdf, type ImageItem } from './imagesToPdf';
 import { encodeCanvasToJpeg } from './jpegEncoder';
+import { PdfEncryptedError, PdfInputError, loadPdf, type AssembleInput } from './pdfAssemble';
+import { runPdfLibJob } from './pdfLibRunner';
 
 export const MAX_MERGE_FILES = 20;
 export const MAX_MERGE_PAGES = 300;
@@ -14,7 +16,7 @@ export const MAX_RASTER_PAGES = 60;
 const MAX_PDF_SIZE_MB = 50;
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif)$/i;
 
-export class MergeInputError extends Error {}
+export { PdfInputError as MergeInputError };
 
 export type MergeItem =
   | { id: string; name: string; size: number; type: 'pdf'; bytes: Uint8Array; pageCount: number }
@@ -35,48 +37,59 @@ export interface MergeResult {
 
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-async function loadPdfLib(bytes: Uint8Array, name: string) {
-  const { PDFDocument } = await import('pdf-lib');
+/**
+ * Encrypted PDFs that open without a password only restrict editing/copying ("owner password").
+ * pdf.js can tell them apart from ones that really need a password.
+ */
+async function opensWithoutPassword(file: File): Promise<boolean> {
   try {
-    return await PDFDocument.load(bytes, { updateMetadata: false });
-  } catch (error) {
-    // pdf-lib's EncryptedPDFError fails `instanceof` (ES5 build), so match its message.
-    if (error instanceof Error && /encrypted/i.test(error.message)) {
-      throw new MergeInputError(`${name} is password protected. Unlock it in your PDF viewer, then add it again.`);
-    }
-    throw new MergeInputError(`${name} could not be read. The PDF may be corrupted.`);
+    const { getPdfPageCount } = await import('./pdfCompressor');
+    await getPdfPageCount(file);
+    return true;
+  } catch {
+    return false;
   }
 }
 
 /** Validates and reads one uploaded file. Throws MergeInputError with a user-facing message. */
 export async function readMergeFile(file: File): Promise<MergeItem> {
-  if (file.size === 0) throw new MergeInputError(`${file.name}: this file is empty.`);
+  if (file.size === 0) throw new PdfInputError(`${file.name}: this file is empty.`);
   const isPdf = await checkMagicBytes(file, PDF_MAGIC_BYTES);
 
   if (isPdf) {
     if (file.size > MAX_PDF_SIZE_MB * 1024 * 1024) {
-      throw new MergeInputError(`${file.name} is larger than ${MAX_PDF_SIZE_MB} MB. Compress it first or choose a smaller file.`);
+      throw new PdfInputError(`${file.name} is larger than ${MAX_PDF_SIZE_MB} MB. Compress it first or choose a smaller file.`);
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const doc = await loadPdfLib(bytes, file.name);
+    let doc;
+    try {
+      doc = await loadPdf(bytes, file.name);
+    } catch (error) {
+      if (error instanceof PdfEncryptedError && (await opensWithoutPassword(file))) {
+        throw new PdfInputError(
+          `${file.name} has editing restrictions, so its pages can't be copied here. Ask the sender for an unrestricted copy, or open it and use Print → Save as PDF, then add that file.`
+        );
+      }
+      throw error;
+    }
     const pageCount = doc.getPageCount();
-    if (pageCount === 0) throw new MergeInputError(`${file.name} has no pages.`);
+    if (pageCount === 0) throw new PdfInputError(`${file.name} has no pages.`);
     return { id: newId(), name: file.name, size: file.size, type: 'pdf', bytes, pageCount };
   }
 
   if (file.name.toLowerCase().endsWith('.pdf')) {
-    throw new MergeInputError(`${file.name} does not look like a valid PDF. It may be renamed or corrupted.`);
+    throw new PdfInputError(`${file.name} does not look like a valid PDF. It may be renamed or corrupted.`);
   }
   if (!IMAGE_NAME.test(file.name)) {
-    throw new MergeInputError(`${file.name}: please choose a PDF, JPG, PNG, WebP, or HEIC file.`);
+    throw new PdfInputError(`${file.name}: please choose a PDF, JPG, PNG, WebP, or HEIC file.`);
   }
   const check = await validateImageForPdf(file);
-  if ('error' in check) throw new MergeInputError(check.error);
+  if ('error' in check) throw new PdfInputError(check.error);
   try {
     const image = await createImageItem(file, check.kind);
     return { id: newId(), name: file.name, size: file.size, type: 'image', image, pageCount: 1 };
   } catch {
-    throw new MergeInputError(`${file.name} could not be read. It may be corrupted or in an unsupported format.`);
+    throw new PdfInputError(`${file.name} could not be read. It may be corrupted or in an unsupported format.`);
   }
 }
 
@@ -108,28 +121,31 @@ async function imageToJpegBytes(item: ImageItem): Promise<{ bytes: Uint8Array; w
   }
 }
 
-/** Lossless merge in list order. Images become A4 pages (auto orientation, small margin). */
+/**
+ * Lossless merge in list order. Images become A4 pages (auto orientation, small margin); they're
+ * JPEG-encoded here (needs a canvas), then pdf-lib assembles everything in a worker.
+ */
 export async function mergeLossless(items: MergeItem[], onProgress?: (progress: MergeProgress) => void): Promise<Uint8Array> {
-  const { PDFDocument } = await import('pdf-lib');
-  const out = await PDFDocument.create();
-
-  for (let i = 0; i < items.length; i += 1) {
-    onProgress?.({ stage: 'merging', current: i + 1, total: items.length });
-    const item = items[i];
+  const inputs: AssembleInput[] = [];
+  for (const item of items) {
     if (item.type === 'pdf') {
-      const source = await loadPdfLib(item.bytes, item.name);
-      const pages = await out.copyPages(source, source.getPageIndices());
-      pages.forEach((page) => out.addPage(page));
-    } else {
-      const { bytes, width, height } = await imageToJpegBytes(item.image);
-      const layout = computePageLayout(width, height, { pageSize: 'a4', orientation: 'auto', margin: 'small' });
-      const embedded = await out.embedJpg(bytes);
-      const page = out.addPage([layout.pageWidth, layout.pageHeight]);
-      page.drawImage(embedded, { x: layout.drawX, y: layout.drawY, width: layout.drawWidth, height: layout.drawHeight });
+      inputs.push({ kind: 'pdf', name: item.name, bytes: item.bytes });
+      continue;
     }
+    const { bytes, width, height } = await imageToJpegBytes(item.image);
+    const layout = computePageLayout(width, height, { pageSize: 'a4', orientation: 'auto', margin: 'small' });
+    inputs.push({
+      kind: 'jpeg',
+      bytes,
+      pageWidth: layout.pageWidth,
+      pageHeight: layout.pageHeight,
+      draw: { x: layout.drawX, y: layout.drawY, width: layout.drawWidth, height: layout.drawHeight },
+    });
   }
-
-  return out.save({ useObjectStreams: true });
+  const [merged] = await runPdfLibJob({ type: 'merge', inputs }, (current, total) =>
+    onProgress?.({ stage: 'merging', current, total })
+  );
+  return merged;
 }
 
 // Render resolutions to try when the merged PDF must be squeezed under a KB limit.

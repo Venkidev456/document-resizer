@@ -26,6 +26,9 @@ export default function Footer() {
               <li><a href="/tools/merge-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Merge PDF</a></li>
               <li><a href="/tools/pdf-to-jpg" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">PDF to JPG</a></li>
               <li><a href="/tools/split-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Split PDF</a></li>
+              <li><a href="/tools/organize-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Organize PDF</a></li>
+              <li><a href="/tools/rotate-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Rotate PDF</a></li>
+              <li><a href="/tools/add-page-numbers" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Add Page Numbers</a></li>
               <li><a href="/tools/jpg-to-pdf-under-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 100KB</a></li>
               <li><a href="/tools/jpg-to-pdf-under-200kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 200KB</a></li>
               <li><a href="/resize/upsc" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">UPSC</a></li>

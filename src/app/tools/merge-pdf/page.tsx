@@ -86,6 +86,7 @@ const related = [
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Only photos? Turn them into a PDF with page options.' },
   { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Make document photos smaller before merging.' },
   { href: '/tools/split-pdf', label: 'Split PDF', description: 'Take pages out of a PDF instead.' },
+  { href: '/tools/add-page-numbers', label: 'Add Page Numbers', description: 'Number the pages of the merged PDF.' },
 ];
 
 export default function MergePdfPage() {

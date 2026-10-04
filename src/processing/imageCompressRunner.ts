@@ -2,9 +2,18 @@
 
 // Runs compressImage in a reusable Web Worker when OffscreenCanvas is available, otherwise (or if
 // the worker can't start) on the main thread.
-import { compressImage, type CompressImageOptions, type CompressInput, type CompressedImage } from './imageCompress';
+import {
+  compressBitmap,
+  compressImage,
+  type CompressImageOptions,
+  type CompressInput,
+  type CompressMode,
+  type CompressedImage,
+  type OutputMime,
+} from './imageCompress';
 
-type Pending = { resolve: (output: CompressedImage) => void; reject: (error: Error) => void };
+type Pending = { resolve: (output: any) => void; reject: (error: Error) => void };
+export type EncodedBitmap = Awaited<ReturnType<typeof compressBitmap>>;
 
 class WorkerUnavailableError extends Error {}
 
@@ -43,12 +52,24 @@ function getWorker(): Worker {
   return created;
 }
 
-function runInWorker(item: CompressInput, options: CompressImageOptions): Promise<CompressedImage> {
+function post<T>(message: Record<string, unknown>, transfer: Transferable[] = []): Promise<T> {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ id, item: { source: item.source, kind: item.kind, name: item.name, size: item.size }, options });
+    getWorker().postMessage({ id, ...message }, transfer);
   });
+}
+
+function runInWorker(item: CompressInput, options: CompressImageOptions): Promise<CompressedImage> {
+  return post({ item: { source: item.source, kind: item.kind, name: item.name, size: item.size }, options });
+}
+
+/** Errors that mean the worker can't do canvas work at all, as opposed to one bad input. */
+function markBrokenIfUnavailable(error: unknown) {
+  // Some browsers have OffscreenCanvas without a 2D context in workers; stop using the worker.
+  if (error instanceof WorkerUnavailableError || (error instanceof Error && /canvas/i.test(error.message))) {
+    workerBroken = true;
+  }
 }
 
 export async function compressImageOffThread(item: CompressInput, options: CompressImageOptions): Promise<CompressedImage> {
@@ -56,10 +77,34 @@ export async function compressImageOffThread(item: CompressInput, options: Compr
   try {
     return await runInWorker(item, options);
   } catch (error) {
-    // Some browsers have OffscreenCanvas without a 2D context in workers; stop using the worker.
-    if (error instanceof WorkerUnavailableError || (error instanceof Error && /canvas/i.test(error.message))) {
-      workerBroken = true;
-    }
+    markBrokenIfUnavailable(error);
     return compressImage(item, options);
+  }
+}
+
+/**
+ * Encodes a bitmap (compressBitmap) in the worker. The bitmap is transferred, not copied, so it is
+ * unusable afterwards either way; if the worker fails, `recreate` supplies a fresh one and the
+ * encode runs on the main thread. Without a worker, the bitmap is encoded here and closed.
+ */
+export async function compressBitmapOffThread(
+  bitmap: ImageBitmap,
+  mime: OutputMime,
+  mode: CompressMode,
+  recreate: () => Promise<ImageBitmap>
+): Promise<EncodedBitmap> {
+  if (canUseWorker()) {
+    try {
+      return await post<EncodedBitmap>({ kind: 'bitmap', bitmap, mime, mode }, [bitmap]);
+    } catch (error) {
+      markBrokenIfUnavailable(error);
+      bitmap.close();
+      bitmap = await recreate();
+    }
+  }
+  try {
+    return await compressBitmap(bitmap, mime, mode, null);
+  } finally {
+    bitmap.close();
   }
 }

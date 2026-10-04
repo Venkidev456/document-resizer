@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Download, RotateCcw, Scissors, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
+import ToolProgress from './tool-ui/ToolProgress';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
+import ShareFileButton from './tool-ui/ShareFileButton';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
 import { smartNameFromFile } from '@/lib/fileNames';
@@ -28,11 +32,13 @@ export default function SplitPdfTool() {
   const [ranges, setRanges] = useState('');
   const [everyN, setEveryN] = useState('2');
   const [isBusy, setIsBusy] = useState(false);
+  const [splitProgress, setSplitProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [parts, setParts] = useState<SplitPart[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [downloadedFor, setDownloadedFor] = useState<SplitPart[] | null>(null);
   const downloadRef = useRevealDownload(parts.length > 0);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setIsHydrated(true);
@@ -84,7 +90,8 @@ export default function SplitPdfTool() {
     setParts([]);
     trackEvent('processing_started', { tool: TOOL, mode: modeKind, part_count: groups.length });
     try {
-      const result = await splitPdf(source.bytes, source.name, groups);
+      setSplitProgress({ done: 0, total: groups.length });
+      const result = await splitPdf(source.bytes, source.name, groups, (done, total) => setSplitProgress({ done, total }));
       setParts(result);
       trackEvent('processing_completed', { tool: TOOL, part_count: result.length });
     } catch (error) {
@@ -92,13 +99,24 @@ export default function SplitPdfTool() {
       trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(error), file_type: 'application/pdf' });
     } finally {
       setIsBusy(false);
+      setSplitProgress(null);
     }
   }
 
   const toBlob = (part: SplitPart) => new Blob([part.bytes as BlobPart], { type: 'application/pdf' });
 
+  const shareFiles = useMemo(
+    () =>
+      parts.map((part) => ({
+        blob: new Blob([part.bytes as BlobPart], { type: 'application/pdf' }),
+        fileName: smartNameFromFile(part.name, part.bytes.length, 'document'),
+      })),
+    [parts]
+  );
+  const partFileName = (part: SplitPart) => smartNameFromFile(part.name, part.bytes.length, 'document');
+
   function downloadOne(part: SplitPart) {
-    downloadBlob(toBlob(part), smartNameFromFile(part.name, part.bytes.length, 'document'));
+    downloadBlob(toBlob(part), partFileName(part));
     setDownloadedFor(parts);
     trackEvent('download_completed', { tool: TOOL, file_count: 1 });
   }
@@ -134,12 +152,12 @@ export default function SplitPdfTool() {
         id="split-pdf-input"
         aria-label="Choose a PDF to split"
       />
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 p-4 sm:p-6 lg:p-8">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {!source ? (
             <label
               htmlFor="split-pdf-input"
-              className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50"
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -160,7 +178,7 @@ export default function SplitPdfTool() {
               </div>
               <label
                 htmlFor="split-pdf-input"
-                className={`inline-flex min-h-10 cursor-pointer items-center border border-gray-300 bg-white px-3 text-sm font-semibold hover:border-blue-500 ${isBusy ? 'pointer-events-none opacity-50' : ''}`}
+                className={`inline-flex min-h-11 cursor-pointer items-center border border-gray-300 bg-white px-3 text-sm font-semibold hover:border-blue-500 ${isBusy ? 'pointer-events-none opacity-50' : ''}`}
               >
                 Change PDF
               </label>
@@ -171,6 +189,16 @@ export default function SplitPdfTool() {
             <p role="alert" data-testid="tool-error" className="mt-4 text-sm font-medium text-red-700">
               {error || planError}
             </p>
+          )}
+        </div>
+
+        <div className="min-w-0 px-4 pb-4 empty:hidden sm:px-6 sm:pb-6 lg:col-start-1 lg:row-start-2 lg:-mt-8 lg:px-8 lg:pb-8">
+          {isBusy && source && splitProgress && (
+            <ToolProgress
+              label={`Creating PDF ${Math.min(splitProgress.done + 1, splitProgress.total)} of ${splitProgress.total}...`}
+              done={splitProgress.done}
+              total={splitProgress.total}
+            />
           )}
 
           {failure && !isBusy && (
@@ -195,7 +223,7 @@ export default function SplitPdfTool() {
                       type="button"
                       onClick={() => downloadOne(part)}
                       aria-label={`Download ${part.name}`}
-                      className="flex h-10 w-10 flex-none items-center justify-center bg-green-700 text-white hover:bg-green-800"
+                      className="flex h-11 w-11 flex-none items-center justify-center bg-green-700 text-white hover:bg-green-800"
                     >
                       <Download size={16} aria-hidden="true" />
                     </button>
@@ -211,12 +239,13 @@ export default function SplitPdfTool() {
                 {parts.length === 1 ? <Download size={18} aria-hidden="true" /> : <Archive size={18} aria-hidden="true" />}
                 {parts.length === 1 ? 'Download PDF' : `Download all (${parts.length}) as ZIP`}
               </button>
+              <ShareFileButton files={shareFiles} tool={TOOL} onShared={() => setDownloadedFor(parts)} />
               <DownloadFeedback visible={parts.length > 0 && downloadedFor === parts} tool={TOOL} />
             </div>
           )}
         </div>
 
-        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0">
           <div className="mb-5 flex items-center gap-3">
             <Scissors className="text-blue-700" size={24} aria-hidden="true" />
             <h2 className="text-lg font-bold">Split settings</h2>
@@ -231,7 +260,7 @@ export default function SplitPdfTool() {
                   type="button"
                   aria-pressed={modeKind === option.kind}
                   onClick={() => changeMode(option.kind)}
-                  className={`min-h-10 border px-2 text-sm font-semibold ${modeKind === option.kind ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                  className={`min-h-11 border px-2 text-sm font-semibold ${modeKind === option.kind ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
                 >
                   {option.label}
                 </button>
@@ -242,14 +271,14 @@ export default function SplitPdfTool() {
           {modeKind === 'extract' && (
             <label className="mt-4 block text-sm font-medium">
               Pages to keep
-              <input type="text" inputMode="numeric" value={selection} placeholder="e.g. 1-3, 5" onChange={(event) => edit(setSelection)(event.target.value)} className="mt-1 w-full" />
+              <input type="text" inputMode="text" autoComplete="off" value={selection} placeholder="e.g. 1-3, 5" onChange={(event) => edit(setSelection)(event.target.value)} className="mt-1 w-full" />
               <span className="mt-1 block text-xs text-gray-600">Creates one PDF with just these pages.</span>
             </label>
           )}
           {modeKind === 'ranges' && (
             <label className="mt-4 block text-sm font-medium">
               Ranges (one file each)
-              <input type="text" inputMode="numeric" value={ranges} placeholder="e.g. 1-3, 4-6" onChange={(event) => edit(setRanges)(event.target.value)} className="mt-1 w-full" />
+              <input type="text" inputMode="text" autoComplete="off" value={ranges} placeholder="e.g. 1-3, 4-6" onChange={(event) => edit(setRanges)(event.target.value)} className="mt-1 w-full" />
             </label>
           )}
           {modeKind === 'every' && (
@@ -266,8 +295,11 @@ export default function SplitPdfTool() {
             </p>
           )}
 
+          <HeavyJobNotice job={source ? { totalBytes: source.size, pages: source.pageCount, rendersPages: false } : null} />
+
           <div className="mt-6 space-y-3">
             <button
+              ref={actionRef}
               type="button"
               onClick={handleSplit}
               disabled={!source || groups.length === 0 || isBusy}
@@ -295,6 +327,14 @@ export default function SplitPdfTool() {
           </p>
         </aside>
       </div>
+      <MobileActionBar
+        active={Boolean(source) && parts.length === 0}
+        targetRef={actionRef}
+        label={isBusy && source ? 'Splitting...' : 'Split PDF'}
+        status={groups.length > 0 ? `Creates ${groups.length} PDF${groups.length === 1 ? '' : 's'}` : undefined}
+        disabled={!source || groups.length === 0 || isBusy}
+        onAction={handleSplit}
+      />
     </div>
   );
 }

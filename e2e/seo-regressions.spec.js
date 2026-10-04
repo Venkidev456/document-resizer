@@ -48,6 +48,22 @@ test('empty guide categories are noindex but links remain followable', async ({ 
   );
 });
 
+test('ads load only on content pages: not on 404, contact, privacy or terms', async ({ page }, testInfo) => {
+  desktopOnly(testInfo);
+
+  await page.goto('/');
+  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(1);
+
+  const missing = await page.goto('/this-page-does-not-exist');
+  expect(missing?.status()).toBe(404);
+  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
+
+  for (const pathname of ['/contact', '/privacy', '/terms']) {
+    await page.goto(pathname);
+    await expect(page.locator('script[src*="adsbygoogle"]'), pathname).toHaveCount(0);
+  }
+});
+
 test('unverified exam pages are noindex and ad-free; removed exam guides redirect', async ({ page, request }, testInfo) => {
   desktopOnly(testInfo);
 
