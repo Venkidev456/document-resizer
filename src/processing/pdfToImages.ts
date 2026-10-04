@@ -1,8 +1,10 @@
 'use client';
 
 // PDF → JPG/PNG: render selected pages with pdf.js (one at a time) and encode each page,
-// optionally under a KB limit per image.
-import { compressBitmap, type CompressMode, type OutputMime } from './imageCompress';
+// optionally under a KB limit per image. Encoding (the slow part, several passes under a KB limit)
+// runs in the image worker where supported, so the page stays responsive.
+import { type CompressMode, type OutputMime } from './imageCompress';
+import { compressBitmapOffThread } from './imageCompressRunner';
 import { renderPdfPagesEach } from './pdfCompressor';
 
 export const MAX_PDF_TO_IMAGE_PAGES = 100;
@@ -43,15 +45,12 @@ export async function convertPdfToImages(
   const results: PageImage[] = [];
 
   onProgress?.(0, options.pages.length);
-  await renderPdfPagesEach(file, options.pages, options.dpi / 72, async (bitmap, pageNumber, index) => {
-    try {
-      const { blob, width, height, fits } = await compressBitmap(bitmap, mime, mode, null);
-      const image = { pageNumber, blob, name: pageImageName(file.name, pageNumber, options.format), width, height, fits };
-      results.push(image);
-      onPageReady?.(image);
-    } finally {
-      bitmap.close();
-    }
+  await renderPdfPagesEach(file, options.pages, options.dpi / 72, async (bitmap, pageNumber, index, rerender) => {
+    // Takes ownership of the bitmap and closes it.
+    const { blob, width, height, fits } = await compressBitmapOffThread(bitmap, mime, mode, rerender);
+    const image = { pageNumber, blob, name: pageImageName(file.name, pageNumber, options.format), width, height, fits };
+    results.push(image);
+    onPageReady?.(image);
     onProgress?.(index + 1, options.pages.length);
   });
   return results;
