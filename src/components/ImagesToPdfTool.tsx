@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
@@ -181,6 +181,10 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
     setDownloadedFor(result);
   }
 
+  const shareFiles = useMemo(
+    () => (result ? [{ blob: result.blob, fileName: smartFileName('images-to-pdf', result.blob.size, 'pdf') }] : []),
+    [result]
+  );
   const controlsDisabled = isProcessing || isAdding;
 
   return (
@@ -298,8 +302,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 Download PDF
               </button>
               <ShareFileButton
-                blob={result.blob}
-                fileName={smartFileName('images-to-pdf', result.blob.size, 'pdf')}
+                files={shareFiles}
                 tool="jpg-to-pdf"
                 onShared={() => setDownloadedFor(result)}
               />

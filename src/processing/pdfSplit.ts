@@ -68,7 +68,12 @@ export function splitPartName(pdfName: string, pages: number[]): string {
   return `${base}-${pages.length === 1 ? 'page' : 'pages'}-${describePages(pages)}.pdf`;
 }
 
-export async function splitPdf(bytes: Uint8Array, pdfName: string, groups: number[][]): Promise<SplitPart[]> {
+export async function splitPdf(
+  bytes: Uint8Array,
+  pdfName: string,
+  groups: number[][],
+  onProgress?: (done: number, total: number) => void
+): Promise<SplitPart[]> {
   const { PDFDocument } = await import('pdf-lib');
   const source = await PDFDocument.load(bytes, { updateMetadata: false });
   const parts: SplitPart[] = [];
@@ -77,6 +82,7 @@ export async function splitPdf(bytes: Uint8Array, pdfName: string, groups: numbe
     const copied = await out.copyPages(source, pages.map((page) => page - 1));
     copied.forEach((page) => out.addPage(page));
     parts.push({ name: splitPartName(pdfName, pages), pages, bytes: await out.save({ useObjectStreams: true }) });
+    onProgress?.(parts.length, groups.length);
   }
   return parts;
 }

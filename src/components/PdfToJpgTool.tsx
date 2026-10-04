@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
@@ -184,6 +184,13 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
     setter(value);
     clearResults();
   };
+  const shareFiles = useMemo(
+    () =>
+      progress
+        ? []
+        : results.map((image) => ({ blob: image.blob, fileName: smartNameFromFile(image.name, image.blob.size, 'document') })),
+    [results, progress]
+  );
   const overLimit = results.filter((image) => !image.fits).length;
   const extension = format === 'png' ? 'PNG' : 'JPG';
 
@@ -313,14 +320,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                   Download {extension}
                 </button>
               )}
-              {!progress && results.length === 1 && (
-                <ShareFileButton
-                  blob={results[0].blob}
-                  fileName={smartNameFromFile(results[0].name, results[0].blob.size, 'document')}
-                  tool={TOOL}
-                  onShared={() => setDownloadedFor(results)}
-                />
-              )}
+              <ShareFileButton files={shareFiles} tool={TOOL} onShared={() => setDownloadedFor(results)} />
               <DownloadFeedback visible={!progress && results.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileText, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
@@ -32,6 +32,11 @@ const PDF_NEXT_STEPS = [
   { href: '/tools/jpg-to-pdf', label: 'Convert a JPG scan to PDF' },
   { href: '/tools/photo-signature-joiner', label: 'Join photo + signature in one image' },
 ];
+
+function outputName(file: File | null, blob: Blob) {
+  const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
+  return smartNameFromFile(`${base}-compressed.pdf`, blob.size, 'document');
+}
 
 type Phase = 'idle' | 'rendering' | 'compressing';
 
@@ -180,14 +185,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     }
   }
 
-  function outputName(blob: Blob) {
-    const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
-    return smartNameFromFile(`${base}-compressed.pdf`, blob.size, 'document');
-  }
 
   function handleDownload() {
     if (!result || result.blob.size === 0) return;
-    downloadBlob(result.blob, outputName(result.blob));
+    downloadBlob(result.blob, outputName(file, result.blob));
     trackEvent('download_completed', { tool: 'compress-pdf' });
     setDownloadedFor(result);
   }
@@ -203,6 +204,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
+  const shareFiles = useMemo(
+    () => (result ? [{ blob: result.blob, fileName: outputName(file, result.blob) }] : []),
+    [result, file]
+  );
   const isProcessing = phase !== 'idle';
   const reductionPercent = result && file ? Math.round((1 - result.blob.size / file.size) * 100) : 0;
 
@@ -281,8 +286,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 Download PDF
               </button>
               <ShareFileButton
-                blob={result.blob}
-                fileName={outputName(result.blob)}
+                files={shareFiles}
                 tool="compress-pdf"
                 onShared={() => setDownloadedFor(result)}
               />

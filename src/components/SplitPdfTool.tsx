@@ -31,6 +31,7 @@ export default function SplitPdfTool() {
   const [ranges, setRanges] = useState('');
   const [everyN, setEveryN] = useState('2');
   const [isBusy, setIsBusy] = useState(false);
+  const [splitProgress, setSplitProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [parts, setParts] = useState<SplitPart[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
@@ -88,7 +89,8 @@ export default function SplitPdfTool() {
     setParts([]);
     trackEvent('processing_started', { tool: TOOL, mode: modeKind, part_count: groups.length });
     try {
-      const result = await splitPdf(source.bytes, source.name, groups);
+      setSplitProgress({ done: 0, total: groups.length });
+      const result = await splitPdf(source.bytes, source.name, groups, (done, total) => setSplitProgress({ done, total }));
       setParts(result);
       trackEvent('processing_completed', { tool: TOOL, part_count: result.length });
     } catch (error) {
@@ -96,13 +98,18 @@ export default function SplitPdfTool() {
       trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(error), file_type: 'application/pdf' });
     } finally {
       setIsBusy(false);
+      setSplitProgress(null);
     }
   }
 
   const toBlob = (part: SplitPart) => new Blob([part.bytes as BlobPart], { type: 'application/pdf' });
 
-  const singleBlob = useMemo(
-    () => (parts.length === 1 ? new Blob([parts[0].bytes as BlobPart], { type: 'application/pdf' }) : null),
+  const shareFiles = useMemo(
+    () =>
+      parts.map((part) => ({
+        blob: new Blob([part.bytes as BlobPart], { type: 'application/pdf' }),
+        fileName: smartNameFromFile(part.name, part.bytes.length, 'document'),
+      })),
     [parts]
   );
   const partFileName = (part: SplitPart) => smartNameFromFile(part.name, part.bytes.length, 'document');
@@ -185,7 +192,13 @@ export default function SplitPdfTool() {
         </div>
 
         <div className="min-w-0 px-4 pb-4 empty:hidden sm:px-6 sm:pb-6 lg:col-start-1 lg:row-start-2 lg:-mt-8 lg:px-8 lg:pb-8">
-          {isBusy && source && <ToolProgress label={`Splitting into ${groups.length} PDF${groups.length === 1 ? '' : 's'}...`} />}
+          {isBusy && source && splitProgress && (
+            <ToolProgress
+              label={`Creating PDF ${Math.min(splitProgress.done + 1, splitProgress.total)} of ${splitProgress.total}...`}
+              done={splitProgress.done}
+              total={splitProgress.total}
+            />
+          )}
 
           {failure && !isBusy && (
             <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool={TOOL} fileType="application/pdf" onRetry={handleSplit} />
@@ -225,14 +238,7 @@ export default function SplitPdfTool() {
                 {parts.length === 1 ? <Download size={18} aria-hidden="true" /> : <Archive size={18} aria-hidden="true" />}
                 {parts.length === 1 ? 'Download PDF' : `Download all (${parts.length}) as ZIP`}
               </button>
-              {singleBlob && (
-                <ShareFileButton
-                  blob={singleBlob}
-                  fileName={partFileName(parts[0])}
-                  tool={TOOL}
-                  onShared={() => setDownloadedFor(parts)}
-                />
-              )}
+              <ShareFileButton files={shareFiles} tool={TOOL} onShared={() => setDownloadedFor(parts)} />
               <DownloadFeedback visible={parts.length > 0 && downloadedFor === parts} tool={TOOL} />
             </div>
           )}

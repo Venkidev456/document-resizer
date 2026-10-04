@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Combine, Download, FileText, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
@@ -185,6 +185,10 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
     setDownloadedFor(result);
   }
 
+  const shareFiles = useMemo(
+    () => (result ? [{ blob: result.blob, fileName: smartFileName('merged', result.blob.size, 'pdf') }] : []),
+    [result]
+  );
   const busy = isAdding || isProcessing;
   const totalPages = items.reduce((sum, item) => sum + item.pageCount, 0);
   const totalSize = items.reduce((sum, item) => sum + item.size, 0);
@@ -329,8 +333,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 Download merged PDF
               </button>
               <ShareFileButton
-                blob={result.blob}
-                fileName={smartFileName('merged', result.blob.size, 'pdf')}
+                files={shareFiles}
                 tool={TOOL}
                 onShared={() => setDownloadedFor(result)}
               />
