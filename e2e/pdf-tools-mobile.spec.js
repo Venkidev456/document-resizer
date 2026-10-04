@@ -174,3 +174,33 @@ test('Split PDF shares every part at once where the browser supports file sharin
   expect(shared[0].every((name) => name.endsWith('.pdf'))).toBe(true);
 });
 
+
+test('PDF to JPG warns before a big job on a low-memory phone', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 0.25 }));
+  await page.setViewportSize({ width: 390, height: HEIGHT });
+  await page.goto('/tools/pdf-to-jpg');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.getByTestId('tool-file-input').setInputFiles(await pdf('long.pdf', 12));
+  await expect(page.getByTestId('heavy-job-warning')).toContainText('12 pages is a big job for this device');
+});
+
+test('no memory warning for an everyday file', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: HEIGHT });
+  await page.goto('/tools/pdf-to-jpg');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.getByTestId('tool-file-input').setInputFiles(await pdf('short.pdf', 3));
+  await expect(page.getByTestId('pdf-info')).toBeVisible();
+  await expect(page.getByTestId('heavy-job-warning')).toHaveCount(0);
+});
+
+test('Merge PDF does the PDF work in a Web Worker', async ({ page }) => {
+  const workers = [];
+  page.on('worker', (worker) => workers.push(worker.url()));
+  await page.setViewportSize({ width: 390, height: HEIGHT });
+  await page.goto('/tools/merge-pdf');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.getByTestId('tool-file-input').setInputFiles([await pdf('a.pdf', 1), await pdf('b.pdf', 2)]);
+  await page.getByRole('button', { name: 'Merge 2 files', exact: true }).click();
+  await expect(page.getByTestId('tool-result')).toBeVisible();
+  expect(workers.length).toBeGreaterThan(0);
+});

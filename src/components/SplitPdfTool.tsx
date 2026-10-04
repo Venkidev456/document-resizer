@@ -7,6 +7,7 @@ import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
@@ -293,6 +294,8 @@ export default function SplitPdfTool() {
               Creates {groups.length} PDF{groups.length === 1 ? '' : 's'}.
             </p>
           )}
+
+          <HeavyJobNotice job={source ? { totalBytes: source.size, pages: source.pageCount, rendersPages: false } : null} />
 
           <div className="mt-6 space-y-3">
             <button

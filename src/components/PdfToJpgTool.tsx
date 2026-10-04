@@ -7,6 +7,7 @@ import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_PDF_SIZE_MB,
@@ -398,6 +399,8 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               ))}
             </div>
           </div>
+
+          <HeavyJobNotice job={file && Array.isArray(selection) ? { totalBytes: file.size, pages: selection.length, rendersPages: true } : null} />
 
           <div className="mt-6 space-y-3">
             <button

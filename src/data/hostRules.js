@@ -29,11 +29,13 @@ export function getHostRedirects(pathRedirects = []) {
 // then switch the key to Content-Security-Policy (enforcing).
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.googletagservices.com",
+  // 'wasm-unsafe-eval' lets the MozJPEG encoder compile its WebAssembly; it doesn't allow eval().
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.googletagservices.com",
   "worker-src 'self'",
   "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://api.web3forms.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net",
   "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com",
-  "img-src 'self' data: https:",
+  // blob: covers previews of the user's own files (URL.createObjectURL); nothing is fetched remotely.
+  "img-src 'self' data: blob: https:",
   "style-src 'self' 'unsafe-inline'",
   "object-src 'none'",
   "base-uri 'self'",

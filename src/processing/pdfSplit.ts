@@ -2,6 +2,7 @@
 
 // Split PDF: copy page groups into new PDFs with pdf-lib (lossless, no re-rendering).
 import { parsePageSelection } from '@/lib/pageSelection';
+import { runPdfLibJob } from './pdfLibRunner';
 
 export type SplitMode =
   | { kind: 'extract'; selection: string }
@@ -74,15 +75,6 @@ export async function splitPdf(
   groups: number[][],
   onProgress?: (done: number, total: number) => void
 ): Promise<SplitPart[]> {
-  const { PDFDocument } = await import('pdf-lib');
-  const source = await PDFDocument.load(bytes, { updateMetadata: false });
-  const parts: SplitPart[] = [];
-  for (const pages of groups) {
-    const out = await PDFDocument.create();
-    const copied = await out.copyPages(source, pages.map((page) => page - 1));
-    copied.forEach((page) => out.addPage(page));
-    parts.push({ name: splitPartName(pdfName, pages), pages, bytes: await out.save({ useObjectStreams: true }) });
-    onProgress?.(parts.length, groups.length);
-  }
-  return parts;
+  const outputs = await runPdfLibJob({ type: 'split', bytes, name: pdfName, groups }, onProgress);
+  return groups.map((pages, index) => ({ name: splitPartName(pdfName, pages), pages, bytes: outputs[index] }));
 }

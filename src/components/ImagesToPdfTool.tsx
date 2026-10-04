@@ -9,6 +9,7 @@ import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_IMAGE_COUNT,
@@ -388,6 +389,8 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
               Images are fitted to the page without stretching. Size limits are best effort.
             </p>
           </div>
+
+          <HeavyJobNotice job={items.length > 0 ? { totalBytes: items.reduce((sum, item) => sum + item.size, 0), pages: items.length, rendersPages: true } : null} />
 
           <div className="mt-6 space-y-3">
             <button

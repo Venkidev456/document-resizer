@@ -25,6 +25,7 @@ import { downloadBlob, formatBytes } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
 
 const PDF_NEXT_STEPS = [
@@ -355,6 +356,8 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
             Target size is best effort. KbSnap first compresses the images inside your PDF and keeps text
             selectable. If that is not enough, pages are converted to images to reach the target.
           </p>
+
+          <HeavyJobNotice job={file && pageCount !== null ? { totalBytes: file.size, pages: pageCount, rendersPages: true } : null} />
 
           <div className="mt-6 space-y-3">
             <button

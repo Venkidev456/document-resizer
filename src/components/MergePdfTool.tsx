@@ -10,6 +10,7 @@ import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ResultSummary from './tool-ui/ResultSummary';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_MERGE_FILES,
@@ -369,6 +370,8 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
           <p className="mt-2 text-xs text-gray-600">
             PDFs are merged without quality loss. A size limit is applied only if the merged file is too big.
           </p>
+
+          <HeavyJobNotice job={items.length > 0 ? { totalBytes: totalSize, pages: totalPages, rendersPages: maxKB !== null } : null} />
 
           <div className="mt-6 space-y-3">
             <button
