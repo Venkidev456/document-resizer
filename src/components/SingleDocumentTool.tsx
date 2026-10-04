@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import ImageCropper, { type CropArea } from './ImageCropper';
 import PassFailSeal from './PassFailSeal';
@@ -11,6 +11,9 @@ import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import ResultPreview from './tool-ui/ResultPreview';
 import SpecChecklist from './tool-ui/SpecChecklist';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import ShareFileButton from './tool-ui/ShareFileButton';
+import ToolProgress from './tool-ui/ToolProgress';
 import { smartFileName } from '@/lib/fileNames';
 import type { SpecRules } from '@/lib/specChecks';
 import {
@@ -115,6 +118,7 @@ export default function SingleDocumentTool({
   const [downloadedResult, setDownloadedResult] = useState<ProcessResult | null>(null);
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
 
   useEffect(() => setIsHydrated(true), []);
@@ -278,12 +282,23 @@ export default function SingleDocumentTool({
     }
   }
 
+  const outputExtension = outputFormat === 'pdf' ? 'pdf' : 'jpg';
+
   function handleDownload() {
     if (!result || result.status !== 'pass' || result.blob.size === 0) return;
-    downloadBlob(result.blob, smartFileName(downloadName, result.blob.size, outputFormat === 'pdf' ? 'pdf' : 'jpg'));
+    downloadBlob(result.blob, smartFileName(downloadName, result.blob.size, outputExtension));
     trackEvent('download_completed', { tool: analyticsTool, document: downloadName });
     setDownloadedResult(result);
   }
+
+  const shareFiles = useMemo(
+    () => (result?.status === 'pass' && result.blob.size > 0
+      ? [{ blob: result.blob, fileName: smartFileName(downloadName, result.blob.size, outputExtension) }]
+      : []),
+    [result, downloadName, outputExtension]
+  );
+  const actionLabel = isProcessing ? 'Processing...' : outputFormat === 'pdf' ? `Convert to ${targetKB}KB PDF` : `Resize to ${targetKB}KB max`;
+  const canProcess = Boolean(file && crop && targetIsValid) && !isProcessing;
 
   const failedWithoutOutput = result?.status === 'fail' && result.blob.size === 0;
   const errorNotice = failure && failure.result === result && !isProcessing ? (
@@ -307,7 +322,7 @@ export default function SingleDocumentTool({
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div ref={previewContainerRef} className="p-4 sm:p-6 lg:p-8">
           {!file ? (
-            <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50">
+            <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72">
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
               <span className="text-lg font-semibold text-gray-900">Choose an image</span>
               <span className="mt-2 text-sm text-gray-600">JPG, PNG, HEIC, or WebP up to 20MB</span>
@@ -349,6 +364,7 @@ export default function SingleDocumentTool({
 
           {error && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{error}</p>}
           {!result && errorNotice}
+          {isProcessing && <ToolProgress label={outputFormat === 'pdf' ? 'Making your PDF...' : 'Resizing your image...'} />}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
@@ -395,6 +411,9 @@ export default function SingleDocumentTool({
                   Download {outputFormat === 'pdf' ? 'PDF' : 'JPG'}
                 </button>
               )}
+              {result.status === 'pass' && (
+                <ShareFileButton files={shareFiles} tool={analyticsTool} onShared={() => setDownloadedResult(result)} />
+              )}
               <DownloadFeedback visible={downloadedResult === result} tool={analyticsTool} exam={specCheck?.exam} />
               {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
             </div>
@@ -421,7 +440,7 @@ export default function SingleDocumentTool({
                       setTargetKB(preset.targetKB);
                       setResult(null);
                     }}
-                    className="min-h-10 w-full border border-gray-300 bg-white px-3 text-left text-sm font-semibold text-gray-800 hover:border-blue-500"
+                    className="min-h-11 w-full border border-gray-300 bg-white px-3 text-left text-sm font-semibold text-gray-800 hover:border-blue-500"
                   >
                     {preset.label}
                     <span className="ml-2 font-normal text-gray-500">{preset.width}×{preset.height}px · {preset.targetKB}KB max</span>
@@ -443,7 +462,7 @@ export default function SingleDocumentTool({
                       setTargetKB(quickTarget);
                       setResult(null);
                     }}
-                    className={`min-h-10 border px-2 text-sm font-semibold ${targetKB === quickTarget ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
+                    className={`min-h-11 border px-2 text-sm font-semibold ${targetKB === quickTarget ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
                     aria-pressed={targetKB === quickTarget}
                   >
                     {quickTarget}KB
@@ -567,12 +586,13 @@ export default function SingleDocumentTool({
 
           <div className="mt-6 space-y-3">
             <button
+              ref={actionRef}
               type="button"
               onClick={handleProcess}
-              disabled={!file || !crop || !targetIsValid || isProcessing}
+              disabled={!canProcess}
               className="min-h-11 w-full bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-400"
             >
-              {isProcessing ? 'Processing...' : outputFormat === 'pdf' ? `Convert to ${targetKB}KB PDF` : `Resize to ${targetKB}KB max`}
+              {actionLabel}
             </button>
             <button
               type="button"
@@ -589,6 +609,14 @@ export default function SingleDocumentTool({
           </p>
         </aside>
       </div>
+      <MobileActionBar
+        active={Boolean(file) && !result}
+        targetRef={actionRef}
+        label={actionLabel}
+        status={targetIsValid ? `${widthValue} × ${heightValue}px · up to ${targetKBValue}KB` : 'Check the size settings'}
+        disabled={!canProcess}
+        onAction={handleProcess}
+      />
     </div>
   );
 }

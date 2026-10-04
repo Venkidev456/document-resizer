@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createValidPdfBuffer } from './helpers/pdfFixtures.js';
 import { createPngBuffer } from './helpers/imageFixtures.js';
 
-// Phone-width checks for the five PDF tools: no sideways scrolling, the main action reachable
+// Phone-width checks for the PDF and image tools: no sideways scrolling, the main action reachable
 // without scrolling once files are added, 44px touch targets, and the download revealed after
 // processing.
 
@@ -36,6 +36,16 @@ const TOOLS = [
     path: '/tools/jpg-to-pdf',
     files: async () => [{ name: 'scan.png', mimeType: 'image/png', buffer: createPngBuffer(300, 400) }],
     download: 'Download PDF',
+  },
+  ...['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/pan-card-photo-resize'].map((path) => ({
+    path,
+    files: async () => [{ name: 'photo.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800) }],
+    download: 'Download JPG',
+  })),
+  {
+    path: '/tools/image-compressor',
+    files: async () => [{ name: 'photo.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800) }],
+    download: 'Download image',
   },
 ];
 
