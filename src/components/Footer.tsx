@@ -56,6 +56,21 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-gray-700 pt-6 sm:pt-8 text-xs sm:text-sm text-center">
+          <a
+            href="https://launchkiwi.com/p/kbsnap-document-resizer"
+            target="_blank"
+            rel="noopener"
+            className="inline-block mb-4"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://launchkiwi.com/badge-light.svg"
+              alt="Featured on LaunchKiwi"
+              height={54}
+              loading="lazy"
+              className="h-[54px] w-auto"
+            />
+          </a>
           <p>&copy; 2026 KbSnap.in. Files are processed in your browser and never uploaded.</p>
           <p className="mt-2 text-gray-400">KbSnap is an independent tool and is not affiliated with UPSC, SSC, NTA, IBPS or any government body.</p>
         </div>
