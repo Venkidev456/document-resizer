@@ -1,19 +1,16 @@
-// Runs a Merge/Split pdf-lib job in a Web Worker so the page stays responsive, falling back to the
+// Runs a pdf-lib job (Merge, Split, Organize/Rotate, Page numbers) in a Web Worker so the page stays responsive, falling back to the
 // main thread where module workers aren't available (old browsers, tests).
-import { assembleMerge, assembleSplit, PdfInputError, type AssembleInput } from './pdfAssemble';
+import { PdfInputError } from './pdfAssemble';
+import { executePdfLibJob, type PdfLibJob } from './pdfLibJobs';
 
-export type PdfLibJob =
-  | { type: 'merge'; inputs: AssembleInput[] }
-  | { type: 'split'; bytes: Uint8Array; name: string; groups: number[][] };
+export type { PdfLibJob } from './pdfLibJobs';
 
 // Set when the worker can't start (blocked or unsupported) so later jobs skip straight to the
 // main thread. A worker that starts but fails on the file reports the error instead.
 let workerBroken = false;
 
 function runOnMainThread(job: PdfLibJob, onStep?: (done: number, total: number) => void): Promise<Uint8Array[]> {
-  return job.type === 'merge'
-    ? assembleMerge(job.inputs, onStep).then((bytes) => [bytes])
-    : assembleSplit(job.bytes, job.name, job.groups, onStep);
+  return executePdfLibJob(job, onStep);
 }
 
 function runInWorker(job: PdfLibJob, onStep?: (done: number, total: number) => void): Promise<Uint8Array[]> {

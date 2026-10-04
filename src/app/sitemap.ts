@@ -125,6 +125,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/tools/organize-pdf`,
+      lastModified: toolPagesModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tools/rotate-pdf`,
+      lastModified: toolPagesModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tools/add-page-numbers`,
+      lastModified: toolPagesModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/guides`,
       lastModified,
       changeFrequency: 'weekly' as const,

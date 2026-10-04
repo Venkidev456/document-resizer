@@ -44,14 +44,20 @@ const DPI_OPTIONS: { label: string; value: PdfImageDpi }[] = [
 
 type ResultImage = PageImage & { url: string };
 
-export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: number | null }) {
+export default function PdfToJpgTool({
+  initialMaxKB = null,
+  initialFormat = 'jpeg',
+}: {
+  initialMaxKB?: number | null;
+  initialFormat?: PdfImageFormat;
+}) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [pageMode, setPageMode] = useState<'all' | 'custom'>('all');
   const [pageInput, setPageInput] = useState('');
   const [dpi, setDpi] = useState<PdfImageDpi>(150);
-  const [format, setFormat] = useState<PdfImageFormat>('jpeg');
+  const [format, setFormat] = useState<PdfImageFormat>(initialFormat);
   const [maxKB, setMaxKB] = useState<number | null>(initialMaxKB);
   const [isReading, setIsReading] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);

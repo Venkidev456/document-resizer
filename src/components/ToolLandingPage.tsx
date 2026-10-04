@@ -121,7 +121,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
           ) : tool.kind === 'merge-pdf' ? (
             <MergePdfTool initialMaxKB={tool.initialMaxKB} />
           ) : tool.kind === 'pdf-to-jpg' ? (
-            <PdfToJpgTool initialMaxKB={tool.initialMaxKB} />
+            <PdfToJpgTool initialMaxKB={tool.initialMaxKB} initialFormat={tool.format} />
           ) : tool.kind === 'image-convert' ? (
             <ImageCompressorTool
               converter={{ toolId: page.slug, output: tool.output, inputLabel: tool.inputLabel }}

@@ -18,6 +18,9 @@ const TOOLS = [
   { path: '/tools/merge-pdf', action: /^Merge \d+ files$/, copiesPages: true, extra: 'valid-3-pages.pdf' },
   { path: '/tools/split-pdf', action: /^Split PDF$/, copiesPages: true },
   { path: '/tools/pdf-to-jpg', action: /^Convert \d+ pages? to JPG$/, copiesPages: false },
+  { path: '/tools/organize-pdf', action: /^Save PDF$/, copiesPages: true },
+  { path: '/tools/rotate-pdf', action: /^Save rotated PDF$/, copiesPages: true },
+  { path: '/tools/add-page-numbers', action: /^Add page numbers$/, copiesPages: true },
 ];
 
 test.beforeEach(async ({ page }, testInfo) => {

@@ -1,7 +1,7 @@
-// Dedicated worker for Merge PDF and Split PDF: pdf-lib parsing, page copying and saving can take
+// Dedicated worker for the pdf-lib tools (Merge, Split, Organize/Rotate, Page numbers): pdf-lib parsing, page copying and saving can take
 // seconds on large files, which would otherwise freeze the page on low-end phones.
-import { assembleMerge, assembleSplit, PdfInputError } from './pdfAssemble';
-import type { PdfLibJob } from './pdfLibRunner';
+import { PdfInputError } from './pdfAssemble';
+import { executePdfLibJob, type PdfLibJob } from './pdfLibJobs';
 
 // Project's tsconfig lib is DOM-only (no "webworker"), so the ambient `self` types as Window —
 // alias it to `any` for this file, which only ever runs in a DedicatedWorkerGlobalScope.
@@ -14,10 +14,7 @@ workerSelf.onmessage = async (event: MessageEvent<PdfLibJob>) => {
   const job = event.data;
   const onStep = (done: number, total: number) => workerSelf.postMessage({ type: 'progress', done, total });
   try {
-    const outputs =
-      job.type === 'merge'
-        ? [await assembleMerge(job.inputs, onStep)]
-        : await assembleSplit(job.bytes, job.name, job.groups, onStep);
+    const outputs = await executePdfLibJob(job, onStep);
     const buffers = outputs.map(toBuffer);
     workerSelf.postMessage({ type: 'result', buffers }, buffers);
   } catch (error) {

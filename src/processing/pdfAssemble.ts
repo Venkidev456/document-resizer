@@ -72,3 +72,119 @@ export async function assembleSplit(
   }
   return parts;
 }
+
+export type QuarterTurn = 0 | 90 | 180 | 270;
+
+/** One output page: a 1-based source page plus extra clockwise rotation. */
+export interface OrganizePage {
+  source: number;
+  rotate: QuarterTurn;
+}
+
+/** Builds a PDF from the chosen source pages in the given order, each turned by its own rotation. */
+export async function assembleOrganize(
+  bytes: Uint8Array,
+  name: string,
+  pages: OrganizePage[],
+  onStep?: (done: number, total: number) => void
+): Promise<Uint8Array> {
+  const { PDFDocument, degrees } = await import('pdf-lib');
+  if (pages.length === 0) throw new PdfInputError('Keep at least one page.');
+  const source = await loadPdf(bytes, name);
+  const pageCount = source.getPageCount();
+  for (const page of pages) {
+    if (!Number.isInteger(page.source) || page.source < 1 || page.source > pageCount) {
+      throw new PdfInputError(`Page ${page.source} is not in ${name}.`);
+    }
+  }
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(source, pages.map((page) => page.source - 1));
+  copied.forEach((page, index) => {
+    const extra = pages[index].rotate;
+    if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
+    out.addPage(page);
+    onStep?.(index + 1, copied.length);
+  });
+  return out.save({ useObjectStreams: true });
+}
+
+export type PageNumberPosition = 'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-center' | 'top-right' | 'top-left';
+export type PageNumberFormat = 'n' | 'page-n' | 'n-of-total' | 'page-n-of-total';
+
+export interface PageNumberOptions {
+  position: PageNumberPosition;
+  format: PageNumberFormat;
+  /** Number printed on the first numbered page. */
+  startAt: number;
+  /** Leave the first page (e.g. a cover) unnumbered; numbering starts on page 2. */
+  skipFirst: boolean;
+  fontSize: number;
+}
+
+export function formatPageNumber(format: PageNumberFormat, n: number, total: number): string {
+  switch (format) {
+    case 'page-n':
+      return `Page ${n}`;
+    case 'n-of-total':
+      return `${n} / ${total}`;
+    case 'page-n-of-total':
+      return `Page ${n} of ${total}`;
+    default:
+      return String(n);
+  }
+}
+
+/**
+ * Maps a point measured on the page as it is displayed (origin bottom-left, after /Rotate) to the
+ * page's own coordinates, so numbers sit upright in the chosen corner even on rotated pages.
+ */
+export function displayToPageSpace(
+  box: { x: number; y: number; width: number; height: number },
+  rotation: number,
+  vx: number,
+  vy: number
+): { x: number; y: number; rotate: QuarterTurn } {
+  const r = (((Math.round(rotation / 90) * 90) % 360) + 360) % 360;
+  const { x, y, width: w, height: h } = box;
+  if (r === 90) return { x: x + w - vy, y: y + vx, rotate: 90 };
+  if (r === 180) return { x: x + w - vx, y: y + h - vy, rotate: 180 };
+  if (r === 270) return { x: x + vy, y: y + h - vx, rotate: 270 };
+  return { x: x + vx, y: y + vy, rotate: 0 };
+}
+
+/** Stamps page numbers on every page (optionally skipping the first) without touching the content. */
+export async function assemblePageNumbers(
+  bytes: Uint8Array,
+  name: string,
+  options: PageNumberOptions,
+  onStep?: (done: number, total: number) => void
+): Promise<Uint8Array> {
+  const { StandardFonts, rgb, degrees } = await import('pdf-lib');
+  const doc = await loadPdf(bytes, name);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pages = doc.getPages();
+  const numbered = options.skipFirst ? pages.length - 1 : pages.length;
+  const total = options.startAt + numbered - 1;
+  const size = Math.min(Math.max(options.fontSize, 6), 36);
+
+  pages.forEach((page, index) => {
+    onStep?.(index + 1, pages.length);
+    if (options.skipFirst && index === 0) return;
+    const n = options.startAt + index - (options.skipFirst ? 1 : 0);
+    const text = formatPageNumber(options.format, n, total);
+    const box = page.getCropBox();
+    const rotation = page.getRotation().angle;
+    const sideways = Math.abs(Math.round(rotation / 90)) % 2 === 1;
+    const viewWidth = sideways ? box.height : box.width;
+    const viewHeight = sideways ? box.width : box.height;
+    const margin = Math.max(18, Math.min(viewWidth, viewHeight) * 0.04);
+    const textWidth = font.widthOfTextAtSize(text, size);
+    const [vertical, horizontal] = options.position.split('-');
+    const vx =
+      horizontal === 'left' ? margin : horizontal === 'right' ? viewWidth - margin - textWidth : (viewWidth - textWidth) / 2;
+    const vy = vertical === 'top' ? viewHeight - margin - size : margin;
+    const point = displayToPageSpace(box, rotation, vx, vy);
+    page.drawText(text, { x: point.x, y: point.y, size, font, color: rgb(0, 0, 0), rotate: degrees(point.rotate) });
+  });
+  return doc.save({ useObjectStreams: true });
+}

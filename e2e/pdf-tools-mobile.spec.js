@@ -32,6 +32,16 @@ const TOOLS = [
     files: async () => [await pdf('one.pdf', 1)],
     download: 'Download JPG',
   },
+  ...['/tools/organize-pdf', '/tools/rotate-pdf'].map((path) => ({
+    path,
+    files: async () => [await pdf('pages.pdf', 3)],
+    download: 'Download PDF',
+  })),
+  {
+    path: '/tools/add-page-numbers',
+    files: async () => [await pdf('report.pdf', 3)],
+    download: 'Download numbered PDF',
+  },
   {
     path: '/tools/jpg-to-pdf',
     files: async () => [{ name: 'scan.png', mimeType: 'image/png', buffer: createPngBuffer(300, 400) }],

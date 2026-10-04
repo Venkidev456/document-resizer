@@ -494,7 +494,7 @@ The [exam directory](/tools#exam-directory) lists commonly published sizes for m
     description: 'Why certificate PDFs are too large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when a portal has a strict limit.',
     category: 'technique',
     relatedExams: ['ibps', 'sbi-po', 'upsc', 'ssc-cgl'],
-    relatedTools: ['/tools/compress-pdf', '/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb', '/tools/split-pdf'],
+    relatedTools: ['/tools/compress-pdf', '/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb', '/tools/split-pdf', '/tools/merge-pdf', '/tools/pdf-to-jpg'],
     published: '2026-09-27',
     content: `# How to Compress a PDF for an Online Application
 
@@ -559,7 +559,7 @@ See [How to Scan Documents With Your Phone](/guides/scan-documents-with-phone) f
     description: 'Get clean, readable, small scans of certificates, ID cards and marksheets using only your phone — lighting, framing, cropping and file-size tips.',
     category: 'technique',
     relatedExams: ['ibps', 'sbi-clerk', 'rrb-ntpc', 'ssc-cgl'],
-    relatedTools: ['/tools/jpg-to-pdf', '/tools/compress-pdf-to-200kb', '/tools/resize-image-to-200kb'],
+    relatedTools: ['/tools/jpg-to-pdf', '/tools/merge-pdf', '/tools/compress-pdf-to-200kb', '/tools/resize-image-to-200kb'],
     published: '2026-09-27',
     content: `# How to Scan Documents With Your Phone
 
