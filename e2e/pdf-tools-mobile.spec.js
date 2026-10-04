@@ -119,6 +119,30 @@ for (const tool of TOOLS) {
   });
 }
 
+test('sticky action bar steps aside while a Google bottom anchor ad is on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: HEIGHT });
+  await page.goto('/tools/merge-pdf');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.getByTestId('tool-file-input').setInputFiles([await pdf('a.pdf', 1), await pdf('b.pdf', 1)]);
+  const bar = page.getByTestId('mobile-action-bar');
+  await expect(bar).toBeVisible();
+
+  // Same shape as an auto-ads anchor: a fixed <ins class="adsbygoogle"> pinned to the bottom edge.
+  await page.evaluate(() => {
+    const ad = document.createElement('ins');
+    ad.className = 'adsbygoogle adsbygoogle-noablate';
+    ad.id = 'fake-anchor-ad';
+    ad.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:60px;display:block;z-index:2147483647';
+    document.body.appendChild(ad);
+  });
+  await expect(bar).toHaveCount(0);
+
+  await page.evaluate(() => {
+    document.getElementById('fake-anchor-ad').style.display = 'none';
+  });
+  await expect(bar).toBeVisible();
+});
+
 test('Split PDF range fields use a keyboard with comma and dash', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: HEIGHT });
   await page.goto('/tools/split-pdf');

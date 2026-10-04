@@ -8,11 +8,12 @@ const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || 'ca-pub-4205397
 /**
  * Renders the raw AdSense <script> tag as plain JSX (not next/script) so it is prerendered into
  * the initial HTML — required for Google's site-verification crawler, which doesn't wait for
- * hydration. Skipped on noindexed pages so ads never sit on thin screens.
+ * hydration. Only rendered on `allowedPaths` (indexable content pages), so ads never sit on 404/error
+ * screens, noindexed pages, forms or legal notices.
  */
-export default function GoogleAdsense({ excludedPaths }: { excludedPaths: string[] }) {
+export default function GoogleAdsense({ allowedPaths }: { allowedPaths: string[] }) {
   const pathname = usePathname();
-  if (!ADSENSE_CLIENT || excludedPaths.includes(pathname)) return null;
+  if (!ADSENSE_CLIENT || !allowedPaths.includes(pathname)) return null;
 
   return (
     <script

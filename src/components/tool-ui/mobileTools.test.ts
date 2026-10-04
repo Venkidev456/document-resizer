@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canShareFiles, dropIndexForY, progressPercent, shouldShowActionBar } from './mobileTools';
+import { canShareFiles, dropIndexForY, isBottomAnchorAd, progressPercent, shouldShowActionBar } from './mobileTools';
 import { moveInArray } from './FileQueue';
 
 describe('progressPercent', () => {
@@ -22,6 +22,27 @@ describe('shouldShowActionBar', () => {
     expect(shouldShowActionBar(true, false)).toBe(true);
     expect(shouldShowActionBar(true, true)).toBe(false);
     expect(shouldShowActionBar(false, false)).toBe(false);
+  });
+
+  it('stays hidden while a bottom anchor ad is on screen', () => {
+    expect(shouldShowActionBar(true, false, true)).toBe(false);
+  });
+});
+
+describe('isBottomAnchorAd', () => {
+  const anchor = { position: 'fixed', display: 'block', visibility: 'visible', top: 740, bottom: 800, height: 60 };
+
+  it('detects a visible fixed ad pinned to the bottom of the viewport', () => {
+    expect(isBottomAnchorAd(anchor, 800)).toBe(true);
+  });
+
+  it('ignores top anchors, in-page ads and hidden, collapsed or dismissed anchors', () => {
+    expect(isBottomAnchorAd({ ...anchor, top: 0, bottom: 60 }, 800)).toBe(false);
+    expect(isBottomAnchorAd({ ...anchor, position: 'static' }, 800)).toBe(false);
+    expect(isBottomAnchorAd({ ...anchor, display: 'none' }, 800)).toBe(false);
+    expect(isBottomAnchorAd({ ...anchor, visibility: 'hidden' }, 800)).toBe(false);
+    expect(isBottomAnchorAd({ ...anchor, top: 800, bottom: 860 }, 800)).toBe(false);
+    expect(isBottomAnchorAd({ ...anchor, height: 0 }, 800)).toBe(false);
   });
 });
 

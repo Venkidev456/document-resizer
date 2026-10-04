@@ -121,7 +121,7 @@ export default function PrivacyPage() {
             </li>
           </ul>
           <p className="mt-2">
-            If you do not opt out, you may still see ads, but they will not be personalised. Ads never have access to the
+            If you opt out, you will still see ads, but they will not be personalised. Ads never have access to the
             files you process with our tools.
           </p>
         </section>

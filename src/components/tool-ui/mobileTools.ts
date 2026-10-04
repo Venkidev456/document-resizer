@@ -8,9 +8,21 @@ export function progressPercent(done: number | undefined, total: number | undefi
   return Math.round(Math.min(Math.max(done / total, 0), 1) * 100);
 }
 
-/** The sticky bar is a shortcut: only shown while there's something to act on and the real button is off-screen. */
-export function shouldShowActionBar(active: boolean, targetInView: boolean): boolean {
-  return active && !targetInView;
+/**
+ * The sticky bar is a shortcut: only shown while there's something to act on and the real button is off-screen.
+ * It also stays hidden while a Google bottom anchor ad is on screen, so the tool's main button never sits
+ * against an ad (AdSense policy: no placements that invite accidental clicks).
+ */
+export function shouldShowActionBar(active: boolean, targetInView: boolean, bottomAdShown = false): boolean {
+  return active && !targetInView && !bottomAdShown;
+}
+
+type AdBox = { position: string; display: string; visibility: string; top: number; bottom: number; height: number };
+
+/** True when an ad box is a visible, fixed ad pinned to the bottom edge of the viewport (an anchor ad). */
+export function isBottomAnchorAd(box: AdBox, viewportHeight: number): boolean {
+  if (box.position !== 'fixed' || box.display === 'none' || box.visibility === 'hidden' || box.height <= 0) return false;
+  return box.bottom >= viewportHeight - 2 && box.top > viewportHeight / 2 && box.top < viewportHeight;
 }
 
 type ShareCapableNavigator = {

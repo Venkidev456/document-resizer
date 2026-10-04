@@ -1,9 +1,47 @@
 'use client';
 
 import { useEffect, useState, type RefObject } from 'react';
-import { shouldShowActionBar } from './mobileTools';
+import { isBottomAnchorAd, shouldShowActionBar } from './mobileTools';
 
 const BODY_CLASS = 'has-mobile-action-bar';
+
+function bottomAnchorAdOnScreen(): boolean {
+  return Array.from(document.querySelectorAll<HTMLElement>('ins.adsbygoogle')).some((ad) => {
+    const style = getComputedStyle(ad);
+    const rect = ad.getBoundingClientRect();
+    return isBottomAnchorAd(
+      { position: style.position, display: style.display, visibility: style.visibility, top: rect.top, bottom: rect.bottom, height: rect.height },
+      window.innerHeight
+    );
+  });
+}
+
+/** Tracks whether a Google auto-ads bottom anchor is showing, so the bar never sits on or against it. */
+function useBottomAnchorAd(active: boolean): boolean {
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!active || typeof MutationObserver === 'undefined') return;
+    const check = () => setShown(bottomAnchorAdOnScreen());
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'data-anchor-status'],
+    });
+    document.addEventListener('transitionend', check, true);
+    window.addEventListener('resize', check);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('transitionend', check, true);
+      window.removeEventListener('resize', check);
+    };
+  }, [active]);
+
+  return active && shown;
+}
 
 /**
  * Phone-only shortcut to a tool's main button: pinned to the bottom of the screen while there's
@@ -28,6 +66,7 @@ export default function MobileActionBar({
   onAction: () => void;
 }) {
   const [targetInView, setTargetInView] = useState(false);
+  const bottomAdShown = useBottomAnchorAd(active);
 
   useEffect(() => {
     const target = targetRef.current;
@@ -44,7 +83,7 @@ export default function MobileActionBar({
     return () => document.body.classList.remove(BODY_CLASS);
   }, [active]);
 
-  if (!shouldShowActionBar(active, targetInView)) return null;
+  if (!shouldShowActionBar(active, targetInView, bottomAdShown)) return null;
 
   return (
     <div

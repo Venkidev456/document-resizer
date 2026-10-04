@@ -55,7 +55,7 @@ export function isGuideCategoryIndexable(categoryId: string): boolean {
   return getGuidesForExams(examIds).filter(isGuideIndexable).length >= MIN_GUIDES_FOR_CATEGORY_INDEX;
 }
 
-// Every noindexed path; ads are not loaded on these screens.
+// Every noindexed path. None of them is in the sitemap, so getAdEligiblePaths (src/lib/ads.ts) never loads ads on them.
 export function getNoindexPaths(): string[] {
   return [
     ...getAllExams().filter((exam) => !isExamIndexable(exam)).map((exam) => `/resize/${exam.id}`),
