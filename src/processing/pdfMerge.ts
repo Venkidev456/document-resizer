@@ -5,7 +5,7 @@
 import { PDF_MAGIC_BYTES, checkMagicBytes } from '@/lib/fileValidation';
 import { MAX_IMAGE_SIDE, computePageLayout, createImageItem, validateImageForPdf, type ImageItem } from './imagesToPdf';
 import { encodeCanvasToJpeg } from './jpegEncoder';
-import { PdfInputError, loadPdf, type AssembleInput } from './pdfAssemble';
+import { PdfEncryptedError, PdfInputError, loadPdf, type AssembleInput } from './pdfAssemble';
 import { runPdfLibJob } from './pdfLibRunner';
 
 export const MAX_MERGE_FILES = 20;
@@ -37,6 +37,20 @@ export interface MergeResult {
 
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+/**
+ * Encrypted PDFs that open without a password only restrict editing/copying ("owner password").
+ * pdf.js can tell them apart from ones that really need a password.
+ */
+async function opensWithoutPassword(file: File): Promise<boolean> {
+  try {
+    const { getPdfPageCount } = await import('./pdfCompressor');
+    await getPdfPageCount(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Validates and reads one uploaded file. Throws MergeInputError with a user-facing message. */
 export async function readMergeFile(file: File): Promise<MergeItem> {
   if (file.size === 0) throw new PdfInputError(`${file.name}: this file is empty.`);
@@ -47,7 +61,17 @@ export async function readMergeFile(file: File): Promise<MergeItem> {
       throw new PdfInputError(`${file.name} is larger than ${MAX_PDF_SIZE_MB} MB. Compress it first or choose a smaller file.`);
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const doc = await loadPdf(bytes, file.name);
+    let doc;
+    try {
+      doc = await loadPdf(bytes, file.name);
+    } catch (error) {
+      if (error instanceof PdfEncryptedError && (await opensWithoutPassword(file))) {
+        throw new PdfInputError(
+          `${file.name} has editing restrictions, so its pages can't be copied here. Ask the sender for an unrestricted copy, or open it and use Print → Save as PDF, then add that file.`
+        );
+      }
+      throw error;
+    }
     const pageCount = doc.getPageCount();
     if (pageCount === 0) throw new PdfInputError(`${file.name} has no pages.`);
     return { id: newId(), name: file.name, size: file.size, type: 'pdf', bytes, pageCount };

@@ -4,6 +4,9 @@
 /** A problem with the user's file, with a message that can be shown as-is. */
 export class PdfInputError extends Error {}
 
+/** pdf-lib can't read encrypted PDFs, whether they need a password to open or only restrict editing. */
+export class PdfEncryptedError extends PdfInputError {}
+
 export type AssembleInput =
   | { kind: 'pdf'; name: string; bytes: Uint8Array }
   | {
@@ -21,7 +24,7 @@ export async function loadPdf(bytes: Uint8Array, name: string) {
   } catch (error) {
     // pdf-lib's EncryptedPDFError fails `instanceof` (ES5 build), so match its message.
     if (error instanceof Error && /encrypted/i.test(error.message)) {
-      throw new PdfInputError(`${name} is password protected. Unlock it in your PDF viewer, then add it again.`);
+      throw new PdfEncryptedError(`${name} is password protected. Unlock it in your PDF viewer, then add it again.`);
     }
     throw new PdfInputError(`${name} could not be read. The PDF may be corrupted.`);
   }
