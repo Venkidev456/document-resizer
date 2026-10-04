@@ -21,8 +21,11 @@ import { compressPdfKeepingText } from '@/processing/pdfKeepText';
 import { isInputError } from '@/processing/recovery';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 import { smartNameFromFile } from '@/lib/fileNames';
-import { downloadBlob } from '@/lib/download';
+import { downloadBlob, formatBytes } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
+import ToolProgress from './tool-ui/ToolProgress';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import ShareFileButton from './tool-ui/ShareFileButton';
 
 const PDF_NEXT_STEPS = [
   { href: '/tools/merge-pdf', label: 'Merge PDFs into one file' },
@@ -46,12 +49,14 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   const [useCustom, setUseCustom] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
   const [progressLabel, setProgressLabel] = useState('');
+  const [progressStep, setProgressStep] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [result, setResult] = useState<(PdfCompressionResult & { textKept: boolean }) | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [downloadedFor, setDownloadedFor] = useState<typeof result>(null);
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => setIsHydrated(true), []);
   useEffect(() => setIsSupported(isPdfProcessingSupported()), []);
@@ -115,6 +120,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
       setProgressLabel('Compressing images inside the PDF...');
       const kept = await compressPdfKeepingText(file, effectiveTargetKB, (step, total) => {
         setProgressLabel(`Compressing images, keeping text (step ${step} of ${total})...`);
+        setProgressStep({ done: step, total });
       }).catch(() => null);
 
       if (kept?.sizeValid) {
@@ -133,10 +139,12 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
           setPhase('rendering');
           const rendered = await renderPdfPages(file, ({ page, total }) => {
             setProgressLabel(`Processing page ${page} of ${total}`);
+            setProgressStep({ done: page, total });
           }, scale);
 
           setPhase('compressing');
           setProgressLabel('Optimizing file size...');
+          setProgressStep(null);
           compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
             setProgressLabel(`Optimizing file size (pass ${pass})...`);
           }, () => renderPdfPages(file, undefined, scale));
@@ -168,13 +176,18 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
     } finally {
       setPhase('idle');
       setProgressLabel('');
+      setProgressStep(null);
     }
+  }
+
+  function outputName(blob: Blob) {
+    const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
+    return smartNameFromFile(`${base}-compressed.pdf`, blob.size, 'document');
   }
 
   function handleDownload() {
     if (!result || result.blob.size === 0) return;
-    const base = sanitizeFilename(file?.name.replace(/\.pdf$/i, '') ?? 'document', 'document');
-    downloadBlob(result.blob, smartNameFromFile(`${base}-compressed.pdf`, result.blob.size, 'document'));
+    downloadBlob(result.blob, outputName(result.blob));
     trackEvent('download_completed', { tool: 'compress-pdf' });
     setDownloadedFor(result);
   }
@@ -195,10 +208,10 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="p-4 sm:p-6 lg:p-8">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {!file ? (
-            <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50">
+            <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72">
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
               <span className="text-lg font-semibold text-gray-900">Choose a PDF</span>
               <span className="mt-2 text-sm text-gray-600">PDF files up to 50MB</span>
@@ -212,17 +225,20 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
               />
             </label>
           ) : (
-            <div className="flex min-h-72 flex-col items-center justify-center border border-gray-200 bg-gray-50 px-6 text-center">
-              <FileText className="mb-4 text-blue-700" size={40} aria-hidden="true" />
-              <p className="text-lg font-semibold text-gray-900">{file.name}</p>
-              <p className="mt-1 text-sm text-gray-600">
-                {(file.size / 1024).toFixed(0)}KB
-                {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? '' : 's'}` : ''}
-              </p>
+            <div className="flex flex-wrap items-center gap-3 border border-gray-200 bg-gray-50 p-3 sm:min-h-72 sm:flex-col sm:flex-nowrap sm:justify-center sm:px-6 sm:text-center">
+              <FileText className="flex-none text-blue-700 sm:mb-1 sm:h-10 sm:w-10" size={28} aria-hidden="true" />
+              <div className="min-w-0 flex-1 sm:flex-none">
+                <p className="truncate text-sm font-semibold text-gray-900 sm:whitespace-normal sm:break-all sm:text-lg">{file.name}</p>
+                <p className="mt-1 text-xs text-gray-600 sm:text-sm">
+                  {(file.size / 1024).toFixed(0)}KB
+                  {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? '' : 's'}` : ''}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={resetAll}
-                className="mt-4 text-sm font-semibold text-blue-700 underline hover:text-blue-900"
+                disabled={isProcessing}
+                className="inline-flex min-h-11 flex-none items-center border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:border-blue-500 disabled:opacity-50"
               >
                 Remove
               </button>
@@ -234,19 +250,14 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
               {error}
             </p>
           )}
+        </div>
 
+        <div className="min-w-0 px-4 pb-4 empty:hidden sm:px-6 sm:pb-6 lg:col-start-1 lg:row-start-2 lg:-mt-8 lg:px-8 lg:pb-8">
           {failure && !isProcessing && (
             <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool="compress-pdf" fileType={fileTypeOf(file)} onRetry={handleProcess} />
           )}
 
-          {isProcessing && (
-            <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
-              <div className="h-2 w-full overflow-hidden bg-gray-200">
-                <div className="h-full w-1/2 animate-pulse bg-blue-700" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-gray-700">{progressLabel}</p>
-            </div>
-          )}
+          {isProcessing && <ToolProgress label={progressLabel} done={progressStep?.done} total={progressStep?.total} />}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
@@ -269,13 +280,19 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                 <Download size={18} aria-hidden="true" />
                 Download PDF
               </button>
+              <ShareFileButton
+                blob={result.blob}
+                fileName={outputName(result.blob)}
+                tool="compress-pdf"
+                onShared={() => setDownloadedFor(result)}
+              />
               <DownloadFeedback visible={result !== null && downloadedFor === result} tool="compress-pdf" />
               <ResultNextSteps from="compress-pdf" steps={PDF_NEXT_STEPS} />
             </div>
           )}
         </div>
 
-        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0">
           <div className="mb-6 flex items-center gap-3">
             <FileText className="text-blue-700" size={24} aria-hidden="true" />
             <h2 className="text-lg font-bold">Target size</h2>
@@ -291,7 +308,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
                   setTargetKB(quickTarget);
                   setResult(null);
                 }}
-                className={`min-h-10 border px-2 text-sm font-semibold ${!useCustom && targetKB === quickTarget ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
+                className={`min-h-11 border px-2 text-sm font-semibold ${!useCustom && targetKB === quickTarget ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
                 aria-pressed={!useCustom && targetKB === quickTarget}
               >
                 {quickTarget}KB
@@ -337,6 +354,7 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
 
           <div className="mt-6 space-y-3">
             <button
+              ref={actionRef}
               type="button"
               onClick={handleProcess}
               disabled={!file || !targetIsValid || isProcessing}
@@ -359,6 +377,14 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
           </p>
         </aside>
       </div>
+      <MobileActionBar
+        active={Boolean(file) && !result}
+        targetRef={actionRef}
+        label={isProcessing ? 'Processing...' : `Compress to ${effectiveTargetKB}KB`}
+        status={file ? `${formatBytes(file.size)} PDF` : undefined}
+        disabled={!file || !targetIsValid || isProcessing}
+        onAction={handleProcess}
+      />
     </div>
   );
 }

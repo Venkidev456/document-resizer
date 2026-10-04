@@ -118,14 +118,14 @@ export default function JpgToPdfPage() {
         />
       ))}
 
-      <section className="border-b border-gray-200 bg-white py-10 sm:py-14">
+      <section className="border-b border-gray-200 bg-white py-6 sm:py-14">
         <div className="mx-auto max-w-5xl px-4">
           <nav className="mb-5 text-sm text-gray-600" aria-label="Breadcrumb">
             <Link href="/tools">Tools</Link>
             <span aria-hidden="true" className="mx-2">/</span>
             <span>JPG to PDF</span>
           </nav>
-          <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">
+          <h1 className="max-w-4xl text-2xl font-bold text-gray-950 sm:text-5xl">
             JPG to PDF Converter — Combine Multiple Images into One PDF
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
@@ -134,7 +134,7 @@ export default function JpgToPdfPage() {
         </div>
       </section>
 
-      <section className="bg-gray-100 py-8 sm:py-12" aria-label="JPG to PDF conversion tool">
+      <section className="bg-gray-100 py-6 sm:py-12" aria-label="JPG to PDF conversion tool">
         <div className="mx-auto max-w-5xl px-4">
           <ImagesToPdfTool />
           <div className="mt-6">

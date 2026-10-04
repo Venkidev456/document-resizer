@@ -5,6 +5,9 @@ import { Archive, Download, FileImage, RotateCcw, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
+import ToolProgress from './tool-ui/ToolProgress';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_PDF_SIZE_MB,
   PdfPasswordProtectedError,
@@ -57,6 +60,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [downloadedFor, setDownloadedFor] = useState<ResultImage[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<ResultImage[]>([]);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setIsHydrated(true);
@@ -195,12 +199,12 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
         id="pdf-to-jpg-input"
         aria-label="Choose a PDF to convert"
       />
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 p-4 sm:p-6 lg:p-8">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {!file ? (
             <label
               htmlFor="pdf-to-jpg-input"
-              className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50"
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -221,7 +225,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               </div>
               <label
                 htmlFor="pdf-to-jpg-input"
-                className={`inline-flex min-h-10 cursor-pointer items-center border border-gray-300 bg-white px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
+                className={`inline-flex min-h-11 cursor-pointer items-center border border-gray-300 bg-white px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
               >
                 Change PDF
               </label>
@@ -233,23 +237,21 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
               {error || selectionError}
             </p>
           )}
+        </div>
+
+        <div className="min-w-0 px-4 pb-4 empty:hidden sm:px-6 sm:pb-6 lg:col-start-1 lg:row-start-2 lg:-mt-8 lg:px-8 lg:pb-8">
 
           {failure && !progress && (
             <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool={TOOL} fileType={fileTypeOf(file)} onRetry={handleConvert} />
           )}
 
           {progress && (
-            <div data-testid="tool-progress" role="status" className="mt-6">
-              <div className="h-2 w-full overflow-hidden bg-gray-200">
-                <div
-                  className="h-full bg-blue-700 transition-all"
-                  style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
-                />
-              </div>
-              <p className="mt-3 text-sm font-medium text-gray-700">
-                Converting page {Math.min(progress.done + 1, progress.total)} of {progress.total}...
-              </p>
-            </div>
+            <ToolProgress
+              className="mt-6"
+              label={`Converting page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}...`}
+              done={progress.done}
+              total={progress.total}
+            />
           )}
 
           {results.length > 0 && (
@@ -281,7 +283,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                     <button
                       type="button"
                       onClick={() => downloadOne(image)}
-                      className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1 border border-gray-300 bg-white text-xs font-semibold hover:border-blue-500"
+                      className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1 border border-gray-300 bg-white text-xs font-semibold hover:border-blue-500"
                       aria-label={`Download page ${image.pageNumber}`}
                     >
                       <Download size={14} aria-hidden="true" /> Download
@@ -311,12 +313,20 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                   Download {extension}
                 </button>
               )}
+              {!progress && results.length === 1 && (
+                <ShareFileButton
+                  blob={results[0].blob}
+                  fileName={smartNameFromFile(results[0].name, results[0].blob.size, 'document')}
+                  tool={TOOL}
+                  onShared={() => setDownloadedFor(results)}
+                />
+              )}
               <DownloadFeedback visible={!progress && results.length > 0 && downloadedFor === results} tool={TOOL} />
             </div>
           )}
         </div>
 
-        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0">
           <div className="mb-5 flex items-center gap-3">
             <FileImage className="text-blue-700" size={24} aria-hidden="true" />
             <h2 className="text-lg font-bold">Image settings</h2>
@@ -331,7 +341,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                   type="button"
                   aria-pressed={pageMode === mode}
                   onClick={() => settingChange(setPageMode)(mode)}
-                  className={`min-h-10 border px-2 text-sm font-semibold ${pageMode === mode ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                  className={`min-h-11 border px-2 text-sm font-semibold ${pageMode === mode ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
                 >
                   {mode === 'all' ? 'All pages' : 'Choose pages'}
                 </button>
@@ -342,7 +352,8 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                 Page numbers
                 <input
                   type="text"
-                  inputMode="numeric"
+                  inputMode="text"
+                  autoComplete="off"
                   value={pageInput}
                   placeholder="e.g. 1-3, 5"
                   onChange={(event) => settingChange(setPageInput)(event.target.value)}
@@ -380,7 +391,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
                   type="button"
                   aria-pressed={maxKB === limit.value}
                   onClick={() => settingChange(setMaxKB)(limit.value)}
-                  className={`min-h-10 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                  className={`min-h-11 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
                 >
                   {limit.label}
                 </button>
@@ -390,6 +401,7 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
 
           <div className="mt-6 space-y-3">
             <button
+              ref={actionRef}
               type="button"
               onClick={handleConvert}
               disabled={!file || pages.length === 0 || busy}
@@ -414,6 +426,14 @@ export default function PdfToJpgTool({ initialMaxKB = null }: { initialMaxKB?: n
           </p>
         </aside>
       </div>
+      <MobileActionBar
+        active={Boolean(file) && results.length === 0}
+        targetRef={actionRef}
+        label={progress ? 'Converting...' : `Convert to ${extension}`}
+        status={pages.length > 0 ? `${pages.length} page${pages.length === 1 ? '' : 's'} selected` : undefined}
+        disabled={!file || pages.length === 0 || busy}
+        onAction={handleConvert}
+      />
     </div>
   );
 }

@@ -8,6 +8,9 @@ import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ResultSummary from './tool-ui/ResultSummary';
+import ToolProgress from './tool-ui/ToolProgress';
+import MobileActionBar from './tool-ui/MobileActionBar';
+import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_MERGE_FILES,
   MAX_RASTER_PAGES,
@@ -40,12 +43,14 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
   const [isAdding, setIsAdding] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressLabel, setProgressLabel] = useState('');
+  const [progressStep, setProgressStep] = useState<{ done: number; total: number } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [result, setResult] = useState<MergeResult | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [downloadedFor, setDownloadedFor] = useState<MergeResult | null>(null);
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
   const itemsRef = useRef<MergeItem[]>([]);
 
   useEffect(() => {
@@ -142,6 +147,13 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
               ? `Preparing page ${progress.page} of ${progress.total} for compression...`
               : `Reducing size to ${maxKB}KB (pass ${progress.pass})...`
         );
+        setProgressStep(
+          progress.stage === 'merging'
+            ? { done: progress.current, total: progress.total }
+            : progress.stage === 'rendering'
+              ? { done: progress.page, total: progress.total }
+              : null
+        );
       });
       setResult(merged);
       trackEvent('processing_completed', {
@@ -162,6 +174,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
     } finally {
       setIsProcessing(false);
       setProgressLabel('');
+      setProgressStep(null);
     }
   }
 
@@ -190,12 +203,12 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
         id="merge-pdf-input"
         aria-label="Choose PDFs or images to merge"
       />
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 p-4 sm:p-6 lg:p-8">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {items.length === 0 ? (
             <label
               htmlFor="merge-pdf-input"
-              className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50"
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -218,7 +231,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 <div className="flex gap-2">
                   <label
                     htmlFor="merge-pdf-input"
-                    className={`inline-flex min-h-10 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
+                    className={`inline-flex min-h-11 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
                   >
                     <Plus size={16} aria-hidden="true" /> Add more
                   </label>
@@ -226,7 +239,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                     type="button"
                     onClick={resetAll}
                     disabled={busy}
-                    className="min-h-10 border border-gray-300 px-3 text-sm font-semibold hover:border-red-500 disabled:opacity-50"
+                    className="min-h-11 border border-gray-300 px-3 text-sm font-semibold hover:border-red-500 disabled:opacity-50"
                   >
                     Clear all
                   </button>
@@ -268,7 +281,9 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
               ))}
             </div>
           )}
+        </div>
 
+        <div className="min-w-0 px-4 pb-4 empty:hidden sm:px-6 sm:pb-6 lg:col-start-1 lg:row-start-2 lg:-mt-8 lg:px-8 lg:pb-8">
           {failure && !isProcessing && (
             <ProcessingErrorNotice
               reason={failure}
@@ -279,14 +294,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
             />
           )}
 
-          {isProcessing && (
-            <div data-testid="tool-progress" role="status" className="mt-6 border-t border-gray-200 pt-6">
-              <div className="h-2 w-full overflow-hidden bg-gray-200">
-                <div className="h-full w-1/2 animate-pulse bg-blue-700" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-gray-700">{progressLabel}</p>
-            </div>
-          )}
+          {isProcessing && <ToolProgress label={progressLabel} done={progressStep?.done} total={progressStep?.total} />}
 
           {result && (
             <div className="mt-6 space-y-4 border-t border-gray-200 pt-6" data-testid="tool-result">
@@ -320,12 +328,18 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                 <Download size={18} aria-hidden="true" />
                 Download merged PDF
               </button>
+              <ShareFileButton
+                blob={result.blob}
+                fileName={smartFileName('merged', result.blob.size, 'pdf')}
+                tool={TOOL}
+                onShared={() => setDownloadedFor(result)}
+              />
               <DownloadFeedback visible={result !== null && downloadedFor === result} tool={TOOL} />
             </div>
           )}
         </div>
 
-        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0">
           <div className="mb-6 flex items-center gap-3">
             <Combine className="text-blue-700" size={24} aria-hidden="true" />
             <h2 className="text-lg font-bold">Merge settings</h2>
@@ -343,7 +357,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
                   setFailure(null);
                 }}
                 aria-pressed={maxKB === limit.value}
-                className={`min-h-10 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
+                className={`min-h-11 border px-2 text-sm font-semibold ${maxKB === limit.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-blue-500'}`}
               >
                 {limit.label}
               </button>
@@ -355,6 +369,7 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
 
           <div className="mt-6 space-y-3">
             <button
+              ref={actionRef}
               type="button"
               onClick={handleMerge}
               disabled={items.length < 2 || busy || Boolean(queueError)}
@@ -378,6 +393,18 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
           </p>
         </aside>
       </div>
+      <MobileActionBar
+        active={items.length > 0 && !result}
+        targetRef={actionRef}
+        label={isProcessing ? 'Merging...' : items.length > 1 ? `Merge ${items.length} files` : 'Merge PDF'}
+        status={
+          items.length < 2
+            ? 'Add at least one more file'
+            : `${items.length} files · ${totalPages} page${totalPages === 1 ? '' : 's'}`
+        }
+        disabled={items.length < 2 || busy || Boolean(queueError)}
+        onAction={handleMerge}
+      />
     </div>
   );
 }
