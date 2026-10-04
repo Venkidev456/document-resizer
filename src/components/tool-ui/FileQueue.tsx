@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, Trash2 } from 'lucide-react';
+import { ArrowDown, ChevronsDown, ArrowUp, ChevronsUp, Trash2 } from 'lucide-react';
 
 export interface QueueItem {
   id: string;
@@ -78,7 +78,7 @@ export default function FileQueue({
                 aria-label={`Move ${itemNoun} ${index + 1} to the top`}
                 className="flex h-11 w-11 items-center justify-center border border-gray-300 bg-white disabled:opacity-40"
               >
-                <ArrowUpToLine size={16} aria-hidden="true" />
+                <ChevronsUp size={16} aria-hidden="true" />
               </button>
             )}
             <button
@@ -107,7 +107,7 @@ export default function FileQueue({
                 aria-label={`Move ${itemNoun} ${index + 1} to the bottom`}
                 className="flex h-11 w-11 items-center justify-center border border-gray-300 bg-white disabled:opacity-40"
               >
-                <ArrowDownToLine size={16} aria-hidden="true" />
+                <ChevronsDown size={16} aria-hidden="true" />
               </button>
             )}
             <button
