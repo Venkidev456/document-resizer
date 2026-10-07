@@ -288,3 +288,112 @@ test('Organize PDF keeps at least one page', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Save PDF', exact: true }).first()).toBeDisabled();
   expect(errors).toEqual([]);
 });
+
+// --- Limits and extreme inputs ---
+
+test('image compressor caps a batch at 20 images and explains the extras', async ({ page }) => {
+  const errors = await open(page, '/tools/image-compressor');
+  const files = Array.from({ length: 22 }, (_, i) => png(`img-${i + 1}.png`, 40, 40));
+  await input(page).setInputFiles(files);
+  await expect(page.getByText('img-20.png').first()).toBeVisible();
+  await expect(page.getByText('img-21.png')).toHaveCount(0);
+  await expect(page.getByTestId('tool-error')).toContainText('20');
+  expect(errors).toEqual([]);
+});
+
+test('JPG to PDF caps a batch at 30 images and explains the extras', async ({ page }) => {
+  const errors = await open(page, '/tools/jpg-to-pdf');
+  const files = Array.from({ length: 31 }, (_, i) => png(`img-${i + 1}.png`, 40, 40));
+  await input(page).setInputFiles(files);
+  await expect(alertText(page)).toContainText('30');
+  expect(errors).toEqual([]);
+});
+
+test('merge PDF caps the queue at 20 files and explains the extras', async ({ page }) => {
+  const errors = await open(page, '/tools/merge-pdf');
+  const one = await createValidPdfBuffer(1);
+  await input(page).setInputFiles(Array.from({ length: 21 }, (_, i) => ({ name: `doc-${i + 1}.pdf`, mimeType: 'application/pdf', buffer: one })));
+  await expect(alertText(page)).toContainText('20');
+  expect(errors).toEqual([]);
+});
+
+for (const [label, width, height] of [['a 1×1 pixel', 1, 1], ['a very wide', 3000, 20], ['a very tall', 20, 3000]]) {
+  test(`KB resizer handles ${label} image`, async ({ page }) => {
+    const errors = await open(page, '/tools/resize-image-to-kb');
+    await input(page).setInputFiles(png('odd.png', width, height));
+    await expect(tool(page).getByTestId('crop-canvas')).toBeVisible();
+    await tool(page).getByRole('button', { name: /^Resize to/ }).first().click();
+    await expect(page.getByTestId('tool-result')).toContainText(/Ready to download|Target not reached/, { timeout: 30_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test(`JPG to PDF handles ${label} image`, async ({ page }) => {
+    const errors = await open(page, '/tools/jpg-to-pdf');
+    await input(page).setInputFiles(png('odd.png', width, height));
+    await expect(page.getByText('odd.png').first()).toBeVisible();
+    await page.locator('[data-tool-hydrated="true"] button:not([aria-hidden])').filter({ hasText: /^(Create|Convert)/ }).first().click();
+    await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 30_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test(`image compressor handles ${label} image`, async ({ page }) => {
+    const errors = await open(page, '/tools/image-compressor');
+    await input(page).setInputFiles(png('odd.png', width, height));
+    await expect(page.getByText('odd.png').first()).toBeVisible();
+    await page.locator('[data-tool-hydrated="true"] button:not([aria-hidden])').filter({ hasText: /^Compress/ }).first().click();
+    await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 30_000 });
+    expect(errors).toEqual([]);
+  });
+}
+
+test('passport photo maker handles a 1×1 pixel image', async ({ page }) => {
+  const errors = await open(page, '/tools/passport-size-photo-maker');
+  await input(page).setInputFiles(png('tiny.png', 1, 1));
+  await expect(page.getByTestId('crop-canvas')).toBeVisible();
+  await page.getByRole('button', { name: /Create photo/ }).click();
+  await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+// --- Drag and drop: every upload area takes a dropped file instead of letting the browser open it ---
+
+async function dropFile(page, target, { name, mimeType, buffer }) {
+  const dataTransfer = await page.evaluateHandle(({ name, mimeType, bytes }) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }));
+    return transfer;
+  }, { name, mimeType, bytes: [...buffer] });
+  const dragOverPrevented = await target.evaluate((element, transfer) => {
+    const event = new DragEvent('dragover', { dataTransfer: transfer, bubbles: true, cancelable: true });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  }, dataTransfer);
+  expect(dragOverPrevented).toBe(true);
+  await target.dispatchEvent('drop', { dataTransfer });
+}
+
+const DROP_TARGETS = [
+  { url: '/tools/resize-image-to-kb', file: () => png(), ready: (page) => tool(page).getByTestId('crop-canvas') },
+  { url: '/resize/ssc-cgl', file: () => png(), ready: (page) => tool(page).getByTestId('crop-canvas') },
+  { url: '/tools/passport-size-photo-maker', file: () => png(), ready: (page) => page.getByTestId('crop-canvas') },
+  { url: '/tools/compress-pdf', file: async () => ({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await createValidPdfBuffer(2) }), ready: (page) => page.getByText('doc.pdf').first() },
+];
+
+for (const entry of DROP_TARGETS) {
+  test(`${entry.url} accepts a dropped file`, async ({ page }) => {
+    const errors = await open(page, entry.url);
+    await dropFile(page, input(page).locator('xpath=ancestor::label[1]'), await entry.file());
+    await expect(entry.ready(page)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('photo-signature joiner accepts dropped photo and signature', async ({ page }) => {
+  const errors = await open(page, '/tools/photo-signature-joiner');
+  await dropFile(page, page.getByTestId('photo-input').locator('xpath=ancestor::label[1]'), png('photo.png', 400, 500));
+  await dropFile(page, page.getByTestId('signature-input').locator('xpath=ancestor::label[1]'), png('sign.png', 600, 200));
+  await expect(page.getByRole('img', { name: 'Photo preview' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Signature preview' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Join photo & signature' })).toBeEnabled();
+  expect(errors).toEqual([]);
+});

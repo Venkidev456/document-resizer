@@ -74,8 +74,11 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
   const effectiveTargetKB = useCustom ? Number(customKB) || 0 : targetKB;
   const targetIsValid = effectiveTargetKB >= 20 && effectiveTargetKB <= 51200;
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const selectedFile = event.target.files?.[0] ?? null;
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    void handleFile(event.target.files?.[0] ?? null);
+  }
+
+  async function handleFile(selectedFile: File | null) {
     const validationError = await validatePdfFile(selectedFile);
     if (validationError) {
       setError(validationError);
@@ -218,7 +221,14 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {!file ? (
-            <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72">
+            <label
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                void handleFile(event.dataTransfer.files?.[0] ?? null);
+              }}
+            >
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
               <span className="text-lg font-semibold text-gray-900">Choose a PDF</span>
               <span className="mt-2 text-sm text-gray-600">PDF files up to 50MB</span>

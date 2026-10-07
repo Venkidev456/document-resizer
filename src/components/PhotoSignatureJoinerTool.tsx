@@ -67,9 +67,13 @@ export default function PhotoSignatureJoinerTool() {
     setResultUrl('');
   }
 
-  async function pick(event: React.ChangeEvent<HTMLInputElement>, setSlot: (slot: Slot) => void) {
+  function pick(event: React.ChangeEvent<HTMLInputElement>, setSlot: (slot: Slot) => void) {
     const file = event.target.files?.[0] ?? null;
     event.target.value = '';
+    void pickFile(file, setSlot);
+  }
+
+  async function pickFile(file: File | null, setSlot: (slot: Slot) => void) {
     const validation = validateImageFile(file);
     if (validation) {
       setError(validation);
@@ -171,6 +175,11 @@ export default function PhotoSignatureJoinerTool() {
               <label
                 key={key}
                 className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 p-4 text-center hover:border-blue-500 hover:bg-blue-50"
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  void pickFile(event.dataTransfer.files?.[0] ?? null, set);
+                }}
               >
                 {slot.preview ? (
                   // eslint-disable-next-line @next/next/no-img-element
