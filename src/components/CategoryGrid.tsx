@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { getExamCategories, getExamsByCategory } from '@/data/exams';
+import { getAllExams, getExamCategories, getExamsByCategory } from '@/data/exams';
 
 export default function CategoryGrid() {
   const categories = getExamCategories();
@@ -30,8 +30,8 @@ export default function CategoryGrid() {
 
   return (
     <section className="max-w-6xl mx-auto px-3 sm:px-4 py-8 sm:py-12">
-      <h2 className="text-2xl sm:text-3xl font-bold mb-2 text-center">Supported Exams</h2>
-      <p className="text-center text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Resizing presets for 100+ Indian government exams</p>
+      <h2 id="exam-presets" className="text-2xl sm:text-3xl font-bold mb-2 text-center">Exam photo &amp; signature presets</h2>
+      <p className="text-center text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Supported exams by category: photo and signature presets for {getAllExams().length} Indian exams</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {categories.map((category) => {

@@ -6,7 +6,17 @@ test.describe('KbSnap - Home Page', () => {
     await page.waitForLoadState('networkidle');
     
     // Check hero section loads
-    await expect(page.locator('h1')).toContainText(/One Snap,\s*Exact KB/);
+    await expect(page.locator('h1')).toContainText('Resize Photos, Signatures & PDFs to the Exact KB');
+    await expect(page.getByText('One Snap, Exact KB!').first()).toBeVisible();
+  });
+
+  test('should offer image and PDF tasks above the exam finder', async ({ page }) => {
+    await page.goto('/');
+    const tasks = page.getByRole('group', { name: 'Popular tasks' });
+    for (const href of ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/compress-pdf', '/tools/merge-pdf', '/tools/jpg-to-pdf', '/tools']) {
+      await expect(tasks.locator(`a[href="${href}"]`)).toBeVisible();
+    }
+    await expect(page.getByRole('heading', { name: 'Find your exam' })).toBeVisible();
   });
 
   test('should display popular tools section', async ({ page }) => {

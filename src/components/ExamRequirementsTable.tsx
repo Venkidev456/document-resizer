@@ -124,6 +124,9 @@ export default function ExamRequirementsTable() {
       )}
 
       <p className="text-xs text-center text-gray-500 mt-6">* These are KbSnap presets. Only the exams listed on <a href="/spec-updates" className="underline">Spec Updates</a> have been checked against the official notification.</p>
+      <p className="text-sm text-center mt-3">
+        <a href="/spec-updates" className="font-semibold text-blue-700 hover:underline">See exams checked against official notices →</a>
+      </p>
     </section>
   );
 }
