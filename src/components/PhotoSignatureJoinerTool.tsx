@@ -81,6 +81,8 @@ export default function PhotoSignatureJoinerTool() {
     try {
       trackEvent('upload_started', { tool: TOOL, file_type: fileTypeOf(file), input_size_bucket: sizeBucket(file!.size) });
       const previewBlob = isHeicFile(file!) ? await decodeHeic(file!) : file!;
+      // A renamed or damaged file passes the type check but can't be drawn; catch it now, not at Join.
+      (await createImageBitmap(previewBlob)).close();
       setSlot({ file, preview: URL.createObjectURL(previewBlob) });
     } catch (openError) {
       setError(openError instanceof Error && /HEIC/.test(openError.message)

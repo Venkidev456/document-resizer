@@ -8,10 +8,12 @@ export function parsePageSelection(input: string, pageCount: number): number[] |
 
   const pages = new Set<number>();
   for (const part of trimmed.split(',')) {
-    const token = part.trim();
+    // Phones often auto-correct "1-3" to an en or em dash.
+    const token = part.trim().replace(/[\u2012-\u2015\u2212]/g, '-');
     if (token === '') continue;
     const match = /^(\d+)?\s*(-)?\s*(\d+)?$/.exec(token);
-    if (!match || (!match[1] && !match[3])) return { error: `“${token}” is not a page or range.` };
+    // "1 3" without a comma or dash would otherwise quietly become just page 1.
+    if (!match || (!match[1] && !match[3]) || (match[1] && match[3] && !match[2])) return { error: `“${token}” is not a page or range.` };
 
     const start = match[1] ? Number(match[1]) : 1;
     const end = match[2] ? (match[3] ? Number(match[3]) : pageCount) : start;

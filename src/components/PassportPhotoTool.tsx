@@ -122,12 +122,21 @@ export default function PassportPhotoTool() {
         setZoom(1);
         setRotation(0);
       };
-      image.onerror = () => setError('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
+      image.onerror = () => rejectUnreadableFile('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = url;
       setPreviewUrl(url);
     } catch (openError) {
-      setError(openError instanceof Error && /HEIC/.test(openError.message) ? openError.message : 'This image could not be opened.');
+      rejectUnreadableFile(openError instanceof Error && /HEIC/.test(openError.message) ? openError.message : 'This image could not be opened.');
     }
+  }
+
+  // Back to the upload area, so another file can be chosen straight away instead of a stuck preview.
+  function rejectUnreadableFile(message: string) {
+    setFile(null);
+    setPreviewUrl('');
+    setNaturalSize({ w: 0, h: 0 });
+    setCrop(null);
+    setError(message);
   }
 
   function renderPhoto(targetKB: number) {

@@ -204,12 +204,21 @@ export default function SingleDocumentTool({
         setZoom(1);
         setRotation(0);
       };
-      image.onerror = () => setError('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
+      image.onerror = () => rejectUnreadableFile('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = nextPreviewUrl;
       setPreviewUrl(nextPreviewUrl);
     } catch (previewError) {
-      setError(previewError instanceof Error ? previewError.message : 'This image could not be opened.');
+      rejectUnreadableFile(previewError instanceof Error ? previewError.message : 'This image could not be opened.');
     }
+  }
+
+  // Back to the upload area, so another file can be chosen straight away instead of a stuck preview.
+  function rejectUnreadableFile(message: string) {
+    setFile(null);
+    setPreviewUrl('');
+    setNaturalSize(EMPTY_SIZE);
+    setCrop(null);
+    setError(message);
   }
 
   function resetAdjustments() {
