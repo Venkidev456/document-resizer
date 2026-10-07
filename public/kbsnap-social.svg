@@ -1,5 +1,5 @@
 <svg viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="1200" height="630" fill="#F1F3F6"/>
+  <rect x="0" y="0" width="1200" height="630" fill="#F8F5EF"/>
 
   <!-- corner-bracket frame, echoes the icon mark, at the card's true corners -->
   <g fill="none" stroke="#16213E" stroke-width="5" stroke-linecap="square">
@@ -21,9 +21,17 @@
   </g>
 
   <!-- tagline -->
-  <text x="600" y="405" text-anchor="middle" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="30" fill="#5B6472">Every exam has its own rulebook for photos &amp; signatures.</text>
-  <text x="600" y="445" text-anchor="middle" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="30" fill="#5B6472">This is yours — nothing ever leaves your device.</text>
+  <text x="600" y="410" text-anchor="middle" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="40" font-weight="600" fill="#16213E">Photos, signatures and PDFs, sized to the KB</text>
 
-  <!-- ticket-stub tear rule, a nod to the product's admit-card visual language -->
-  <line x1="440" y1="490" x2="760" y2="490" stroke="#D8DEE6" stroke-width="3" stroke-dasharray="9,8"/>
+  <!-- what's inside -->
+  <g font-family="'IBM Plex Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#16213E">
+    <rect x="100" y="470" width="190" height="52" rx="26" fill="#FFFFFF" stroke="#16213E" stroke-width="2"/>
+    <text x="195" y="504" text-anchor="middle">Image tools</text>
+    <rect x="310" y="470" width="170" height="52" rx="26" fill="#FFFFFF" stroke="#16213E" stroke-width="2"/>
+    <text x="395" y="504" text-anchor="middle">PDF tools</text>
+    <rect x="500" y="470" width="250" height="52" rx="26" fill="#FFFFFF" stroke="#16213E" stroke-width="2"/>
+    <text x="625" y="504" text-anchor="middle">112 exam presets</text>
+    <rect x="770" y="470" width="330" height="52" rx="26" fill="#FFFFFF" stroke="#16213E" stroke-width="2"/>
+    <text x="935" y="504" text-anchor="middle">Files stay on your device</text>
+  </g>
 </svg>

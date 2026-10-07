@@ -46,7 +46,7 @@ export const metadata: Metadata = {
         url: '/kbsnap-social.png',
         width: 1200,
         height: 630,
-        alt: 'KbSnap.in exam photo and signature resizer',
+        alt: 'KbSnap Document Resizer: photo, signature and PDF tools for online forms',
       },
     ],
   },

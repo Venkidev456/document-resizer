@@ -43,13 +43,13 @@ export default function ExamRequirementsTable() {
 
       {/* Search Box */}
       <div className="mb-6 relative">
-        <Search className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" aria-hidden="true" />
         <input
           type="text"
           placeholder="Search exams..."
           value={searchTerm}
           onChange={handleSearch}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full min-h-12 text-base !pl-[44px] pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           suppressHydrationWarning
         />
       </div>
@@ -124,6 +124,9 @@ export default function ExamRequirementsTable() {
       )}
 
       <p className="text-xs text-center text-gray-500 mt-6">* These are KbSnap presets. Only the exams listed on <a href="/spec-updates" className="underline">Spec Updates</a> have been checked against the official notification.</p>
+      <p className="text-sm text-center mt-3">
+        <a href="/spec-updates" className="font-semibold text-blue-700 hover:underline">See exams checked against official notices →</a>
+      </p>
     </section>
   );
 }
