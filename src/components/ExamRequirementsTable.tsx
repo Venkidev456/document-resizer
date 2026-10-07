@@ -49,7 +49,7 @@ export default function ExamRequirementsTable() {
           placeholder="Search exams..."
           value={searchTerm}
           onChange={handleSearch}
-          className="w-full min-h-12 text-base !pl-11 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full min-h-12 text-base !pl-[44px] pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           suppressHydrationWarning
         />
       </div>
