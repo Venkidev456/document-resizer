@@ -165,12 +165,16 @@ export default function SingleDocumentTool({
     };
   })();
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const selectedFile = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    void handleFile(selectedFile);
+  }
+
+  async function handleFile(selectedFile: File | null) {
     const validationError = validateImageFile(selectedFile);
     if (validationError) {
       setError(validationError);
-      event.target.value = '';
       return;
     }
 
@@ -204,12 +208,21 @@ export default function SingleDocumentTool({
         setZoom(1);
         setRotation(0);
       };
-      image.onerror = () => setError('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
+      image.onerror = () => rejectUnreadableFile('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = nextPreviewUrl;
       setPreviewUrl(nextPreviewUrl);
     } catch (previewError) {
-      setError(previewError instanceof Error ? previewError.message : 'This image could not be opened.');
+      rejectUnreadableFile(previewError instanceof Error ? previewError.message : 'This image could not be opened.');
     }
+  }
+
+  // Back to the upload area, so another file can be chosen straight away instead of a stuck preview.
+  function rejectUnreadableFile(message: string) {
+    setFile(null);
+    setPreviewUrl('');
+    setNaturalSize(EMPTY_SIZE);
+    setCrop(null);
+    setError(message);
   }
 
   function resetAdjustments() {
@@ -322,7 +335,14 @@ export default function SingleDocumentTool({
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div ref={previewContainerRef} className="p-4 sm:p-6 lg:p-8">
           {!file ? (
-            <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72">
+            <label
+              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                void handleFile(event.dataTransfer.files?.[0] ?? null);
+              }}
+            >
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
               <span className="text-lg font-semibold text-gray-900">Choose an image</span>
               <span className="mt-2 text-sm text-gray-600">JPG, PNG, HEIC, or WebP up to 20MB</span>

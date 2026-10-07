@@ -99,9 +99,13 @@ export default function PassportPhotoTool() {
     ? { width: Math.round(frameWidth * (400 / frameHeight)), height: 400 }
     : { width: frameWidth, height: frameHeight };
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] ?? null;
     event.target.value = '';
+    void handleFile(selected);
+  }
+
+  async function handleFile(selected: File | null) {
     const validation = validateImageFile(selected);
     if (validation) {
       setError(validation);
@@ -122,12 +126,21 @@ export default function PassportPhotoTool() {
         setZoom(1);
         setRotation(0);
       };
-      image.onerror = () => setError('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
+      image.onerror = () => rejectUnreadableFile('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = url;
       setPreviewUrl(url);
     } catch (openError) {
-      setError(openError instanceof Error && /HEIC/.test(openError.message) ? openError.message : 'This image could not be opened.');
+      rejectUnreadableFile(openError instanceof Error && /HEIC/.test(openError.message) ? openError.message : 'This image could not be opened.');
     }
+  }
+
+  // Back to the upload area, so another file can be chosen straight away instead of a stuck preview.
+  function rejectUnreadableFile(message: string) {
+    setFile(null);
+    setPreviewUrl('');
+    setNaturalSize({ w: 0, h: 0 });
+    setCrop(null);
+    setError(message);
   }
 
   function renderPhoto(targetKB: number) {
@@ -263,7 +276,14 @@ export default function PassportPhotoTool() {
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div ref={previewContainerRef} className="p-4 sm:p-6 lg:p-8">
           {!file ? (
-            <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50">
+            <label
+              className="flex min-h-72 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 text-center hover:border-blue-500 hover:bg-blue-50"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                void handleFile(event.dataTransfer.files?.[0] ?? null);
+              }}
+            >
               <Upload className="mb-4 text-blue-600" size={38} aria-hidden="true" />
               <span className="text-lg font-semibold text-gray-900">Choose a photo</span>
               <span className="mt-2 text-sm text-gray-600">Front-facing, plain light background · JPG, PNG, HEIC, WebP</span>

@@ -15,5 +15,10 @@ describe('parsePageSelection', () => {
     expect(parsePageSelection('4-2', 5)).toEqual({ error: '“4-2” goes backwards. Write it as 2-4.' });
     expect(parsePageSelection('6', 5)).toEqual({ error: 'This PDF has 5 pages; “6” is out of range.' });
     expect(parsePageSelection('0', 5)).toEqual({ error: 'Page numbers start at 1.' });
+    expect(parsePageSelection('1 3', 5)).toEqual({ error: '“1 3” is not a page or range.' });
+  });
+
+  it('accepts the en and em dashes phone keyboards substitute for a hyphen', () => {
+    expect(parsePageSelection('1–3, 5—', 6)).toEqual([1, 2, 3, 5, 6]);
   });
 });
