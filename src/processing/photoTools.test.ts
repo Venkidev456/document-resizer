@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { computeSheetLayout, mmToPx, SHEETS } from './passportPhoto';
+import {
+  brightnessVerdict,
+  computeSheetLayout,
+  fromMm,
+  getFaceGuides,
+  isLowResolution,
+  meanLuminance,
+  mmToPx,
+  SHEETS,
+  toMm,
+} from './passportPhoto';
 import { computeJoinLayout, coverCrop, fitContain } from './photoSignatureJoin';
 
 describe('passport photo maths', () => {
@@ -66,5 +76,43 @@ describe('photo and signature join layout', () => {
     const crop = coverCrop(4000, 3000, { x: 0, y: 0, width: 350, height: 330 });
     expect(crop.width / crop.height).toBeCloseTo(350 / 330, 2);
     expect(crop.x).toBeGreaterThan(0);
+  });
+});
+
+describe('passport photo helpers', () => {
+  it('converts custom sizes between mm, cm and inches', () => {
+    expect(toMm(3.5, 'cm')).toBe(35);
+    expect(toMm(2, 'in')).toBeCloseTo(50.8);
+    expect(fromMm(50.8, 'in')).toBe(2);
+    expect(fromMm(45, 'cm')).toBe(4.5);
+    expect(fromMm(35, 'mm')).toBe(35);
+  });
+
+  it('places crown, eye and chin guides top to bottom inside the frame', () => {
+    for (const [w, h] of [[413, 531], [600, 600]]) {
+      const g = getFaceGuides(w, h);
+      expect(g.crownY).toBeGreaterThan(0);
+      expect(g.crownY).toBeLessThan(g.eyeY);
+      expect(g.eyeY).toBeLessThan(g.chinY);
+      expect(g.chinY).toBeLessThan(h);
+      expect(g.oval.cx).toBe(w / 2);
+      expect(g.oval.cx - g.oval.rx).toBeGreaterThan(0);
+      expect(g.oval.cy - g.oval.ry).toBeCloseTo(g.crownY);
+    }
+  });
+
+  it('measures brightness from RGBA pixels', () => {
+    expect(meanLuminance([0, 0, 0, 255, 0, 0, 0, 255])).toBe(0);
+    expect(meanLuminance([255, 255, 255, 255])).toBeCloseTo(255);
+    expect(meanLuminance([])).toBe(0);
+    expect(brightnessVerdict(40)).toBe('dark');
+    expect(brightnessVerdict(160)).toBe('ok');
+    expect(brightnessVerdict(250)).toBe('bright');
+  });
+
+  it('flags crops that must be enlarged a lot', () => {
+    expect(isLowResolution(200, 413)).toBe(true);
+    expect(isLowResolution(413, 413)).toBe(false);
+    expect(isLowResolution(0, 413)).toBe(false);
   });
 });

@@ -27,6 +27,8 @@ interface ImageCropperProps {
   onReset?: () => void;
   onRotate?: () => void;
   onChange?: (crop: CropArea) => void;
+  /** Extra guide layer drawn over the frame (pointer events pass through to the cropper). */
+  overlay?: React.ReactNode;
 }
 
 export function getNormalizedCropArea({
@@ -124,6 +126,7 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
       onReset,
       onRotate,
       onChange,
+      overlay,
     },
     ref
   ) => {
@@ -272,6 +275,7 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
             <line x1={0} y1={height / 3} x2={width} y2={height / 3} stroke="rgba(255,255,255,0.5)" strokeWidth={1} />
             <line x1={0} y1={(height * 2) / 3} x2={width} y2={(height * 2) / 3} stroke="rgba(255,255,255,0.5)" strokeWidth={1} />
           </svg>
+          {overlay}
         </div>
 
         {/* Dimensions Info */}

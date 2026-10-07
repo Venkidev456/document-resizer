@@ -68,3 +68,66 @@ export function computeSheetLayout(
   }
   return { cols, rows, positions };
 }
+
+export type LengthUnit = 'mm' | 'cm' | 'in';
+
+const MM_PER_UNIT: Record<LengthUnit, number> = { mm: 1, cm: 10, in: 25.4 };
+
+export function toMm(value: number, unit: LengthUnit): number {
+  return value * MM_PER_UNIT[unit];
+}
+
+/** Millimetres shown in another unit, rounded to a sensible number of decimals for an input box. */
+export function fromMm(mm: number, unit: LengthUnit): number {
+  const decimals = unit === 'mm' ? 1 : unit === 'cm' ? 2 : 3;
+  return Number((mm / MM_PER_UNIT[unit]).toFixed(decimals));
+}
+
+export interface FaceGuides {
+  crownY: number;
+  eyeY: number;
+  chinY: number;
+  oval: { cx: number; cy: number; rx: number; ry: number };
+}
+
+/**
+ * Approximate head-position guides for a frame of `width`×`height`: where the top of the head (crown),
+ * the eyes and the chin usually sit in a passport-style photo. They are a visual aid only — every form
+ * has its own rules — so they're deliberately generic rather than tied to one document.
+ */
+export function getFaceGuides(width: number, height: number): FaceGuides {
+  const square = Math.abs(width - height) / Math.max(width, height) < 0.05;
+  const crownY = height * (square ? 0.14 : 0.1);
+  const chinY = height * (square ? 0.78 : 0.8);
+  const eyeY = height * 0.42;
+  const headHeight = chinY - crownY;
+  const rx = Math.min(width * 0.4, headHeight * 0.37);
+  return { crownY, eyeY, chinY, oval: { cx: width / 2, cy: (crownY + chinY) / 2, rx, ry: headHeight / 2 } };
+}
+
+/** Average perceived brightness (0–255) of RGBA pixel data, sampling every `step`-th pixel. */
+export function meanLuminance(data: ArrayLike<number>, step = 1): number {
+  let total = 0;
+  let count = 0;
+  for (let i = 0; i + 2 < data.length; i += 4 * Math.max(1, Math.floor(step))) {
+    total += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+    count += 1;
+  }
+  return count ? total / count : 0;
+}
+
+export type BrightnessVerdict = 'dark' | 'ok' | 'bright';
+
+export function brightnessVerdict(luminance: number): BrightnessVerdict {
+  if (luminance < 80) return 'dark';
+  if (luminance > 235) return 'bright';
+  return 'ok';
+}
+
+/**
+ * True when the cropped part of the source photo has fewer pixels than the output needs, so the
+ * result is enlarged and may look soft. `cropWidth` is in source-image pixels.
+ */
+export function isLowResolution(cropWidth: number, targetWidth: number): boolean {
+  return cropWidth > 0 && cropWidth < targetWidth * 0.8;
+}
