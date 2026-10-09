@@ -9,10 +9,9 @@ import { CONTACT_EMAIL, OWNER_PERSON_SCHEMA } from '@/lib/site';
 import { getVerifiedExamIds } from '@/data/specVerification';
 import { isGuideIndexable } from '@/lib/indexing';
 import { isIndexableToolPath } from '@/lib/internalLinks';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'KbSnap Document Resizer: Photo, Signature & PDF Tools';
-const DESCRIPTION =
-  'Resize photos and signatures to the exact KB, compress and merge PDFs, and check exam photo specs for SSC, UPSC, NEET and IBPS. Free, no sign-up.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/'];
 
 export const metadata = {
   title: TITLE,
@@ -39,6 +38,7 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
       { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
       { href: '/tools/image-compressor', label: 'Image Compressor (Bulk)', description: 'Compress up to 20 JPG, PNG, WebP or HEIC images at once.' },
+      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Will your photo be accepted? Check it before you upload.' },
       { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
       { href: '/tools/pan-card-photo-resize', label: 'PAN Card Photo Resize', description: 'Photo and signature for PAN applications.' },
     ],

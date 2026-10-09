@@ -4,18 +4,21 @@ import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
+
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/signature-resize'];
 
 export const metadata: Metadata = {
-  title: 'Signature Resizer for Exam Forms | Exact Pixels & KB',
-  description: 'Resize, crop and clean a handwritten signature for exam and government forms. Set exact pixels and KB limits in seconds without uploading your file.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: ['signature resize', 'resize signature', 'signature resizer', 'signature compressor', 'signature resize in kb'],
   alternates: {
     canonical: '/tools/signature-resize',
   },
   openGraph: {
     images: ['/kbsnap-social.png'],
-    title: 'Signature Resizer Online | KbSnap',
-    description: 'Resize and clean a handwritten signature privately in your browser.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     url: '/tools/signature-resize',
   },

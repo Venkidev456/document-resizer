@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'Merge PDF Online Free — Combine PDFs & JPGs, No Upload | KbSnap';
-const DESCRIPTION =
-  'Combine PDF files and JPG, PNG or HEIC photos into one PDF in any order. Lossless merge in your browser, optional size limit (100KB–1MB). Free, no signup, nothing uploaded.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/merge-pdf'];
 
 export const metadata: Metadata = {
   title: TITLE,

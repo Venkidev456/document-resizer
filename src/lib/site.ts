@@ -7,10 +7,10 @@ export const LEGAL_PAGES_UPDATED = '2026-10-04';
 export const CONTENT_UPDATED = '2026-09-29';
 
 /** Date /tools/compress-pdf was last edited (short answer box, size page links). */
-export const COMPRESS_PDF_UPDATED = '2026-10-03';
+export const COMPRESS_PDF_UPDATED = '2026-10-09';
 
 /** Date the verified exam pages and main tool pages were last edited (rejection reasons, guide links). */
-export const TOOL_PAGES_UPDATED = '2026-10-02';
+export const TOOL_PAGES_UPDATED = '2026-10-09';
 
 // The only public mailbox; support, privacy and legal requests all go here.
 export const CONTACT_EMAIL = 'support@kbsnap.in';

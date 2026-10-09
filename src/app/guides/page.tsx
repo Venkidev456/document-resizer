@@ -4,12 +4,12 @@ import { GUIDES, type Guide } from '@/data/guides';
 import { getCategoryBySlug } from '@/data/categoryDescriptions';
 import { isGuideCategoryIndexable } from '@/lib/indexing';
 import { getGuidesHubSchemas } from '@/lib/structuredData';
+import { PAGE_META } from '@/data/pageMeta';
 
-const DESCRIPTION =
-  'Practical guides for online application uploads: reduce photo size in KB, scan documents with your phone, compress PDFs, fix HEIC photos, and avoid common rejection reasons.';
+const DESCRIPTION = PAGE_META['/guides'].description;
 
 export const metadata: Metadata = {
-  title: 'Exam Photo, Signature & Document Upload Guides | KbSnap.in',
+  title: PAGE_META['/guides'].title,
   description: DESCRIPTION,
   keywords: 'exam photo rejected, exam photo guide, photo resize tutorial, rejection reasons',
   alternates: {

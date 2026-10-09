@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'Image Compressor — Compress JPG, PNG, WebP & HEIC Online Free | KbSnap';
-const DESCRIPTION =
-  'Compress up to 20 images at once to 20KB, 50KB, 100KB or any size. Keep JPG, PNG or WebP, convert iPhone HEIC, and download as ZIP. Images never leave your device.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/image-compressor'];
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -10,6 +10,7 @@ import ResultNextSteps, { EXAM_NEXT_STEPS, type NextStep } from './ResultNextSte
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import ResultPreview from './tool-ui/ResultPreview';
 import SpecChecklist from './tool-ui/SpecChecklist';
+import SignatureFillNotice from './tool-ui/SignatureFillNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import ShareFileButton from './tool-ui/ShareFileButton';
@@ -416,6 +417,9 @@ export default function SingleDocumentTool({
                   exam={specCheck.exam}
                   document={downloadName}
                 />
+              )}
+              {result.status === 'pass' && enableSignatureCleanup && cleanupEnabled && outputFormat === 'jpg' && (
+                <SignatureFillNotice output={result.blob} />
               )}
               {result.status === 'pass' && file && (
                 <ResultPreview originalSize={file.size} output={result.blob} showImage={outputFormat !== 'pdf'} />

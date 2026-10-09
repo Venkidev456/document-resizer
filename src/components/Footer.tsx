@@ -17,6 +17,7 @@ export default function Footer() {
               <li><a href="/tools/passport-size-photo-maker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Passport Photo Maker</a></li>
               <li><a href="/tools/resize-image-to-kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image in KB</a></li>
               <li><a href="/tools/image-compressor" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Image Compressor</a></li>
+              <li><a href="/tools/photo-size-checker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo Size Checker</a></li>
               <li><a href="/tools/heic-to-jpg" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">HEIC to JPG</a></li>
               <li><a href="/tools/resize-image-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 20KB</a></li>
               <li><a href="/tools/resize-image-to-50kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 50KB</a></li>

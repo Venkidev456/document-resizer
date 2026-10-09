@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'Add Page Numbers to PDF Online Free — No Upload | KbSnap';
-const DESCRIPTION =
-  'Add page numbers to a PDF: choose the corner, style (1, Page 1, 1 / 10) and starting number, or skip the cover page. Runs in your browser — nothing uploaded.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/add-page-numbers'];
 
 export const metadata: Metadata = {
   title: TITLE,

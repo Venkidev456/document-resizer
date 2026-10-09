@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'Split PDF Online Free — Extract Pages, No Upload | KbSnap';
-const DESCRIPTION =
-  'Split a PDF into separate files or extract just the pages you need — by page, by range or every N pages. Lossless, runs in your browser, nothing uploaded.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/split-pdf'];
 
 export const metadata: Metadata = {
   title: TITLE,

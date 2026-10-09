@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'Rotate PDF Online Free — Turn Pages, No Upload | KbSnap';
-const DESCRIPTION =
-  'Rotate one page or every page of a PDF by 90° or 180° and save it permanently. Lossless, works on phones, runs in your browser — nothing uploaded.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/rotate-pdf'];
 
 export const metadata: Metadata = {
   title: TITLE,

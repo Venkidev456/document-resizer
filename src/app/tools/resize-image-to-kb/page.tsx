@@ -3,11 +3,16 @@ import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
+import { getCheckPresets, type CheckPreset } from '@/data/uploadCheckPresets';
+import { isIndexableToolPath } from '@/lib/internalLinks';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
+
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/resize-image-to-kb'];
 
 export const metadata: Metadata = {
-  title: 'Resize Image in KB — Reduce Photo Size to 10KB–200KB | KbSnap',
-  description: 'Reduce image size in KB online: compress a JPG, PNG or HEIC photo to 10KB, 20KB, 50KB, 100KB, 200KB or any custom limit. Free, private, no upload.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     'resize image in kb',
     'reduce image size in kb',
@@ -21,8 +26,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: ['/kbsnap-social.png'],
-    title: 'Resize Image in KB — Reduce Photo Size to 10KB–200KB | KbSnap',
-    description: 'Choose a KB limit and compress a photo privately in your browser.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     url: '/tools/resize-image-to-kb',
   },
@@ -58,7 +63,32 @@ const faqItems = [
     question: 'Is my photo uploaded to a server?',
     answer: 'No. Cropping, resizing, and compression run locally in your browser, so your image does not leave your device.',
   },
+  {
+    question: 'Can I increase a photo\'s size in KB?',
+    answer: 'Yes, up to a point. File size grows with the pixel size, so enter a larger width and height and process again. A file that is under a form\'s minimum is usually too small in pixels, not too low in quality.',
+  },
+  {
+    question: 'How do I get a file between 10KB and 20KB?',
+    answer: 'Use the Signature resize 10KB–20KB page. It enforces the 10KB minimum as well as the 20KB maximum, so the file passes both ends of the rule.',
+  },
 ];
+
+function formatRange(rules: CheckPreset['rules']): string {
+  if (!rules.maxKB) return '—';
+  return rules.minKB ? `${rules.minKB}–${rules.maxKB}KB` : `up to ${rules.maxKB}KB`;
+}
+
+const VERIFIED_ROWS = (() => {
+  const byExam = new Map<string, { examId: string; examName: string; photo?: string; signature?: string; checkedOn: string; sourceUrl: string }>();
+  for (const preset of getCheckPresets()) {
+    const row = byExam.get(preset.examId) ?? { examId: preset.examId, examName: preset.examName, checkedOn: preset.checkedOn, sourceUrl: preset.sourceUrl };
+    row[preset.document] = formatRange(preset.rules);
+    byExam.set(preset.examId, row);
+  }
+  return [...byExam.values()];
+})();
+
+const VISIBLE_SIZE_PAGES = SIZE_PAGES.filter((size) => isIndexableToolPath(`/tools/resize-image-to-${size.kb}kb`));
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
@@ -138,6 +168,13 @@ export default function ResizeImageToKBPage() {
           <div className="mt-6">
             <TrustBlock />
           </div>
+          <p className="mt-4 text-sm text-gray-700" data-testid="checker-link">
+            Already have a file and not sure it will pass?{' '}
+            <Link href="/tools/photo-size-checker" className="font-semibold text-blue-700 underline">
+              Check it with the photo size checker
+            </Link>
+            {' '}— format, KB range, pixels and rotation.
+          </p>
         </div>
       </section>
 
@@ -162,7 +199,7 @@ export default function ResizeImageToKBPage() {
                 </tr>
               </thead>
               <tbody className="text-gray-700">
-                {SIZE_PAGES.map((size) => (
+                {VISIBLE_SIZE_PAGES.map((size) => (
                   <tr key={size.kb} className="border-b border-gray-200">
                     <td className="py-3 pr-4 font-semibold">
                       <Link href={`/tools/resize-image-to-${size.kb}kb`} className="text-blue-700 hover:underline">
@@ -184,6 +221,46 @@ export default function ResizeImageToKBPage() {
             .
           </p>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-12" data-testid="verified-exam-limits">
+        <h2 className="text-2xl font-bold">Exam limits checked against the official notice</h2>
+        <p className="mt-3 max-w-3xl leading-7 text-gray-700">
+          These are the KB ranges KbSnap uses for exams it has checked against the official notification. Where a notice
+          gives only a maximum, no minimum is shown; where it gives two different ranges, KbSnap uses the range that
+          satisfies both. Open the exam page for the official wording.
+        </p>
+        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Verified exam photo and signature limits">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-gray-300">
+                <th className="py-3 pr-4">Exam</th>
+                <th className="py-3 pr-4">Photo</th>
+                <th className="py-3 pr-4">Signature</th>
+                <th className="py-3">Checked</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-700">
+              {VERIFIED_ROWS.map((row) => (
+                <tr key={row.examId} className="border-b border-gray-200">
+                  <td className="py-3 pr-4 font-semibold">
+                    <Link href={`/resize/${row.examId}`} className="text-blue-700 hover:underline">{row.examName}</Link>
+                  </td>
+                  <td className="py-3 pr-4">{row.photo ?? 'Captured live'}</td>
+                  <td className="py-3 pr-4">{row.signature ?? '—'}</td>
+                  <td className="py-3">
+                    <a href={row.sourceUrl} className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+                      {row.checkedOn}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-gray-600">
+          Every check is listed on the <Link href="/spec-updates" className="text-blue-700 underline">spec updates page</Link>.
+        </p>
       </section>
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">

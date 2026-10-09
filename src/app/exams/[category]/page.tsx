@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 import { isExamCategoryIndexable } from '@/lib/indexing';
+import { examCategoryDescription, examCategoryTitle } from '@/lib/titles';
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -28,12 +29,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
   }
 
-  const description = categoryInfo.id === 'Other'
-    ? 'Resize photos and signatures for IOCL, police clearance, and other government applications to the required pixels and KB size.'
-    : `${categoryInfo.description} Resize and compress your exam photos to the size in your notification.`;
+  const description = examCategoryDescription(categoryInfo);
+
+  const title = examCategoryTitle(categoryInfo.name);
 
   return {
-    title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
+    title,
     description,
     keywords: `${categoryInfo.name}, exam photo, resize, compress, specifications`,
     alternates: {
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     robots: isExamCategoryIndexable(categoryInfo.id) ? undefined : { index: false, follow: true },
     openGraph: {
       images: ['/kbsnap-social.png'],
-      title: `${categoryInfo.name} Photo Resizer | KbSnap.in`,
+      title,
       description,
       type: 'website',
       url: `/exams/${categoryInfo.slug}`,

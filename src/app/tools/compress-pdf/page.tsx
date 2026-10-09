@@ -7,6 +7,9 @@ import { SITE_URL } from '@/lib/site';
 import { COMPRESS_PDF_FAQ as faqItems, COMPRESS_PDF_GUIDE, COMPRESS_PDF_QUICK_ANSWER, COMPRESS_PDF_TOO_BIG } from '@/data/compressPdfGuide';
 import { getLandingPage } from '@/data/landingPages';
 import { isLandingIndexable } from '@/lib/indexing';
+import { PAGE_META } from '@/data/pageMeta';
+
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/compress-pdf'];
 
 // Only indexed size pages are linked as "compress to a size" targets; the rest are noindexed near-duplicates.
 const SIZE_PAGES = [50, 100, 200, 300, 500]
@@ -14,8 +17,8 @@ const SIZE_PAGES = [50, 100, 200, 300, 500]
   .filter(({ slug }) => getLandingPage(slug) && isLandingIndexable(slug));
 
 export const metadata: Metadata = {
-  title: 'Compress PDF Online Free — No Upload | KbSnap',
-  description: 'Reduce PDF file size directly in your browser. Your file stays on your device. Compress a PDF to 50KB, 100KB, 200KB, 300KB, 500KB, or a custom target.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     'compress pdf',
     'compress pdf online',
@@ -30,8 +33,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: ['/kbsnap-social.png'],
-    title: 'Compress PDF Online Free — No Upload | KbSnap',
-    description: 'Reduce PDF file size directly in your browser. Your file stays on your device.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     url: '/tools/compress-pdf',
   },

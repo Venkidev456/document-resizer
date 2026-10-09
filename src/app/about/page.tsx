@@ -5,18 +5,17 @@ import { getAllExams } from '@/data/exams';
 import { GUIDES } from '@/data/guides';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
 import { getVerifiedExamIds } from '@/data/specVerification';
+import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
-  title: 'About KbSnap.in | Free Exam Photo Resizer',
-  description: 'Learn about KbSnap.in — a free, privacy-first tool that resizes photos, signatures and PDFs to the exact size Indian exam and job portals ask for.',
+  ...PAGE_META['/about'],
   keywords: 'about kbsnap, exam resizer, photo resize, privacy',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
     images: ['/kbsnap-social.png'],
-    title: 'About KbSnap.in',
-    description: 'A free, privacy-first exam photo and document resizer.',
+    ...PAGE_META['/about'],
     type: 'website',
   },
 };

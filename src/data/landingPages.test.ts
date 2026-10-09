@@ -52,13 +52,13 @@ describe('landing pages data', () => {
 });
 
 describe('compress-PDF size pages', () => {
-  const sizePages = ['compress-pdf-to-100kb', 'compress-pdf-to-200kb'].map(
+  const sizePages = ['compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'compress-pdf-to-300kb'].map(
     (slug) => LANDING_PAGES.find((page) => page.slug === slug)!
   );
   const normalise = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
   it('opens the tool at the page size and links fixes for files that will not compress enough', () => {
-    for (const [index, kb] of [100, 200].entries()) {
+    for (const [index, kb] of [100, 200, 300].entries()) {
       const page = sizePages[index];
       expect(page.tool, page.slug).toEqual({ kind: 'pdf', initialTargetKB: kb });
       const fixLinks = page.fixes!.items.map((item) => item.href);
@@ -80,11 +80,15 @@ describe('compress-PDF size pages', () => {
   });
 
   it('has its own intro, explanation and tips', () => {
-    const [a, b] = sizePages;
-    expect(normalise(a.intro)).not.toBe(normalise(b.intro));
-    expect(a.why.paragraphs.some((p) => b.why.paragraphs.includes(p))).toBe(false);
-    expect(a.tips.items.some((tip) => b.tips.items.includes(tip))).toBe(false);
-    expect(a.guide!.some((section) => b.guide!.some((other) => other.heading === section.heading))).toBe(false);
+    for (const [i, a] of sizePages.entries()) {
+      for (const b of sizePages.slice(i + 1)) {
+        const pair = `${a.slug} vs ${b.slug}`;
+        expect(normalise(a.intro), pair).not.toBe(normalise(b.intro));
+        expect(a.why.paragraphs.some((p) => b.why.paragraphs.includes(p)), pair).toBe(false);
+        expect(a.tips.items.some((tip) => b.tips.items.includes(tip)), pair).toBe(false);
+        expect(a.guide!.some((section) => b.guide!.some((other) => other.heading === section.heading)), pair).toBe(false);
+      }
+    }
   });
 });
 

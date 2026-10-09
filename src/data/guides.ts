@@ -24,7 +24,7 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     slug: 'passport-vs-exam-photo',
-    title: 'Passport vs. Exam Photo: What\'s the Difference?',
+    title: 'Passport Size Photo vs Exam Photo: mm, Pixels & KB',
     shortTitle: 'Passport vs Exam Photo',
     description: 'A printed passport photo and an exam upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
     category: 'comparison',
@@ -82,14 +82,14 @@ Sizes change between recruitment cycles, and different posts under the same body
   },
   {
     slug: 'photo-rejection-reasons',
-    title: 'Why Was My Exam Photo Rejected? 10 Common Reasons',
+    title: 'Exam Photo Rejected? 10 Common Reasons and How to Fix Each',
     shortTitle: 'Photo Rejection Reasons',
-    description: 'The 10 most common reasons exam portals reject photos and signatures — and how to fix each one before you upload.',
+    description: 'Wrong pixel size, a file outside the KB range, HEIC instead of JPG, a sideways photo: 10 reasons portals reject photos and signatures, with a fix for each.',
     category: 'guidance',
     relatedExams: ['ssc-cgl', 'neet-ug', 'upsc', 'ibps'],
-    relatedTools: ['/tools/resize-image-to-50kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
+    relatedTools: ['/tools/photo-size-checker', '/tools/resize-image-to-50kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
     updated: '2026-09-29',
-    content: `# Why Was My Exam Photo Rejected? 10 Common Reasons
+    content: `# Exam Photo Rejected? 10 Common Reasons and How to Fix Each
 
 Most rejections come from a short list of predictable problems. Some are caught by the portal the moment you upload; others are caught later by a person checking your application, which is worse because you may not find out until the admit card stage. Work through this list before you submit.
 
@@ -200,9 +200,9 @@ Some candidates sign differently every time. For exam upload:
   },
   {
     slug: 'live-photo-capture-guide',
-    title: 'Taking Exam Photos at Home: Camera Settings and Lighting',
+    title: 'Take an Exam Photo at Home: Light, Background, Framing',
     shortTitle: 'Taking the Photo Yourself',
-    description: 'Phone camera tips, background setup, lighting angles, and post-processing to get a photo that passes exam portal validation on the first try.',
+    description: 'Where to stand, which light to use, how far away the camera should be and how to frame your face, so a photo taken at home passes the portal check first time.',
     category: 'technique',
     relatedExams: [],
     relatedTools: ['/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
@@ -284,9 +284,9 @@ A studio photo (usually ₹50–150 for a set) is a safe fallback, but not neces
   },
   {
     slug: 'bank-exam-document-upload',
-    title: 'IBPS & Bank Exam Uploads: Photo, Signature, Thumb and Declaration',
+    title: 'Bank Exam Uploads: Photo, Signature, Thumb and Declaration',
     shortTitle: 'Bank Exam Four Documents',
-    description: 'IBPS, SBI and RBI forms ask for four documents. Exact sizes, how to write the handwritten declaration, thumb impression rules and the mistakes that get uploads rejected.',
+    description: 'IBPS, SBI and RBI forms ask for four documents: exact sizes, how to write the handwritten declaration, thumb impression rules and mistakes that get rejected.',
     category: 'exam-specific',
     relatedExams: ['ibps', 'sbi-clerk', 'sbi-po', 'rbi-assistant'],
     relatedTools: ['/tools/resize-image-to-50kb', '/tools/signature-resize-10kb-to-20kb', '/tools/photo-signature-joiner'],
@@ -366,7 +366,7 @@ Keep the original photos and papers. Bank exams often ask candidates to repeat t
   },
   {
     slug: 'reduce-photo-size-in-kb-on-phone',
-    title: 'How to Reduce Photo Size in KB on Your Phone (Android & iPhone)',
+    title: 'Reduce Photo Size in KB on Your Phone (Android & iPhone)',
     shortTitle: 'Reduce Photo KB on Phone',
     description: 'A step-by-step way to shrink a phone photo to 20KB, 50KB or 100KB for an online form without making it blurry — and why the obvious shortcuts fail.',
     category: 'technique',
@@ -420,9 +420,9 @@ Some Android galleries show "Edit → Resize", but the result is a fixed percent
   },
   {
     slug: 'kb-pixels-dpi-explained',
-    title: 'KB, Pixels and DPI Explained: What Upload Forms Actually Check',
+    title: 'KB vs Pixels vs DPI: What Photo Upload Forms Check',
     shortTitle: 'KB vs Pixels vs DPI',
-    description: 'What "200×230 pixels, 20–50KB, 200 DPI" really means, which of those numbers the portal checks, and how to read any photo or signature requirement correctly.',
+    description: 'Does 200 DPI change the KB? How many pixels is 3.5×4.5 cm? Which number does the portal check? KB, pixels and DPI explained with worked examples.',
     category: 'guidance',
     relatedExams: ['upsc', 'ibps', 'sbi-clerk', 'gate'],
     relatedTools: ['/tools/resize-image-to-kb', '/tools/image-compressor'],
@@ -489,7 +489,7 @@ The [exam directory](/tools#exam-directory) lists commonly published sizes for m
   },
   {
     slug: 'compress-pdf-for-online-application',
-    title: 'How to Compress a PDF for an Online Application (Without Ruining It)',
+    title: 'How to Compress a PDF for an Online Application',
     shortTitle: 'Compress PDF for Forms',
     description: 'Why certificate PDFs are too large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when a portal has a strict limit.',
     category: 'technique',

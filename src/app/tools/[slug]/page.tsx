@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
   if (!page) return { title: 'Not Found' };
 
   const path = `/tools/${page.slug}`;
+  // Share previews have no length limit, so they always carry the brand even when the search title drops it.
+  const shareTitle = page.title.includes('KbSnap') ? page.title : `${page.title} | KbSnap`;
   return {
     title: page.title,
     description: page.description,
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     alternates: { canonical: path },
     robots: isLandingIndexable(page.slug) ? undefined : { index: false, follow: true },
     openGraph: {
-      title: page.title,
+      title: shareTitle,
       description: page.description,
       type: 'website',
       url: path,
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     },
     twitter: {
       card: 'summary_large_image',
-      title: page.title,
+      title: shareTitle,
       description: page.description,
     },
   };
