@@ -12,6 +12,7 @@ export interface ToolLink {
 const STATIC_TOOL_LABELS: Record<string, string> = {
   '/tools/compress-pdf': 'Compress PDF',
   '/tools/image-compressor': 'Image compressor',
+  '/tools/photo-size-checker': 'Check your photo before you upload',
   '/tools/jpg-to-pdf': 'JPG to PDF',
   '/tools/merge-pdf': 'Merge PDF',
   '/tools/pdf-to-jpg': 'PDF to JPG',
@@ -60,6 +61,7 @@ export function getExamRelatedTools(exam: Exam): ToolLink[] {
         ? getToolLink('/tools/signature-resize-10kb-to-20kb', 'Signature resize 10KB–20KB')
         : getToolLink('/tools/signature-resize')
       : undefined,
+    getToolLink('/tools/photo-size-checker', 'Check your file before you upload'),
     getToolLink('/tools/compress-pdf-to-100kb', 'Compress certificate PDF to 100KB'),
     getToolLink('/tools/jpg-to-pdf', 'Convert marksheet JPG to PDF'),
     photo && signature ? getToolLink('/tools/photo-signature-joiner', 'Join photo and signature in one image') : undefined,

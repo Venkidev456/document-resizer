@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'PDF to JPG Converter Online Free — High Quality, No Upload | KbSnap';
-const DESCRIPTION =
-  'Convert PDF pages to JPG or PNG images at 72, 150 or 300 DPI. Choose pages, set a KB limit per image, and download as ZIP. Runs in your browser — nothing uploaded.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/pdf-to-jpg'];
 
 export const metadata: Metadata = {
   title: TITLE,

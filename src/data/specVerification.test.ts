@@ -4,7 +4,7 @@ import { GUIDES } from './guides';
 import { SPEC_VERIFICATION, getSpecVerification } from './specVerification';
 
 // Government, university and exam-body domains that may be cited as official sources.
-const OFFICIAL_HOST = /(\.gov\.in|\.nic\.in|\.ac\.in|^www\.ibps\.in|^sbi\.(co|bank)\.in|^nbe\.edu\.in)$/;
+const OFFICIAL_HOST = /(\.gov\.in|\.nic\.in|\.ac\.in|^www\.ibps\.in|^sbi\.(co|bank)\.in|^(nbe|natboard)\.edu\.in)$/;
 
 describe('spec verification data', () => {
   const entries = Object.entries(SPEC_VERIFICATION);

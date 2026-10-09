@@ -3,11 +3,10 @@ import Link from 'next/link';
 import { getAllExams, getExamById } from '@/data/exams';
 import { SPEC_VERIFICATION, isSpecVerified } from '@/data/specVerification';
 import { CONTACT_EMAIL, OWNER, SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
-  title: 'Exam Spec Updates & Verification Log | KbSnap',
-  description:
-    'Which KbSnap exam photo and signature presets have been checked against the official notification, when, and against which document.',
+  ...PAGE_META['/spec-updates'],
   alternates: { canonical: '/spec-updates' },
 };
 

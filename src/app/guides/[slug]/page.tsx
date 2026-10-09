@@ -9,6 +9,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getGuideRelatedTools } from '@/lib/internalLinks';
 import { getHowToSchema, TUTORIAL_GUIDES } from '@/lib/schema-helpers';
+import { withBrand } from '@/lib/titles';
 
 // Markdown parser for guide content
 function parseMarkdown(content: string) {
@@ -139,7 +140,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   const keywords = [guide.title, ...(guide.shortTitle ? [guide.shortTitle] : [])];
 
   return {
-    title: guide.title.length > 48 ? guide.title : `${guide.title} | KbSnap.in`,
+    title: withBrand(guide.title),
     description: guide.description,
     keywords,
     authors: [{ name: OWNER.name, url: '/about' }],

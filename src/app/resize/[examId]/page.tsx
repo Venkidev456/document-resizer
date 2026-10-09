@@ -19,6 +19,8 @@ import Breadcrumb from '@/components/Breadcrumb';
 import TrustBlock from '@/components/TrustBlock';
 import { isExamIndexable } from '@/lib/indexing';
 import { getExamRelatedTools } from '@/lib/internalLinks';
+import { LIVE_PHOTO_CAPTURE } from '@/data/livePhotoCapture';
+import { withBrand } from '@/lib/titles';
 import Link from 'next/link';
 
 // Dynamically import ProcessingWorkflow to prevent server-side evaluation of heic2any
@@ -32,23 +34,10 @@ interface ExamPageProps {
   }>;
 }
 
-// Official SSC notices (2025) state the photograph is captured live in the application module / mySSC app.
-const LIVE_PHOTO_CAPTURE: Record<string, { sourceUrl: string }> = {
-  'ssc-cgl': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
-  'ssc-chsl': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
-  'ssc-gd': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
-  'ssc-mts': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
-  'ssc-steno': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
-  'ssc-selection-post': { sourceUrl: 'https://ssc.gov.in/home/notice-board' },
-};
-
+// Pages without hand-written copy are unverified (noindex), so the title carries no size numbers.
 function buildExamTitle(exam: Exam): string {
-  const photo = exam.documents.find((d) => d.type === 'photo');
   const hasSignature = exam.documents.some((d) => d.type === 'signature');
-  const kind = hasSignature ? 'Photo & Signature Resizer' : 'Photo Resizer';
-  const kb = photo ? ` (${photo.spec.minKB}\u2013${photo.spec.maxKB}KB)` : '';
-  const full = `${exam.name} ${kind}${kb} | KbSnap`;
-  return full.length <= 65 ? full : `${exam.name} ${kind}${kb}`;
+  return withBrand(`${exam.name} ${hasSignature ? 'Photo & Signature Size' : 'Photo Size'} — Resize Online`);
 }
 
 export async function generateStaticParams() {

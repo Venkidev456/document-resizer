@@ -68,7 +68,6 @@ export interface LandingPage {
 const IMAGE_RELATED: LandingLink[] = [
   { href: '/tools/resize-image-to-10kb', label: 'Resize image to 10KB', description: 'Tiny signature and thumb slots.' },
   { href: '/tools/resize-image-to-20kb', label: 'Resize image to 20KB', description: 'For signatures and small photo slots.' },
-  { href: '/tools/resize-image-to-30kb', label: 'Resize image to 30KB', description: 'Small exam photos with a 30KB cap.' },
   { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'The most common exam photo limit.' },
   { href: '/tools/resize-image-to-100kb', label: 'Resize image to 100KB', description: 'For certificates and larger photos.' },
   { href: '/tools/resize-image-to-200kb', label: 'Resize image to 200KB', description: 'Scans and high-quality photos.' },
@@ -78,22 +77,17 @@ const IMAGE_RELATED: LandingLink[] = [
 ];
 
 const PDF_RELATED: LandingLink[] = [
-  { href: '/tools/compress-pdf-to-50kb', label: 'Compress PDF to 50KB', description: 'Single-page certificates on strict portals.' },
   { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Strict certificate and marksheet limits.' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Multi-page documents with a 200KB cap.' },
   { href: '/tools/compress-pdf-to-300kb', label: 'Compress PDF to 300KB', description: 'Longer scans and combined documents.' },
-  { href: '/tools/compress-pdf-to-500kb', label: 'Compress PDF to 500KB', description: 'Large multi-page files and email limits.' },
   { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose any target size.' },
-  { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF under 100KB', description: 'Turn photos or scans into a small PDF.' },
+  { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Turn photos or scans into a PDF with a KB limit.' },
   { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several PDFs and images into one file.' },
-  { href: '/tools/pdf-to-jpg-under-100kb', label: 'PDF to JPG under 100KB', description: 'Portal wants JPG? Convert pages to small images.' },
+  { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Portal wants JPG? Convert pages to images.' },
 ];
 
 const JPG_PDF_RELATED: LandingLink[] = [
   { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Strictest limit — one clean page.' },
-  { href: '/tools/jpg-to-pdf-under-100kb', label: 'JPG to PDF under 100KB', description: 'Certificates and ID proofs, 1–3 pages.' },
-  { href: '/tools/jpg-to-pdf-under-200kb', label: 'JPG to PDF under 200KB', description: 'Marksheets and multi-page scans.' },
-  { href: '/tools/jpg-to-pdf-under-300kb', label: 'JPG to PDF under 300KB', description: 'Longer document bundles.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF converter (any size)', description: 'No size limit, A4, Letter, or image size.' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Already have a PDF? Shrink it instead.' },
   { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Add existing PDFs to your images in one file.' },
@@ -103,7 +97,6 @@ const without = (links: LandingLink[], slug: string) => links.filter((l) => l.hr
 
 const CONVERTER_RELATED: LandingLink[] = [
   { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
-  { href: '/tools/heic-to-jpg-under-50kb', label: 'HEIC to JPG under 50KB', description: 'iPhone photo straight to a small JPG.' },
   { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller files from screenshots and scans.' },
   { href: '/tools/jpg-to-png', label: 'JPG to PNG', description: 'Lossless PNG copies of JPG images.' },
   { href: '/tools/webp-to-jpg', label: 'WebP to JPG', description: 'Make downloaded WebP images upload-friendly.' },
@@ -119,7 +112,8 @@ const CONVERTER_PAGES: LandingPage[] = [
   {
     slug: 'heic-to-jpg',
     breadcrumb: 'HEIC to JPG',
-    title: 'HEIC to JPG Converter Online Free — No Upload | KbSnap',
+    title: 'HEIC to JPG Converter — iPhone Photos in Batch | KbSnap',
+    updated: '2026-10-09',
     description:
       'Convert iPhone HEIC photos to JPG in your browser — up to 20 at once, with correct rotation. Download one by one or as a ZIP. Free, private, nothing uploaded.',
     keywords: ['heic to jpg', 'heic to jpg converter', 'convert heic to jpg', 'iphone photo to jpg', 'heif to jpg'],
@@ -210,7 +204,8 @@ const CONVERTER_PAGES: LandingPage[] = [
   {
     slug: 'png-to-jpg',
     breadcrumb: 'PNG to JPG',
-    title: 'PNG to JPG Converter Online Free — Batch, No Upload | KbSnap',
+    title: 'PNG to JPG Online Free — Batch, No Upload | KbSnap',
+    updated: '2026-10-09',
     description:
       'Convert PNG images and screenshots to JPG — usually much smaller. Transparent areas become white. Up to 20 files at once, ZIP download, nothing uploaded.',
     keywords: ['png to jpg', 'png to jpg converter', 'convert png to jpg', 'png to jpeg', 'screenshot to jpg'],
@@ -343,7 +338,8 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'resize-image-to-20kb',
     breadcrumb: 'Resize Image to 20KB',
-    title: 'Resize Image to 20KB Online Free — No Upload | KbSnap',
+    title: 'Resize Image to 20KB Online Free — Photo or Signature',
+    updated: '2026-10-09',
     description:
       'Resize and compress a JPG, PNG, or HEIC image to under 20KB in your browser. Ideal for exam signatures and small photo slots. Free, no signup, nothing uploaded.',
     keywords: ['resize image to 20kb', 'compress image to 20kb', 'photo to 20kb', 'jpg to 20kb', 'image 20kb online'],
@@ -402,7 +398,8 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'resize-image-to-50kb',
     breadcrumb: 'Resize Image to 50KB',
-    title: 'Resize Image to 50KB Online Free — No Upload | KbSnap',
+    title: 'Resize Image to 50KB Online Free — Exact Exam Photo Size',
+    updated: '2026-10-09',
     description:
       'Compress a photo to under 50KB for exam and job application forms. Set exact pixels, crop, and download a JPG in your browser. Free, private, no signup.',
     keywords: ['resize image to 50kb', 'compress photo to 50kb', 'photo size 50kb', 'jpg to 50kb', 'reduce image to 50kb'],
@@ -461,7 +458,8 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'resize-image-to-100kb',
     breadcrumb: 'Resize Image to 100KB',
-    title: 'Resize Image to 100KB Online Free — No Upload | KbSnap',
+    title: 'Resize Image to 100KB Online Free — Photos & ID Proofs',
+    updated: '2026-10-09',
     description:
       'Reduce a photo or scanned document to under 100KB for online forms. Keep text readable, set exact pixels, and download a JPG. Free and private.',
     keywords: ['resize image to 100kb', 'compress image to 100kb', 'photo to 100kb', 'reduce image size to 100kb', 'jpg 100kb'],
@@ -523,9 +521,10 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'signature-resize-10kb-to-20kb',
     breadcrumb: 'Signature Resize 10KB to 20KB',
-    title: 'Signature Resize 10KB to 20KB Online Free | KbSnap',
+    title: 'Signature Resize 10KB to 20KB — Minimum Enforced | KbSnap',
+    updated: '2026-10-09',
     description:
-      'Resize your signature to between 10KB and 20KB for SSC and bank application forms. Cleans the paper background, enforces the minimum and maximum. Free, no upload.',
+      'Portal says the signature must be 10–20KB? Get a JPG inside both limits: the 10KB minimum is enforced and paper shadows are cleaned. Free, no upload.',
     keywords: ['signature resize 10kb to 20kb', 'signature 10 to 20 kb', 'resize signature 20kb', 'signature size 10kb 20kb', 'signature compressor'],
     h1: 'Signature Resize 10KB to 20KB',
     intro:
@@ -593,14 +592,14 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'compress-pdf-to-100kb',
     breadcrumb: 'Compress PDF to 100KB',
-    title: 'Compress PDF to 100KB Online Free — No Upload | KbSnap',
+    title: 'Compress PDF to 100KB — Certificates & Marksheets | KbSnap',
     description:
       'Get a one- or two-page certificate or marksheet PDF under 100KB in your browser. See what fits at 100KB and what to do if it won’t go lower. Free, no upload.',
     keywords: ['compress pdf to 100kb', 'reduce pdf size to 100kb', 'pdf to 100kb', 'pdf compressor 100kb', 'compress certificate pdf'],
     h1: 'Compress PDF to 100KB Online',
     intro:
       'A 100KB limit is tight: it suits one or two scanned pages, not a whole file. The tool below is already set to 100KB. Further down you can see what fits at this size and what to do if your PDF still comes out too big.',
-    updated: '2026-10-03',
+    updated: '2026-10-09',
     tool: { kind: 'pdf', initialTargetKB: 100 },
     toolNote: '100KB is a best-effort target. The size is checked and shown before you download.',
     why: {
@@ -648,7 +647,7 @@ export const LANDING_PAGES: LandingPage[] = [
       items: [
         { href: '/tools/split-pdf', label: 'Keep only the pages the form needs', description: 'Split the PDF and upload just the required page or pages. Fewer pages leave more KB for each.' },
         { href: '/guides/scan-documents-with-phone', label: 'Rescan in greyscale at a lower resolution', description: 'Use your scanner app’s greyscale or B&W filter and crop to the paper edge. This usually saves more than any compression setting.' },
-        { href: '/tools/jpg-to-pdf-under-100kb', label: 'Rebuild the PDF from page photos', description: 'If the original PDF is a mix of large images, photograph each page and build a new PDF under 100KB.' },
+        { href: '/tools/jpg-to-pdf', label: 'Rebuild the PDF from page photos', description: 'If the original PDF is a mix of large images, photograph each page and build a new PDF with the 100KB limit selected.' },
         { href: '/tools/compress-pdf-to-200kb', label: 'Check whether the form allows 200KB', description: 'Some forms allow a larger limit for multi-page documents. Use it rather than squeezing four pages into 100KB.' },
       ],
     },
@@ -680,14 +679,14 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'compress-pdf-to-200kb',
     breadcrumb: 'Compress PDF to 200KB',
-    title: 'Compress PDF to 200KB Online Free — No Upload | KbSnap',
+    title: 'Compress PDF to 200KB Online — Multi-Page Scans | KbSnap',
     description:
       'Bring a 3–6 page scanned PDF under 200KB with text still readable. Plan the KB per page, compress in your browser, check the size, then download. Free.',
     keywords: ['compress pdf to 200kb', 'reduce pdf size to 200kb', 'pdf to 200kb', 'pdf under 200kb', 'compress pdf for online application'],
     h1: 'Compress PDF to 200KB Online',
     intro:
       'A 200KB limit is usually meant for documents of several pages: degree certificates, combined marksheets, experience letters or an ID proof with an address page. The tool is already set to 200KB. Below is how to plan the pages so every one stays readable.',
-    updated: '2026-10-03',
+    updated: '2026-10-09',
     tool: { kind: 'pdf', initialTargetKB: 200 },
     toolNote: '200KB is a best-effort target. The size is checked and shown before you download.',
     why: {
@@ -735,7 +734,7 @@ export const LANDING_PAGES: LandingPage[] = [
       items: [
         { href: '/tools/split-pdf', label: 'Drop pages the form does not ask for', description: 'Split out instructions pages, blank backs and duplicate copies, then compress what is left.' },
         { href: '/guides/scan-documents-with-phone', label: 'Rescan the heaviest page in greyscale', description: 'One colour photo-scan can use more than the rest of the file together. Rescan it cropped and in greyscale.' },
-        { href: '/tools/merge-pdf-under-200kb', label: 'Re-merge separate scans under 200KB', description: 'If the pages came from different PDFs, merge them again with a 200KB size limit set.' },
+        { href: '/tools/merge-pdf', label: 'Re-merge separate scans under 200KB', description: 'If the pages came from different PDFs, merge them again with a 200KB size limit set.' },
         { href: '/tools/compress-pdf-to-100kb', label: 'Need it even smaller?', description: 'For a single page that must be under 100KB, use the 100KB page and its page-budget table.' },
       ],
     },
@@ -767,9 +766,10 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'ssc-photo-resizer',
     breadcrumb: 'SSC Photo & Signature Resizer',
-    title: 'SSC Photo & Signature Resizer — CGL, CHSL, GD, MTS | KbSnap',
+    title: 'SSC Signature Resizer 2026 — 10–20KB, 6×2 cm (CGL, CHSL, GD)',
+    updated: '2026-10-09',
     description:
-      'Resize your SSC signature and photo to the required pixels and KB for CGL, CHSL, GD, MTS, and other SSC exams. Includes live photo capture guidance. Free, no upload.',
+      'SSC CGL, CHSL, GD and MTS: the photo is captured live; the signature is a 10–20KB JPEG, about 6 × 2 cm. Resize it to the exact range, free, in your browser.',
     keywords: ['ssc photo resize', 'ssc photo resizer', 'ssc signature resize', 'ssc cgl photo resize', 'ssc chsl photo size', 'ssc gd photo resize'],
     h1: 'SSC Photo & Signature Resizer',
     intro:
@@ -832,13 +832,14 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'jpg-to-pdf-under-50kb',
     breadcrumb: 'JPG to PDF Under 50KB',
-    title: 'JPG to PDF Under 50KB Online — Free, No Upload | KbSnap',
+    title: 'JPG to PDF Under 50KB — One-Page Certificates | KbSnap',
     description:
       'Convert a JPG, PNG, or HEIC scan into a PDF under 50KB for strict upload limits. Lowers quality and resolution automatically. Free, runs in your browser.',
     keywords: ['jpg to pdf under 50kb', 'jpg to pdf 50kb', 'image to pdf under 50kb', 'photo to pdf 50kb', 'convert jpg to pdf below 50kb'],
     h1: 'JPG to PDF Under 50KB',
     intro:
       'Add your image, keep 50KB selected, and create the PDF. If lower JPEG quality alone cannot reach 50KB, KbSnap also lowers the image resolution step by step until it fits.',
+    updated: '2026-10-09',
     tool: { kind: 'images-to-pdf', initialMaxKB: 50 },
     toolNote: '50KB is very small. One cleanly cropped page works best — check the size shown before downloading.',
     why: {
@@ -848,6 +849,29 @@ export const LANDING_PAGES: LandingPage[] = [
         'A phone photo of a document is usually 2–5MB, so it has to shrink about 50–100 times. KbSnap first searches for the highest JPEG quality that fits. If that is not enough, it lowers the resolution to 1400px, 1000px, and then 700px on the longest side, so text stays readable instead of turning into blocky artefacts.',
       ],
     },
+    guide: [
+      {
+        heading: 'Take the photo with 50KB in mind',
+        paragraphs: [
+          'Most of the work happens before you open this page. Lay the document flat on a dark table, stand directly above it in daylight, and fill the frame with the paper. A tilted photo with the floor and your shadow in it wastes most of the 50KB on things nobody needs to read.',
+          'If your phone has a document scanner (Notes on iPhone, Google Drive or the camera’s document mode on Android), use it. It straightens the page, crops to the edges and evens out the light, and its black-and-white filter makes printed text compress far better than a colour photo. Save the result as an image and add it here.',
+        ],
+      },
+      {
+        heading: 'Why one page at a time',
+        paragraphs: [
+          'A PDF under 50KB has room for roughly one readable page. Two pages share the budget at about 25KB each, which is only enough for large, high-contrast print. If a form asks for a certificate that has a front and a back, check whether it wants both sides; often only the front carries the details the verifier needs.',
+          'When the form gives a separate upload slot for each document, make a separate 50KB PDF for each one rather than merging them. Each file then gets the whole budget. Only combine pages when the form clearly asks for a single file.',
+        ],
+      },
+      {
+        heading: 'Read it before you upload it',
+        paragraphs: [
+          'Open the PDF you downloaded and zoom in on the smallest details: your name, the certificate or roll number, dates and the issuing officer’s seal. If you can read them comfortably on your phone, the verifier can too. If not, crop tighter or rescan rather than uploading a file that only meets the size limit.',
+          'Everything runs in your browser and nothing is uploaded to KbSnap, so you can try a different crop or page size as many times as you need. Keep the original photo; it is your starting point if the portal asks you to upload again.',
+        ],
+      },
+    ],
     table: {
       heading: 'How many pages fit in a 50KB PDF?',
       headers: ['Pages', 'Budget per page', 'What to expect'],
@@ -857,6 +881,15 @@ export const LANDING_PAGES: LandingPage[] = [
         ['3+ pages', 'under 17KB', 'Small text blurs — use the 100KB or 200KB page'],
       ],
       caption: 'Estimates for typical phone photos of documents. Clean, bright scans fit more.',
+    },
+    fixes: {
+      heading: 'Still over 50KB, or hard to read? Try these',
+      items: [
+        { href: '/guides/scan-documents-with-phone', label: 'Rescan with your phone’s document mode', description: 'A straightened, cropped black-and-white scan needs a fraction of the bytes of a colour photo.' },
+        { href: '/tools/split-pdf', label: 'Already have a multi-page PDF?', description: 'Split out just the page the form asks for, then convert or compress that page alone.' },
+        { href: '/tools/compress-pdf-to-100kb', label: 'Check whether the form allows 100KB', description: 'If it does, the extra room keeps small print and seals far clearer.' },
+        { href: '/tools/heic-to-jpg', label: 'iPhone photo in HEIC format?', description: 'HEIC is converted automatically here, but you can also convert it to JPG first.' },
+      ],
     },
     steps: [
       'Photograph or scan the document flat, in bright light, and crop to the paper edges.',
@@ -1051,13 +1084,14 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'resize-image-to-10kb',
     breadcrumb: 'Resize Image to 10KB',
-    title: 'Resize Image to 10KB Online Free — No Upload | KbSnap',
+    title: 'Resize Image to 10KB Online Free — Signatures & Thumbs',
     description:
       'Compress a signature, thumb impression, or small photo to under 10KB in your browser. Set exact pixels, crop, and download a JPG. Free, private, no signup.',
     keywords: ['resize image to 10kb', 'compress image to 10kb', 'photo to 10kb', 'jpg to 10kb', 'signature 10kb'],
     h1: 'Resize Image to 10KB Online',
     intro:
-      'Choose an image, keep 10KB selected, set the pixel size your form needs, and download a JPG under 10KB. The image is processed on your device.',
+      'Choose an image, keep 10KB selected, set the pixel size your form needs, and download a JPG under 10KB. The image is processed on your device. Below: what fits in 10KB, and why "10KB" on a form is sometimes a minimum, not a maximum.',
+    updated: '2026-10-09',
     tool: {
       kind: 'image',
       initialTarget: { width: 300, height: 120, targetKB: 10 },
@@ -1074,6 +1108,29 @@ export const LANDING_PAGES: LandingPage[] = [
         'A 10KB JPEG can only hold a small image. A signature on white paper fits easily because most of it is plain background, but a photo needs to be small in pixels — around 150–250px wide — to look clear at 10KB.',
       ],
     },
+    guide: [
+      {
+        heading: 'Is 10KB your maximum or your minimum?',
+        paragraphs: [
+          'Read the line on the form again before you resize. "Signature: 10KB to 20KB" means the file must be at least 10KB, and a 9KB file is rejected just like a 25KB one. The SSC notices KbSnap has checked, for example, ask for a signature between 10KB and 20KB. If that is your case, use the 10KB–20KB signature page instead, which enforces the minimum as well as the maximum.',
+          'If the form says "maximum 10KB" or "up to 10KB", this page is the right one. Aim a little under the limit, around 9KB, so the file still passes if the portal counts a kilobyte as 1,000 bytes rather than 1,024.',
+        ],
+      },
+      {
+        heading: 'Fewer pixels beat lower quality',
+        paragraphs: [
+          'There are two ways to make a JPEG smaller: lower its quality or lower its pixel size. At 10KB the order matters. A 600×250 signature squeezed into 10KB turns blocky around every stroke, while the same signature at 300×120 fits comfortably at high quality and looks crisp on the portal, which shows it small anyway.',
+          'So set the pixel size first. If your form lists one, type it in exactly. If it does not, start with the suggested sizes in the table on this page, process, and look at the result. Only if it still does not fit should you let the quality drop further.',
+        ],
+      },
+      {
+        heading: 'Getting a signature or thumb impression ready for 10KB',
+        paragraphs: [
+          'Sign with a black pen on plain white paper and photograph it in daylight, holding the phone straight above the page. Shadows and grey paper turn into noise, and noise is expensive in a small JPEG. Paper cleanup in the tool turns the background pure white, which is often what makes the difference between 14KB and 8KB.',
+          'For a thumb impression, use enough ink for the ridges to show but not so much that they merge into a blot. Crop to the print with a small margin. Then open the downloaded file at full size and check that the signature or ridges are still clearly readable before you upload it.',
+        ],
+      },
+    ],
     table: {
       heading: 'Suggested pixel sizes for a clear 10KB JPG',
       headers: ['Image type', 'Suggested size', 'Why'],
@@ -1083,6 +1140,15 @@ export const LANDING_PAGES: LandingPage[] = [
         ['Small photo', '150×180 to 200×230 px', 'Larger photos lose detail at 10KB'],
       ],
       caption: 'Use the exact pixel size your form lists, if it gives one.',
+    },
+    fixes: {
+      heading: 'Still over 10KB, or too blurry? Try these',
+      items: [
+        { href: '/tools/signature-resize-10kb-to-20kb', label: 'Form says 10KB to 20KB?', description: 'Use the range page so the file lands above the minimum as well as below the maximum.' },
+        { href: '/guides/how-to-scan-signature', label: 'Photograph the signature again', description: 'Daylight, black ink, white paper and a straight-on shot shrink far better than a shadowy photo.' },
+        { href: '/guides/kb-pixels-dpi-explained', label: 'Understand KB, pixels and DPI', description: 'Why pixel size, not DPI, decides how small the file can get.' },
+        { href: '/tools/heic-to-jpg', label: 'iPhone photo will not open?', description: 'Convert HEIC to JPG first, then resize it to 10KB here.' },
+      ],
     },
     steps: [
       'Upload a JPG, PNG, WebP, or iPhone HEIC image.',
@@ -1171,14 +1237,14 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'resize-image-to-200kb',
     breadcrumb: 'Resize Image to 200KB',
-    title: 'Resize Image to 200KB Online Free — No Upload | KbSnap',
+    title: 'Resize Image to 200KB Online Free — Scans & Clear Photos',
     description:
       'Bring a phone photo or scan under 200KB and keep it sharp. See when 200KB is only the upper limit (NEET, JEE, UGC-NET photos) and what to do instead. Free.',
     keywords: ['resize image to 200kb', 'compress image to 200kb', 'photo to 200kb', 'reduce image size to 200kb', 'jpg 200kb'],
     h1: 'Resize Image to 200KB Online',
     intro:
       'A 200KB limit leaves plenty of room. A full-page scan or a 1600-pixel photo can stay sharp under it. The tool below is set to 200KB and keeps your image’s pixel size. Below: when 200KB is only the upper limit of a range, and what to do if a file still comes out too big.',
-    updated: '2026-10-03',
+    updated: '2026-10-09',
     tool: {
       kind: 'image',
       initialTarget: { width: 1600, height: 1600, targetKB: 200 },
@@ -1225,7 +1291,7 @@ export const LANDING_PAGES: LandingPage[] = [
         { href: '/tools/resize-image-to-kb', label: 'Lower the width, not just the quality', description: 'Set the width to about 1600 px for a photo or 1400 px for a scan, then compress again. Fewer pixels keep detail better than very low JPEG quality.' },
         { href: '/guides/scan-documents-with-phone', label: 'Crop and rescan the document', description: 'Crop to the paper edge and shoot in even light. Shadows and background texture are what make scans heavy.' },
         { href: '/tools/heic-to-jpg', label: 'Convert iPhone HEIC photos first if your form rejects them', description: 'This tool already reads HEIC. Use the converter if you only need a JPG copy without resizing.' },
-        { href: '/tools/jpg-to-pdf-under-200kb', label: 'Several pages? Make one PDF instead', description: 'Combine the page photos into a single PDF under 200KB rather than forcing them into one image.' },
+        { href: '/tools/jpg-to-pdf', label: 'Several pages? Make one PDF instead', description: 'Combine the page photos into a single PDF with a 200KB limit rather than forcing them into one image.' },
       ],
     },
     steps: [
@@ -1315,22 +1381,46 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'compress-pdf-to-300kb',
     breadcrumb: 'Compress PDF to 300KB',
-    title: 'Compress PDF to 300KB Online Free — No Upload | KbSnap',
+    title: 'Compress PDF to 300KB Online Free — Long Documents | KbSnap',
     description:
-      'Reduce a multi-page PDF to 300KB or less for exam, scholarship, and job portals. Page-by-page progress and a size check before download. Free and private.',
+      'Reduce a multi-page PDF to 300KB for exam, scholarship and job portals. Typed text stays selectable when shrinking images alone is enough. Free, no upload.',
     keywords: ['compress pdf to 300kb', 'reduce pdf size to 300kb', 'pdf to 300kb', 'pdf under 300kb', 'compress pdf for scholarship'],
     h1: 'Compress PDF to 300KB Online',
     intro:
-      'Bring a longer PDF — combined mark sheets, experience letters, or several certificates — under 300KB. Processing happens on your device.',
+      'Bring a longer PDF — combined mark sheets, experience letters, or several certificates — under 300KB. The tool is already set to 300KB and runs on your device. Below: how many pages fit, what to do if you are starting from photos, and what to try if the file stays too big.',
+    updated: '2026-10-09',
     tool: { kind: 'pdf', initialTargetKB: 300 },
-    toolNote: 'The result size is shown before you download.',
+    toolNote: '300KB is a best-effort target. The size is checked and shown before you download.',
     why: {
       heading: 'When 300KB is the limit',
       paragraphs: [
-        'Some portals allow 300KB for combined documents, such as all semester mark sheets in one file or an address proof and ID proof together.',
-        'At 300KB a ten-page scan still gets about 30KB per page, which keeps normal print readable. Short PDFs keep close to their original quality.',
+        'A 300KB limit usually signals that the form expects more than one page in the file: all semester mark sheets together, an ID proof with its address page, or a set of experience letters. Your form decides the exact limit and which pages to include, so use the number printed in its instructions.',
+        'At 300KB a ten-page scan still gets about 30KB per page, which keeps normal print readable. Short PDFs of one to three pages keep close to their original quality, so if your file has only a page or two, try compressing less aggressively first and see whether it already fits.',
       ],
     },
+    guide: [
+      {
+        heading: 'Starting from photos, not a PDF?',
+        paragraphs: [
+          'Many people searching for a 300KB PDF actually have phone photos of their documents, not a PDF yet. In that case do not build a large PDF first and then compress it. Use the JPG to PDF converter, add the photos in the order the form lists, and choose the 300KB limit there. It lowers JPEG quality and, if needed, resolution while it builds the file, which usually gives sharper pages than compressing a finished PDF afterwards.',
+          'If you already have a PDF and only need to add one or two photos to it, merge them first and compress the combined file once. Compressing each piece and merging afterwards often lands slightly over the limit, because every piece carries its own overhead.',
+        ],
+      },
+      {
+        heading: 'How KbSnap gets a PDF under 300KB',
+        paragraphs: [
+          'The tool first tries the gentle route: it re-encodes only the photos and scans embedded in the PDF and leaves the text alone, so typed text stays selectable and searchable. Digitally issued certificates often reach 300KB this way with no visible change.',
+          'If that is not enough, it renders each page as an image and searches for the highest quality that keeps the whole file under 300KB. The result screen tells you which of the two methods was used. If the text is no longer selectable, the pages still look the same; they are simply pictures of the text now, exactly like a scanned document.',
+        ],
+      },
+      {
+        heading: 'Checking a long PDF before you upload it',
+        paragraphs: [
+          'With eight or more pages, problems hide in the middle of the file. Scroll through every page of the result, not just the first, and zoom in on registration numbers, dates, seals and signatures. The heaviest page, usually a colour photo-scan, is the one most likely to blur.',
+          'Also confirm the page count and order. A form that asks for one combined file is often checked by a person who expects the documents in the order the form lists them. Nothing is uploaded while you try, so you can remove a page or rescan one and compress again as often as you need.',
+        ],
+      },
+    ],
     table: {
       heading: 'Approximate size per page at 300KB',
       headers: ['Pages', 'Approx. KB per page', 'Readability'],
@@ -1338,13 +1428,23 @@ export const LANDING_PAGES: LandingPage[] = [
         ['1–3', '100–300KB', 'Excellent'],
         ['4–8', '38–75KB', 'Good'],
         ['9–15', '20–33KB', 'Fair — check small text'],
+        ['16+', 'Under 20KB', 'Split the file or ask whether separate uploads are allowed'],
+      ],
+    },
+    fixes: {
+      heading: 'Still over 300KB? Try these in order',
+      items: [
+        { href: '/tools/split-pdf', label: 'Remove pages the form does not ask for', description: 'Split out blank backs, instruction sheets and duplicate copies, then compress what is left.' },
+        { href: '/guides/scan-documents-with-phone', label: 'Rescan colour pages in greyscale', description: 'One colour photo of a certificate can be larger than all the typed pages together.' },
+        { href: '/tools/jpg-to-pdf', label: 'Rebuild the PDF from page photos', description: 'Photograph each page and build a new PDF with the 300KB limit selected.' },
+        { href: '/tools/merge-pdf', label: 'Merge first, then compress once', description: 'Combine all the documents into one file before compressing, rather than compressing each piece.' },
       ],
     },
     steps: [
-      'Choose your PDF file.',
-      'Keep 300KB selected, or choose another target.',
-      'Press Compress and follow the progress.',
-      'Check the size and download.',
+      'Arrange the pages in the order the form lists, deleting any it does not ask for.',
+      'Choose your PDF file; 300KB is already selected.',
+      'Press Compress and follow the page-by-page progress.',
+      'Scroll through every page of the result, check the size, and download.',
     ],
     tips: {
       heading: 'Tips for longer PDFs',
@@ -1356,12 +1456,12 @@ export const LANDING_PAGES: LandingPage[] = [
       ],
     },
     faq: [
-      { q: 'How do I reduce my PDF to under 300KB?', a: 'Upload it, keep the 300KB target, press Compress, and download once the size check shows it is under 300KB.' },
-      { q: 'How many pages fit in 300KB?', a: 'Up to about eight to ten scanned pages usually stay readable.' },
-      { q: 'Why is the text sometimes no longer selectable?', a: 'When compressing the embedded images is not enough, pages are converted to compressed images to reach small sizes. The text remains visible.' },
-      { q: 'Can I compress a password-protected PDF?', a: 'No. Unlock it in your PDF viewer first, then upload it.' },
-      { q: 'Is my PDF uploaded?', a: 'No. Everything happens in your browser.' },
-      { q: 'Is it free?', a: 'Yes, with no signup and no watermark.' },
+      { q: 'How do I reduce my PDF to under 300KB?', a: 'Choose the PDF, keep the 300KB target, press Compress, and download once the size check shows it is under 300KB.' },
+      { q: 'How many pages fit in 300KB?', a: 'Up to about eight to ten scanned pages usually stay readable. Typed or digitally issued pages fit many more.' },
+      { q: 'How do I make a 300KB PDF from JPG photos?', a: 'Use the JPG to PDF converter, add the photos in order, and pick the 300KB limit. It builds the PDF under 300KB directly, which keeps pages sharper than compressing afterwards.' },
+      { q: 'Why is the text sometimes no longer selectable?', a: 'When re-encoding the embedded images is not enough, pages are converted to compressed images to reach the target. The text stays visible, and the result tells you which method was used.' },
+      { q: 'My PDF is 280KB. Do I need to compress it?', a: 'No. If it is already under the limit, upload it as it is. Compressing a file that already fits only lowers its quality.' },
+      { q: 'Can I compress a password-protected PDF to 300KB?', a: 'Not directly. Open it in your PDF viewer, enter the password, save an unlocked copy, and compress that copy here.' },
     ],
     related: without(PDF_RELATED, 'compress-pdf-to-300kb'),
   },
@@ -1486,7 +1586,8 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'photo-signature-joiner',
     breadcrumb: 'Photo & Signature Joiner',
-    title: 'Photo and Signature Joiner Online Free — Merge in KB | KbSnap',
+    title: 'Photo & Signature Joiner — Merge Into One JPG in KB | KbSnap',
+    updated: '2026-10-09',
     description:
       'Join your photo and signature into one JPG for exam and bank forms. Stack or place side by side, set exact pixels, and compress to your KB limit. No upload.',
     keywords: ['photo and signature joiner', 'merge photo and signature', 'join photo and signature online', 'photo signature combine', 'photo and sign merger'],
@@ -1545,7 +1646,8 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'passport-size-photo-maker',
     breadcrumb: 'Passport Size Photo Maker',
-    title: 'Passport Size Photo Maker Online Free — Print Sheet | KbSnap',
+    title: 'Passport Size Photo Maker Online — 35×45 mm, A4 & 4×6 Sheets',
+    updated: '2026-10-09',
     description:
       'Make a passport-size photo (35×45 mm, 2×2 inch, or custom) and a printable A4 or 4×6 sheet at 300 DPI. Also download a KB-compressed JPG. Free, no upload.',
     keywords: ['passport size photo maker', 'passport size photo online', 'passport photo print sheet', '35x45 photo maker', 'passport photo a4 sheet'],
@@ -1619,7 +1721,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Exam photo uploads.' },
-      { href: '/tools/pan-card-photo-resize', label: 'PAN card photo resize', description: 'Photo and signature for PAN applications.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Any KB limit and pixel size.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & signature joiner', description: 'One combined upload image.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
     ],
@@ -1679,7 +1781,7 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { href: '/tools/merge-pdf', label: 'Merge PDF (no size limit)', description: 'Lossless merge of any number of pages.' },
       { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Shrink a single PDF.' },
-      { href: '/tools/jpg-to-pdf-under-200kb', label: 'JPG to PDF under 200KB', description: 'Only images? Convert them directly.' },
+      { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Only images? Convert them directly with a size limit.' },
       { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Stricter certificate limits.' },
     ],
   },
@@ -1735,7 +1837,6 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG (any size)', description: 'Full-quality images at 72–300 DPI.' },
-      { href: `/tools/pdf-to-jpg-under-${kb === 100 ? 200 : 100}kb`, label: `PDF to JPG under ${kb === 100 ? 200 : 100}KB`, description: 'A different size limit.' },
       { href: `/tools/compress-pdf-to-${kb}kb`, label: `Compress PDF to ${kb}KB`, description: 'Portal accepts PDFs? Keep it as a PDF.' },
       { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Already have JPGs? Shrink them in bulk.' },
     ],

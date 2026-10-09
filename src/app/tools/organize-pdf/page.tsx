@@ -5,10 +5,9 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
-const TITLE = 'Organize PDF Pages — Reorder, Delete & Rotate Free | KbSnap';
-const DESCRIPTION =
-  'Reorder, delete and rotate PDF pages with page previews, then save a new PDF. Lossless, works on phones, runs in your browser — nothing uploaded.';
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/organize-pdf'];
 
 export const metadata: Metadata = {
   title: TITLE,

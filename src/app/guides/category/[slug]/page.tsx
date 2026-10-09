@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 import { isGuideCategoryIndexable } from '@/lib/indexing';
+import { guideCategoryDescription, guideCategoryTitle } from '@/lib/titles';
 
 interface CategoryGuidesPageProps {
   params: Promise<{ slug: string }>;
@@ -30,10 +31,11 @@ export async function generateMetadata({ params }: CategoryGuidesPageProps): Pro
   }
 
   const isIndexable = isGuideCategoryIndexable(categoryInfo.id);
+  const title = guideCategoryTitle(categoryInfo.name);
 
   return {
-    title: `${categoryInfo.name} Guides | KbSnap.in`,
-    description: `Guides and tutorials for ${categoryInfo.name}. Learn photo specifications, best practices, and tips for successful applications.`,
+    title,
+    description: guideCategoryDescription(categoryInfo.name),
     keywords: `${categoryInfo.name}, exam guides, photo tutorial, specifications`,
     alternates: {
       canonical: `/guides/category/${categoryInfo.slug}`,
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: CategoryGuidesPageProps): Pro
     },
     openGraph: {
       images: ['/kbsnap-social.png'],
-      title: `${categoryInfo.name} Guides | KbSnap.in`,
+      title,
       description: `Photo and signature preparation guides for ${categoryInfo.name}.`,
       type: 'website',
       url: `/guides/category/${categoryInfo.slug}`,

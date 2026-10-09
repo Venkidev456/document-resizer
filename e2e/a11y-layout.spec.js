@@ -6,6 +6,7 @@ const ROUTES = [
   '/tools',
   '/tools/resize-image-to-kb',
   '/tools/image-compressor',
+  '/tools/photo-size-checker',
   '/tools/compress-pdf',
   '/tools/jpg-to-pdf',
   '/tools/merge-pdf',

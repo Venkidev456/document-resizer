@@ -5,10 +5,10 @@ import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
 import { LANDING_PAGES } from '@/data/landingPages';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
+import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
-  title: 'Free Image, PDF & Exam Photo Tools — Exam Directory | KbSnap',
-  description: 'Resize images in KB, compress PDFs, convert JPG to PDF and prepare photos and signatures for SSC, UPSC, NEET, IBPS and other Indian exam forms. Files never leave your device.',
+  ...PAGE_META['/tools'],
   keywords: ['exam photo resize tool', 'signature resize', 'document resizer', 'exam finder'],
   alternates: {
     canonical: 'https://www.kbsnap.in/tools',

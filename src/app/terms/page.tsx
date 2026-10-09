@@ -2,9 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { CONTACT_EMAIL, LEGAL_PAGES_UPDATED, OWNER } from '@/lib/site';
 import { formatLongDate, getBreadcrumbSchema, getWebPageSchema } from '@/lib/structuredData';
+import { PAGE_META } from '@/data/pageMeta';
 
-const DESCRIPTION =
-  'The terms for using KbSnap’s free, in-browser photo, signature and PDF tools: acceptable use, no warranty that a portal will accept your file, and how to contact us.';
+const DESCRIPTION = PAGE_META['/terms'].description;
 
 const SCHEMAS = [
   getWebPageSchema({ name: 'Terms of Service', description: DESCRIPTION, path: '/terms', dateModified: LEGAL_PAGES_UPDATED }),
@@ -12,7 +12,7 @@ const SCHEMAS = [
 ];
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | KbSnap',
+  title: PAGE_META['/terms'].title,
   description: DESCRIPTION,
   alternates: {
     canonical: '/terms',

@@ -19,6 +19,7 @@ export const TOOL_CATALOG: CatalogGroup[] = [
     tools: [
       { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Crop and resize to exact pixels and a KB limit.' },
       { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Compress up to 20 JPG, PNG, WebP or HEIC images at once.' },
+      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Check a photo or signature before you upload it.' },
       { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
       { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller JPGs from PNGs and screenshots.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print name and date of photo for NEET, SSC and more.' },

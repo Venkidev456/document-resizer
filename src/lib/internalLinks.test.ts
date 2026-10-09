@@ -10,17 +10,17 @@ const hrefs = (links: { href: string }[]) => links.map((link) => link.href);
 
 describe('internal links', () => {
   it('only treats existing, indexable tool pages as link targets', () => {
-    for (const href of ['/tools/compress-pdf', '/tools/split-pdf', '/tools/resize-image-to-200kb', '/tools/heic-to-jpg']) {
+    for (const href of ['/tools/compress-pdf', '/tools/split-pdf', '/tools/resize-image-to-200kb', '/tools/heic-to-jpg', '/tools/resize-image-to-10kb']) {
       expect(isIndexableToolPath(href), href).toBe(true);
     }
-    for (const href of ['/tools/jpg-to-pdf-under-200kb', '/tools/resize-image-to-10kb', '/tools/pan-card-photo-resize', '/tools/does-not-exist']) {
+    for (const href of ['/tools/jpg-to-pdf-under-200kb', '/tools/resize-image-to-30kb', '/tools/pan-card-photo-resize', '/tools/does-not-exist']) {
       expect(isIndexableToolPath(href), href).toBe(false);
       expect(getToolLink(href), href).toBeUndefined();
     }
   });
 
   it('every hand-built tool label points to a real route folder', () => {
-    for (const slug of ['compress-pdf', 'image-compressor', 'jpg-to-pdf', 'merge-pdf', 'pdf-to-jpg', 'resize-image-to-kb', 'signature-resize', 'split-pdf']) {
+    for (const slug of ['compress-pdf', 'image-compressor', 'jpg-to-pdf', 'merge-pdf', 'pdf-to-jpg', 'photo-size-checker', 'resize-image-to-kb', 'signature-resize', 'split-pdf']) {
       expect(isIndexableToolPath(`/tools/${slug}`), slug).toBe(true);
       expect(existsSync(path.join(process.cwd(), 'src/app/tools', slug, 'page.tsx')), slug).toBe(true);
     }

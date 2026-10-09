@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONTACT_EMAIL, LEGAL_PAGES_UPDATED, OWNER } from '@/lib/site';
 import { formatLongDate, getBreadcrumbSchema, getWebPageSchema } from '@/lib/structuredData';
+import { PAGE_META } from '@/data/pageMeta';
 
-const DESCRIPTION =
-  'How KbSnap handles your data: files are processed in your browser and never uploaded. Details on analytics, Google AdSense advertising cookies and your choices.';
+const DESCRIPTION = PAGE_META['/privacy'].description;
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | KbSnap',
+  title: PAGE_META['/privacy'].title,
   description: DESCRIPTION,
   alternates: {
     canonical: '/privacy',

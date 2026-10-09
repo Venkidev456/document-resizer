@@ -106,7 +106,7 @@ export const examSpecificNotesMap: { [key: string]: string } = {
   'neet-ug': 'The NEET (UG) 2026 bulletin also asks for left and right hand fingers and thumb impressions (JPG, 10–200KB) and captures a live photograph while you fill in the form. Your face, with ears visible and no mask, should cover 80% of the photo against a white background.',
   'jee-main': 'The JEE (Main) 2026 bulletin asks for a colour photograph with your face (ears visible, no mask) covering 80% of the image against a white background. A live photograph is also captured while you fill in the form.',
   'ugc-net': 'The UGC-NET June 2026 bulletin gives two signature limits (10–50KB in the detailed instructions and 4–30KB in the summary), so KbSnap targets 10–30KB, which meets both. Sign in running handwriting with blue or black ink; a name in capital letters is not accepted as a signature.',
-  'neet-pg': 'The NEET-PG 2025 bulletin asks for each file to be under 80KB, the signature to be signed in black or dark blue ink inside a 3.5 cm × 1.5 cm box, and a colour photo taken within the last 3 months against a white background.',
+  'neet-pg': 'The NEET-PG 2026 bulletin asks for each file to be under 80KB, the signature to be signed in black or dark blue ink inside a 3.5 cm × 1.5 cm box, and a colour photo taken within the last 3 months against a white background.',
 };
 
 // Accepts both the raw JSON shape (exam.photo) and the transformed Exam shape (exam.documents).

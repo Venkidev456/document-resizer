@@ -42,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Guide routes
   const guideRoutes = guides.map((guide) => ({
     url: `${baseUrl}/guides/${guide.slug}`,
-    lastModified,
+    lastModified: new Date(`${guide.updated ?? CONTENT_UPDATED}T00:00:00Z`),
     changeFrequency: 'monthly' as const,
     priority: 0.6,
   }));
@@ -102,6 +102,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/tools/image-compressor`,
+      lastModified: toolPagesModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tools/photo-size-checker`,
       lastModified: toolPagesModified,
       changeFrequency: 'monthly' as const,
       priority: 0.9,

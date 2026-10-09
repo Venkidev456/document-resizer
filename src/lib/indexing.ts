@@ -28,12 +28,9 @@ export function isExamCategoryIndexable(categoryId: string): boolean {
 // Size variants that repeat a main tool read as keyword-targeted doorway pages; the main tool page
 // is indexed instead. All of these still work but are noindexed.
 const NOINDEX_LANDING_SLUGS = new Set([
-  'resize-image-to-10kb',
   'resize-image-to-30kb',
   'compress-pdf-to-50kb',
-  'compress-pdf-to-300kb',
   'compress-pdf-to-500kb',
-  'jpg-to-pdf-under-50kb',
   'jpg-to-pdf-under-100kb',
   'jpg-to-pdf-under-200kb',
   'jpg-to-pdf-under-300kb',

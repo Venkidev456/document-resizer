@@ -3,15 +3,15 @@
   "exams": {
     "gate": {
       "status": "verified",
-      "checkedOn": "2026-09-27",
+      "checkedOn": "2026-10-09",
       "checkedBy": "KbSnap team",
-      "sourceUrl": "https://gate2026.iitg.ac.in/photograph-and-signature.html",
-      "officialSummary": "GATE 2026 (IIT Guwahati): colour photo, white background, face covering 60–70% of the image, JPG, aspect ratio (width:height) between 0.66 and 0.89, between 200×260 and 530×690 pixels, 5–600KB. Signature in black or dark blue ink, JPG, width 2.75–3.75 times the height, between 250×80 and 580×180 pixels, 3–300KB. KbSnap outputs a 413×531 photo and a 560×160 signature, which fit these limits.",
+      "sourceUrl": "https://gate2027.iitm.ac.in/photograph_and_signature",
+      "officialSummary": "GATE 2027 (IIT Madras): colour passport-size photo (3.5 cm × 4.5 cm), white background, face covering 60–70% of the image, JPEG/JPG, aspect ratio (width:height) between 0.66 and 0.89, between 200×260 and 530×690 pixels, 5–600KB. Signature in black or dark blue ink, JPEG/JPG, width 2.75–3.75 times the height, between 250×80 and 580×180 pixels, 3–300KB, with the signature covering 70–80% of the cropped image. KbSnap outputs a 413×531 photo and a 560×160 signature, which fit these limits.",
       "rejectionRisks": [
-        "The photo must be in colour against a white background, with the face covering 60–70% of the image. A full-body or distant shot, or a coloured wall behind you, can get the photo rejected.",
+        "The photo must be in colour against a plain white background, with the face covering 60–70% of the image. A distant shot, a coloured wall or other people in the frame can get the photo rejected.",
         "The photo's width ÷ height must fall between 0.66 and 0.89, and it must be between 200×260 and 530×690 pixels. A square crop or a full phone-camera image falls outside these limits.",
-        "The signature must be in black or dark blue ink and 2.75–3.75 times wider than it is tall. A pencil signature or a loose crop with lots of white space above and below breaks this rule.",
-        "Both files must be JPG. Photo 5–600KB, signature 3–300KB. PNG or HEIC (iPhone) files have to be converted first."
+        "The signature must be in black or dark blue ink, 2.75–3.75 times wider than it is tall, and cover 70–80% of the cropped image. A small signature in a wide white box, initials only, or a signature in all capital letters is not accepted.",
+        "Both files must be JPEG/JPG. Photo 5–600KB, signature 3–300KB. PNG or HEIC (iPhone) files have to be converted first."
       ]
     },
     "ctet": {
@@ -150,10 +150,10 @@
     },
     "neet-pg": {
       "status": "verified",
-      "checkedOn": "2026-09-29",
+      "checkedOn": "2026-10-09",
       "checkedBy": "KbSnap team",
-      "sourceUrl": "https://nbe.edu.in/IB/IB%20NEET-PG%202025.pdf",
-      "officialSummary": "NEET-PG 2025 Information Bulletin (NBEMS, latest bulletin on natboard.edu.in): colour photograph with white background, face covering 70–80% of the frame, JPG/JPEG, less than 80KB, taken within the last 3 months (no selfies, spectacles or caps). Signature signed in black or dark blue ink inside a 3.5 cm wide × 1.5 cm high box, cropped to the box, JPG/JPEG, less than 80KB. Thumb impression in a 3.5 × 1.5 cm box, less than 80KB. KbSnap uses a 350×450 photo and a 350×150 signature, 10–80KB.",
+      "sourceUrl": "https://natboard.edu.in/viewnbeexam?exam=neetpg",
+      "officialSummary": "NEET-PG 2026 Information Bulletin and Image Upload Instructions (NBEMS, linked from the NEET-PG page on natboard.edu.in): colour photograph with white background, face covering 70–80% of the frame, JPG/JPEG, less than 80KB, taken within the last 3 months (no selfies, spectacles or caps). Signature signed in black or dark blue ink inside a 3.5 cm wide × 1.5 cm high box, cropped to the box, JPG/JPEG, less than 80KB. Thumb impression in a 3.5 × 1.5 cm box, less than 80KB. KbSnap uses a 350×450 photo and a 350×150 signature, 10–80KB.",
       "rejectionRisks": [
         "The photo must be taken within the last 3 months against a white background, with the face covering 70–80% of the frame. Selfies, spectacles and caps are not allowed.",
         "Sign in black or dark blue ink inside a 3.5 cm × 1.5 cm box and crop exactly to the box. A loose crop with extra paper around it is a common reason for rejection.",

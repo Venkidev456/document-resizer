@@ -174,12 +174,12 @@ test('compress-PDF size pages are indexable with H1, intro and FAQ in the raw HT
   desktopOnly(testInfo);
 
   const intros = new Set();
-  for (const slug of ['compress-pdf-to-100kb', 'compress-pdf-to-200kb']) {
+  for (const slug of ['compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'compress-pdf-to-300kb']) {
     const html = await (await request.get(`/tools/${slug}`)).text();
     expect(html, slug).not.toMatch(/<meta name="robots" content="noindex/);
 
     const h1 = decodeHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
-    expect(h1).toMatch(/^Compress PDF to (100|200)KB Online$/);
+    expect(h1).toMatch(/^Compress PDF to (100|200|300)KB Online$/);
     const intro = decodeHtml(html.match(/<h1[^>]*>[\s\S]*?<\/h1><p[^>]*>([\s\S]*?)<\/p>/)[1]);
     expect(intro.length, slug).toBeGreaterThan(80);
     intros.add(intro);
@@ -191,7 +191,7 @@ test('compress-PDF size pages are indexable with H1, intro and FAQ in the raw HT
     expect(faqSchema.mainEntity.map((q) => q.name), `${slug} FAQ schema matches the visible FAQ`).toEqual(visibleQuestions);
     expect(html, slug).toContain('data-testid="landing-fixes"');
   }
-  expect(intros.size).toBe(2);
+  expect(intros.size).toBe(3);
 });
 
 test('compress PDF hub has a short answer box and links only indexed size pages', async ({ request }, testInfo) => {
@@ -204,7 +204,7 @@ test('compress PDF hub has a short answer box and links only indexed size pages'
 
   const sizeLinks = html.match(/data-testid="compress-pdf-size-links"[\s\S]*?<\/div>/)[0];
   const hrefs = [...sizeLinks.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  expect(hrefs).toEqual(['/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb']);
+  expect(hrefs).toEqual(['/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb', '/tools/compress-pdf-to-300kb']);
 });
 
 test('200KB image page is indexable with H1, intro, FAQ and verified exam links in the raw HTML', async ({ request }, testInfo) => {

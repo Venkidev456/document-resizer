@@ -31,12 +31,9 @@ const LANDING_SLUGS = [
 ];
 
 const NOINDEX_SLUGS = [
-  'resize-image-to-10kb',
   'resize-image-to-30kb',
   'compress-pdf-to-50kb',
-  'compress-pdf-to-300kb',
   'compress-pdf-to-500kb',
-  'jpg-to-pdf-under-50kb',
   'jpg-to-pdf-under-100kb',
   'jpg-to-pdf-under-200kb',
   'jpg-to-pdf-under-300kb',
@@ -139,7 +136,7 @@ test.describe('SEO landing pages', () => {
 test.describe('exam page SEO upgrades', () => {
   test('SSC CGL page has query-matching title, FAQ schema and live-capture notice', async ({ page }) => {
     await page.goto('/resize/ssc-cgl');
-    await expect(page).toHaveTitle(/SSC CGL Photo & Signature Resizer/);
+    await expect(page).toHaveTitle(/SSC CGL Signature Size 2026: 10–20KB/);
     await expect(page.getByTestId('live-capture-notice')).toBeVisible();
 
     const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
@@ -169,7 +166,7 @@ test.describe('exam page SEO upgrades', () => {
     await expect(verified).toHaveAttribute('data-status', 'verified');
     await expect(verified.getByRole('link', { name: 'View the official page' })).toHaveAttribute(
       'href',
-      'https://gate2026.iitg.ac.in/photograph-and-signature.html'
+      'https://gate2027.iitm.ac.in/photograph_and_signature'
     );
     await expect(page.getByTestId('official-summary')).toContainText('580×180');
   });

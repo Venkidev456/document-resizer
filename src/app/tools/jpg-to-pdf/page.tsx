@@ -4,10 +4,13 @@ import ImagesToPdfTool from '@/components/ImagesToPdfTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
+
+const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/jpg-to-pdf'];
 
 export const metadata: Metadata = {
-  title: 'JPG to PDF Converter — Combine Images into One PDF | KbSnap',
-  description: 'Convert JPG, PNG, HEIC or WebP images to PDF free. Combine multiple photos into one PDF, reorder pages, pick A4 or Letter, and set a KB limit. No upload.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     'jpg to pdf',
     'jpg to pdf converter',
@@ -23,8 +26,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: ['/kbsnap-social.png'],
-    title: 'JPG to PDF Converter — Combine Images into One PDF | KbSnap',
-    description: 'Combine photos and scans into one PDF privately in your browser.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     url: '/tools/jpg-to-pdf',
   },

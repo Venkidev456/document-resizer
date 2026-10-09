@@ -2,10 +2,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import ContactForm from '@/components/ContactForm';
 import { CONTACT_EMAIL, OWNER, OWNER_PERSON_SCHEMA, SITE_URL } from '@/lib/site';
+import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
-  title: 'Contact KbSnap | Exam Updates, Support & Feedback',
-  description: 'Contact KbSnap to report changed exam photo requirements, request a document preset, share feedback, or get help with the resizer.',
+  ...PAGE_META['/contact'],
   alternates: {
     canonical: '/contact',
   },

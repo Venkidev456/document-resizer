@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { signatureFAQ, universalFAQ } from '@/data/faqContent';
+import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
-  title: 'Frequently Asked Questions | KbSnap.in',
-  description: 'Answers about exam photo sizes, signature requirements, image privacy, JPG conversion, and exact KB compression for Indian exam applications.',
+  ...PAGE_META['/faq'],
   alternates: {
     canonical: '/faq',
   },
   openGraph: {
-    title: 'Exam Photo & Signature Resizer FAQ | KbSnap.in',
-    description: 'Get clear answers about preparing photos and signatures for Indian exam application portals.',
+    ...PAGE_META['/faq'],
     type: 'website',
     url: '/faq',
     images: ['/kbsnap-social.png'],
