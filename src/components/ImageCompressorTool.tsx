@@ -12,7 +12,6 @@ import ToolProgress from './tool-ui/ToolProgress';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
 import {
   MAX_COMPRESS_FILES,
-  canEncodeWebp,
   type CompressMode,
   type CompressedImage,
   type OutputFormat,
@@ -39,9 +38,11 @@ const sizeChangeLabel = (saved: number) => (saved >= 0 ? `${saved}% smaller` : `
 /** Turns the compressor into a fixed-output format converter (HEIC→JPG, PNG→JPG, JPG→PNG…). */
 export interface ConverterConfig {
   toolId: string;
-  output: 'jpeg' | 'png';
+  output: 'jpeg' | 'png' | 'webp';
   inputLabel: string;
 }
+
+const OUTPUT_LABELS = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' } as const;
 
 export default function ImageCompressorTool({
   initialTargetKB = 100,
@@ -53,7 +54,7 @@ export default function ImageCompressorTool({
   converter?: ConverterConfig;
 }) {
   const TOOL = converter?.toolId ?? 'image-compressor';
-  const outputLabel = converter?.output === 'png' ? 'PNG' : 'JPG';
+  const outputLabel = OUTPUT_LABELS[converter?.output ?? 'jpeg'];
   const progressVerb = converter ? 'Converting' : 'Compressing';
   const [isHydrated, setIsHydrated] = useState(false);
   const [items, setItems] = useState<ImageItem[]>([]);
@@ -62,10 +63,9 @@ export default function ImageCompressorTool({
   const [modeKind, setModeKind] = useState<CompressMode['kind']>(initialMode ?? (converter ? 'quality' : 'target'));
   const [targetKB, setTargetKB] = useState(initialTargetKB);
   const [customKB, setCustomKB] = useState('');
-  const [quality, setQuality] = useState(converter ? 90 : 75);
+  const [quality, setQuality] = useState(converter?.output === 'webp' ? 80 : converter ? 90 : 75);
   const [format, setFormat] = useState<OutputFormat>(converter?.output ?? 'original');
   const [maxSide, setMaxSide] = useState<number | null>(null);
-  const [webpSupported, setWebpSupported] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -76,7 +76,6 @@ export default function ImageCompressorTool({
 
   useEffect(() => {
     setIsHydrated(true);
-    setWebpSupported(canEncodeWebp());
     trackEvent('tool_view', { tool: TOOL });
     return () => urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
   }, []);
@@ -544,9 +543,7 @@ export default function ImageCompressorTool({
               >
                 <option value="original">Same as original</option>
                 <option value="jpeg">JPG</option>
-                <option value="webp" disabled={!webpSupported}>
-                  WebP{webpSupported ? '' : ' (not supported in this browser)'}
-                </option>
+                <option value="webp">WebP</option>
               </select>
             </label>
           )}
@@ -593,6 +590,11 @@ export default function ImageCompressorTool({
           {converter?.output === 'png' && (
             <p className="mt-4 text-xs leading-5 text-gray-600">
               PNG is lossless, so files are usually larger than the JPG you started with.
+            </p>
+          )}
+          {converter?.output === 'webp' && (
+            <p className="mt-4 text-xs leading-5 text-gray-600">
+              75–85% quality usually looks the same as the original JPG at a noticeably smaller size.
             </p>
           )}
         </aside>
