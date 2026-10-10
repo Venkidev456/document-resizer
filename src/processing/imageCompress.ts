@@ -5,6 +5,7 @@
 import type { ImageKind } from '@/lib/fileValidation';
 import type { ImageItem } from './imagesToPdf';
 import { createCanvasJpegEncoder, searchJpegUnderLimit } from './jpegEncoder';
+import { encodePixelsToWebp, isWebpBlob } from './webpEncoder';
 import { capToCanvasLimit } from './recovery';
 
 export const MAX_COMPRESS_FILES = 20;
@@ -108,27 +109,9 @@ const MIN_SIDE = 48;
 const MAX_DOWNSCALE_ATTEMPTS = 6;
 const MAX_MEMORY_RETRIES = 3;
 
-let webpSupport: boolean | null = null;
-
-/** Safari < 14 and some older browsers silently return PNG when asked for WebP. */
-export function canEncodeWebp(): boolean {
-  if (webpSupport === null) {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1;
-      canvas.height = 1;
-      webpSupport = canvas.toDataURL('image/webp').startsWith('data:image/webp');
-    } catch {
-      webpSupport = false;
-    }
-  }
-  return webpSupport;
-}
-
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 
-function canvasEncoder(canvas: AnyCanvas, mime: OutputMime): Encode {
-  if (mime === 'image/jpeg') return createCanvasJpegEncoder(canvas);
+function nativeEncoder(canvas: AnyCanvas, mime: OutputMime): Encode {
   if (typeof (canvas as OffscreenCanvas).convertToBlob === 'function') {
     return (quality) => (canvas as OffscreenCanvas).convertToBlob({ type: mime, quality });
   }
@@ -140,6 +123,28 @@ function canvasEncoder(canvas: AnyCanvas, mime: OutputMime): Encode {
         quality
       );
     });
+}
+
+function webpEncoder(canvas: AnyCanvas): Encode {
+  const native = nativeEncoder(canvas, 'image/webp');
+  let useWasm = false;
+  return async (quality) => {
+    if (!useWasm) {
+      const blob = await native(quality);
+      if (await isWebpBlob(blob)) return blob;
+      useWasm = true;
+    }
+    const context = canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+    if (!context) throw new Error('Your browser could not create an image canvas.');
+    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return encodePixelsToWebp({ data, width, height }, quality);
+  };
+}
+
+export function canvasEncoder(canvas: AnyCanvas, mime: OutputMime): Encode {
+  if (mime === 'image/jpeg') return createCanvasJpegEncoder(canvas);
+  if (mime === 'image/webp') return webpEncoder(canvas);
+  return nativeEncoder(canvas, mime);
 }
 
 async function decode(item: Pick<ImageItem, 'source'>): Promise<ImageBitmap> {
@@ -242,12 +247,7 @@ export async function compressBitmap(
 export type CompressInput = Pick<ImageItem, 'source' | 'kind' | 'name' | 'size'>;
 
 export async function compressImage(item: CompressInput, options: CompressImageOptions): Promise<CompressedImage> {
-  let mime = resolveOutputMime(item.kind, options.format);
-  // Workers have no DOM to probe; the main thread checks WebP support before dispatching.
-  // Browsers that can't write WebP get a JPG instead of an error.
-  if (mime === 'image/webp' && typeof document !== 'undefined' && !canEncodeWebp()) {
-    mime = 'image/jpeg';
-  }
+  const mime = resolveOutputMime(item.kind, options.format);
 
   const bitmap = await decode(item);
   try {

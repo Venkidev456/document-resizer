@@ -28,6 +28,10 @@ const LANDING_SLUGS = [
   'png-to-jpg',
   'jpg-to-png',
   'webp-to-jpg',
+  'resize-image',
+  'webp-to-png',
+  'jpg-to-webp',
+  'add-watermark',
 ];
 
 const NOINDEX_SLUGS = [

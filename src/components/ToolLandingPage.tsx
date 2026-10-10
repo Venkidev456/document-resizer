@@ -7,6 +7,8 @@ import PassportPhotoTool from '@/components/PassportPhotoTool';
 import MergePdfTool from '@/components/MergePdfTool';
 import PdfToJpgTool from '@/components/PdfToJpgTool';
 import ImageCompressorTool from '@/components/ImageCompressorTool';
+import ResizeImageTool from '@/components/ResizeImageTool';
+import WatermarkTool from '@/components/WatermarkTool';
 import TrustBlock from '@/components/TrustBlock';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { getExamById, type Exam } from '@/data/exams';
@@ -21,6 +23,8 @@ const TOOL_GUIDES: Partial<Record<LandingPage['tool']['kind'], string[]>> = {
   'merge-pdf': ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
   'pdf-to-jpg': ['compress-pdf-for-online-application', 'kb-pixels-dpi-explained'],
   'image-convert': ['heic-to-jpg-iphone-photo-uploads', 'reduce-photo-size-in-kb-on-phone'],
+  'resize-image': ['kb-pixels-dpi-explained', 'reduce-photo-size-in-kb-on-phone'],
+  watermark: ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
   'photo-signature-joiner': ['how-to-scan-signature', 'kb-pixels-dpi-explained'],
   'passport-photo': ['passport-vs-exam-photo', 'kb-pixels-dpi-explained'],
 };
@@ -122,6 +126,10 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
             <MergePdfTool initialMaxKB={tool.initialMaxKB} />
           ) : tool.kind === 'pdf-to-jpg' ? (
             <PdfToJpgTool initialMaxKB={tool.initialMaxKB} initialFormat={tool.format} />
+          ) : tool.kind === 'resize-image' ? (
+            <ResizeImageTool />
+          ) : tool.kind === 'watermark' ? (
+            <WatermarkTool />
           ) : tool.kind === 'image-convert' ? (
             <ImageCompressorTool
               converter={{ toolId: page.slug, output: tool.output, inputLabel: tool.inputLabel }}

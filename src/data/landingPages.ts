@@ -1,5 +1,6 @@
 // Dedicated pages for high-intent exact-match queries (e.g. "resize image to 20kb").
 // Each entry must carry genuinely distinct content.
+import { NEW_TOOL_PAGES } from './newToolPages';
 
 export interface LandingFaq {
   q: string;
@@ -31,7 +32,9 @@ export type LandingTool =
   | { kind: 'passport-photo' }
   | { kind: 'merge-pdf'; initialMaxKB: number | null }
   | { kind: 'pdf-to-jpg'; initialMaxKB: number | null; format?: 'jpeg' | 'png' }
-  | { kind: 'image-convert'; output: 'jpeg' | 'png'; inputLabel: string; initialMaxKB?: number };
+  | { kind: 'image-convert'; output: 'jpeg' | 'png' | 'webp'; inputLabel: string; initialMaxKB?: number }
+  | { kind: 'resize-image' }
+  | { kind: 'watermark' };
 
 export interface LandingPage {
   slug: string;
@@ -100,6 +103,8 @@ const CONVERTER_RELATED: LandingLink[] = [
   { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller files from screenshots and scans.' },
   { href: '/tools/jpg-to-png', label: 'JPG to PNG', description: 'Lossless PNG copies of JPG images.' },
   { href: '/tools/webp-to-jpg', label: 'WebP to JPG', description: 'Make downloaded WebP images upload-friendly.' },
+  { href: '/tools/webp-to-png', label: 'WebP to PNG', description: 'Lossless PNG that keeps transparent areas.' },
+  { href: '/tools/jpg-to-webp', label: 'JPG to WebP', description: 'Smaller images for websites and apps.' },
   { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Compress any image to a KB limit.' },
 ];
 
@@ -326,7 +331,7 @@ const CONVERTER_PAGES: LandingPage[] = [
       { q: 'How do I convert WebP to JPG?', a: 'Choose the WebP files here, press Convert, and download the JPGs.' },
       { q: 'Will the JPG be bigger?', a: 'Often slightly, because WebP compresses more efficiently. Lower the quality or set a KB limit if needed.' },
       { q: 'Does it work with animated WebP?', a: 'Only a single still frame is saved.' },
-      { q: 'Can I convert WebP to PNG?', a: 'Yes — the JPG to PNG converter also accepts WebP images.' },
+      { q: 'Can I convert WebP to PNG?', a: 'Yes. Use the WebP to PNG converter, which keeps transparent areas and saves lossless PNG files.' },
       { q: 'How many files at once?', a: 'Up to 20 images, 20MB each.' },
       PRIVACY_FAQ,
     ],
@@ -1918,6 +1923,7 @@ export const LANDING_PAGES: LandingPage[] = [
     updated: '2026-10-04',
   },
   ...CONVERTER_PAGES,
+  ...NEW_TOOL_PAGES,
 ];
 
 export function getLandingPage(slug: string): LandingPage | undefined {

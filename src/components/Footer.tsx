@@ -13,27 +13,12 @@ export default function Footer() {
               <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All Tools &amp; Exams</a></li>
               <li><a href="/tools/ssc-photo-resizer" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">SSC Photo Resizer</a></li>
               <li><a href="/tools/photo-signature-joiner" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo &amp; Signature Joiner</a></li>
-              <li><a href="/tools/add-name-date-on-photo" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Name &amp; Date on Photo</a></li>
               <li><a href="/tools/passport-size-photo-maker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Passport Photo Maker</a></li>
               <li><a href="/tools/resize-image-to-kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image in KB</a></li>
               <li><a href="/tools/image-compressor" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Image Compressor</a></li>
-              <li><a href="/tools/photo-size-checker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Photo Size Checker</a></li>
-              <li><a href="/tools/heic-to-jpg" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">HEIC to JPG</a></li>
-              <li><a href="/tools/resize-image-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 20KB</a></li>
-              <li><a href="/tools/resize-image-to-50kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image to 50KB</a></li>
-              <li><a href="/tools/signature-resize-10kb-to-20kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature 10KB–20KB</a></li>
               <li><a href="/tools/compress-pdf-to-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Compress PDF to 100KB</a></li>
               <li><a href="/tools/jpg-to-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF</a></li>
               <li><a href="/tools/merge-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Merge PDF</a></li>
-              <li><a href="/tools/pdf-to-jpg" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">PDF to JPG</a></li>
-              <li><a href="/tools/split-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Split PDF</a></li>
-              <li><a href="/tools/organize-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Organize PDF</a></li>
-              <li><a href="/tools/rotate-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Rotate PDF</a></li>
-              <li><a href="/tools/add-page-numbers" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Add Page Numbers</a></li>
-              <li><a href="/tools/jpg-to-pdf-under-100kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 100KB</a></li>
-              <li><a href="/tools/jpg-to-pdf-under-200kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF Under 200KB</a></li>
-              <li><a href="/resize/upsc" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">UPSC</a></li>
-              <li><a href="/resize/neet-ug" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">NEET</a></li>
             </ul>
           </div>
           <div>
@@ -82,3 +67,4 @@ export default function Footer() {
     </footer>
   );
 }
+
