@@ -164,8 +164,14 @@ test.describe('Add Watermark', () => {
     const canvas = page.getByTestId('watermark-canvas').first();
     await expect(canvas).toBeVisible();
     const box = await canvas.boundingBox();
+    // Tapping the preview in Repeat mode must not switch the layout.
     await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.2);
-    await expect(page.getByRole('button', { name: 'Single (drag)' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Repeat' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Single (drag)' }).click();
+    await page.getByLabel('Tilt the watermark').uncheck();
+    await canvas.scrollIntoViewIfNeeded();
+    const target = await canvas.boundingBox();
+    await page.mouse.click(target.x + target.width * 0.2, target.y + target.height * 0.2);
     const snapshot = () => canvas.evaluate((el) => el.toDataURL());
     const before = await snapshot();
     await page.getByTestId('watermark-opacity').fill('80');
@@ -186,6 +192,17 @@ test.describe('Add Watermark', () => {
     });
     expect(dark.topLeft).toBeGreaterThan(0);
     expect(dark.bottomRight).toBe(0);
+  });
+
+  test('asks for feedback after downloading', async ({ page }) => {
+    await page.goto('/tools/add-watermark');
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: createPngBuffer(300, 300) });
+    await page.getByRole('button', { name: 'Add watermark' }).first().click();
+    await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 30_000 });
+    await download(page, () => page.getByRole('button', { name: 'Download watermarked file' }).click());
+    await expect(page.getByTestId('download-feedback')).toBeVisible();
+    await expect(page.getByTestId('tool-result')).toBeVisible();
   });
 
   test('previews only the first page of a PDF', async ({ page }) => {

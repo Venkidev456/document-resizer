@@ -64,12 +64,14 @@ function PreviewPage({
   style,
   label,
   onMove,
+  movable,
 }: {
   bitmap: ImageBitmap;
   tile: WatermarkTile | null;
   style: WatermarkStyle;
   label: string;
   onMove: (event: React.PointerEvent<HTMLCanvasElement>) => void;
+  movable: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
@@ -92,13 +94,14 @@ function PreviewPage({
       aria-label={label}
       data-testid="watermark-canvas"
       onPointerDown={(event) => {
+        if (!movable) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         onMove(event);
       }}
       onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) onMove(event);
+        if (movable && event.currentTarget.hasPointerCapture(event.pointerId)) onMove(event);
       }}
-      className="mx-auto h-auto w-auto max-w-full cursor-move touch-none bg-white shadow"
+      className={`mx-auto h-auto w-auto max-w-full bg-white shadow ${movable ? 'cursor-move touch-none' : ''}`}
     />
   );
 }
@@ -175,11 +178,10 @@ export default function WatermarkTool() {
   }
 
   function moveMark(event: React.PointerEvent<HTMLCanvasElement>) {
+    if (style.layout !== 'custom') return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     edit({
-      layout: 'custom',
-      ...(style.layout === 'tile' ? { size: Math.max(style.size, 0.4), angle: 0 } : {}),
       anchor: {
         x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
         y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
@@ -379,6 +381,7 @@ export default function WatermarkTool() {
                           style={style}
                           label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
                           onMove={moveMark}
+                          movable={style.layout === 'custom'}
                         />
                       </div>
                     ))
@@ -389,7 +392,7 @@ export default function WatermarkTool() {
                 <figcaption className="mt-2 text-center text-xs text-gray-600">
                   {first?.type === 'pdf' ? 'Page 1 of ' : ''}
                   {first?.name}
-                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}. Tap or drag on the page to place the watermark.
+                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}. {style.layout === 'custom' ? 'Tap or drag on the page to place the watermark.' : 'Choose "Single (drag)" to place it yourself.'}
                 </figcaption>
               </figure>
 
@@ -567,7 +570,7 @@ export default function WatermarkTool() {
               ))}
             </div>
             <p className="mt-1 text-xs text-gray-600">
-              {style.layout === 'custom' ? 'Tap or drag on the preview to move it. Opacity and size changes keep its position.' : 'Tap or drag on the preview to switch to a single mark.'}
+              {style.layout === 'custom' ? 'Tap or drag on the preview to move it. Opacity and size changes keep its position.' : 'Choose Single (drag) to place one mark yourself.'}
             </p>
           </fieldset>
 
