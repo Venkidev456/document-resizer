@@ -34,6 +34,12 @@ describe('planPlacements', () => {
     expect(wide).toBeLessThan(tight);
   });
 
+  it('puts a custom mark at the dragged spot and keeps it on the page', () => {
+    expect(planPlacements(600, 800, 100, 20, 'custom', 0, 1, { x: 0.25, y: 0.75 })).toEqual([{ cx: 150, cy: 600 }]);
+    const [edge] = planPlacements(600, 800, 100, 20, 'custom', 0, 1, { x: 0, y: 1 });
+    expect(edge).toEqual({ cx: 50, cy: 790 });
+  });
+
   it('repeats across the page and stays under the tile cap', () => {
     const places = planPlacements(600, 800, 150, 30, 'tile', 30);
     expect(places.length).toBeGreaterThan(4);

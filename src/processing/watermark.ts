@@ -12,7 +12,8 @@ export type WatermarkLayout =
   | 'top-right'
   | 'top-left'
   | 'top-center'
-  | 'bottom-center';
+  | 'bottom-center'
+  | 'custom';
 export type WatermarkPages = 'all' | 'first';
 
 export interface WatermarkStyle {
@@ -30,6 +31,8 @@ export interface WatermarkStyle {
   spacing: number;
   /** PDF only: stamp every page or just the first one. */
   pages: WatermarkPages;
+  /** 'custom' layout: centre of the mark as a fraction of the page (0–1), set by dragging the preview. */
+  anchor: { x: number; y: number };
 }
 
 export const MAX_WATERMARK_TEXT = 80;
@@ -47,6 +50,7 @@ export const DEFAULT_STYLE: WatermarkStyle = {
   size: 0.3,
   spacing: 1,
   pages: 'all',
+  anchor: { x: 0.5, y: 0.5 },
 };
 
 export interface StylePreset {
@@ -105,6 +109,10 @@ export function clampStyle(style: WatermarkStyle): WatermarkStyle {
     angle: Math.min(180, Math.max(-180, style.angle)),
     size: Math.min(0.95, Math.max(0.05, style.size)),
     spacing: Math.min(3, Math.max(0.5, Number.isFinite(style.spacing) ? style.spacing : 1)),
+    anchor: {
+      x: Math.min(1, Math.max(0, style.anchor?.x ?? 0.5)),
+      y: Math.min(1, Math.max(0, style.anchor?.y ?? 0.5)),
+    },
     pages: style.pages === 'first' ? 'first' : 'all',
   };
 }
@@ -131,7 +139,8 @@ export function planPlacements(
   tileH: number,
   layout: WatermarkLayout,
   angle: number,
-  spacing = 1
+  spacing = 1,
+  anchor = { x: 0.5, y: 0.5 }
 ): Placement[] {
   const a = (angle * Math.PI) / 180;
   const cos = Math.abs(Math.cos(a));
@@ -140,6 +149,16 @@ export function planPlacements(
   const boxH = tileW * sin + tileH * cos;
 
   if (layout === 'center') return [{ cx: pageWidth / 2, cy: pageHeight / 2 }];
+  if (layout === 'custom') {
+    const halfW = Math.min(boxW / 2, pageWidth / 2);
+    const halfH = Math.min(boxH / 2, pageHeight / 2);
+    return [
+      {
+        cx: Math.min(pageWidth - halfW, Math.max(halfW, anchor.x * pageWidth)),
+        cy: Math.min(pageHeight - halfH, Math.max(halfH, anchor.y * pageHeight)),
+      },
+    ];
+  }
   if (layout !== 'tile') {
     const margin = Math.min(pageWidth, pageHeight) * 0.03;
     const left = margin + boxW / 2;
@@ -229,7 +248,7 @@ export function drawWatermark(
   context.save();
   context.globalAlpha = style.opacity;
   context.imageSmoothingQuality = 'high';
-  for (const place of planPlacements(pageWidth, pageHeight, tileW, tileH, style.layout, style.angle, style.spacing)) {
+  for (const place of planPlacements(pageWidth, pageHeight, tileW, tileH, style.layout, style.angle, style.spacing, style.anchor)) {
     context.save();
     context.translate(place.cx, place.cy);
     context.rotate((-style.angle * Math.PI) / 180);
@@ -318,7 +337,7 @@ export async function watermarkPdf(
     const viewH = sideways ? box.width : box.height;
     const tileW = tileWidth(style, viewW);
     const tileH = tileW * aspect;
-    for (const place of planPlacements(viewW, viewH, tileW, tileH, style.layout, style.angle, style.spacing)) {
+    for (const place of planPlacements(viewW, viewH, tileW, tileH, style.layout, style.angle, style.spacing, style.anchor)) {
       const cx = place.cx;
       const cy = viewH - place.cy;
       // The image rotates about its bottom-left corner, so find where that corner lands.
