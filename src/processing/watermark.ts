@@ -184,14 +184,16 @@ export function planPlacements(
   const cols = Math.ceil(pageWidth / stepX / 2) + 1;
   for (let row = -rows; row <= rows; row += 1) {
     const cy = pageHeight / 2 + row * stepY;
-    if (cy + boxH / 2 < 0 || cy - boxH / 2 > pageHeight) continue;
+    if (cy - boxH / 2 < 0 || cy + boxH / 2 > pageHeight) continue;
     const shift = Math.abs(row) % 2 === 1 ? stepX / 2 : 0;
     for (let col = -cols; col <= cols; col += 1) {
       const cx = pageWidth / 2 + col * stepX + shift;
-      if (cx + boxW / 2 < 0 || cx - boxW / 2 > pageWidth) continue;
+      if (cx - boxW / 2 < 0 || cx + boxW / 2 > pageWidth) continue;
       placements.push({ cx, cy });
     }
   }
+  // Copies that would be cut by the page edge are skipped; if none fit, show one whole mark in the middle.
+  if (placements.length === 0) return [{ cx: pageWidth / 2, cy: pageHeight / 2 }];
   return placements;
 }
 

@@ -40,6 +40,23 @@ describe('planPlacements', () => {
     expect(edge).toEqual({ cx: 50, cy: 790 });
   });
 
+  it('never cuts a repeated mark at the page edge', () => {
+    const w = 150;
+    const h = 30;
+    for (const angle of [0, 30, 90]) {
+      const a = (angle * Math.PI) / 180;
+      const bw = w * Math.abs(Math.cos(a)) + h * Math.abs(Math.sin(a));
+      const bh = w * Math.abs(Math.sin(a)) + h * Math.abs(Math.cos(a));
+      for (const p of planPlacements(600, 800, w, h, 'tile', angle)) {
+        expect(p.cx - bw / 2).toBeGreaterThanOrEqual(-0.001);
+        expect(p.cx + bw / 2).toBeLessThanOrEqual(600.001);
+        expect(p.cy - bh / 2).toBeGreaterThanOrEqual(-0.001);
+        expect(p.cy + bh / 2).toBeLessThanOrEqual(800.001);
+      }
+    }
+    expect(planPlacements(600, 800, 900, 200, 'tile', 0)).toHaveLength(1);
+  });
+
   it('repeats across the page and stays under the tile cap', () => {
     const places = planPlacements(600, 800, 150, 30, 'tile', 30);
     expect(places.length).toBeGreaterThan(4);
