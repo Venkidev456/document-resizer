@@ -19,6 +19,21 @@ describe('planPlacements', () => {
     expect(place.cx).toBeGreaterThan(300);
   });
 
+  it('places edge and corner marks on the requested side', () => {
+    const tl = planPlacements(600, 800, 200, 50, 'top-left', 0)[0];
+    const bc = planPlacements(600, 800, 200, 50, 'bottom-center', 0)[0];
+    expect(tl.cx).toBeLessThan(300);
+    expect(tl.cy).toBeLessThan(400);
+    expect(bc.cx).toBe(300);
+    expect(bc.cy).toBeGreaterThan(400);
+  });
+
+  it('wider spacing gives fewer repeats', () => {
+    const tight = planPlacements(600, 800, 150, 30, 'tile', 30, 0.5).length;
+    const wide = planPlacements(600, 800, 150, 30, 'tile', 30, 3).length;
+    expect(wide).toBeLessThan(tight);
+  });
+
   it('repeats across the page and stays under the tile cap', () => {
     const places = planPlacements(600, 800, 150, 30, 'tile', 30);
     expect(places.length).toBeGreaterThan(4);
@@ -39,6 +54,15 @@ describe('style helpers', () => {
 });
 
 describe('watermarkPdf', () => {
+  it('can stamp only the first page', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([400, 600]);
+    doc.addPage([400, 600]);
+    const steps: number[] = [];
+    await watermarkPdf(new Uint8Array(await doc.save()), 't.pdf', PNG, 0.2, { ...DEFAULT_STYLE, pages: 'first' }, (d) => steps.push(d));
+    expect(steps).toEqual([1]);
+  });
+
   async function makePdf(rotation = 0) {
     const doc = await PDFDocument.create();
     const page = doc.addPage([400, 600]);

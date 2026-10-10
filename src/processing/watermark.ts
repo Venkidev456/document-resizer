@@ -4,7 +4,16 @@ import { canvasEncoder, outputFileName, resolveOutputMime, type OutputMime } fro
 import { PdfInputError, displayToPageSpace, loadPdf } from './pdfAssemble';
 import { capToCanvasLimit } from './recovery';
 
-export type WatermarkLayout = 'center' | 'tile' | 'bottom-right';
+export type WatermarkLayout =
+  | 'center'
+  | 'tile'
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'top-right'
+  | 'top-left'
+  | 'top-center'
+  | 'bottom-center';
+export type WatermarkPages = 'all' | 'first';
 
 export interface WatermarkStyle {
   text: string;
@@ -17,6 +26,10 @@ export interface WatermarkStyle {
   layout: WatermarkLayout;
   /** Watermark width as a fraction of the page width. */
   size: number;
+  /** Repeat layout only: gap multiplier between copies (0.5 tight – 3 wide). */
+  spacing: number;
+  /** PDF only: stamp every page or just the first one. */
+  pages: WatermarkPages;
 }
 
 export const MAX_WATERMARK_TEXT = 80;
@@ -32,7 +45,50 @@ export const DEFAULT_STYLE: WatermarkStyle = {
   angle: 30,
   layout: 'tile',
   size: 0.3,
+  spacing: 1,
+  pages: 'all',
 };
+
+export interface StylePreset {
+  id: string;
+  label: string;
+  hint: string;
+  style: Partial<WatermarkStyle>;
+}
+
+/** One-tap looks: each sets text, colour, placement, size, opacity and angle together. */
+export const STYLE_PRESETS: StylePreset[] = [
+  {
+    id: 'kyc',
+    label: 'KYC copy',
+    hint: 'Repeated diagonal red text for ID and address proofs',
+    style: { text: 'For KYC purpose only', color: '#b91c1c', bold: true, layout: 'tile', size: 0.3, opacity: 0.3, angle: 30, spacing: 1 },
+  },
+  {
+    id: 'confidential',
+    label: 'Confidential',
+    hint: 'Large grey centre stamp',
+    style: { text: 'CONFIDENTIAL', color: '#6b7280', bold: true, layout: 'center', size: 0.7, opacity: 0.25, angle: 45, spacing: 1 },
+  },
+  {
+    id: 'draft',
+    label: 'Draft',
+    hint: 'Blue centre stamp for work in progress',
+    style: { text: 'DRAFT', color: '#1d4ed8', bold: true, layout: 'center', size: 0.6, opacity: 0.25, angle: 40, spacing: 1 },
+  },
+  {
+    id: 'subtle',
+    label: 'Subtle repeat',
+    hint: 'Light, wide-spaced repeat that keeps text readable',
+    style: { text: 'Copy for verification only', color: '#374151', bold: false, layout: 'tile', size: 0.25, opacity: 0.15, angle: 30, spacing: 1.6 },
+  },
+  {
+    id: 'corner',
+    label: 'Corner tag',
+    hint: 'Small mark in the bottom-right corner',
+    style: { text: 'SAMPLE', color: '#b91c1c', bold: true, layout: 'bottom-right', size: 0.25, opacity: 0.6, angle: 0, spacing: 1 },
+  },
+];
 
 export const TEXT_PRESETS = ['For KYC purpose only', 'Copy for verification only', 'CONFIDENTIAL', 'DRAFT', 'SAMPLE'];
 
@@ -48,6 +104,8 @@ export function clampStyle(style: WatermarkStyle): WatermarkStyle {
     opacity: Math.min(1, Math.max(0.05, style.opacity)),
     angle: Math.min(180, Math.max(-180, style.angle)),
     size: Math.min(0.95, Math.max(0.05, style.size)),
+    spacing: Math.min(3, Math.max(0.5, Number.isFinite(style.spacing) ? style.spacing : 1)),
+    pages: style.pages === 'first' ? 'first' : 'all',
   };
 }
 
@@ -72,7 +130,8 @@ export function planPlacements(
   tileW: number,
   tileH: number,
   layout: WatermarkLayout,
-  angle: number
+  angle: number,
+  spacing = 1
 ): Placement[] {
   const a = (angle * Math.PI) / 180;
   const cos = Math.abs(Math.cos(a));
@@ -81,13 +140,20 @@ export function planPlacements(
   const boxH = tileW * sin + tileH * cos;
 
   if (layout === 'center') return [{ cx: pageWidth / 2, cy: pageHeight / 2 }];
-  if (layout === 'bottom-right') {
+  if (layout !== 'tile') {
     const margin = Math.min(pageWidth, pageHeight) * 0.03;
-    return [{ cx: pageWidth - margin - boxW / 2, cy: pageHeight - margin - boxH / 2 }];
+    const left = margin + boxW / 2;
+    const right = pageWidth - margin - boxW / 2;
+    const top = margin + boxH / 2;
+    const bottom = pageHeight - margin - boxH / 2;
+    const cx = layout.endsWith('left') ? left : layout.endsWith('right') ? right : pageWidth / 2;
+    const cy = layout.startsWith('top') ? top : bottom;
+    return [{ cx, cy }];
   }
 
-  let stepX = boxW * 1.3;
-  let stepY = boxH * 2;
+  const gap = Math.min(3, Math.max(0.5, spacing));
+  let stepX = boxW * (1 + 0.3 * gap);
+  let stepY = boxH * (1 + gap);
   const estimate = (Math.ceil(pageWidth / stepX) + 2) * (Math.ceil(pageHeight / stepY) + 2);
   if (estimate > MAX_TILES) {
     const factor = Math.sqrt(estimate / MAX_TILES);
@@ -163,7 +229,7 @@ export function drawWatermark(
   context.save();
   context.globalAlpha = style.opacity;
   context.imageSmoothingQuality = 'high';
-  for (const place of planPlacements(pageWidth, pageHeight, tileW, tileH, style.layout, style.angle)) {
+  for (const place of planPlacements(pageWidth, pageHeight, tileW, tileH, style.layout, style.angle, style.spacing)) {
     context.save();
     context.translate(place.cx, place.cy);
     context.rotate((-style.angle * Math.PI) / 180);
@@ -243,7 +309,8 @@ export async function watermarkPdf(
   if (pages.length === 0) throw new PdfInputError(`${name} has no pages.`);
   const a = (style.angle * Math.PI) / 180;
 
-  pages.forEach((page, index) => {
+  const stamped = style.pages === 'first' ? pages.slice(0, 1) : pages;
+  stamped.forEach((page, index) => {
     const box = page.getCropBox();
     const rotation = page.getRotation().angle;
     const sideways = Math.abs(Math.round(rotation / 90)) % 2 === 1;
@@ -251,7 +318,7 @@ export async function watermarkPdf(
     const viewH = sideways ? box.width : box.height;
     const tileW = tileWidth(style, viewW);
     const tileH = tileW * aspect;
-    for (const place of planPlacements(viewW, viewH, tileW, tileH, style.layout, style.angle)) {
+    for (const place of planPlacements(viewW, viewH, tileW, tileH, style.layout, style.angle, style.spacing)) {
       const cx = place.cx;
       const cy = viewH - place.cy;
       // The image rotates about its bottom-left corner, so find where that corner lands.
@@ -267,7 +334,7 @@ export async function watermarkPdf(
         opacity: style.opacity,
       });
     }
-    onStep?.(index + 1, pages.length);
+    onStep?.(index + 1, stamped.length);
   });
   return doc.save({ useObjectStreams: true });
 }

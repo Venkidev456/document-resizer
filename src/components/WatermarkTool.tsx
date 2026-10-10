@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, Download, FileText, Image as ImageIcon, Plus, Stamp, Trash2, Upload } from 'lucide-react';
+import { Archive, Download, FileText, Image as ImageIcon, Plus, RotateCcw, Stamp, Trash2, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import MobileActionBar from './tool-ui/MobileActionBar';
@@ -13,6 +13,7 @@ import { renderPdfPagesEach } from '@/processing/pdfCompressor';
 import {
   DEFAULT_STYLE,
   MAX_WATERMARK_TEXT,
+  STYLE_PRESETS,
   TEXT_PRESETS,
   clampStyle,
   cleanText,
@@ -31,11 +32,25 @@ import { errorTypeOf, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'add-watermark';
 const ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
-const LAYOUTS: { value: WatermarkLayout; label: string }[] = [
-  { value: 'tile', label: 'Repeat' },
-  { value: 'center', label: 'Centre' },
-  { value: 'bottom-right', label: 'Corner' },
+const LAYOUTS: { value: WatermarkLayout; label: string; hint: string }[] = [
+  { value: 'tile', label: 'Repeat', hint: 'Tiled across the whole page' },
+  { value: 'center', label: 'Centre', hint: 'One large mark in the middle' },
+  { value: 'bottom-right', label: 'Corner', hint: 'One small mark in a corner or edge' },
 ];
+const POSITIONS: { value: WatermarkLayout; label: string }[] = [
+  { value: 'top-left', label: 'Top left' },
+  { value: 'top-center', label: 'Top centre' },
+  { value: 'top-right', label: 'Top right' },
+  { value: 'center', label: 'Centre' },
+  { value: 'center', label: 'Centre' },
+  { value: 'center', label: 'Centre' },
+  { value: 'bottom-left', label: 'Bottom left' },
+  { value: 'bottom-center', label: 'Bottom centre' },
+  { value: 'bottom-right', label: 'Bottom right' },
+];
+const isSingle = (layout: WatermarkLayout) => layout !== 'tile' && layout !== 'center';
+const defaultSizeFor = (layout: WatermarkLayout) => (layout === 'tile' ? 0.3 : layout === 'center' ? 0.6 : 0.25);
+const COLOURS = ['#b91c1c', '#1d4ed8', '#047857', '#6b7280', '#111827'];
 const SIZES = [
   { value: 0.2, label: 'Small' },
   { value: 0.3, label: 'Medium' },
@@ -403,6 +418,33 @@ export default function WatermarkTool() {
             <h2 className="text-lg font-bold">Watermark</h2>
           </div>
 
+          <fieldset className="mb-5">
+            <legend className="mb-2 text-sm font-medium">Quick styles</legend>
+            <div className="grid grid-cols-2 gap-2" data-testid="watermark-presets">
+              {STYLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  title={preset.hint}
+                  onClick={() => {
+                    edit(preset.style);
+                    setMode('text');
+                  }}
+                  className="min-h-11 border border-gray-300 bg-white px-2 text-sm font-semibold hover:border-blue-500 hover:bg-blue-50"
+                >
+                  {preset.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => edit(DEFAULT_STYLE)}
+                className="inline-flex min-h-11 items-center justify-center gap-1 border border-gray-300 bg-white px-2 text-sm font-semibold text-gray-700 hover:border-blue-500"
+              >
+                <RotateCcw size={14} aria-hidden="true" /> Reset
+              </button>
+            </div>
+          </fieldset>
+
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Type</legend>
             <div className="grid grid-cols-2 gap-2" role="group">
@@ -456,6 +498,19 @@ export default function WatermarkTool() {
                   Colour
                   <input type="color" value={style.color} onChange={(event) => edit({ color: event.target.value })} className="h-9 w-14" />
                 </label>
+                <div className="flex gap-1" role="group" aria-label="Quick colours">
+                  {COLOURS.map((colour) => (
+                    <button
+                      key={colour}
+                      type="button"
+                      aria-label={`Use colour ${colour}`}
+                      aria-pressed={style.color === colour}
+                      onClick={() => edit({ color: colour })}
+                      style={{ backgroundColor: colour }}
+                      className={`h-6 w-6 rounded-full border-2 ${style.color === colour ? 'border-blue-700 ring-2 ring-blue-300' : 'border-white ring-1 ring-gray-300'}`}
+                    />
+                  ))}
+                </div>
                 <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
                   <input type="checkbox" checked={style.bold} onChange={(event) => edit({ bold: event.target.checked })} />
                   Bold
@@ -483,14 +538,37 @@ export default function WatermarkTool() {
                 <button
                   key={option.value}
                   type="button"
-                  aria-pressed={style.layout === option.value}
-                  onClick={() => edit({ layout: option.value, size: option.value === 'tile' ? 0.3 : option.value === 'center' ? 0.6 : 0.25 })}
-                  className={`min-h-11 border px-1 text-sm font-semibold ${style.layout === option.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                  aria-pressed={option.value === 'bottom-right' ? isSingle(style.layout) : style.layout === option.value}
+                  title={option.hint}
+                  onClick={() => edit({ layout: option.value, size: defaultSizeFor(option.value) })}
+                  className={`min-h-11 border px-1 text-sm font-semibold ${(option.value === 'bottom-right' ? isSingle(style.layout) : style.layout === option.value) ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
+            {isSingle(style.layout) && (
+              <div className="mt-3">
+                <p className="mb-1 text-xs text-gray-600">Choose where the mark sits</p>
+                <div className="grid w-40 grid-cols-3 gap-1" role="group" aria-label="Position on the page">
+                  {POSITIONS.map((position, index) => {
+                    const hidden = position.value === 'center';
+                    return hidden ? (
+                      <span key={index} aria-hidden="true" className="h-10 border border-dashed border-gray-200 bg-gray-100" />
+                    ) : (
+                      <button
+                        key={index}
+                        type="button"
+                        aria-label={position.label}
+                        aria-pressed={style.layout === position.value}
+                        onClick={() => edit({ layout: position.value })}
+                        className={`h-10 border ${style.layout === position.value ? 'border-blue-700 bg-blue-700' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </fieldset>
 
           <label className="mt-4 block text-sm font-medium">
@@ -535,6 +613,41 @@ export default function WatermarkTool() {
               className="mt-2 w-full"
             />
           </label>
+
+          {style.layout === 'tile' && (
+            <label className="mt-4 block text-sm font-medium">
+              Spacing: {style.spacing <= 0.75 ? 'Tight' : style.spacing >= 2 ? 'Wide' : 'Normal'}
+              <input
+                type="range"
+                min={0.5}
+                max={3}
+                step={0.25}
+                value={style.spacing}
+                onChange={(event) => edit({ spacing: Number(event.target.value) })}
+                className="mt-2 w-full"
+                data-testid="watermark-spacing"
+              />
+            </label>
+          )}
+
+          {items.some((item) => item.type === 'pdf' && item.pageCount > 1) && (
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-sm font-medium">PDF pages</legend>
+              <div className="grid grid-cols-2 gap-2" role="group">
+                {(['all', 'first'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={style.pages === value}
+                    onClick={() => edit({ pages: value })}
+                    className={`min-h-11 border px-1 text-sm font-semibold ${style.pages === value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                  >
+                    {value === 'all' ? 'Every page' : 'First page only'}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <button
             ref={actionRef}
