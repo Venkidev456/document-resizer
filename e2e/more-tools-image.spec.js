@@ -125,7 +125,8 @@ test.describe('Add Watermark', () => {
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
     await page.getByTestId('tool-file-input').setInputFiles({ name: 'form.pdf', mimeType: 'application/pdf', buffer: await createValidPdfBuffer(2) });
     await expect(page.getByTestId('file-list')).toContainText('2 pages');
-    await expect(page.getByTestId('watermark-preview').locator('canvas')).toBeVisible();
+    await expect(page.getByTestId('watermark-preview').locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('watermark-canvas')).toHaveCount(2);
 
     await page.getByTestId('watermark-text').fill('Copy for ABC Bank KYC');
     await page.getByRole('button', { name: 'Add watermark' }).first().click();
@@ -146,7 +147,7 @@ test.describe('Add Watermark', () => {
     await page.goto('/tools/add-watermark');
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
     await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: source });
-    await page.getByRole('button', { name: 'Centre', exact: true }).click();
+    await page.getByRole('button', { name: 'Single (drag)' }).click();
     await page.getByRole('button', { name: 'Add watermark' }).first().click();
     await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 30_000 });
     const { bytes, name } = await download(page, () => page.getByRole('button', { name: 'Download watermarked file' }).click());
@@ -154,6 +155,55 @@ test.describe('Add Watermark', () => {
     expect(Array.from(bytes.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
     expect(pngSize(bytes)).toEqual({ width: 500, height: 400 });
     expect(bytes.equals(source)).toBe(false);
+  });
+
+  test('keeps the dragged position when opacity changes and works by touch-sized taps', async ({ page }) => {
+    await page.goto('/tools/add-watermark');
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: createPngBuffer(400, 400, [250, 250, 250]) });
+    const canvas = page.getByTestId('watermark-canvas').first();
+    await expect(canvas).toBeVisible();
+    const box = await canvas.boundingBox();
+    await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.2);
+    await expect(page.getByRole('button', { name: 'Single (drag)' })).toHaveAttribute('aria-pressed', 'true');
+    const snapshot = () => canvas.evaluate((el) => el.toDataURL());
+    const before = await snapshot();
+    await page.getByTestId('watermark-opacity').fill('80');
+    await expect(page.getByRole('button', { name: 'Single (drag)' })).toHaveAttribute('aria-pressed', 'true');
+    // Opacity changed the pixels but the mark stays in the top-left quadrant.
+    expect(await snapshot()).not.toBe(before);
+    const dark = await canvas.evaluate((el) => {
+      const ctx = el.getContext('2d');
+      const w = el.width;
+      const h = el.height;
+      const count = (x, y, cw, ch) => {
+        const data = ctx.getImageData(x, y, cw, ch).data;
+        let n = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i] > data[i + 1] + 30) n += 1;
+        return n;
+      };
+      return { topLeft: count(0, 0, w / 2, h / 2), bottomRight: count(w / 2, h / 2, w / 2, h / 2) };
+    });
+    expect(dark.topLeft).toBeGreaterThan(0);
+    expect(dark.bottomRight).toBe(0);
+  });
+
+  test('shows every page of a PDF in the preview', async ({ page }) => {
+    await page.goto('/tools/add-watermark');
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await page.getByTestId('tool-file-input').setInputFiles({ name: 'multi.pdf', mimeType: 'application/pdf', buffer: await createValidPdfBuffer(3) });
+    await expect(page.getByTestId('watermark-canvas')).toHaveCount(3);
+    await expect(page.getByText('Page 3')).toBeVisible();
+  });
+
+  test('fits a phone screen without sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto('/tools/add-watermark');
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800) });
+    await expect(page.getByTestId('watermark-canvas')).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('needs some watermark text', async ({ page }) => {

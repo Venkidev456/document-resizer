@@ -51,8 +51,56 @@ interface ResultFile {
   blob: Blob;
 }
 
+const MAX_PREVIEW_PAGES = 30;
+
 interface PreviewBase {
+  bitmaps: ImageBitmap[];
+  totalPages: number;
+}
+
+function PreviewPage({
+  bitmap,
+  tile,
+  style,
+  label,
+  onMove,
+}: {
   bitmap: ImageBitmap;
+  tile: WatermarkTile | null;
+  style: WatermarkStyle;
+  label: string;
+  onMove: (event: React.PointerEvent<HTMLCanvasElement>) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const scale = Math.min(1, PREVIEW_WIDTH / bitmap.width);
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (tile) drawWatermark(context, canvas.width, canvas.height, tile, clampStyle(style));
+  }, [bitmap, tile, style]);
+  return (
+    <canvas
+      ref={ref}
+      role="img"
+      aria-label={label}
+      data-testid="watermark-canvas"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        onMove(event);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) onMove(event);
+      }}
+      className="mx-auto h-auto w-auto max-w-full cursor-move touch-none bg-white shadow"
+    />
+  );
 }
 
 export default function WatermarkTool() {
@@ -70,7 +118,6 @@ export default function WatermarkTool() {
   const [errors, setErrors] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
-  const previewRef = useRef<HTMLCanvasElement | null>(null);
   const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -87,44 +134,39 @@ export default function WatermarkTool() {
   const first = items[0];
   useEffect(() => {
     let cancelled = false;
-    let created: ImageBitmap | null = null;
+    const created: ImageBitmap[] = [];
     setBase(null);
     if (!first) return;
     (async () => {
       try {
+        let totalPages = 1;
         if (first.type === 'image') {
-          created = await createImageBitmap(first.image.source);
+          created.push(await createImageBitmap(first.image.source));
         } else {
           const file = new File([first.bytes as BlobPart], first.name, { type: 'application/pdf' });
-          await renderPdfPagesEach(file, [1], 1, async (bitmap) => {
-            created = bitmap;
-          });
+          const count = Math.min(first.pageCount, MAX_PREVIEW_PAGES);
+          totalPages = first.pageCount;
+          await renderPdfPagesEach(
+            file,
+            Array.from({ length: count }, (_, i) => i + 1),
+            1,
+            async (bitmap) => {
+              if (cancelled) bitmap.close();
+              else created.push(bitmap);
+            }
+          );
         }
-        if (cancelled) created?.close();
-        else if (created) setBase({ bitmap: created });
+        if (cancelled) created.forEach((bitmap) => bitmap.close());
+        else if (created.length > 0) setBase({ bitmaps: created, totalPages });
       } catch {
         // The preview is optional; processing reports real problems.
+        if (cancelled) created.forEach((bitmap) => bitmap.close());
       }
     })();
     return () => {
       cancelled = true;
-      created?.close();
     };
   }, [first]);
-
-  useEffect(() => {
-    const canvas = previewRef.current;
-    if (!canvas || !base) return;
-    const scale = Math.min(1, PREVIEW_WIDTH / base.bitmap.width);
-    canvas.width = Math.max(1, Math.round(base.bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(base.bitmap.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(base.bitmap, 0, 0, canvas.width, canvas.height);
-    if (tile) drawWatermark(context, canvas.width, canvas.height, tile, clampStyle(style));
-  }, [base, tile, style]);
 
   function edit(patch: Partial<WatermarkStyle>) {
     setStyle((current) => ({ ...current, ...patch }));
@@ -136,6 +178,8 @@ export default function WatermarkTool() {
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     edit({
+      layout: 'custom',
+      ...(style.layout === 'tile' ? { size: Math.max(style.size, 0.4), angle: 0 } : {}),
       anchor: {
         x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
         y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
@@ -325,24 +369,28 @@ export default function WatermarkTool() {
               </div>
 
               <figure className="mb-4 border border-gray-200 bg-gray-100 p-2" data-testid="watermark-preview">
-                <canvas
-                  ref={previewRef}
-                  role="img"
-                  data-testid="watermark-canvas"
-                  onPointerDown={(event) => {
-                    if (style.layout !== 'custom') return;
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                    moveMark(event);
-                  }}
-                  onPointerMove={(event) => {
-                    if (style.layout === 'custom' && event.currentTarget.hasPointerCapture(event.pointerId)) moveMark(event);
-                  }}
-                  aria-label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
-                  className={`mx-auto h-auto max-h-[32rem] w-auto max-w-full bg-white ${style.layout === 'custom' ? 'cursor-move touch-none' : ''}`}
-                />
+                <div className="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain p-1 sm:max-h-[36rem]" data-testid="watermark-pages">
+                  {base ? (
+                    base.bitmaps.map((bitmap, index) => (
+                      <div key={index}>
+                        {base.bitmaps.length > 1 && <p className="mb-1 text-center text-xs font-medium text-gray-600">Page {index + 1}</p>}
+                        <PreviewPage
+                          bitmap={bitmap}
+                          tile={tile}
+                          style={style}
+                          label={`Preview of ${first?.name ?? 'the file'}${base.bitmaps.length > 1 ? `, page ${index + 1}` : ''} with the watermark`}
+                          onMove={moveMark}
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <p role="status" className="py-8 text-center text-sm text-gray-600">Preparing preview...</p>
+                  )}
+                </div>
                 <figcaption className="mt-2 text-center text-xs text-gray-600">
-                  Preview of {first?.type === 'pdf' ? 'page 1 of ' : ''}
-                  {first?.name}. {style.layout === 'custom' ? 'Drag the watermark to where you want it.' : 'Changes show here instantly.'}
+                  {first?.name}
+                  {base && base.totalPages > base.bitmaps.length ? ` · showing first ${base.bitmaps.length} of ${base.totalPages} pages (all pages are watermarked)` : ''}
+                  . Tap or drag on the page to place the watermark.
                 </figcaption>
               </figure>
 
@@ -520,7 +568,7 @@ export default function WatermarkTool() {
               ))}
             </div>
             <p className="mt-1 text-xs text-gray-600">
-              {style.layout === 'custom' ? 'Drag the watermark on the preview to move it.' : 'Repeated across the whole page.'}
+              {style.layout === 'custom' ? 'Tap or drag on the preview to move it. Opacity and size changes keep its position.' : 'Tap or drag on the preview to switch to a single mark.'}
             </p>
           </fieldset>
 
