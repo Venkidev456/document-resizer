@@ -1702,7 +1702,7 @@ export const LANDING_PAGES: LandingPage[] = [
       'Download a digital JPG under your KB limit, or a print sheet as JPG or PDF.',
     ],
     tips: {
-      heading: 'Tips for an accepted passport photo',
+      heading: 'Tips for a clear passport photo',
       items: [
         'Look straight at the camera with a neutral expression and both ears visible where required.',
         'Avoid shadows on your face and behind you — face a window.',
@@ -1724,6 +1724,8 @@ export const LANDING_PAGES: LandingPage[] = [
       { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Any KB limit and pixel size.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & signature joiner', description: 'One combined upload image.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image to KB', description: 'Exact pixel size and KB limit for exam photos.' },
+      { href: '/tools/image-compressor', label: 'Image compressor', description: 'Shrink any photo without cropping it.' },
     ],
   },
   {

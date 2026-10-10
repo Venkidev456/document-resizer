@@ -146,3 +146,53 @@ test('passport photo maker exports a 35×45 mm photo and a 4×6 print sheet', as
   expect(Math.round(height)).toBe(432);
   expect(uploads()).toEqual([]);
 });
+
+test('passport photo maker guides the user: steps, camera, face guides, custom KB and checklist', async ({ page }) => {
+  const uploads = trackUploads(page);
+  await page.goto('/tools/passport-size-photo-maker');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await expect(page.getByTestId('step-indicator')).toContainText('Step 2 of 4');
+  await expect(page.getByTestId('photo-tips')).toBeVisible();
+  const camera = page.getByTestId('camera-input');
+  await expect(camera).toHaveAttribute('capture', 'user');
+
+  await page.getByTestId('tool-file-input').setInputFiles(photoPng);
+  await expect(page.getByTestId('step-indicator')).toContainText('Step 3 of 4');
+  await expect(page.getByTestId('face-guides')).toBeVisible();
+  await expect(page.getByTestId('crop-preview')).toBeVisible();
+  await page.getByLabel('Show face guides').uncheck();
+  await expect(page.getByTestId('face-guides')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Move photo up' }).click();
+  await page.getByRole('button', { name: '↺ Rotate left' }).click();
+  await page.getByRole('button', { name: '↻ Rotate' }).click();
+
+  await page.getByLabel('Copies').selectOption('4');
+  await expect(page.getByTestId('sheet-preview').locator('rect')).toHaveCount(4);
+
+  await page.getByRole('button', { name: 'Custom', exact: true }).click();
+  await page.getByLabel('Maximum file size (KB)').fill('40');
+  await page.getByRole('button', { name: /Create photo \(max 40KB\)/ }).click();
+  const result = page.getByTestId('tool-result');
+  await expect(result).toContainText('Ready to download', { timeout: 30_000 });
+  await expect(result).toContainText('35×45 mm · 300 DPI');
+  const checklist = page.getByTestId('passport-checklist');
+  await expect(checklist).toContainText('Guidance only');
+  await expect(checklist).not.toContainText(/accepted|approved/i);
+  await expect(page.getByTestId('step-indicator')).toContainText('Step 4 of 4');
+  const photo = await download(page, () => result.getByRole('button', { name: 'Download JPG' }).click());
+  expect(jpegSize(photo)).toEqual({ width: 413, height: 531 });
+  expect(photo.length).toBeLessThanOrEqual(40 * 1024);
+  expect(uploads()).toEqual([]);
+});
+
+test('passport photo maker accepts a custom size in inches', async ({ page }) => {
+  await page.goto('/tools/passport-size-photo-maker');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await page.locator('select', { has: page.locator('option[value="custom"]') }).selectOption('custom');
+  await page.getByLabel('Unit').selectOption('in');
+  await page.getByLabel('Width (inch)').fill('2');
+  await page.getByLabel('Height (inch)').fill('2');
+  await expect(page.getByTestId('photo-pixels')).toContainText('600×600px');
+  await page.getByLabel('Height (inch)').fill('9');
+  await expect(page.getByTestId('custom-size-error')).toBeVisible();
+});
