@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import { renderPdfPagesEach } from '@/processing/pdfCompressor';
+import PdfFullPreview from './PdfFullPreview';
 
 /** About 900px wide for an A4 page: sharp enough to judge small text, light enough for phones. */
 const PREVIEW_SCALE = 1.5;
@@ -62,6 +63,8 @@ export default function PdfPagePreview({
     <figure className="mt-5 border border-gray-200 bg-gray-50 p-3" data-testid="pdf-page-preview">
       <figcaption className="mb-2 flex items-center justify-between gap-2 text-sm text-gray-700">
         <span>{caption}</span>
+        <span className="flex flex-none items-center gap-2">
+        <PdfFullPreview blob={blob} label="All pages" />
         <button
           type="button"
           onClick={() => setZoomed((value) => !value)}
@@ -71,6 +74,7 @@ export default function PdfPagePreview({
           {zoomed ? <ZoomOut size={16} aria-hidden="true" /> : <ZoomIn size={16} aria-hidden="true" />}
           {zoomed ? 'Fit' : 'Zoom'}
         </button>
+        </span>
       </figcaption>
       <div className={`overflow-auto bg-white ${zoomed ? 'max-h-[70vh]' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

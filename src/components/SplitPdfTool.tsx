@@ -8,6 +8,7 @@ import DownloadFeedback from './tool-ui/DownloadFeedback';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
+import PdfFullPreview from './tool-ui/PdfFullPreview';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import { MergeInputError, readMergeFile } from '@/processing/pdfMerge';
 import { planSplit, splitPdf, type SplitMode, type SplitPart } from '@/processing/pdfSplit';
@@ -219,6 +220,7 @@ export default function SplitPdfTool() {
                         {part.pages.length} page{part.pages.length === 1 ? '' : 's'} · {formatBytes(part.bytes.byteLength)}
                       </p>
                     </div>
+                    <PartPreview bytes={part.bytes} />
                     <button
                       type="button"
                       onClick={() => downloadOne(part)}
@@ -337,4 +339,9 @@ export default function SplitPdfTool() {
       />
     </div>
   );
+}
+
+function PartPreview({ bytes }: { bytes: Uint8Array }) {
+  const blob = useMemo(() => new Blob([bytes as BlobPart], { type: 'application/pdf' }), [bytes]);
+  return <PdfFullPreview blob={blob} label="Preview" />;
 }
