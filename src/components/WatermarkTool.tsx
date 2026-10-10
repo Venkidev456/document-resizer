@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, Download, FileText, Image as ImageIcon, Plus, Stamp, Trash2, Upload } from 'lucide-react';
+import { Archive, Download, FileText, Image as ImageIcon, Plus, RotateCcw, Stamp, Trash2, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import MobileActionBar from './tool-ui/MobileActionBar';
@@ -31,14 +31,15 @@ import { errorTypeOf, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'add-watermark';
 const ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
-const LAYOUTS: { value: WatermarkLayout; label: string }[] = [
-  { value: 'tile', label: 'Repeat' },
-  { value: 'center', label: 'Centre' },
-  { value: 'bottom-right', label: 'Corner' },
+const LAYOUTS: { value: WatermarkLayout; label: string; hint: string }[] = [
+  { value: 'custom', label: 'Single (drag)', hint: 'One mark you drag to the exact spot' },
+  { value: 'tile', label: 'Repeat', hint: 'Tiled across the whole page' },
 ];
+const defaultSizeFor = (layout: WatermarkLayout) => (layout === 'tile' ? 0.3 : 0.4);
 const SIZES = [
   { value: 0.2, label: 'Small' },
   { value: 0.3, label: 'Medium' },
+  { value: 0.4, label: 'Medium-large' },
   { value: 0.5, label: 'Large' },
   { value: 0.7, label: 'Extra large' },
 ];
@@ -50,8 +51,59 @@ interface ResultFile {
   blob: Blob;
 }
 
+const MAX_PREVIEW_PAGES = 1;
+
 interface PreviewBase {
+  bitmaps: ImageBitmap[];
+  totalPages: number;
+}
+
+function PreviewPage({
+  bitmap,
+  tile,
+  style,
+  label,
+  onMove,
+  movable,
+}: {
   bitmap: ImageBitmap;
+  tile: WatermarkTile | null;
+  style: WatermarkStyle;
+  label: string;
+  onMove: (event: React.PointerEvent<HTMLCanvasElement>) => void;
+  movable: boolean;
+}) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const scale = Math.min(1, PREVIEW_WIDTH / bitmap.width);
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (tile) drawWatermark(context, canvas.width, canvas.height, tile, clampStyle(style));
+  }, [bitmap, tile, style]);
+  return (
+    <canvas
+      ref={ref}
+      role="img"
+      aria-label={label}
+      data-testid="watermark-canvas"
+      onPointerDown={(event) => {
+        if (!movable) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        onMove(event);
+      }}
+      onPointerMove={(event) => {
+        if (movable && event.currentTarget.hasPointerCapture(event.pointerId)) onMove(event);
+      }}
+      className={`mx-auto h-auto w-auto max-w-full bg-white shadow ${movable ? 'cursor-move touch-none' : ''}`}
+    />
+  );
 }
 
 export default function WatermarkTool() {
@@ -69,7 +121,6 @@ export default function WatermarkTool() {
   const [errors, setErrors] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
-  const previewRef = useRef<HTMLCanvasElement | null>(null);
   const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -86,49 +137,56 @@ export default function WatermarkTool() {
   const first = items[0];
   useEffect(() => {
     let cancelled = false;
-    let created: ImageBitmap | null = null;
+    const created: ImageBitmap[] = [];
     setBase(null);
     if (!first) return;
     (async () => {
       try {
+        let totalPages = 1;
         if (first.type === 'image') {
-          created = await createImageBitmap(first.image.source);
+          created.push(await createImageBitmap(first.image.source));
         } else {
           const file = new File([first.bytes as BlobPart], first.name, { type: 'application/pdf' });
-          await renderPdfPagesEach(file, [1], 1, async (bitmap) => {
-            created = bitmap;
-          });
+          const count = Math.min(first.pageCount, MAX_PREVIEW_PAGES);
+          totalPages = first.pageCount;
+          await renderPdfPagesEach(
+            file,
+            Array.from({ length: count }, (_, i) => i + 1),
+            1,
+            async (bitmap) => {
+              if (cancelled) bitmap.close();
+              else created.push(bitmap);
+            }
+          );
         }
-        if (cancelled) created?.close();
-        else if (created) setBase({ bitmap: created });
+        if (cancelled) created.forEach((bitmap) => bitmap.close());
+        else if (created.length > 0) setBase({ bitmaps: created, totalPages });
       } catch {
         // The preview is optional; processing reports real problems.
+        if (cancelled) created.forEach((bitmap) => bitmap.close());
       }
     })();
     return () => {
       cancelled = true;
-      created?.close();
     };
   }, [first]);
-
-  useEffect(() => {
-    const canvas = previewRef.current;
-    if (!canvas || !base) return;
-    const scale = Math.min(1, PREVIEW_WIDTH / base.bitmap.width);
-    canvas.width = Math.max(1, Math.round(base.bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(base.bitmap.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(base.bitmap, 0, 0, canvas.width, canvas.height);
-    if (tile) drawWatermark(context, canvas.width, canvas.height, tile, clampStyle(style));
-  }, [base, tile, style]);
 
   function edit(patch: Partial<WatermarkStyle>) {
     setStyle((current) => ({ ...current, ...patch }));
     setResults([]);
     setDownloaded(false);
+  }
+
+  function moveMark(event: React.PointerEvent<HTMLCanvasElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    if (style.layout !== 'custom') return;
+    edit({
+      anchor: {
+        x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+        y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+      },
+    });
   }
 
   async function handleFiles(fileList: FileList | null) {
@@ -313,15 +371,28 @@ export default function WatermarkTool() {
               </div>
 
               <figure className="mb-4 border border-gray-200 bg-gray-100 p-2" data-testid="watermark-preview">
-                <canvas
-                  ref={previewRef}
-                  role="img"
-                  aria-label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
-                  className="mx-auto h-auto max-h-[28rem] w-auto max-w-full bg-white"
-                />
+                <div className="p-1" data-testid="watermark-pages">
+                  {base ? (
+                    base.bitmaps.map((bitmap, index) => (
+                      <div key={index}>
+                        <PreviewPage
+                          bitmap={bitmap}
+                          tile={tile}
+                          style={style}
+                          label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
+                          onMove={moveMark}
+                          movable={style.layout === 'custom'}
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <p role="status" className="py-8 text-center text-sm text-gray-600">Preparing preview...</p>
+                  )}
+                </div>
                 <figcaption className="mt-2 text-center text-xs text-gray-600">
-                  Preview of {first?.type === 'pdf' ? 'page 1 of ' : ''}
-                  {first?.name}. Changes show here instantly.
+                  {first?.type === 'pdf' ? 'Page 1 of ' : ''}
+                  {first?.name}
+                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}.{style.layout === 'custom' ? ' Tap or drag on the page to place the watermark.' : ''}
                 </figcaption>
               </figure>
 
@@ -398,9 +469,21 @@ export default function WatermarkTool() {
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
-          <div className="mb-5 flex items-center gap-3">
-            <Stamp className="text-blue-700" size={24} aria-hidden="true" />
-            <h2 className="text-lg font-bold">Watermark</h2>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Stamp className="text-blue-700" size={24} aria-hidden="true" />
+              <h2 className="text-lg font-bold">Watermark</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                edit(DEFAULT_STYLE);
+                setMode('text');
+              }}
+              className="inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-gray-700 hover:text-blue-700"
+            >
+              <RotateCcw size={14} aria-hidden="true" /> Reset
+            </button>
           </div>
 
           <fieldset>
@@ -451,16 +534,10 @@ export default function WatermarkTool() {
                   </button>
                 ))}
               </div>
-              <div className="mt-3 flex items-center gap-4">
-                <label className="flex items-center gap-2 text-sm font-medium">
-                  Colour
-                  <input type="color" value={style.color} onChange={(event) => edit({ color: event.target.value })} className="h-9 w-14" />
-                </label>
-                <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-                  <input type="checkbox" checked={style.bold} onChange={(event) => edit({ bold: event.target.checked })} />
-                  Bold
-                </label>
-              </div>
+              <label className="mt-3 flex items-center gap-2 text-sm font-medium">
+                Colour
+                <input type="color" value={style.color} onChange={(event) => edit({ color: event.target.value })} className="h-9 w-14" />
+              </label>
             </div>
           ) : (
             <div className="mt-4">
@@ -478,19 +555,23 @@ export default function WatermarkTool() {
 
           <fieldset className="mt-4">
             <legend className="mb-2 text-sm font-medium">Placement</legend>
-            <div className="grid grid-cols-3 gap-2" role="group">
+            <div className="grid grid-cols-2 gap-2" role="group">
               {LAYOUTS.map((option) => (
                 <button
                   key={option.value}
                   type="button"
+                  title={option.hint}
                   aria-pressed={style.layout === option.value}
-                  onClick={() => edit({ layout: option.value, size: option.value === 'tile' ? 0.3 : option.value === 'center' ? 0.6 : 0.25 })}
+                  onClick={() => edit({ layout: option.value, size: defaultSizeFor(option.value), angle: option.value === 'tile' ? 30 : 0 })}
                   className={`min-h-11 border px-1 text-sm font-semibold ${style.layout === option.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
+            <p className="mt-1 text-xs text-gray-600">
+              {style.layout === 'custom' ? 'Tap or drag on the preview to place it. Opacity and size changes keep its position.' : 'Repeated across the whole page.'}
+            </p>
           </fieldset>
 
           <label className="mt-4 block text-sm font-medium">
@@ -523,17 +604,9 @@ export default function WatermarkTool() {
             />
           </label>
 
-          <label className="mt-4 block text-sm font-medium">
-            Angle: {style.angle}°
-            <input
-              type="range"
-              min={-90}
-              max={90}
-              step={5}
-              value={style.angle}
-              onChange={(event) => edit({ angle: Number(event.target.value) })}
-              className="mt-2 w-full"
-            />
+          <label className="mt-4 flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={style.angle !== 0} onChange={(event) => edit({ angle: event.target.checked ? 30 : 0 })} />
+            Tilt the watermark
           </label>
 
           <button
