@@ -51,7 +51,7 @@ interface ResultFile {
   blob: Blob;
 }
 
-const MAX_PREVIEW_PAGES = 30;
+const MAX_PREVIEW_PAGES = 1;
 
 interface PreviewBase {
   bitmaps: ImageBitmap[];
@@ -369,16 +369,15 @@ export default function WatermarkTool() {
               </div>
 
               <figure className="mb-4 border border-gray-200 bg-gray-100 p-2" data-testid="watermark-preview">
-                <div className="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain p-1 sm:max-h-[36rem]" data-testid="watermark-pages">
+                <div className="p-1" data-testid="watermark-pages">
                   {base ? (
                     base.bitmaps.map((bitmap, index) => (
                       <div key={index}>
-                        {base.bitmaps.length > 1 && <p className="mb-1 text-center text-xs font-medium text-gray-600">Page {index + 1}</p>}
                         <PreviewPage
                           bitmap={bitmap}
                           tile={tile}
                           style={style}
-                          label={`Preview of ${first?.name ?? 'the file'}${base.bitmaps.length > 1 ? `, page ${index + 1}` : ''} with the watermark`}
+                          label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
                           onMove={moveMark}
                         />
                       </div>
@@ -388,9 +387,9 @@ export default function WatermarkTool() {
                   )}
                 </div>
                 <figcaption className="mt-2 text-center text-xs text-gray-600">
+                  {first?.type === 'pdf' ? 'Page 1 of ' : ''}
                   {first?.name}
-                  {base && base.totalPages > base.bitmaps.length ? ` · showing first ${base.bitmaps.length} of ${base.totalPages} pages (all pages are watermarked)` : ''}
-                  . Tap or drag on the page to place the watermark.
+                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}. Tap or drag on the page to place the watermark.
                 </figcaption>
               </figure>
 

@@ -126,7 +126,7 @@ test.describe('Add Watermark', () => {
     await page.getByTestId('tool-file-input').setInputFiles({ name: 'form.pdf', mimeType: 'application/pdf', buffer: await createValidPdfBuffer(2) });
     await expect(page.getByTestId('file-list')).toContainText('2 pages');
     await expect(page.getByTestId('watermark-preview').locator('canvas').first()).toBeVisible();
-    await expect(page.getByTestId('watermark-canvas')).toHaveCount(2);
+    await expect(page.getByTestId('watermark-canvas')).toHaveCount(1);
 
     await page.getByTestId('watermark-text').fill('Copy for ABC Bank KYC');
     await page.getByRole('button', { name: 'Add watermark' }).first().click();
@@ -188,12 +188,12 @@ test.describe('Add Watermark', () => {
     expect(dark.bottomRight).toBe(0);
   });
 
-  test('shows every page of a PDF in the preview', async ({ page }) => {
+  test('previews only the first page of a PDF', async ({ page }) => {
     await page.goto('/tools/add-watermark');
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
     await page.getByTestId('tool-file-input').setInputFiles({ name: 'multi.pdf', mimeType: 'application/pdf', buffer: await createValidPdfBuffer(3) });
-    await expect(page.getByTestId('watermark-canvas')).toHaveCount(3);
-    await expect(page.getByText('Page 3')).toBeVisible();
+    await expect(page.getByTestId('watermark-canvas')).toHaveCount(1);
+    await expect(page.getByText('added to all 3 pages')).toBeVisible();
   });
 
   test('fits a phone screen without sideways scrolling', async ({ page }) => {
