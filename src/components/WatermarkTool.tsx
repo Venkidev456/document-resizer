@@ -31,10 +31,6 @@ import { errorTypeOf, trackEvent } from '@/lib/analytics';
 
 const TOOL = 'add-watermark';
 const ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
-const LAYOUTS: { value: WatermarkLayout; label: string; hint: string }[] = [
-  { value: 'tile', label: 'Repeat', hint: 'Tiled across the whole page' },
-  { value: 'custom', label: 'Single (drag)', hint: 'One mark you drag to the exact spot' },
-];
 const SIZES = [
   { value: 0.2, label: 'Small' },
   { value: 0.3, label: 'Medium' },
@@ -42,7 +38,6 @@ const SIZES = [
   { value: 0.5, label: 'Large' },
   { value: 0.7, label: 'Extra large' },
 ];
-const defaultSizeFor = (layout: WatermarkLayout) => (layout === 'tile' ? 0.3 : 0.4);
 const PREVIEW_WIDTH = 720;
 
 interface ResultFile {
@@ -178,7 +173,6 @@ export default function WatermarkTool() {
   }
 
   function moveMark(event: React.PointerEvent<HTMLCanvasElement>) {
-    if (style.layout !== 'custom') return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     edit({
@@ -381,7 +375,7 @@ export default function WatermarkTool() {
                           style={style}
                           label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
                           onMove={moveMark}
-                          movable={style.layout === 'custom'}
+                          movable
                         />
                       </div>
                     ))
@@ -392,7 +386,7 @@ export default function WatermarkTool() {
                 <figcaption className="mt-2 text-center text-xs text-gray-600">
                   {first?.type === 'pdf' ? 'Page 1 of ' : ''}
                   {first?.name}
-                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}. {style.layout === 'custom' ? 'Tap or drag on the page to place the watermark.' : 'Choose "Single (drag)" to place it yourself.'}
+                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}. Tap or drag on the page to place the watermark.
                 </figcaption>
               </figure>
 
@@ -553,26 +547,7 @@ export default function WatermarkTool() {
             </div>
           )}
 
-          <fieldset className="mt-4">
-            <legend className="mb-2 text-sm font-medium">Placement</legend>
-            <div className="grid grid-cols-2 gap-2" role="group">
-              {LAYOUTS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  title={option.hint}
-                  aria-pressed={style.layout === option.value}
-                  onClick={() => edit({ layout: option.value, size: defaultSizeFor(option.value), angle: option.value === 'tile' ? 30 : 0 })}
-                  className={`min-h-11 border px-1 text-sm font-semibold ${style.layout === option.value ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 bg-white hover:border-blue-500'}`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-1 text-xs text-gray-600">
-              {style.layout === 'custom' ? 'Tap or drag on the preview to move it. Opacity and size changes keep its position.' : 'Choose Single (drag) to place one mark yourself.'}
-            </p>
-          </fieldset>
+          <p className="mt-4 border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">Tap or drag on the preview to place the watermark. Opacity and size changes keep its position.</p>
 
           <label className="mt-4 block text-sm font-medium">
             Size

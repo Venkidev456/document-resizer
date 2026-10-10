@@ -147,7 +147,6 @@ test.describe('Add Watermark', () => {
     await page.goto('/tools/add-watermark');
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
     await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: source });
-    await page.getByRole('button', { name: 'Single (drag)' }).click();
     await page.getByRole('button', { name: 'Add watermark' }).first().click();
     await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 30_000 });
     const { bytes, name } = await download(page, () => page.getByRole('button', { name: 'Download watermarked file' }).click());
@@ -164,10 +163,6 @@ test.describe('Add Watermark', () => {
     const canvas = page.getByTestId('watermark-canvas').first();
     await expect(canvas).toBeVisible();
     const box = await canvas.boundingBox();
-    // Tapping the preview in Repeat mode must not switch the layout.
-    await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.2);
-    await expect(page.getByRole('button', { name: 'Repeat' })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Single (drag)' }).click();
     await page.getByLabel('Tilt the watermark').uncheck();
     await canvas.scrollIntoViewIfNeeded();
     const target = await canvas.boundingBox();
@@ -175,7 +170,6 @@ test.describe('Add Watermark', () => {
     const snapshot = () => canvas.evaluate((el) => el.toDataURL());
     const before = await snapshot();
     await page.getByTestId('watermark-opacity').fill('80');
-    await expect(page.getByRole('button', { name: 'Single (drag)' })).toHaveAttribute('aria-pressed', 'true');
     // Opacity changed the pixels but the mark stays in the top-left quadrant.
     expect(await snapshot()).not.toBe(before);
     const dark = await canvas.evaluate((el) => {
