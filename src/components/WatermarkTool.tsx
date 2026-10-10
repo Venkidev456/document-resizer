@@ -21,7 +21,9 @@ import {
   tileToPng,
   watermarkImage,
   watermarkPdf,
+  POSITIONS,
   type WatermarkLayout,
+  type WatermarkPosition,
   type WatermarkStyle,
   type WatermarkTile,
 } from '@/processing/watermark';
@@ -34,7 +36,7 @@ const ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,
 const LAYOUTS: { value: WatermarkLayout; label: string }[] = [
   { value: 'tile', label: 'Repeat' },
   { value: 'center', label: 'Centre' },
-  { value: 'bottom-right', label: 'Corner' },
+  { value: 'position', label: 'Position' },
 ];
 const SIZES = [
   { value: 0.2, label: 'Small' },
@@ -43,6 +45,16 @@ const SIZES = [
   { value: 0.7, label: 'Extra large' },
 ];
 const PREVIEW_WIDTH = 720;
+const POSITION_LABELS: Record<WatermarkPosition, string> = {
+  'top-left': 'Top left', top: 'Top', 'top-right': 'Top right', left: 'Left', center: 'Middle',
+  right: 'Right', 'bottom-left': 'Bottom left', bottom: 'Bottom', 'bottom-right': 'Bottom right',
+};
+const STYLE_PRESETS: { label: string; hint: string; patch: Partial<WatermarkStyle> }[] = [
+  { label: 'Repeat diagonal', hint: 'Best for KYC copies', patch: { layout: 'tile', angle: 30, opacity: 0.3, size: 0.3, spacing: 1 } },
+  { label: 'Centre stamp', hint: 'Draft / confidential', patch: { layout: 'center', angle: 30, opacity: 0.25, size: 0.6 } },
+  { label: 'Subtle corner', hint: 'Light touch', patch: { layout: 'position', position: 'bottom-right', angle: 0, opacity: 0.5, size: 0.25 } },
+  { label: 'Dense security', hint: 'Hard to crop out', patch: { layout: 'tile', angle: 45, opacity: 0.2, size: 0.2, spacing: 0.5 } },
+];
 
 interface ResultFile {
   id: string;
@@ -403,6 +415,32 @@ export default function WatermarkTool() {
             <h2 className="text-lg font-bold">Watermark</h2>
           </div>
 
+          <fieldset className="mb-4">
+            <legend className="mb-2 flex w-full items-center justify-between text-sm font-medium">
+              Quick styles
+              <button
+                type="button"
+                onClick={() => edit({ ...DEFAULT_STYLE, text: style.text, color: style.color, bold: style.bold })}
+                className="min-h-11 px-2 text-xs font-semibold text-blue-700 underline"
+              >
+                Reset to defaults
+              </button>
+            </legend>
+            <div className="grid grid-cols-2 gap-2" role="group">
+              {STYLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => edit(preset.patch)}
+                  className="min-h-11 rounded border border-gray-300 bg-white px-2 py-1 text-left hover:border-blue-500"
+                >
+                  <span className="block text-sm font-semibold">{preset.label}</span>
+                  <span className="block text-xs text-gray-600">{preset.hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Type</legend>
             <div className="grid grid-cols-2 gap-2" role="group">
@@ -492,6 +530,55 @@ export default function WatermarkTool() {
               ))}
             </div>
           </fieldset>
+
+          {style.layout === 'position' && (
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-sm font-medium">Position on page</legend>
+              <div className="mx-auto grid w-40 grid-cols-3 gap-1" role="group">
+                {POSITIONS.map((pos) => (
+                  <button
+                    key={pos}
+                    type="button"
+                    aria-label={POSITION_LABELS[pos]}
+                    aria-pressed={style.position === pos}
+                    onClick={() => edit({ position: pos })}
+                    className={`h-11 border ${style.position === pos ? 'border-blue-700 bg-blue-700' : 'border-gray-300 bg-white hover:border-blue-500'}`}
+                  >
+                    <span className={`mx-auto block h-2 w-2 rounded-full ${style.position === pos ? 'bg-white' : 'bg-gray-400'}`} />
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {style.layout === 'tile' && (
+            <label className="mt-4 block text-sm font-medium">
+              Spacing: {style.spacing <= 0.7 ? 'Tight' : style.spacing >= 1.8 ? 'Wide' : 'Normal'}
+              <input
+                type="range"
+                min={0.5}
+                max={3}
+                step={0.25}
+                value={style.spacing}
+                onChange={(event) => edit({ spacing: Number(event.target.value) })}
+                className="mt-2 w-full"
+                data-testid="watermark-spacing"
+              />
+            </label>
+          )}
+
+          <label className="mt-4 block text-sm font-medium">
+            Fine-tune size: {Math.round(style.size * 100)}% of page width
+            <input
+              type="range"
+              min={10}
+              max={90}
+              step={5}
+              value={Math.round(style.size * 100)}
+              onChange={(event) => edit({ size: Number(event.target.value) / 100 })}
+              className="mt-2 w-full"
+            />
+          </label>
 
           <label className="mt-4 block text-sm font-medium">
             Size

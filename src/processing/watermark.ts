@@ -4,7 +4,9 @@ import { canvasEncoder, outputFileName, resolveOutputMime, type OutputMime } fro
 import { PdfInputError, displayToPageSpace, loadPdf } from './pdfAssemble';
 import { capToCanvasLimit } from './recovery';
 
-export type WatermarkLayout = 'center' | 'tile' | 'bottom-right';
+export type WatermarkLayout = 'center' | 'tile' | 'bottom-right' | 'position';
+export type WatermarkPosition = 'top-left' | 'top' | 'top-right' | 'left' | 'center' | 'right' | 'bottom-left' | 'bottom' | 'bottom-right';
+export const POSITIONS: WatermarkPosition[] = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'];
 
 export interface WatermarkStyle {
   text: string;
@@ -17,6 +19,10 @@ export interface WatermarkStyle {
   layout: WatermarkLayout;
   /** Watermark width as a fraction of the page width. */
   size: number;
+  /** Used by the 'position' layout: where the single watermark sits. */
+  position: WatermarkPosition;
+  /** Used by the 'tile' layout: gap between repeats, 0.5 (tight) – 3 (wide). */
+  spacing: number;
 }
 
 export const MAX_WATERMARK_TEXT = 80;
@@ -32,6 +38,8 @@ export const DEFAULT_STYLE: WatermarkStyle = {
   angle: 30,
   layout: 'tile',
   size: 0.3,
+  position: 'bottom-right',
+  spacing: 1,
 };
 
 export const TEXT_PRESETS = ['For KYC purpose only', 'Copy for verification only', 'CONFIDENTIAL', 'DRAFT', 'SAMPLE'];
@@ -48,6 +56,7 @@ export function clampStyle(style: WatermarkStyle): WatermarkStyle {
     opacity: Math.min(1, Math.max(0.05, style.opacity)),
     angle: Math.min(180, Math.max(-180, style.angle)),
     size: Math.min(0.95, Math.max(0.05, style.size)),
+    spacing: Math.min(3, Math.max(0.5, Number.isFinite(style.spacing) ? style.spacing : 1)),
   };
 }
 
@@ -72,7 +81,9 @@ export function planPlacements(
   tileW: number,
   tileH: number,
   layout: WatermarkLayout,
-  angle: number
+  angle: number,
+  position: WatermarkPosition = 'bottom-right',
+  spacing = 1
 ): Placement[] {
   const a = (angle * Math.PI) / 180;
   const cos = Math.abs(Math.cos(a));
@@ -81,13 +92,21 @@ export function planPlacements(
   const boxH = tileW * sin + tileH * cos;
 
   if (layout === 'center') return [{ cx: pageWidth / 2, cy: pageHeight / 2 }];
-  if (layout === 'bottom-right') {
+  if (layout === 'bottom-right' || layout === 'position') {
+    const where = layout === 'bottom-right' ? 'bottom-right' : position;
     const margin = Math.min(pageWidth, pageHeight) * 0.03;
-    return [{ cx: pageWidth - margin - boxW / 2, cy: pageHeight - margin - boxH / 2 }];
+    const minX = margin + boxW / 2;
+    const maxX = pageWidth - margin - boxW / 2;
+    const minY = margin + boxH / 2;
+    const maxY = pageHeight - margin - boxH / 2;
+    const cx = where.includes('left') ? minX : where.includes('right') ? maxX : pageWidth / 2;
+    const cy = where.startsWith('top') ? minY : where.startsWith('bottom') ? maxY : pageHeight / 2;
+    return [{ cx: Math.max(boxW / 2, cx), cy: Math.max(boxH / 2, cy) }];
   }
 
-  let stepX = boxW * 1.3;
-  let stepY = boxH * 2;
+  const gap = Math.min(3, Math.max(0.5, spacing));
+  let stepX = boxW * (1 + 0.3 * gap);
+  let stepY = boxH * (1 + gap);
   const estimate = (Math.ceil(pageWidth / stepX) + 2) * (Math.ceil(pageHeight / stepY) + 2);
   if (estimate > MAX_TILES) {
     const factor = Math.sqrt(estimate / MAX_TILES);
@@ -163,7 +182,7 @@ export function drawWatermark(
   context.save();
   context.globalAlpha = style.opacity;
   context.imageSmoothingQuality = 'high';
-  for (const place of planPlacements(pageWidth, pageHeight, tileW, tileH, style.layout, style.angle)) {
+  for (const place of planPlacements(pageWidth, pageHeight, tileW, tileH, style.layout, style.angle, style.position, style.spacing)) {
     context.save();
     context.translate(place.cx, place.cy);
     context.rotate((-style.angle * Math.PI) / 180);
@@ -251,7 +270,7 @@ export async function watermarkPdf(
     const viewH = sideways ? box.width : box.height;
     const tileW = tileWidth(style, viewW);
     const tileH = tileW * aspect;
-    for (const place of planPlacements(viewW, viewH, tileW, tileH, style.layout, style.angle)) {
+    for (const place of planPlacements(viewW, viewH, tileW, tileH, style.layout, style.angle, style.position, style.spacing)) {
       const cx = place.cx;
       const cy = viewH - place.cy;
       // The image rotates about its bottom-left corner, so find where that corner lands.

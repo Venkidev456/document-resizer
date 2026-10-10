@@ -66,3 +66,19 @@ describe('watermarkPdf', () => {
     expect(steps).toEqual([1, 2]);
   });
 });
+
+describe('position and spacing', () => {
+  it('places a single mark at each edge inside the page', () => {
+    const [tl] = planPlacements(600, 800, 200, 50, 'position', 0, 'top-left');
+    expect(tl.cx - 100).toBeGreaterThanOrEqual(0);
+    expect(tl.cx).toBeLessThan(300);
+    expect(tl.cy).toBeLessThan(400);
+    expect(planPlacements(600, 800, 200, 50, 'position', 0, 'center')).toEqual([{ cx: 300, cy: 400 }]);
+  });
+
+  it('tight spacing gives more repeats than wide', () => {
+    const tight = planPlacements(600, 800, 150, 30, 'tile', 30, 'center', 0.5).length;
+    const wide = planPlacements(600, 800, 150, 30, 'tile', 30, 'center', 3).length;
+    expect(tight).toBeGreaterThan(wide);
+  });
+});
