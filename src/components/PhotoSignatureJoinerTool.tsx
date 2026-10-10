@@ -7,6 +7,7 @@ import PassFailSeal from './PassFailSeal';
 import { downloadBlob } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
+import EnlargeableImage from './tool-ui/ZoomableImage';
 import ResultPreview from './tool-ui/ResultPreview';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import { smartFileName } from '@/lib/fileNames';
@@ -212,7 +213,7 @@ export default function PhotoSignatureJoinerTool() {
               />
               {resultUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={resultUrl} alt="Combined photo and signature" className="mt-5 max-h-80 border border-gray-200" />
+                <EnlargeableImage src={resultUrl} alt="Combined photo and signature" className="mt-5 max-h-80 border border-gray-200" />
               )}
               {!failedWithoutOutput && (
                 <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">

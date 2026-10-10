@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Download, FileText, Image as ImageIcon, Plus, RotateCcw, Stamp, Trash2, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
+import OutputPreview from './tool-ui/OutputPreview';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import ToolProgress from './tool-ui/ToolProgress';
@@ -464,6 +465,7 @@ export default function WatermarkTool() {
               )}
               <ShareFileButton files={shareFiles} tool={TOOL} onShared={() => setDownloaded(true)} />
               <DownloadFeedback visible={downloaded} tool={TOOL} />
+              <OutputPreview blob={results[0].blob} caption="Watermarked preview" />
             </div>
           )}
         </div>

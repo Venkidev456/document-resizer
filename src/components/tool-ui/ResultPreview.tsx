@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { formatBytes } from '@/lib/download';
+import EnlargeableImage from './ZoomableImage';
 
 interface ResultPreviewProps {
   /** Combined size of the uploaded file(s). */
@@ -29,10 +30,10 @@ export default function ResultPreview({ originalSize, output, showImage = true, 
   return (
     <div data-testid="result-preview" className="mt-5 flex items-center gap-4 border border-gray-200 bg-gray-50 p-3">
       {showImage && url && (
-        // eslint-disable-next-line @next/next/no-img-element -- local object URL, not an optimisable asset
-        <img
+        <EnlargeableImage
           src={url}
           alt={alt}
+          title={alt}
           className="h-24 w-24 flex-shrink-0 border border-gray-200 bg-white object-contain"
         />
       )}
@@ -41,7 +42,7 @@ export default function ResultPreview({ originalSize, output, showImage = true, 
         <span data-testid="result-preview-sizes" className="mt-1 block text-base font-semibold text-gray-900">
           Original {formatBytes(originalSize)} → {formatBytes(output.size)}
         </span>
-        {showImage && <span className="mt-1 block text-xs text-gray-600">Check the photo before you download it.</span>}
+        {showImage && <span className="mt-1 block text-xs text-gray-600">Check the photo before you download it. Tap it to enlarge.</span>}
       </p>
     </div>
   );

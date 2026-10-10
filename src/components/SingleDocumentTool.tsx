@@ -9,6 +9,7 @@ import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ResultNextSteps, { EXAM_NEXT_STEPS, type NextStep } from './ResultNextSteps';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import ResultPreview from './tool-ui/ResultPreview';
+import PdfPagePreview from './tool-ui/PdfPagePreview';
 import SpecChecklist from './tool-ui/SpecChecklist';
 import SignatureFillNotice from './tool-ui/SignatureFillNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
@@ -439,6 +440,9 @@ export default function SingleDocumentTool({
                 <ShareFileButton files={shareFiles} tool={analyticsTool} onShared={() => setDownloadedResult(result)} />
               )}
               <DownloadFeedback visible={downloadedResult === result} tool={analyticsTool} exam={specCheck?.exam} />
+              {result.status === 'pass' && outputFormat === 'pdf' && (
+                <PdfPagePreview blob={result.blob} caption="Page 1 preview — check the text is readable" />
+              )}
               {result.status === 'pass' && <ResultNextSteps from={analyticsTool} steps={nextSteps} />}
             </div>
           )}

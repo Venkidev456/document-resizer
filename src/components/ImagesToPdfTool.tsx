@@ -10,6 +10,7 @@ import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ToolProgress from './tool-ui/ToolProgress';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
+import OutputPreview from './tool-ui/OutputPreview';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import {
   MAX_IMAGE_COUNT,
@@ -308,6 +309,7 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
                 onShared={() => setDownloadedFor(result)}
               />
               <DownloadFeedback visible={result !== null && downloadedFor === result} tool="jpg-to-pdf" />
+              <OutputPreview blob={result.blob} caption="Page 1 preview — check the order and quality" />
             </div>
           )}
         </div>
