@@ -188,6 +188,19 @@ test.describe('Add Watermark', () => {
     expect(dark.bottomRight).toBe(0);
   });
 
+  test('defaults to single placement and keeps Repeat available', async ({ page }) => {
+    await page.goto('/tools/add-watermark');
+    await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.png', mimeType: 'image/png', buffer: createPngBuffer(400, 400) });
+    await expect(page.getByRole('button', { name: 'Single (drag)' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Repeat' }).click();
+    await expect(page.getByRole('button', { name: 'Repeat' })).toHaveAttribute('aria-pressed', 'true');
+    const canvas = page.getByTestId('watermark-canvas').first();
+    const box = await canvas.boundingBox();
+    await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.2);
+    await expect(page.getByRole('button', { name: 'Repeat' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('asks for feedback after downloading', async ({ page }) => {
     await page.goto('/tools/add-watermark');
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
