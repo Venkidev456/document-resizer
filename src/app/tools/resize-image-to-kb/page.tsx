@@ -92,7 +92,7 @@ const VISIBLE_SIZE_PAGES = SIZE_PAGES.filter((size) => isIndexableToolPath(`/too
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+  '@type': 'SoftwareApplication',
   name: 'KbSnap Image Resizer in KB',
   description: metadata.description,
   url: `${SITE_URL}/tools/resize-image-to-kb`,

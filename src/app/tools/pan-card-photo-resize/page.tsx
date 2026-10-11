@@ -67,7 +67,7 @@ const faqItems = [
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+  '@type': 'SoftwareApplication',
   name: 'KbSnap PAN Card Photo & Signature Resizer',
   description: metadata.description,
   url: `${SITE_URL}/tools/pan-card-photo-resize`,

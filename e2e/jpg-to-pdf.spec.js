@@ -31,7 +31,7 @@ test('page keeps its canonical URL, single H1, and schema', async ({ page }) => 
   const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
     scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
   );
-  expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+  expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
 });
 
 test('adds multiple images with dimensions, reorders, and removes', async ({ page }) => {

@@ -47,7 +47,7 @@ const faqItems = [
 const schemas = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': 'SoftwareApplication',
     name: 'KbSnap Organize PDF',
     description: DESCRIPTION,
     url: `${SITE_URL}/tools/organize-pdf`,

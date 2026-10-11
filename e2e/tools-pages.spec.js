@@ -16,7 +16,7 @@ test('KB resizer exposes one canonical page for quick and custom targets', async
   const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
     scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
   );
-  expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+  expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
 });
 
 test('KB resizer uploads, crops, and processes a custom output', async ({ page }) => {
@@ -78,7 +78,7 @@ test('signature resizer exposes editable presets and cleanup controls', async ({
   const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
     scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
   );
-  expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+  expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
 
   await page.getByRole('button', { name: /Wide signature/ }).click();
   await expect(page.getByLabel('Width (px)')).toHaveValue('350');

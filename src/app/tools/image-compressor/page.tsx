@@ -66,7 +66,7 @@ const faqItems = [
 const schemas = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': 'SoftwareApplication',
     name: 'KbSnap Image Compressor',
     description: DESCRIPTION,
     url: `${SITE_URL}/tools/image-compressor`,

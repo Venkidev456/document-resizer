@@ -41,7 +41,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
   const schemas = [
     {
       '@context': 'https://schema.org',
-      '@type': 'WebApplication',
+      '@type': 'SoftwareApplication',
       name: `KbSnap ${page.breadcrumb}`,
       description: page.description,
       url,
