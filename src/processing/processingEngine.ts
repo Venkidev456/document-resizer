@@ -482,21 +482,22 @@ export function computeAutoCleanupThreshold(imageData: ImageData): number {
   return Math.max(180, Math.min(250, best + 1));
 }
 
+/** Width of the soft edge below the threshold, so anti-aliased pen strokes fade out instead of being cut off. */
+const CLEANUP_SOFT_EDGE = 45;
+
 export function applySignatureCleanup(
   imageData: ImageData,
   threshold: number = 235
 ): ImageData {
   const data = imageData.data;
+  const knee = threshold - CLEANUP_SOFT_EDGE;
   for (let index = 0; index < data.length; index += 4) {
     const luminance = 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
-    if (luminance >= threshold) {
-      data[index] = 255;
-      data[index + 1] = 255;
-      data[index + 2] = 255;
-    } else {
-      data[index] = Math.max(0, data[index] * 0.85);
-      data[index + 1] = Math.max(0, data[index + 1] * 0.85);
-      data[index + 2] = Math.max(0, data[index + 2] * 0.85);
+    // 0 = solid ink, 1 = paper; strokes between the two blend smoothly so edges stay sharp but not jagged.
+    const paper = luminance >= threshold ? 1 : luminance <= knee ? 0 : (luminance - knee) / CLEANUP_SOFT_EDGE;
+    for (let channel = 0; channel < 3; channel++) {
+      const ink = data[index + channel] * 0.85;
+      data[index + channel] = ink + (255 - ink) * paper;
     }
   }
   return imageData;
