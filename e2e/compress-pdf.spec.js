@@ -25,7 +25,7 @@ test('compress-pdf page loads with SEO metadata and schema', async ({ page }) =>
   const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
     scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
   );
-  expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+  expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
 });
 
 test('compresses a valid multi-page PDF and downloads a valid result', async ({ page }) => {

@@ -91,7 +91,7 @@ test.describe('SEO landing pages', () => {
       const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
         scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
       );
-      expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+      expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
       expect(await page.locator('main input[type="file"]').count()).toBeGreaterThan(0);
     });
   }

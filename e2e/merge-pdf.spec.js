@@ -51,7 +51,7 @@ test('merge PDF page has SEO essentials', async ({ page }) => {
   const types = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
     scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
   );
-  expect(types).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+  expect(types).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
 });
 
 test('merges PDFs and an image losslessly in the chosen order', async ({ page }) => {

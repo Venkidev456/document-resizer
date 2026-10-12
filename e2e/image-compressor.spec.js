@@ -25,7 +25,7 @@ test('image compressor page has SEO essentials and the trust block', async ({ pa
   const schemaTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
     scripts.map((script) => JSON.parse(script.textContent || '{}')['@type'])
   );
-  expect(schemaTypes).toEqual(expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'FAQPage']));
+  expect(schemaTypes).toEqual(expect.arrayContaining(['SoftwareApplication', 'BreadcrumbList', 'FAQPage']));
   await expect(page.getByTestId('trust-block')).toContainText('not affiliated');
 });
 

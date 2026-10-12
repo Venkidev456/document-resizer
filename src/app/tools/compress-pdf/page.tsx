@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+  '@type': 'SoftwareApplication',
   name: 'KbSnap PDF Compressor',
   description: metadata.description,
   url: `${SITE_URL}/tools/compress-pdf`,

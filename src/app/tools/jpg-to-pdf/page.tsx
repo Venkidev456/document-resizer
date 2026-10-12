@@ -73,7 +73,7 @@ const faqItems = [
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+  '@type': 'SoftwareApplication',
   name: 'KbSnap JPG to PDF Converter',
   description: metadata.description,
   url: `${SITE_URL}/tools/jpg-to-pdf`,
