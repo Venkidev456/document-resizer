@@ -85,9 +85,7 @@ test('signature resizer exposes editable presets and cleanup controls', async ({
   await expect(page.getByLabel('Height (px)')).toHaveValue('150');
   await expect(page.getByLabel('Maximum file size (KB)')).toHaveValue('50');
   await expect(page.getByLabel('Clean paper background')).toBeChecked();
-  await expect(page.getByLabel(/Auto \(recommended\)/)).toBeChecked();
-  await page.getByLabel(/Auto \(recommended\)/).uncheck();
-  await expect(page.getByLabel(/Fine-tune threshold/)).toBeVisible();
+  await expect(page.getByLabel(/Cleanup threshold/)).toBeVisible();
 });
 test('contact page links preselect "Report a wrong spec" with the exam name', async ({ page }) => {
   await page.goto('/resize/ssc-cgl');

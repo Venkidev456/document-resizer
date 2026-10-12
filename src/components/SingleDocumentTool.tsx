@@ -107,7 +107,7 @@ export default function SingleDocumentTool({
   const [brightness, setBrightness] = useState(0);
   const [contrast, setContrast] = useState(0);
   const [cleanupEnabled, setCleanupEnabled] = useState(cleanupDefaultOn);
-  const [cleanupThreshold, setCleanupThreshold] = useState<number | null>(null);
+  const [cleanupThreshold, setCleanupThreshold] = useState(235);
   const [overlayEnabled, setOverlayEnabled] = useState(nameDateOverlay && overlayDefaultOn);
   const [overlayName, setOverlayName] = useState('');
   const [overlayDate, setOverlayDate] = useState('');
@@ -574,18 +574,10 @@ export default function SingleDocumentTool({
                 Clean paper background
               </label>
               {cleanupEnabled && (
-                <div className="mt-4">
-                <label className="flex items-center gap-3 text-sm font-medium">
-                  <input type="checkbox" checked={cleanupThreshold === null} onChange={(event) => { setCleanupThreshold(event.target.checked ? null : 235); setResult(null); }} />
-                  Auto (recommended)
-                </label>
-                {cleanupThreshold !== null && (
-                <label className="mt-3 block text-sm font-medium">
-                  <span className="flex justify-between"><span>Fine-tune threshold</span><span>{cleanupThreshold}</span></span>
+                <label className="mt-4 block text-sm font-medium">
+                  <span className="flex justify-between"><span>Cleanup threshold</span><span>{cleanupThreshold}</span></span>
                   <input type="range" min="180" max="250" value={cleanupThreshold} onChange={(event) => { setCleanupThreshold(Number(event.target.value)); setResult(null); }} className="mt-2 w-full accent-blue-700" />
                 </label>
-                )}
-                </div>
               )}
             </div>
           )}

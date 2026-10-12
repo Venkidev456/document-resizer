@@ -25,7 +25,7 @@ export interface ProcessImageOptions {
   brightness?: number;
   contrast?: number;
   cleanupEnabled?: boolean;
-  cleanupThreshold?: number | null;
+  cleanupThreshold?: number;
   overlay?: NameDateOverlay | null;
   /**
    * When the KB limit can't be met at the requested size, shrink the output (keeping its aspect
@@ -291,7 +291,7 @@ function prepareCanvas(imageBitmap: ImageBitmap, options: ProcessImageOptions): 
 
   if (options.cleanupEnabled) {
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    applySignatureCleanup(imageData, options.cleanupThreshold ?? computeAutoCleanupThreshold(imageData));
+    applySignatureCleanup(imageData, options.cleanupThreshold);
     ctx.putImageData(imageData, 0, 0);
   }
 
@@ -449,55 +449,21 @@ export function applyBrightnessContrast(
   return imageData;
 }
 
-/** Otsu threshold on luminance, clamped to the manual slider range so paper never turns ink. */
-export function computeAutoCleanupThreshold(imageData: ImageData): number {
-  const data = imageData.data;
-  const histogram = new Array<number>(256).fill(0);
-  let total = 0;
-  for (let index = 0; index < data.length; index += 4) {
-    histogram[Math.round(0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2])]++;
-    total++;
-  }
-  if (total === 0) return 235;
-  let sumAll = 0;
-  for (let level = 0; level < 256; level++) sumAll += level * histogram[level];
-  let weightBg = 0;
-  let sumBg = 0;
-  let best = 0;
-  let bestVariance = -1;
-  for (let level = 0; level < 256; level++) {
-    weightBg += histogram[level];
-    if (weightBg === 0) continue;
-    const weightFg = total - weightBg;
-    if (weightFg === 0) break;
-    sumBg += level * histogram[level];
-    const meanBg = sumBg / weightBg;
-    const meanFg = (sumAll - sumBg) / weightFg;
-    const variance = weightBg * weightFg * (meanBg - meanFg) ** 2;
-    if (variance > bestVariance) {
-      bestVariance = variance;
-      best = level;
-    }
-  }
-  return Math.max(180, Math.min(250, best + 1));
-}
-
-/** Width of the soft edge below the threshold, so anti-aliased pen strokes fade out instead of being cut off. */
-const CLEANUP_SOFT_EDGE = 45;
-
 export function applySignatureCleanup(
   imageData: ImageData,
   threshold: number = 235
 ): ImageData {
   const data = imageData.data;
-  const knee = threshold - CLEANUP_SOFT_EDGE;
   for (let index = 0; index < data.length; index += 4) {
     const luminance = 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
-    // 0 = solid ink, 1 = paper; strokes between the two blend smoothly so edges stay sharp but not jagged.
-    const paper = luminance >= threshold ? 1 : luminance <= knee ? 0 : (luminance - knee) / CLEANUP_SOFT_EDGE;
-    for (let channel = 0; channel < 3; channel++) {
-      const ink = data[index + channel] * 0.85;
-      data[index + channel] = ink + (255 - ink) * paper;
+    if (luminance >= threshold) {
+      data[index] = 255;
+      data[index + 1] = 255;
+      data[index + 2] = 255;
+    } else {
+      data[index] = Math.max(0, data[index] * 0.85);
+      data[index + 1] = Math.max(0, data[index + 1] * 0.85);
+      data[index + 2] = Math.max(0, data[index + 2] * 0.85);
     }
   }
   return imageData;

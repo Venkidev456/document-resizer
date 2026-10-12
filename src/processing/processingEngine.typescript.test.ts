@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   applySignatureCleanup,
   compressToTarget,
-  computeAutoCleanupThreshold,
   getSizeState,
   isHeicFile,
   validateImageFile,
@@ -51,28 +50,6 @@ describe('TypeScript processing engine', () => {
     applySignatureCleanup(imageData, 235);
 
     expect(Array.from(imageData.data)).toEqual([255, 255, 255, 255, 85, 85, 85, 255]);
-  });
-
-  it('fades anti-aliased strokes instead of cutting them off', () => {
-    const imageData = {
-      data: Uint8ClampedArray.from([210, 210, 210, 255, 150, 150, 150, 255]),
-    } as ImageData;
-
-    applySignatureCleanup(imageData, 235);
-
-    const [soft, ink] = [imageData.data[0], imageData.data[4]];
-    expect(soft).toBeGreaterThan(150);
-    expect(soft).toBeLessThan(255);
-    expect(ink).toBe(128);
-  });
-
-  it('picks an auto cleanup threshold between ink and shadowed paper', () => {
-    const pixels: number[] = [];
-    for (let i = 0; i < 90; i++) pixels.push(225, 225, 225, 255);
-    for (let i = 0; i < 10; i++) pixels.push(40, 40, 40, 255);
-    const threshold = computeAutoCleanupThreshold({ data: Uint8ClampedArray.from(pixels) } as ImageData);
-    expect(threshold).toBeGreaterThanOrEqual(180);
-    expect(threshold).toBeLessThanOrEqual(225);
   });
 
   it('validates uploads and classifies target boundaries', () => {
