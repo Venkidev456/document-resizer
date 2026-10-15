@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/nextjs';
+
 declare global {
   interface Navigator {
     deviceMemory?: number;
@@ -5,15 +7,6 @@ declare global {
 
   interface Window {
     dataLayer: unknown[];
-    Sentry?: {
-      captureException?: (error: unknown, context?: Record<string, unknown>) => void;
-      withScope?: (callback: (scope: {
-        setTag: (key: string, value: string) => void;
-        setExtra: (key: string, value: unknown) => void;
-        setFingerprint: (values: string[]) => void;
-      }) => void) => void;
-    };
-    __kbsnapSentryPromise?: Promise<Window['Sentry'] | undefined>;
   }
 }
 
@@ -44,37 +37,6 @@ function sanitizeMeta(meta: Record<string, unknown> = {}) {
   return safe;
 }
 
-function loadSentry() {
-  if (typeof window === 'undefined') return Promise.resolve(undefined);
-  const win = window as Window & typeof globalThis;
-  if (win.Sentry) return Promise.resolve(win.Sentry);
-  if (win.__kbsnapSentryPromise) return win.__kbsnapSentryPromise;
-
-  win.__kbsnapSentryPromise = new Promise((resolve) => {
-    if (!document) {
-      resolve(undefined);
-      return;
-    }
-
-    const existing = document.querySelector<HTMLScriptElement>('script[data-kbsnap-sentry]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(win.Sentry), { once: true });
-      existing.addEventListener('error', () => resolve(undefined), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://browser.sentry-cdn.com/7.95.0/bundle.tracing.min.js';
-    script.async = true;
-    script.setAttribute('data-kbsnap-sentry', 'true');
-    script.onload = () => resolve(win.Sentry);
-    script.onerror = () => resolve(undefined);
-    document.head.appendChild(script);
-  });
-
-  return win.__kbsnapSentryPromise;
-}
-
 export function reportFailure({ tool, stage, code, err, meta }: FailureReport) {
   if (ERROR_TRACKING_DISABLED || typeof window === 'undefined') return;
 
@@ -93,31 +55,16 @@ export function reportFailure({ tool, stage, code, err, meta }: FailureReport) {
       });
     }
 
-    const sentry = window.Sentry;
     const captureError = err instanceof Error ? err : new Error(codeName);
 
-    if (sentry && typeof sentry.captureException === 'function') {
-      sentry.withScope?.((scope) => {
-        scope.setTag('tool', toolName);
-        scope.setTag('stage', stageName);
-        scope.setTag('code', codeName);
-        scope.setExtra('meta', safeMeta);
-        scope.setFingerprint([toolName, stageName, codeName]);
-        sentry.captureException?.(captureError, { extra: safeMeta });
-      });
-    } else {
-      void loadSentry().then((loadedSentry) => {
-        if (!loadedSentry || typeof loadedSentry.captureException !== 'function') return;
-        loadedSentry.withScope?.((scope) => {
-          scope.setTag('tool', toolName);
-          scope.setTag('stage', stageName);
-          scope.setTag('code', codeName);
-          scope.setExtra('meta', safeMeta);
-          scope.setFingerprint([toolName, stageName, codeName]);
-          loadedSentry.captureException?.(captureError, { extra: safeMeta });
-        });
-      });
-    }
+    Sentry.withScope((scope) => {
+      scope.setTag('tool', toolName);
+      scope.setTag('stage', stageName);
+      scope.setTag('code', codeName);
+      scope.setExtra('meta', safeMeta);
+      scope.setFingerprint([toolName, stageName, codeName]);
+      Sentry.captureException(captureError);
+    });
   } catch {
     // Never let reporting break a tool result or user message.
   }
