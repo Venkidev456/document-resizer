@@ -33,7 +33,7 @@ const CSP_REPORT_ONLY = [
   // 'wasm-unsafe-eval' lets the MozJPEG encoder compile its WebAssembly; it doesn't allow eval().
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.googletagservices.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com",
   "worker-src 'self'",
-  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://api.web3forms.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com",
+  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://api.web3forms.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io",
   "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com",
   // blob: covers previews of the user's own files (URL.createObjectURL); nothing is fetched remotely.
   "img-src 'self' data: blob: https:",
