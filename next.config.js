@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
 import { getLegacyRedirects } from './src/data/legacyRedirects.js';
 import { getHostRedirects, getSecurityHeaders } from './src/data/hostRules.js';
 
@@ -25,4 +26,6 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  silent: true,
+});
