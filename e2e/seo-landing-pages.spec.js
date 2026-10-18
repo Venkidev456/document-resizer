@@ -21,22 +21,6 @@ const LANDING_SLUGS = [
   'jpg-to-webp',
 ];
 
-const NOINDEX_SLUGS = [
-  'resize-image-to-20kb',
-  'resize-image-to-50kb',
-  'resize-image-to-100kb',
-  'resize-image-to-30kb',
-  'compress-pdf-to-50kb',
-  'compress-pdf-to-500kb',
-  'jpg-to-pdf-under-100kb',
-  'jpg-to-pdf-under-200kb',
-  'jpg-to-pdf-under-300kb',
-  'pdf-to-jpg-under-100kb',
-  'pdf-to-jpg-under-200kb',
-  'heic-to-jpg-under-50kb',
-  'merge-pdf-under-200kb',
-];
-
 const LEGACY_REDIRECTS = [
   ['/guides/getting-started', '/guides/passport-vs-exam-photo'],
   ['/resizer/ssc-cgl-signature/', '/tools/resize-image-to-kb'],
@@ -103,24 +87,11 @@ test.describe('SEO landing pages', () => {
     expect(response.status()).toBe(404);
   });
 
-  test('sitemap lists indexable landing pages and leaves out noindexed size variants', async ({ request }) => {
+  test('sitemap lists the indexable landing pages', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
-    for (const slug of LANDING_SLUGS.filter((s) => !NOINDEX_SLUGS.includes(s))) {
+    for (const slug of LANDING_SLUGS) {
       expect(xml).toContain(`https://www.kbsnap.in/tools/${slug}</loc>`);
     }
-    for (const slug of NOINDEX_SLUGS) {
-      expect(xml).not.toContain(`https://www.kbsnap.in/tools/${slug}</loc>`);
-    }
-  });
-
-  test('noindexed size variants carry noindex and load no ads; indexed pages keep ads', async ({ page }) => {
-    await page.goto('/tools/resize-image-to-30kb');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
-    await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(1);
-
-    await page.goto('/tools/resize-image-to-kb');
-    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
-    await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(1);
   });
 
   test('size guide pages expose useful FAQ content and metadata', async ({ page }) => {

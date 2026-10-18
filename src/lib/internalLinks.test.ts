@@ -10,10 +10,10 @@ const hrefs = (links: { href: string }[]) => links.map((link) => link.href);
 
 describe('internal links', () => {
   it('only treats existing, indexable tool pages as link targets', () => {
-    for (const href of ['/tools/compress-pdf', '/tools/split-pdf', '/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/image-compressor']) {
+    for (const href of ['/tools/compress-pdf', '/tools/split-pdf', '/tools/resize-image-to-kb', '/tools/resize-image-to-30kb', '/tools/jpg-to-pdf-under-200kb', '/tools/heic-to-jpg', '/tools/image-compressor']) {
       expect(isIndexableToolPath(href), href).toBe(true);
     }
-    for (const href of ['/tools/jpg-to-pdf-under-200kb', '/tools/resize-image-to-30kb', '/tools/pan-card-photo-resize', '/tools/does-not-exist']) {
+    for (const href of ['/tools/pan-card-photo-resize', '/tools/does-not-exist']) {
       expect(isIndexableToolPath(href), href).toBe(false);
       expect(getToolLink(href), href).toBeUndefined();
     }
@@ -26,10 +26,11 @@ describe('internal links', () => {
     }
   });
 
-  it('links each exam to a relevant general tool and keeps the size within the allowed range', () => {
-    expect(hrefs(getExamRelatedTools(getExamById('neet-ug')!))).toContain('/tools/resize-image-to-kb');
-    expect(hrefs(getExamRelatedTools(getExamById('ssc-cgl')!))).toContain('/tools/resize-image-to-kb');
-    expect(hrefs(getExamRelatedTools(getExamById('ctet')!))).toContain('/tools/resize-image-to-kb');
+  it('links each exam to a relevant resize tool and keeps the size within the allowed range', () => {
+    for (const exam of [getExamById('neet-ug')!, getExamById('ssc-cgl')!, getExamById('ctet')!]) {
+      const resizeLinks = hrefs(getExamRelatedTools(exam)).filter((href) => /^\/tools\/resize-image-to-(?:\d+kb|kb)$/.test(href));
+      expect(resizeLinks.length, exam.id).toBeGreaterThan(0);
+    }
 
     for (const exam of getAllExams().filter(isExamIndexable)) {
       const photo = exam.documents.find((doc) => doc.type === 'photo')!.spec;

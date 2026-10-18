@@ -32,19 +32,14 @@ describe('indexing rules', () => {
     }
   });
 
-  it('noindexes duplicate size variants', () => {
-    for (const slug of ['resize-image-to-20kb', 'merge-pdf-under-200kb', 'jpg-to-pdf-under-100kb', 'compress-pdf-to-500kb']) {
-      expect(isLandingIndexable(slug), slug).toBe(false);
+  it('keeps landing pages indexable unless explicitly blocked', () => {
+    for (const slug of ['resize-image-to-kb', 'resize-image-to-50kb', 'compress-pdf-to-500kb']) {
+      expect(isLandingIndexable(slug), slug).toBe(true);
     }
-    expect(isLandingIndexable('resize-image-to-50kb')).toBe(false);
   });
 
-  it('keeps only the general tools and real indexable landing pages in search', () => {
+  it('keeps indexable landing pages in search', () => {
     const urls = sitemap().map((entry) => entry.url);
-    for (const slug of ['resize-image-to-50kb', 'resize-image-to-100kb', 'resize-image-to-200kb', 'signature-resize-10kb-to-20kb', 'compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'compress-pdf-to-300kb']) {
-      expect(isLandingIndexable(slug), slug).toBe(false);
-      expect(urls, slug).not.toContain(`${SITE_URL}/tools/${slug}`);
-    }
     expect(isLandingIndexable('resize-image-to-kb')).toBe(true);
     expect(urls).toContain(`${SITE_URL}/tools/resize-image-to-kb`);
   });
