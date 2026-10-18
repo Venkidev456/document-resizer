@@ -223,46 +223,6 @@ export default function ResizeImageToKBPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-12" data-testid="verified-exam-limits">
-        <h2 className="text-2xl font-bold">Exam limits checked against the official notice</h2>
-        <p className="mt-3 max-w-3xl leading-7 text-gray-700">
-          These are the KB ranges KbSnap uses for exams it has checked against the official notification. Where a notice
-          gives only a maximum, no minimum is shown; where it gives two different ranges, KbSnap uses the range that
-          satisfies both. Open the exam page for the official wording.
-        </p>
-        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Verified exam photo and signature limits">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-gray-300">
-                <th className="py-3 pr-4">Exam</th>
-                <th className="py-3 pr-4">Photo</th>
-                <th className="py-3 pr-4">Signature</th>
-                <th className="py-3">Checked</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-700">
-              {VERIFIED_ROWS.map((row) => (
-                <tr key={row.examId} className="border-b border-gray-200">
-                  <td className="py-3 pr-4 font-semibold">
-                    <Link href="/tools/resize-image-to-kb" className="text-blue-700 hover:underline">{row.examName}</Link>
-                  </td>
-                  <td className="py-3 pr-4">{row.photo ?? 'Captured live'}</td>
-                  <td className="py-3 pr-4">{row.signature ?? '—'}</td>
-                  <td className="py-3">
-                    <a href={row.sourceUrl} className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
-                      {row.checkedOn}
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-sm text-gray-600">
-          Every check is listed on the <Link href="/spec-updates" className="text-blue-700 underline">spec updates page</Link>.
-        </p>
-      </section>
-
       <section className="border-y border-gray-200 bg-gray-50 py-12">
         <div className="mx-auto max-w-3xl px-4">
           <h2 className="text-2xl font-bold">Frequently asked questions</h2>
