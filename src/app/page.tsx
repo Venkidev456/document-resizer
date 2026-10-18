@@ -249,7 +249,7 @@ export default function Home() {
           ))}
         </div>
         <a href="/tools" className="mt-6 sm:mt-8 inline-block font-semibold text-blue-700 hover:underline">
-          See all tools →
+          Browse image tools →
         </a>
       </section>
 

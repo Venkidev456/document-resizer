@@ -4,7 +4,8 @@
 
 ## Key pages
 
-- [All tools](https://www.kbsnap.in/tools)
+- [Image tools](https://www.kbsnap.in/tools)
+- [PDF tools](https://www.kbsnap.in/tools)
 - [Guides](https://www.kbsnap.in/guides)
 - [About KbSnap](https://www.kbsnap.in/about)
 - [Contact](https://www.kbsnap.in/contact)

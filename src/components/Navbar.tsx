@@ -114,7 +114,7 @@ export default function Navbar() {
                   onClick={closeAll}
                   className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
                 >
-                  View all image tools →
+                  Browse image tools →
                 </Link>
               </div>
             </div>
@@ -153,7 +153,7 @@ export default function Navbar() {
                   onClick={closeAll}
                   className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
                 >
-                  View all PDF tools →
+                  Browse PDF tools →
                 </Link>
               </div>
             </div>

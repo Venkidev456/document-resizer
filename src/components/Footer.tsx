@@ -14,7 +14,6 @@ export default function Footer() {
               <li><a href="/tools/signature-resize" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature Resizer</a></li>
               <li><a href="/tools/image-compressor" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Image Compressor</a></li>
               <li><a href="/tools/passport-size-photo-maker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Passport Photo Maker</a></li>
-              <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">View all image tools</a></li>
             </ul>
           </div>
           <div>
@@ -24,7 +23,6 @@ export default function Footer() {
               <li><a href="/tools/jpg-to-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF</a></li>
               <li><a href="/tools/merge-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Merge PDF</a></li>
               <li><a href="/tools/split-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Split PDF</a></li>
-              <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">View all PDF tools</a></li>
             </ul>
           </div>
           <div>

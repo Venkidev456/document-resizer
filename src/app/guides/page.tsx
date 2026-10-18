@@ -163,7 +163,7 @@ export default function GuidesPage() {
             href="/tools"
             className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
           >
-            Open all tools →
+            Explore tools →
           </Link>
         </div>
       </section>
