@@ -175,11 +175,11 @@ export default async function CategoryGuidesPage({ params }: CategoryGuidesPageP
               </div>
             )}
 
-            {/* Exam-Specific Guides */}
+            {/* Form-specific Guides */}
             {guidesByType.examination.length > 0 && (
               <div className="mb-12">
                 <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                  🎯 Exam-Specific Tips
+                  🎯 Form-specific Tips
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {guidesByType.examination.map((guide) => (

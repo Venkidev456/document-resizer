@@ -262,10 +262,10 @@ export default function Home() {
           <h2 className="text-2xl sm:text-3xl font-bold mb-8 text-center">How It Works</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { step: '1', title: 'Choose', desc: 'Choose your tool or exam' },
-              { step: '2', title: 'Add your file', desc: 'Add a photo, signature or PDF' },
-              { step: '3', title: 'Set & adjust', desc: 'Set the size and adjust' },
-              { step: '4', title: 'Download', desc: 'Check the result and download' },
+              { step: '1', title: 'Choose', desc: 'Pick the right utility' },
+              { step: '2', title: 'Add your file', desc: 'Upload a photo, signature or PDF' },
+              { step: '3', title: 'Set & adjust', desc: 'Choose the exact size and crop' },
+              { step: '4', title: 'Download', desc: 'Review and save the file' },
             ].map((item) => (
               <div key={item.step} className="text-center">
                 <div className="bg-blue-600 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-xl font-bold mx-auto mb-3 sm:mb-4">

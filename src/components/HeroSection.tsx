@@ -22,7 +22,7 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
           Resize Photos, Signatures &amp; PDFs to the Exact KB
         </h1>
         <p className="text-base sm:text-lg md:text-xl text-blue-50 mb-4 sm:mb-6 leading-relaxed max-w-3xl">
-          Free tools for exam, job and application forms. Pick what you need and see the result before you download.
+          Free browser-based tools for photos, signatures and PDFs. Pick what you need and preview the result before you download.
         </p>
 
         <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-x-6 mb-6 sm:mb-8 text-sm sm:text-base">

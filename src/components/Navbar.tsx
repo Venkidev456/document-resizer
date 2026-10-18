@@ -114,7 +114,7 @@ export default function Navbar() {
                   onClick={closeAll}
                   className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
                 >
-                  See all tools and exams →
+                  See all tools →
                 </Link>
               </div>
             </div>
