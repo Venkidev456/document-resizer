@@ -160,7 +160,7 @@ export default function JpgToPdfPage() {
           <h2 className="text-xl font-bold text-amber-950">Combining certificates or marksheets?</h2>
           <p className="mt-3 leading-7 text-amber-900">
             Put the pages in the order the form expects and check the official application instructions for the required file size. If you already have a large PDF, use{' '}
-            <Link href="/tools/compress-pdf-to-200kb" className="font-semibold underline">Compress PDF to 200KB</Link> instead.
+            <Link href="/tools/compress-pdf" className="font-semibold underline">Compress PDF</Link> instead.
           </p>
         </div>
       </section>

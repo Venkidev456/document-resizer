@@ -1721,10 +1721,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Is my photo uploaded?', a: 'No. The photo and print sheet are created in your browser.' },
     ],
     related: [
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Exam photo uploads.' },
       { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Any KB limit and pixel size.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & signature joiner', description: 'One combined upload image.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
+      { href: '/tools/photo-size-checker', label: 'Photo size checker', description: 'Confirm dimensions and file size before upload.' },
     ],
   },
   {
