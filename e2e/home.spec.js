@@ -10,13 +10,13 @@ test.describe('KbSnap - Home Page', () => {
     await expect(page.getByText('One Snap, Exact KB!').first()).toBeVisible();
   });
 
-  test('should offer image and PDF tasks above the exam finder', async ({ page }) => {
+  test('should offer image and PDF tasks in the hero section', async ({ page }) => {
     await page.goto('/');
     const tasks = page.getByRole('group', { name: 'Popular tasks' });
     for (const href of ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/compress-pdf', '/tools/merge-pdf', '/tools/jpg-to-pdf', '/tools']) {
       await expect(tasks.locator(`a[href="${href}"]`)).toBeVisible();
     }
-    await expect(page.getByRole('heading', { name: 'Find your exam' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Popular Tools/i }).first()).toBeVisible();
   });
 
   test('should display popular tools section', async ({ page }) => {
@@ -25,9 +25,8 @@ test.describe('KbSnap - Home Page', () => {
     
     await expect(page.getByRole('heading', { name: /Popular Tools/i }).first()).toBeVisible();
     
-    // Check exam links exist
-    const upscLink = page.locator('main a[href="/resize/upsc"]').first();
-    await expect(upscLink).toBeVisible();
+    const toolLink = page.locator('main a[href="/tools/resize-image-to-kb"]').first();
+    await expect(toolLink).toBeVisible();
   });
 
   test('should display all page sections', async ({ page }) => {
@@ -40,28 +39,24 @@ test.describe('KbSnap - Home Page', () => {
     await expect(page.getByRole('heading', { name: /Guides/i }).first()).toBeVisible();
   });
 
-  test('should navigate to exam tool from featured section', async ({ page }) => {
+  test('should navigate to a tool from the popular tools section', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     
-    // Click on UPSC exam link
-    const upscLink = page.locator('main a[href="/resize/upsc"]').first();
-    await upscLink.click();
+    const toolLink = page.locator('main a[href="/tools/resize-image-to-kb"]').first();
+    await toolLink.click();
     
-    // Should be redirected to exam page
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveURL('/resize/upsc');
+    await expect(page).toHaveURL(/\/tools\/resize-image-to-kb/);
   });
 
-  test('should navigate to all exams page via navbar', async ({ page }) => {
+  test('should navigate to the tools page via navbar', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     
-    // "All tools" entry point (navbar on desktop, hub link in page on mobile)
-    const allExamsLink = page.locator('a[href="/tools"]:visible').first();
-    await allExamsLink.click();
+    const toolsLink = page.locator('a[href="/tools"]:visible').first();
+    await toolsLink.click();
     
-    // Should be redirected to tools page
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveURL('/tools');
   });

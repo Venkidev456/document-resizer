@@ -7,7 +7,7 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
 
-type DesktopMenu = 'tools' | 'exams' | null;
+type DesktopMenu = 'image' | 'pdf' | null;
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,16 +81,16 @@ export default function Navbar() {
           {/* Desktop menu */}
           <div className="relative hidden items-center gap-7 md:flex">
             <div
-              onMouseEnter={() => setDesktopMenu('tools')}
+              onMouseEnter={() => setDesktopMenu('image')}
               onMouseLeave={() => setDesktopMenu(null)}
             >
-              {menuButton('tools', 'Tools')}
+              {menuButton('image', 'Image tools')}
               <div
-                id="nav-menu-tools"
-                className={`${panelClass('tools')} right-0 w-[42rem] max-w-[calc(100vw-1.5rem)] p-5`}
+                id="nav-menu-image"
+                className={`${panelClass('image')} right-0 w-[42rem] max-w-[calc(100vw-1.5rem)] p-5`}
               >
-                <div className="grid grid-cols-3 gap-6">
-                  {TOOL_CATALOG.map((group) => (
+                <div className="grid grid-cols-2 gap-6">
+                  {TOOL_CATALOG.filter((group) => group.id === 'image').map((group) => (
                     <div key={group.id}>
                       <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">{group.label}</p>
                       <ul className="space-y-1">
@@ -114,13 +114,52 @@ export default function Navbar() {
                   onClick={closeAll}
                   className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
                 >
-                  See all tools →
+                  View all image tools →
+                </Link>
+              </div>
+            </div>
+
+            <div
+              onMouseEnter={() => setDesktopMenu('pdf')}
+              onMouseLeave={() => setDesktopMenu(null)}
+            >
+              {menuButton('pdf', 'PDF tools')}
+              <div
+                id="nav-menu-pdf"
+                className={`${panelClass('pdf')} right-0 w-[28rem] max-w-[calc(100vw-1.5rem)] p-5`}
+              >
+                <div className="space-y-3">
+                  {TOOL_CATALOG.filter((group) => group.id === 'pdf').map((group) => (
+                    <div key={group.id}>
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">{group.label}</p>
+                      <ul className="space-y-1">
+                        {group.tools.map((tool) => (
+                          <li key={tool.href}>
+                            <Link
+                              href={tool.href}
+                              onClick={closeAll}
+                              className="block rounded px-2 py-1.5 text-sm font-medium text-gray-900 hover:bg-blue-50 hover:text-blue-700"
+                            >
+                              {tool.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  href="/tools"
+                  onClick={closeAll}
+                  className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
+                >
+                  View all PDF tools →
                 </Link>
               </div>
             </div>
 
             <Link href="/tools" className="font-medium hover:text-blue-600">
-              All Tools
+              All tools
             </Link>
             <Link href="/guides" className="font-medium hover:text-blue-600">
               Guides
