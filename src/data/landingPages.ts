@@ -1292,7 +1292,7 @@ export const LANDING_PAGES: LandingPage[] = [
         { href: '/tools/resize-image-to-kb', label: 'Lower the width, not just the quality', description: 'Set the width to about 1600 px for a photo or 1400 px for a scan, then compress again. Fewer pixels keep detail better than very low JPEG quality.' },
         { href: '/guides/scan-documents-with-phone', label: 'Crop and rescan the document', description: 'Crop to the paper edge and shoot in even light. Shadows and background texture are what make scans heavy.' },
         { href: '/tools/heic-to-jpg', label: 'Convert iPhone HEIC photos first if your form rejects them', description: 'This tool already reads HEIC. Use the converter if you only need a JPG copy without resizing.' },
-        { href: '/tools/jpg-to-pdf', label: 'Several pages? Make one PDF instead', description: 'Combine the page photos into a single PDF with a 200KB limit rather than forcing them into one image.' },
+        { href: '/tools/merge-pdf', label: 'Several pages? Merge them into one PDF', description: 'Combine the page photos into a single PDF and use the main compress-pdf tool for the final limit.' },
       ],
     },
     steps: [
@@ -1781,9 +1781,9 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/merge-pdf', label: 'Merge PDF (no size limit)', description: 'Lossless merge of any number of pages.' },
-      { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Shrink a single PDF.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose the exact max size the form allows and keep the pages readable.' },
       { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Only images? Convert them directly with a size limit.' },
-      { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Stricter certificate limits.' },
+      { href: '/tools/split-pdf', label: 'Split PDF', description: 'Remove blank or extra pages before the final compression pass.' },
     ],
   },
   ...[100, 200].map((kb): LandingPage => ({
@@ -1838,7 +1838,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG (any size)', description: 'Full-quality images at 72–300 DPI.' },
-      { href: `/tools/compress-pdf-to-${kb}kb`, label: `Compress PDF to ${kb}KB`, description: 'Portal accepts PDFs? Keep it as a PDF.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Portal accepts PDFs? Use the main PDF compressor instead of a size-only keyword variant.' },
       { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Already have JPGs? Shrink them in bulk.' },
     ],
   })),
