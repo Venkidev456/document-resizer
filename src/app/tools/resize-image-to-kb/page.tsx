@@ -3,7 +3,6 @@ import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
-import { getCheckPresets, type CheckPreset } from '@/data/uploadCheckPresets';
 import { isIndexableToolPath } from '@/lib/internalLinks';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
@@ -72,21 +71,6 @@ const faqItems = [
     answer: 'Use the Signature resize 10KB–20KB page. It enforces the 10KB minimum as well as the 20KB maximum, so the file passes both ends of the rule.',
   },
 ];
-
-function formatRange(rules: CheckPreset['rules']): string {
-  if (!rules.maxKB) return '—';
-  return rules.minKB ? `${rules.minKB}–${rules.maxKB}KB` : `up to ${rules.maxKB}KB`;
-}
-
-const VERIFIED_ROWS = (() => {
-  const byExam = new Map<string, { examId: string; examName: string; photo?: string; signature?: string; checkedOn: string; sourceUrl: string }>();
-  for (const preset of getCheckPresets()) {
-    const row = byExam.get(preset.examId) ?? { examId: preset.examId, examName: preset.examName, checkedOn: preset.checkedOn, sourceUrl: preset.sourceUrl };
-    row[preset.document] = formatRange(preset.rules);
-    byExam.set(preset.examId, row);
-  }
-  return [...byExam.values()];
-})();
 
 const VISIBLE_SIZE_PAGES = SIZE_PAGES.filter((size) => isIndexableToolPath(`/tools/resize-image-to-${size.kb}kb`));
 
