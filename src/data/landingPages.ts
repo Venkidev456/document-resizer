@@ -586,7 +586,7 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { href: '/tools/signature-resize', label: 'Signature resizer (custom)', description: 'Any size and KB target.' },
       { href: '/guides/how-to-scan-signature', label: 'How to scan a signature', description: 'Get a clean image first.' },
-      { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
+      { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Clean and trim signatures to the required box.' },
       { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the exact pixel size and KB limit.' },
     ],
   },
@@ -827,7 +827,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Enforces the SSC-style minimum and maximum.' },
       { href: '/guides/how-to-scan-signature', label: 'How to scan a signature', description: 'Get a clean signature image first.' },
       { href: '/guides/photo-rejection-reasons', label: 'Why exam photos get rejected', description: '10 common reasons.' },
-      { href: '/exams/central', label: 'All central government exams', description: 'UPSC, RRB, and more.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the exact pixel size and file-size target for a form.' },
     ],
   },
   {

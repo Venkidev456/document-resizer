@@ -101,8 +101,8 @@ export default function Home() {
       a: 'No. Every KbSnap tool, for photos, signatures and PDFs, works in your browser. Cropping, resizing, compressing and merging all happen on your device, and your files are never uploaded.',
     },
     {
-      q: 'Will this work for my exam?',
-      a: `KbSnap has presets for ${exams.length} Indian exams (SSC, NEET, UPSC, IBPS, RRB, GATE, state PSCs and more); ${verifiedCount} of them are checked against the current official notification. For any other exam, enter the pixel size and KB limit from your notification. Always confirm the final rule in the official notice.`,
+      q: 'Will this work for my form or portal?',
+      a: `Yes. KbSnap works for application forms, government portals, university uploads, and other services that specify a pixel size, file format, or KB limit. If the form gives a precise rule, enter it in the tool and check the preview before you download.`,
     },
     {
       q: 'Can I adjust brightness and contrast?',
@@ -158,7 +158,7 @@ export default function Home() {
     name: 'KbSnap.in',
     url: 'https://www.kbsnap.in',
     logo: 'https://www.kbsnap.in/kbsnap-logo.svg',
-    description: 'Free photo, signature and PDF tools for exam and application forms. Files are processed in your browser.',
+    description: 'Free photo, signature and PDF tools for forms, uploads and document checks. Files are processed in your browser.',
     founder: OWNER_PERSON_SCHEMA,
     contactPoint: {
       '@type': 'ContactPoint',
