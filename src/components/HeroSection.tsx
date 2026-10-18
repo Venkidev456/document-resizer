@@ -8,7 +8,6 @@ const TASKS = [
   { href: '/tools/compress-pdf', label: 'Compress PDF' },
   { href: '/tools/merge-pdf', label: 'Merge PDF' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF' },
-  { href: '/tools', label: 'All tools' },
 ];
 
 export default function HeroSection({ verifiedCount }: { verifiedCount: number }) {

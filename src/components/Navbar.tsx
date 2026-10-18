@@ -216,7 +216,6 @@ export default function Navbar() {
             ))}
 
             {[
-              { href: '/tools', label: 'All Tools' },
               { href: '/guides', label: 'Guides' },
               { href: '/about', label: 'About' },
               { href: '/contact', label: 'Contact' },

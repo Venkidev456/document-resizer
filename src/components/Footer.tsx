@@ -10,11 +10,11 @@ export default function Footer() {
           <div>
             <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Image tools</h2>
             <ul className="text-xs sm:text-sm">
-              <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">All tools</a></li>
               <li><a href="/tools/resize-image-to-kb" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Resize Image in KB</a></li>
               <li><a href="/tools/signature-resize" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Signature Resizer</a></li>
               <li><a href="/tools/image-compressor" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Image Compressor</a></li>
               <li><a href="/tools/passport-size-photo-maker" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Passport Photo Maker</a></li>
+              <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">View all image tools</a></li>
             </ul>
           </div>
           <div>
@@ -24,14 +24,13 @@ export default function Footer() {
               <li><a href="/tools/jpg-to-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">JPG to PDF</a></li>
               <li><a href="/tools/merge-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Merge PDF</a></li>
               <li><a href="/tools/split-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Split PDF</a></li>
-              <li><a href="/tools/organize-pdf" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Organize PDF</a></li>
+              <li><a href="/tools" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">View all PDF tools</a></li>
             </ul>
           </div>
           <div>
             <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Company</h2>
             <ul className="text-xs sm:text-sm">
               <li><a href="/about" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">About</a></li>
-              <li><a href="/spec-updates" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Spec Updates</a></li>
               <li><a href="/contact" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Contact</a></li>
               <li><a href="/privacy" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Privacy Policy</a></li>
               <li><a href="/terms" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Terms of Service</a></li>

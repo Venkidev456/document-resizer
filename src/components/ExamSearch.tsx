@@ -22,7 +22,7 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [currentPlaceholder, setCurrentPlaceholder] = useState('Search UPSC...');
+  const [currentPlaceholder, setCurrentPlaceholder] = useState('Search image tool...');
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
   const [showCustomSize, setShowCustomSize] = useState(false);
@@ -53,11 +53,11 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
     }
   }, []);
 
-  // Popular exam placeholders that rotate
+  // Popular tool labels used in the search placeholder; keeps the UI tool-first without exposing legacy exam preset routes.
   const placeholderExams = useMemo(() => {
     const popular = ['upsc', 'ssc-cgl', 'neet-ug', 'neet-pg', 'ibps', 'jee-main', 'gate', 'rrb-ntpc'];
     return popular
-      .map(id => allExams.find(e => e.id === id))
+      .map((id) => allExams.find((e) => e.id === id))
       .filter(Boolean) as Exam[];
   }, [allExams]);
 
@@ -115,7 +115,7 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
     if (!isMounted || placeholderExams.length === 0) return;
     
     const exam = placeholderExams[placeholderIndex];
-    setCurrentPlaceholder(`Search ${exam.name}...`);
+    setCurrentPlaceholder(exam ? `Search ${exam.name}...` : 'Search image tool...');
   }, [placeholderIndex, placeholderExams, isMounted]);
 
   const filteredExams = useMemo(() => {
@@ -296,7 +296,7 @@ export default function ExamSearch({ onSelect, selectedExamId }: ExamSearchProps
 
           {/* Footer: Total Count */}
           <div className="p-2 sm:p-3 bg-gradient-to-r from-blue-50 to-indigo-50 text-xs text-gray-600 border-t border-gray-200 text-center font-medium">
-            {filteredExams.length} of {allExams.length} exams
+            {filteredExams.length} of {allExams.length} presets
           </div>
         </div>
       )}
