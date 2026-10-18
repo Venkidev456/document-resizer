@@ -888,7 +888,7 @@ export const LANDING_PAGES: LandingPage[] = [
       items: [
         { href: '/guides/scan-documents-with-phone', label: 'Rescan with your phone’s document mode', description: 'A straightened, cropped black-and-white scan needs a fraction of the bytes of a colour photo.' },
         { href: '/tools/split-pdf', label: 'Already have a multi-page PDF?', description: 'Split out just the page the form asks for, then convert or compress that page alone.' },
-        { href: '/tools/compress-pdf-to-100kb', label: 'Check whether the form allows 100KB', description: 'If it does, the extra room keeps small print and seals far clearer.' },
+        { href: '/tools/compress-pdf', label: 'Check whether the form allows 100KB', description: 'If it does, the extra room keeps small print and seals far clearer.' },
         { href: '/tools/heic-to-jpg', label: 'iPhone photo in HEIC format?', description: 'HEIC is converted automatically here, but you can also convert it to JPG first.' },
       ],
     },
@@ -1145,7 +1145,7 @@ export const LANDING_PAGES: LandingPage[] = [
     fixes: {
       heading: 'Still over 10KB, or too blurry? Try these',
       items: [
-        { href: '/tools/signature-resize-10kb-to-20kb', label: 'Form says 10KB to 20KB?', description: 'Use the range page so the file lands above the minimum as well as below the maximum.' },
+        { href: '/tools/signature-resize', label: 'Form says 10KB to 20KB?', description: 'Use the signature resizer so the file lands above the minimum as well as below the maximum.' },
         { href: '/guides/how-to-scan-signature', label: 'Photograph the signature again', description: 'Daylight, black ink, white paper and a straight-on shot shrink far better than a shadowy photo.' },
         { href: '/guides/kb-pixels-dpi-explained', label: 'Understand KB, pixels and DPI', description: 'Why pixel size, not DPI, decides how small the file can get.' },
         { href: '/tools/heic-to-jpg', label: 'iPhone photo will not open?', description: 'Convert HEIC to JPG first, then resize it to 10KB here.' },
@@ -1320,7 +1320,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       ...without(IMAGE_RELATED, 'resize-image-to-200kb'),
-      { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'When the form needs a PDF instead.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF to the needed size', description: 'When the form needs a PDF instead.' },
     ],
   },
   {
@@ -1580,7 +1580,7 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
       { href: '/tools/resize-image-to-kb', label: 'NEET UG photo resizer', description: 'Use the supported resize tool with the official photo and signature sizes.' },
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Without name and date.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image to exact size', description: 'Set the correct pixels and KB limit without a keyword-only variant.' },
       { href: '/guides/name-and-date-on-exam-photo', label: 'Name and date on photo guide', description: 'Formats and common mistakes.' },
     ],
   },
@@ -1638,8 +1638,8 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Are my photo and signature uploaded?', a: 'No. They are combined on your device and never sent to KbSnap.' },
     ],
     related: [
-      { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Separate signature upload.' },
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Separate photo upload.' },
+      { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Separate signature upload.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image to exact KB', description: 'Separate photo upload.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Print name and DOP on the photo.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport size photo maker', description: 'Print sheets for studio-style photos.' },
     ],
