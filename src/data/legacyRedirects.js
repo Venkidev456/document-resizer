@@ -111,7 +111,15 @@ const STATIC_LEGACY = {
 };
 
 export function getLegacyRedirectMap() {
-  const map = { ...STATIC_LEGACY };
+  const map = {
+    ...STATIC_LEGACY,
+    '/resize': '/tools/resize-image-to-kb',
+    '/resize/:examId': '/tools/resize-image-to-kb',
+    '/exams': '/tools',
+    '/exams/:category': '/tools',
+    '/resizer': '/tools/resize-image-to-kb',
+    '/resizer/:slug': '/tools/resize-image-to-kb',
+  };
   for (const [slug, examId] of Object.entries(RESIZER_SLUG_TO_EXAM)) {
     map[`/resizer/${slug}`] = `/tools/resize-image-to-kb`;
   }
@@ -127,7 +135,5 @@ export function getLegacyRedirects() {
     destination,
     permanent: true,
   }));
-  rules.push({ source: '/resizer', destination: '/tools', permanent: true });
-  rules.push({ source: '/resizer/:slug', destination: '/tools', permanent: true });
   return rules;
 }

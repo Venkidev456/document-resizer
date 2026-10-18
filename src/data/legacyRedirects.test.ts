@@ -12,10 +12,10 @@ describe('legacy redirects', () => {
     }
   });
 
-  it('points exam redirects at exam pages that exist', () => {
+  it('never points legacy redirects at removed exam preset pages', () => {
     for (const destination of Object.values(map)) {
       const match = destination.match(/^\/resize\/(.+)$/);
-      if (match) expect(getExamById(match[1]), destination).toBeTruthy();
+      expect(match, destination).toBeNull();
     }
   });
 

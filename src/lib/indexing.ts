@@ -55,7 +55,6 @@ export function isGuideCategoryIndexable(categoryId: string): boolean {
 // Every noindexed path. None of them is in the sitemap, so getAdEligiblePaths (src/lib/ads.ts) never loads ads on them.
 export function getNoindexPaths(): string[] {
   return [
-    ...getAllExams().filter((exam) => !isExamIndexable(exam)).map((exam) => `/resize/${exam.id}`),
     ...LANDING_PAGES.filter((page) => !isLandingIndexable(page.slug)).map((page) => `/tools/${page.slug}`),
     ...NOINDEX_STATIC_TOOL_PATHS,
     ...GUIDES.filter((guide) => !isGuideIndexable(guide)).map((guide) => `/guides/${guide.slug}`),

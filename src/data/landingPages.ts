@@ -1583,7 +1583,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
-      { href: '/resize/neet-ug', label: 'NEET UG photo resizer', description: 'Photo and signature sizes from the 2026 bulletin.' },
+      { href: '/tools/resize-image-to-kb', label: 'NEET UG photo resizer', description: 'Use the supported resize tool with the official photo and signature sizes.' },
       { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Without name and date.' },
       { href: '/guides/name-and-date-on-exam-photo', label: 'Name and date on photo guide', description: 'Formats and common mistakes.' },
     ],

@@ -200,7 +200,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
                   ? tableRows.map(([exam, ...cells]) => (
                       <tr key={exam.id} className="border-b border-gray-200">
                         <th scope="row" className="px-3 py-2 font-medium">
-                          <Link href={`/resize/${exam.id}`} className="text-blue-700 hover:underline">
+                          <Link href="/tools/resize-image-to-kb" className="text-blue-700 hover:underline">
                             {exam.name}
                           </Link>
                         </th>

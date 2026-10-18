@@ -244,7 +244,7 @@ export default function ResizeImageToKBPage() {
               {VERIFIED_ROWS.map((row) => (
                 <tr key={row.examId} className="border-b border-gray-200">
                   <td className="py-3 pr-4 font-semibold">
-                    <Link href={`/resize/${row.examId}`} className="text-blue-700 hover:underline">{row.examName}</Link>
+                    <Link href="/tools/resize-image-to-kb" className="text-blue-700 hover:underline">{row.examName}</Link>
                   </td>
                   <td className="py-3 pr-4">{row.photo ?? 'Captured live'}</td>
                   <td className="py-3 pr-4">{row.signature ?? '—'}</td>

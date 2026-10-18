@@ -1,5 +1,3 @@
-import React from 'react';
-import { getAllExams, getExamCategories } from '@/data/exams';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
@@ -9,16 +7,13 @@ import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
   ...PAGE_META['/tools'],
-  keywords: ['exam photo resize tool', 'signature resize', 'document resizer', 'exam finder'],
+  keywords: ['image resize tool', 'signature resize', 'document resizer', 'pdf compressor'],
   alternates: {
     canonical: 'https://www.kbsnap.in/tools',
   },
 };
 
 export default function ToolsPage() {
-  const allExams = getAllExams();
-  const categories = getExamCategories();
-
   const toolsSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -33,16 +28,14 @@ export default function ToolsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsSchema) }}
       />
-      {/* Header */}
       <div className="mb-10 text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold mb-4">Free Image, PDF &amp; Exam Tools</h1>
-        <p className="text-gray-600 text-lg">
-          Resize, compress and convert files for online forms — plus photo and signature presets for {allExams.length}+ exams.
-          Everything runs in your browser.
+        <h1 className="mb-4 text-3xl font-bold sm:text-4xl">Free Image, PDF &amp; Utility Tools</h1>
+        <p className="text-lg text-gray-600">
+          Resize, compress and convert files for online forms, job portals and government applications. Everything runs in your browser.
         </p>
       </div>
 
-      {TOOL_CATALOG.filter((group) => group.id !== 'exam').map((group) => (
+      {TOOL_CATALOG.map((group) => (
         <section key={group.id} className="mb-10" aria-labelledby={`tools-${group.id}`}>
           <h2 id={`tools-${group.id}`} className="mb-4 text-2xl font-bold">{group.label.replace(/^./, (c) => c.toUpperCase())}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,7 +54,7 @@ export default function ToolsPage() {
       ))}
 
       <section className="mb-12 border-y border-gray-200 py-8" aria-labelledby="tools-by-size">
-        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Tools by file size &amp; exam</h2>
+        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Tools by file size</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LANDING_PAGES.map((page) => (
             <Link
@@ -77,14 +70,14 @@ export default function ToolsPage() {
       </section>
 
       <div className="mt-12 text-center">
-        <div className="bg-gray-50 rounded-lg p-8">
-          <h3 className="text-xl font-bold mb-2">Need a custom size?</h3>
-          <p className="text-gray-600 mb-4">
+        <div className="rounded-lg bg-gray-50 p-8">
+          <h3 className="mb-2 text-xl font-bold">Need a custom size?</h3>
+          <p className="mb-4 text-gray-600">
             Use the resize tool with your exact width, height and KB target.
           </p>
           <Link
             href="/tools/resize-image-to-kb"
-            className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700"
+            className="inline-block rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white hover:bg-blue-700"
           >
             Custom Size
           </Link>

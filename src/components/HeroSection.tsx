@@ -1,9 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { getAllExams, type Exam } from '@/data/exams';
-import ExamSearch from './ExamSearch';
-
 const TASKS = [
   { href: '/tools/resize-image-to-kb', label: 'Resize photo to KB' },
   { href: '/tools/signature-resize', label: 'Resize signature' },
@@ -16,13 +12,6 @@ const TASKS = [
 ];
 
 export default function HeroSection({ verifiedCount }: { verifiedCount: number }) {
-  const router = useRouter();
-  const exams = getAllExams();
-
-  const handleExamSelect = (_exam: Exam) => {
-    router.push('/tools/resize-image-to-kb');
-  };
-
   return (
     <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white py-8 sm:py-12 md:py-16">
       <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6">
@@ -36,11 +25,10 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
           Free tools for exam, job and application forms. Pick what you need and see the result before you download.
         </p>
 
-        {/* Trust strip */}
         <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-x-6 mb-6 sm:mb-8 text-sm sm:text-base">
           {[
             'Files stay on your device',
-            `${exams.length} exam presets (${verifiedCount} verified against official notices)`,
+            `${verifiedCount} verified form rules`,
             'Free, no sign-up',
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">
@@ -50,7 +38,6 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
           ))}
         </ul>
 
-        {/* Task grid */}
         <div role="group" aria-label="Popular tasks" className="mb-6 sm:mb-8">
           <ul className="grid auto-rows-fr grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
             {TASKS.map((task, index) => (
@@ -70,17 +57,9 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
           </ul>
         </div>
 
-        {/* Exam finder */}
-        <div className="bg-white bg-opacity-10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white border-opacity-20 max-w-2xl mx-auto">
-          <h2 className="text-xs sm:text-sm font-semibold text-blue-50 mb-3 sm:mb-4 uppercase tracking-wide">Find your exam</h2>
-
-          <div className="mb-6">
-            <ExamSearch onSelect={handleExamSelect} />
-          </div>
-
-          <div className="text-center">
-            <p className="text-xs text-blue-100 mb-3">Popular choices:</p>
-            <div className="flex flex-wrap gap-2 justify-center">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-white border-opacity-20 bg-white bg-opacity-10 p-4 backdrop-blur-sm sm:p-6">
+          <p className="text-center text-xs text-blue-100 mb-3">Popular choices:</p>
+          <div className="flex flex-wrap justify-center gap-2">
             {['Resize image in KB', 'Signature resize', 'Compress PDF', 'JPG to PDF'].map((label) => (
               <a
                 key={label}
@@ -93,12 +72,11 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
                         ? '/tools/compress-pdf'
                         : '/tools/jpg-to-pdf'
                 }
-                className="text-xs px-3 py-1 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition whitespace-nowrap"
+                className="whitespace-nowrap rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs text-white transition hover:bg-opacity-30"
               >
                 {label}
               </a>
             ))}
-          </div>
           </div>
         </div>
       </div>
