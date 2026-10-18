@@ -15,7 +15,15 @@ const nextConfig = {
   },
   async redirects() {
     const legacy = getLegacyRedirects();
-    return [...getHostRedirects(legacy), ...legacy];
+    const examRedirects = [
+      { source: '/resize', destination: '/tools/resize-image-to-kb', permanent: true },
+      { source: '/resize/:examId', destination: '/tools/resize-image-to-kb', permanent: true },
+      { source: '/exams', destination: '/tools', permanent: true },
+      { source: '/exams/:category', destination: '/tools', permanent: true },
+      { source: '/resizer', destination: '/tools/resize-image-to-kb', permanent: true },
+      { source: '/resizer/:slug', destination: '/tools/resize-image-to-kb', permanent: true },
+    ];
+    return [...getHostRedirects(legacy), ...legacy, ...examRedirects];
   },
   async headers() {
     return getSecurityHeaders();

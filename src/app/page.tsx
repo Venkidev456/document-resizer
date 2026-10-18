@@ -279,32 +279,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Exam photo & signature presets: categories, quick access, preset table */}
       <div className="bg-gray-50">
-        <CategoryGrid />
-
-        <section className="max-w-6xl mx-auto px-3 sm:px-4 pb-8 sm:pb-12">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Quick Access</h2>
+        <section className="max-w-6xl mx-auto px-3 sm:px-4 py-8 sm:py-12">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Popular utility tools</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {featuredExams.map((exam) =>
-              exam ? (
-                <a
-                  key={exam.id}
-                  href={`/resize/${exam.id}`}
-                  className="border rounded-lg bg-white p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 min-h-32 sm:min-h-36 flex flex-col justify-between"
-                >
-                  <div>
-                    <h3 className="font-bold text-base sm:text-lg mb-2">{exam.name}</h3>
-                    <p className="text-sm text-gray-600 mb-3 sm:mb-4">{exam.documents.length} documents</p>
-                  </div>
-                  <span className="text-blue-600 font-semibold text-sm">Launch Tool →</span>
-                </a>
-              ) : null
-            )}
+            {[
+              { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', desc: 'Exact pixels and KB target' },
+              { href: '/tools/signature-resize', label: 'Signature Resizer', desc: 'Clean and resize signatures' },
+              { href: '/tools/compress-pdf', label: 'Compress PDF', desc: 'Reduce PDF size for forms' },
+              { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', desc: 'Turn images into a single PDF' },
+            ].map((tool) => (
+              <a
+                key={tool.href}
+                href={tool.href}
+                className="border rounded-lg bg-white p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 min-h-32 sm:min-h-36 flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-bold text-base sm:text-lg mb-2">{tool.label}</h3>
+                  <p className="text-sm text-gray-600 mb-3 sm:mb-4">{tool.desc}</p>
+                </div>
+                <span className="text-blue-600 font-semibold text-sm">Launch Tool →</span>
+              </a>
+            ))}
           </div>
         </section>
-
-        <ExamRequirementsTable />
       </div>
 
       {/* Comparison Table */}

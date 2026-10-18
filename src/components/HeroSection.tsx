@@ -19,8 +19,8 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
   const router = useRouter();
   const exams = getAllExams();
 
-  const handleExamSelect = (exam: Exam) => {
-    router.push(`/resize/${exam.id}`);
+  const handleExamSelect = (_exam: Exam) => {
+    router.push('/tools/resize-image-to-kb');
   };
 
   return (
@@ -81,19 +81,24 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
           <div className="text-center">
             <p className="text-xs text-blue-100 mb-3">Popular choices:</p>
             <div className="flex flex-wrap gap-2 justify-center">
-              {['UPSC', 'SSC CGL', 'NEET', 'IBPS'].map((name) => {
-                const exam = exams.find(e => e.name.includes(name));
-                return exam ? (
-                  <a
-                    key={exam.id}
-                    href={`/resize/${exam.id}`}
-                    className="text-xs px-3 py-1 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition whitespace-nowrap"
-                  >
-                    {name}
-                  </a>
-                ) : null;
-              })}
-            </div>
+            {['Resize image in KB', 'Signature resize', 'Compress PDF', 'JPG to PDF'].map((label) => (
+              <a
+                key={label}
+                href={
+                  label === 'Resize image in KB'
+                    ? '/tools/resize-image-to-kb'
+                    : label === 'Signature resize'
+                      ? '/tools/signature-resize'
+                      : label === 'Compress PDF'
+                        ? '/tools/compress-pdf'
+                        : '/tools/jpg-to-pdf'
+                }
+                className="text-xs px-3 py-1 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition whitespace-nowrap"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
           </div>
         </div>
       </div>

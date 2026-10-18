@@ -22,39 +22,9 @@ export default function ToolsPage() {
   const toolsSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'KbSnap Exam Document Resizer Directory',
+    name: 'KbSnap Document Tool Directory',
     description: metadata.description,
     url: `${SITE_URL}/tools`,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: allExams.length,
-      itemListElement: allExams.map((exam, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: exam.name,
-        url: `${SITE_URL}/resize/${exam.id}`,
-      })),
-    },
-  };
-
-  // Group exams by category
-  const examsByCategory = categories.reduce(
-    (acc, cat) => {
-      acc[cat] = allExams.filter((exam) => exam.category === cat);
-      return acc;
-    },
-    {} as Record<string, typeof allExams>
-  );
-
-  const categoryEmojis: Record<string, string> = {
-    Central: '🏛️',
-    Banking: '🏦',
-    Police: '🚔',
-    StatePSC: '🏢',
-    Judiciary: '⚖️',
-    Academic: '🎓',
-    Defence: '🛡️',
-    Other: '📋',
   };
 
   return (
@@ -106,68 +76,11 @@ export default function ToolsPage() {
         </div>
       </section>
 
-      <h2 id="exam-directory" className="mb-6 scroll-mt-24 text-center text-3xl font-bold">Exam Directory</h2>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-        <div className="bg-blue-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-blue-600">{allExams.length}</div>
-          <div className="text-sm text-gray-600">Exams</div>
-        </div>
-        <div className="bg-green-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-green-600">{categories.length}</div>
-          <div className="text-sm text-gray-600">Categories</div>
-        </div>
-        <div className="bg-purple-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-purple-600">
-            {Math.max(...allExams.map((e) => e.documents.length))}
-          </div>
-          <div className="text-sm text-gray-600">Doc Types</div>
-        </div>
-        <div className="bg-orange-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-orange-600">0</div>
-          <div className="text-sm text-gray-600">Files uploaded</div>
-        </div>
-      </div>
-
-      {/* Exams by Category */}
-      {categories.map((category) => (
-        <section key={category} className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span>{categoryEmojis[category] || '📋'}</span>
-            {category}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {examsByCategory[category]?.map((exam) => (
-              <Link
-                key={exam.id}
-                href={`/resize/${exam.id}`}
-                className="block p-4 border border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-lg hover:bg-blue-50 transition-all"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-semibold text-gray-900 flex-1">{exam.name}</h3>
-                  <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded ml-2">
-                    {exam.documents.length}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-500 mb-3">
-                  {exam.documents.map((d) => d.label || d.type).join(' • ')}
-                </p>
-                <span className="text-blue-600 font-semibold text-sm hover:text-blue-700">
-                  Launch →
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      {/* CTA */}
       <div className="mt-12 text-center">
         <div className="bg-gray-50 rounded-lg p-8">
-          <h3 className="text-xl font-bold mb-2">Can't find your exam?</h3>
+          <h3 className="text-xl font-bold mb-2">Need a custom size?</h3>
           <p className="text-gray-600 mb-4">
-            Use custom dimensions to resize for any exam
+            Use the resize tool with your exact width, height and KB target.
           </p>
           <Link
             href="/tools/resize-image-to-kb"

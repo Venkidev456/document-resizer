@@ -1,5 +1,5 @@
 // Legacy Vite-SPA URLs (/resizer/<preset-slug>/ etc.) still indexed/linked externally — 301 them
-// to their Next.js equivalents so link equity isn't lost to 404s.
+// to the current general resize tool so they keep working without exposing the removed exam preset pages.
 
 const RESIZER_SLUG_TO_EXAM = {
   'ssc-cgl-signature': 'ssc-cgl',
@@ -78,18 +78,18 @@ const RESIZER_SLUG_TO_EXAM = {
   'polytechnic-admissions-signature': 'polytechnic',
 };
 
-// Legacy presets with no matching exam page — send to the closest category hub instead.
+// Legacy presets with no matching exam page — route them to a broad tool or category hub instead.
 const RESIZER_SLUG_TO_PATH = {
-  'rpf-constable-photo': '/exams/police',
-  'rpf-constable-signature': '/exams/police',
-  'rpf-si-photo': '/exams/police',
-  'rpf-si-signature': '/exams/police',
-  'iaf-agniveer-vayu-photo': '/exams/defence',
-  'iaf-agniveer-vayu-signature': '/exams/defence',
-  'lic-aao-ado-photo': '/exams/banking',
-  'lic-aao-ado-signature': '/exams/banking',
-  'nabard-grade-a-photo': '/exams/banking',
-  'nabard-grade-a-signature': '/exams/banking',
+  'rpf-constable-photo': '/tools/resize-image-to-kb',
+  'rpf-constable-signature': '/tools/resize-image-to-kb',
+  'rpf-si-photo': '/tools/resize-image-to-kb',
+  'rpf-si-signature': '/tools/resize-image-to-kb',
+  'iaf-agniveer-vayu-photo': '/tools/resize-image-to-kb',
+  'iaf-agniveer-vayu-signature': '/tools/resize-image-to-kb',
+  'lic-aao-ado-photo': '/tools/resize-image-to-kb',
+  'lic-aao-ado-signature': '/tools/resize-image-to-kb',
+  'nabard-grade-a-photo': '/tools/resize-image-to-kb',
+  'nabard-grade-a-signature': '/tools/resize-image-to-kb',
   'custom-spec': '/tools/resize-image-to-kb',
 };
 
@@ -105,7 +105,7 @@ const STATIC_LEGACY = {
   '/guides/mobile-vs-desktop': '/guides/live-photo-capture-guide',
   // Exam-rule guides removed because their claims could not be checked against official notices.
   '/guides/ssc-signature-guidelines': '/guides/name-and-date-on-exam-photo',
-  '/guides/upsc-photo-resize': '/resize/upsc',
+  '/guides/upsc-photo-resize': '/tools/resize-image-to-kb',
   '/guides/rrb-photo-resize': '/guides/photo-rejection-reasons',
   '/guides/neet-jee-photo-guidelines': '/guides/name-and-date-on-exam-photo',
 };
@@ -113,7 +113,7 @@ const STATIC_LEGACY = {
 export function getLegacyRedirectMap() {
   const map = { ...STATIC_LEGACY };
   for (const [slug, examId] of Object.entries(RESIZER_SLUG_TO_EXAM)) {
-    map[`/resizer/${slug}`] = `/resize/${examId}`;
+    map[`/resizer/${slug}`] = `/tools/resize-image-to-kb`;
   }
   for (const [slug, path] of Object.entries(RESIZER_SLUG_TO_PATH)) {
     map[`/resizer/${slug}`] = path;
