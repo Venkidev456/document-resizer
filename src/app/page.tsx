@@ -1,9 +1,7 @@
 import { getAllExams } from '@/data/exams';
 import { getGuideBySlug } from '@/data/guides';
 import HeroSection from '@/components/HeroSection';
-import CategoryGrid from '@/components/CategoryGrid';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
-import ExamRequirementsTable from '@/components/ExamRequirementsTable';
 import ComparisonTable from '@/components/ComparisonTable';
 import { CONTACT_EMAIL, OWNER_PERSON_SCHEMA } from '@/lib/site';
 import { getVerifiedExamIds } from '@/data/specVerification';
