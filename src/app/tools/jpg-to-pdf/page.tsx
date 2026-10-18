@@ -34,10 +34,10 @@ export const metadata: Metadata = {
 };
 
 const SIZE_PAGES = [
-  { href: '/tools/jpg-to-pdf-under-50kb', label: 'Under 50KB', description: 'One cleanly cropped page.' },
-  { href: '/tools/jpg-to-pdf-under-100kb', label: 'Under 100KB', description: 'Certificates, ID front and back.' },
-  { href: '/tools/jpg-to-pdf-under-200kb', label: 'Under 200KB', description: 'Marksheets, 4–6 page scans.' },
-  { href: '/tools/jpg-to-pdf-under-300kb', label: 'Under 300KB', description: 'Longer document sets.' },
+  { href: '/tools/jpg-to-pdf', label: 'Any size', description: 'Choose the exact KB limit inside the tool.' },
+  { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink PDFs that are already created.' },
+  { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several files into one PDF.' },
+  { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn the final pages into images when needed.' },
 ];
 
 const faqItems = [
@@ -160,7 +160,7 @@ export default function JpgToPdfPage() {
           <h2 className="text-xl font-bold text-amber-950">Combining certificates or marksheets?</h2>
           <p className="mt-3 leading-7 text-amber-900">
             Put the pages in the order the form expects and check the official application instructions for the required file size. If you already have a large PDF, use{' '}
-            <Link href="/tools/compress-pdf-to-200kb" className="font-semibold underline">Compress PDF to 200KB</Link> instead.
+            <Link href="/tools/compress-pdf" className="font-semibold underline">Compress PDF</Link> instead.
           </p>
         </div>
       </section>
@@ -222,13 +222,13 @@ export default function JpgToPdfPage() {
             <span className="font-semibold text-blue-700">Compress PDF →</span>
             <p className="mt-2 text-sm text-gray-600">Shrink an existing PDF to 100KB, 200KB, or a custom size.</p>
           </Link>
-          <Link href="/tools/resize-image-to-100kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-            <span className="font-semibold text-blue-700">Resize Image to 100KB →</span>
-            <p className="mt-2 text-sm text-gray-600">When the form wants a JPG instead of a PDF.</p>
+          <Link href="/tools/resize-image-to-kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Resize image to any KB →</span>
+            <p className="mt-2 text-sm text-gray-600">Use exact pixels and a custom file limit when a form wants a JPG instead of a PDF.</p>
           </Link>
-          <Link href="/tools/signature-resize-10kb-to-20kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-            <span className="font-semibold text-blue-700">Signature Resize 10KB–20KB →</span>
-            <p className="mt-2 text-sm text-gray-600">Signatures with a minimum and maximum size.</p>
+          <Link href="/tools/signature-resize" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Signature resizer →</span>
+            <p className="mt-2 text-sm text-gray-600">Fix signatures that have a minimum and maximum file size.</p>
           </Link>
         </div>
       </section>

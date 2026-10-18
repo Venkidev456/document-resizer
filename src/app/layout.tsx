@@ -12,9 +12,9 @@ const AD_PATHS = getAdEligiblePaths();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Exam Photo Resizer & Signature Tool | Free Online | KbSnap',
-  description: 'Resize exam photos and signatures for SSC, NEET, UPSC, IBPS and other Indian government forms. 100% client-side and private.',
-  keywords: 'exam photo resizer, signature resize, SSC photo resize, NEET photo size, document resize',
+  title: 'Photo, Signature & PDF Resizer | Free Online | KbSnap',
+  description: 'Resize and compress photos, signatures and PDFs for form uploads, document checks and online applications. 100% client-side and private.',
+  keywords: 'photo resizer, signature resize, pdf compressor, image resize, document resize',
   authors: [{ name: 'KbSnap.in', url: '/' }],
   manifest: '/manifest.webmanifest',
   robots: {

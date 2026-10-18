@@ -1,9 +1,7 @@
 import { getAllExams } from '@/data/exams';
 import { getGuideBySlug } from '@/data/guides';
 import HeroSection from '@/components/HeroSection';
-import CategoryGrid from '@/components/CategoryGrid';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
-import ExamRequirementsTable from '@/components/ExamRequirementsTable';
 import ComparisonTable from '@/components/ComparisonTable';
 import { CONTACT_EMAIL, OWNER_PERSON_SCHEMA } from '@/lib/site';
 import { getVerifiedExamIds } from '@/data/specVerification';
@@ -64,12 +62,10 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
     id: 'size',
     heading: 'By size',
     tools: [
-      { href: '/tools/resize-image-to-20kb', label: 'Resize Image to 20KB', description: 'For signatures and small photo slots.' },
-      { href: '/tools/resize-image-to-50kb', label: 'Resize Image to 50KB', description: 'The most common exam photo limit.' },
-      { href: '/tools/resize-image-to-100kb', label: 'Resize Image to 100KB', description: 'For certificates and larger photos.' },
-      { href: '/tools/resize-image-to-200kb', label: 'Resize Image to 200KB', description: 'Scans and high-quality photos.' },
-      { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature 10KB to 20KB', description: 'Hit both the minimum and maximum.' },
-      { href: '/tools/merge-pdf-under-200kb', label: 'Merge PDF under 200KB', description: 'Combine documents into one PDF under 200KB.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Set the exact photo size and KB limit for your form.' },
+      { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Crop, clean and trim signatures to the required box.' },
+      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Verify the pixel and KB size before uploading.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink documents to the limit the form accepts.' },
     ],
   },
 ].map((group) => ({
@@ -103,8 +99,8 @@ export default function Home() {
       a: 'No. Every KbSnap tool, for photos, signatures and PDFs, works in your browser. Cropping, resizing, compressing and merging all happen on your device, and your files are never uploaded.',
     },
     {
-      q: 'Will this work for my exam?',
-      a: `KbSnap has presets for ${exams.length} Indian exams (SSC, NEET, UPSC, IBPS, RRB, GATE, state PSCs and more); ${verifiedCount} of them are checked against the current official notification. For any other exam, enter the pixel size and KB limit from your notification. Always confirm the final rule in the official notice.`,
+      q: 'Will this work for my form or portal?',
+      a: `Yes. KbSnap works for application forms, government portals, university uploads, and other services that specify a pixel size, file format, or KB limit. If the form gives a precise rule, enter it in the tool and check the preview before you download.`,
     },
     {
       q: 'Can I adjust brightness and contrast?',
@@ -160,7 +156,7 @@ export default function Home() {
     name: 'KbSnap.in',
     url: 'https://www.kbsnap.in',
     logo: 'https://www.kbsnap.in/kbsnap-logo.svg',
-    description: 'Free photo, signature and PDF tools for exam and application forms. Files are processed in your browser.',
+    description: 'Free photo, signature and PDF tools for forms, uploads and document checks. Files are processed in your browser.',
     founder: OWNER_PERSON_SCHEMA,
     contactPoint: {
       '@type': 'ContactPoint',
@@ -249,7 +245,7 @@ export default function Home() {
           ))}
         </div>
         <a href="/tools" className="mt-6 sm:mt-8 inline-block font-semibold text-blue-700 hover:underline">
-          See all tools →
+          Browse image tools →
         </a>
       </section>
 
@@ -262,10 +258,10 @@ export default function Home() {
           <h2 className="text-2xl sm:text-3xl font-bold mb-8 text-center">How It Works</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { step: '1', title: 'Choose', desc: 'Choose your tool or exam' },
-              { step: '2', title: 'Add your file', desc: 'Add a photo, signature or PDF' },
-              { step: '3', title: 'Set & adjust', desc: 'Set the size and adjust' },
-              { step: '4', title: 'Download', desc: 'Check the result and download' },
+              { step: '1', title: 'Choose', desc: 'Pick the right utility' },
+              { step: '2', title: 'Add your file', desc: 'Upload a photo, signature or PDF' },
+              { step: '3', title: 'Set & adjust', desc: 'Choose the exact size and crop' },
+              { step: '4', title: 'Download', desc: 'Review and save the file' },
             ].map((item) => (
               <div key={item.step} className="text-center">
                 <div className="bg-blue-600 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-xl font-bold mx-auto mb-3 sm:mb-4">
@@ -279,32 +275,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Exam photo & signature presets: categories, quick access, preset table */}
       <div className="bg-gray-50">
-        <CategoryGrid />
-
-        <section className="max-w-6xl mx-auto px-3 sm:px-4 pb-8 sm:pb-12">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Quick Access</h2>
+        <section className="max-w-6xl mx-auto px-3 sm:px-4 py-8 sm:py-12">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Popular utility tools</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {featuredExams.map((exam) =>
-              exam ? (
-                <a
-                  key={exam.id}
-                  href={`/resize/${exam.id}`}
-                  className="border rounded-lg bg-white p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 min-h-32 sm:min-h-36 flex flex-col justify-between"
-                >
-                  <div>
-                    <h3 className="font-bold text-base sm:text-lg mb-2">{exam.name}</h3>
-                    <p className="text-sm text-gray-600 mb-3 sm:mb-4">{exam.documents.length} documents</p>
-                  </div>
-                  <span className="text-blue-600 font-semibold text-sm">Launch Tool →</span>
-                </a>
-              ) : null
-            )}
+            {[
+              { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', desc: 'Exact pixels and KB target' },
+              { href: '/tools/signature-resize', label: 'Signature Resizer', desc: 'Clean and resize signatures' },
+              { href: '/tools/compress-pdf', label: 'Compress PDF', desc: 'Reduce PDF size for forms' },
+              { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', desc: 'Turn images into a single PDF' },
+            ].map((tool) => (
+              <a
+                key={tool.href}
+                href={tool.href}
+                className="border rounded-lg bg-white p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 min-h-32 sm:min-h-36 flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-bold text-base sm:text-lg mb-2">{tool.label}</h3>
+                  <p className="text-sm text-gray-600 mb-3 sm:mb-4">{tool.desc}</p>
+                </div>
+                <span className="text-blue-600 font-semibold text-sm">Launch Tool →</span>
+              </a>
+            ))}
           </div>
         </section>
-
-        <ExamRequirementsTable />
       </div>
 
       {/* Comparison Table */}

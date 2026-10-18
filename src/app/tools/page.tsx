@@ -1,5 +1,3 @@
-import React from 'react';
-import { getAllExams, getExamCategories } from '@/data/exams';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
@@ -9,52 +7,19 @@ import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
   ...PAGE_META['/tools'],
-  keywords: ['exam photo resize tool', 'signature resize', 'document resizer', 'exam finder'],
+  keywords: ['image resize tool', 'signature resize', 'document resizer', 'pdf compressor'],
   alternates: {
     canonical: 'https://www.kbsnap.in/tools',
   },
 };
 
 export default function ToolsPage() {
-  const allExams = getAllExams();
-  const categories = getExamCategories();
-
   const toolsSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'KbSnap Exam Document Resizer Directory',
+    name: 'KbSnap Document Tool Directory',
     description: metadata.description,
     url: `${SITE_URL}/tools`,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: allExams.length,
-      itemListElement: allExams.map((exam, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: exam.name,
-        url: `${SITE_URL}/resize/${exam.id}`,
-      })),
-    },
-  };
-
-  // Group exams by category
-  const examsByCategory = categories.reduce(
-    (acc, cat) => {
-      acc[cat] = allExams.filter((exam) => exam.category === cat);
-      return acc;
-    },
-    {} as Record<string, typeof allExams>
-  );
-
-  const categoryEmojis: Record<string, string> = {
-    Central: '🏛️',
-    Banking: '🏦',
-    Police: '🚔',
-    StatePSC: '🏢',
-    Judiciary: '⚖️',
-    Academic: '🎓',
-    Defence: '🛡️',
-    Other: '📋',
   };
 
   return (
@@ -63,16 +28,14 @@ export default function ToolsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsSchema) }}
       />
-      {/* Header */}
       <div className="mb-10 text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold mb-4">Free Image, PDF &amp; Exam Tools</h1>
-        <p className="text-gray-600 text-lg">
-          Resize, compress and convert files for online forms — plus photo and signature presets for {allExams.length}+ exams.
-          Everything runs in your browser.
+        <h1 className="mb-4 text-3xl font-bold sm:text-4xl">Free Image, PDF &amp; Utility Tools</h1>
+        <p className="text-lg text-gray-600">
+          Resize, compress and convert files for online forms, job portals and government applications. Everything runs in your browser.
         </p>
       </div>
 
-      {TOOL_CATALOG.filter((group) => group.id !== 'exam').map((group) => (
+      {TOOL_CATALOG.map((group) => (
         <section key={group.id} className="mb-10" aria-labelledby={`tools-${group.id}`}>
           <h2 id={`tools-${group.id}`} className="mb-4 text-2xl font-bold">{group.label.replace(/^./, (c) => c.toUpperCase())}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -91,7 +54,7 @@ export default function ToolsPage() {
       ))}
 
       <section className="mb-12 border-y border-gray-200 py-8" aria-labelledby="tools-by-size">
-        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Tools by file size &amp; exam</h2>
+        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Tools by file size</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LANDING_PAGES.map((page) => (
             <Link
@@ -106,72 +69,15 @@ export default function ToolsPage() {
         </div>
       </section>
 
-      <h2 id="exam-directory" className="mb-6 scroll-mt-24 text-center text-3xl font-bold">Exam Directory</h2>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-        <div className="bg-blue-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-blue-600">{allExams.length}</div>
-          <div className="text-sm text-gray-600">Exams</div>
-        </div>
-        <div className="bg-green-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-green-600">{categories.length}</div>
-          <div className="text-sm text-gray-600">Categories</div>
-        </div>
-        <div className="bg-purple-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-purple-600">
-            {Math.max(...allExams.map((e) => e.documents.length))}
-          </div>
-          <div className="text-sm text-gray-600">Doc Types</div>
-        </div>
-        <div className="bg-orange-50 rounded-lg p-4 text-center">
-          <div className="text-3xl font-bold text-orange-600">0</div>
-          <div className="text-sm text-gray-600">Files uploaded</div>
-        </div>
-      </div>
-
-      {/* Exams by Category */}
-      {categories.map((category) => (
-        <section key={category} className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span>{categoryEmojis[category] || '📋'}</span>
-            {category}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {examsByCategory[category]?.map((exam) => (
-              <Link
-                key={exam.id}
-                href={`/resize/${exam.id}`}
-                className="block p-4 border border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-lg hover:bg-blue-50 transition-all"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-semibold text-gray-900 flex-1">{exam.name}</h3>
-                  <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded ml-2">
-                    {exam.documents.length}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-500 mb-3">
-                  {exam.documents.map((d) => d.label || d.type).join(' • ')}
-                </p>
-                <span className="text-blue-600 font-semibold text-sm hover:text-blue-700">
-                  Launch →
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      {/* CTA */}
       <div className="mt-12 text-center">
-        <div className="bg-gray-50 rounded-lg p-8">
-          <h3 className="text-xl font-bold mb-2">Can't find your exam?</h3>
-          <p className="text-gray-600 mb-4">
-            Use custom dimensions to resize for any exam
+        <div className="rounded-lg bg-gray-50 p-8">
+          <h3 className="mb-2 text-xl font-bold">Need a custom size?</h3>
+          <p className="mb-4 text-gray-600">
+            Use the resize tool with your exact width, height and KB target.
           </p>
           <Link
             href="/tools/resize-image-to-kb"
-            className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700"
+            className="inline-block rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white hover:bg-blue-700"
           >
             Custom Size
           </Link>

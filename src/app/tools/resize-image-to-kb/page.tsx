@@ -3,7 +3,6 @@ import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
-import { getCheckPresets, type CheckPreset } from '@/data/uploadCheckPresets';
 import { isIndexableToolPath } from '@/lib/internalLinks';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
@@ -72,21 +71,6 @@ const faqItems = [
     answer: 'Use the Signature resize 10KB–20KB page. It enforces the 10KB minimum as well as the 20KB maximum, so the file passes both ends of the rule.',
   },
 ];
-
-function formatRange(rules: CheckPreset['rules']): string {
-  if (!rules.maxKB) return '—';
-  return rules.minKB ? `${rules.minKB}–${rules.maxKB}KB` : `up to ${rules.maxKB}KB`;
-}
-
-const VERIFIED_ROWS = (() => {
-  const byExam = new Map<string, { examId: string; examName: string; photo?: string; signature?: string; checkedOn: string; sourceUrl: string }>();
-  for (const preset of getCheckPresets()) {
-    const row = byExam.get(preset.examId) ?? { examId: preset.examId, examName: preset.examName, checkedOn: preset.checkedOn, sourceUrl: preset.sourceUrl };
-    row[preset.document] = formatRange(preset.rules);
-    byExam.set(preset.examId, row);
-  }
-  return [...byExam.values()];
-})();
 
 const VISIBLE_SIZE_PAGES = SIZE_PAGES.filter((size) => isIndexableToolPath(`/tools/resize-image-to-${size.kb}kb`));
 
@@ -221,46 +205,6 @@ export default function ResizeImageToKBPage() {
             .
           </p>
         </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 pb-12" data-testid="verified-exam-limits">
-        <h2 className="text-2xl font-bold">Exam limits checked against the official notice</h2>
-        <p className="mt-3 max-w-3xl leading-7 text-gray-700">
-          These are the KB ranges KbSnap uses for exams it has checked against the official notification. Where a notice
-          gives only a maximum, no minimum is shown; where it gives two different ranges, KbSnap uses the range that
-          satisfies both. Open the exam page for the official wording.
-        </p>
-        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Verified exam photo and signature limits">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-gray-300">
-                <th className="py-3 pr-4">Exam</th>
-                <th className="py-3 pr-4">Photo</th>
-                <th className="py-3 pr-4">Signature</th>
-                <th className="py-3">Checked</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-700">
-              {VERIFIED_ROWS.map((row) => (
-                <tr key={row.examId} className="border-b border-gray-200">
-                  <td className="py-3 pr-4 font-semibold">
-                    <Link href={`/resize/${row.examId}`} className="text-blue-700 hover:underline">{row.examName}</Link>
-                  </td>
-                  <td className="py-3 pr-4">{row.photo ?? 'Captured live'}</td>
-                  <td className="py-3 pr-4">{row.signature ?? '—'}</td>
-                  <td className="py-3">
-                    <a href={row.sourceUrl} className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
-                      {row.checkedOn}
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-sm text-gray-600">
-          Every check is listed on the <Link href="/spec-updates" className="text-blue-700 underline">spec updates page</Link>.
-        </p>
       </section>
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">

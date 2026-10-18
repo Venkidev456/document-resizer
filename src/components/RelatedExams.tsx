@@ -25,7 +25,7 @@ export default function RelatedExams({ currentExam, allExamsInCategory }: Relate
         {relatedExams.map((exam) => (
           <Link
             key={exam.id}
-            href={`/resize/${exam.id}`}
+            href="/tools/resize-image-to-kb"
             className="group border rounded-lg p-4 hover:shadow-lg transition hover:border-blue-400 bg-white"
           >
             <h3 className="font-bold text-sm mb-2 group-hover:text-blue-600 transition line-clamp-2">

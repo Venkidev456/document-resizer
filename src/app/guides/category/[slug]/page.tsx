@@ -175,11 +175,11 @@ export default async function CategoryGuidesPage({ params }: CategoryGuidesPageP
               </div>
             )}
 
-            {/* Exam-Specific Guides */}
+            {/* Form-specific Guides */}
             {guidesByType.examination.length > 0 && (
               <div className="mb-12">
                 <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                  🎯 Exam-Specific Tips
+                  🎯 Form-specific Tips
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {guidesByType.examination.map((guide) => (
@@ -229,7 +229,7 @@ export default async function CategoryGuidesPage({ params }: CategoryGuidesPageP
               {examsInCategory.slice(0, 8).map((exam) => (
                 <Link
                   key={exam.id}
-                  href={`/resize/${exam.id}`}
+                  href="/tools/resize-image-to-kb"
                   className="border rounded-lg p-4 hover:shadow-lg transition hover:border-blue-400 bg-white"
                 >
                   <h3 className="font-bold text-sm mb-2 line-clamp-2">{exam.name}</h3>

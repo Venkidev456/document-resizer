@@ -1,7 +1,7 @@
 {
-  "name": "KbSnap.in - Exam Upload Tool",
+  "name": "KbSnap.in - Image and PDF Tools",
   "short_name": "KbSnap.in",
-  "description": "One Snap, Exact KB! Prepare exam photographs and signatures locally on your device.",
+  "description": "Resize, compress, convert and prepare your images and PDF files locally in your browser.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

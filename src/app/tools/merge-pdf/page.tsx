@@ -80,12 +80,12 @@ const schemas = [
 ];
 
 const related = [
-  { href: '/tools/merge-pdf-under-200kb', label: 'Merge PDF under 200KB', description: 'One combined file for strict portal limits.' },
   { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink a single PDF to 50KB–500KB.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Only photos? Turn them into a PDF with page options.' },
   { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Make document photos smaller before merging.' },
   { href: '/tools/split-pdf', label: 'Split PDF', description: 'Take pages out of a PDF instead.' },
   { href: '/tools/add-page-numbers', label: 'Add Page Numbers', description: 'Number the pages of the merged PDF.' },
+  { href: '/tools/organize-pdf', label: 'Organize PDF', description: 'Reorder or rotate pages before finalizing the combined file.' },
 ];
 
 export default function MergePdfPage() {

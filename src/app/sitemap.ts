@@ -15,7 +15,6 @@ import {
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const exams = getAllExams();
   const guides = GUIDES.filter(isGuideIndexable);
   const guideCategories = CATEGORY_DESCRIPTIONS.filter((category) => isGuideCategoryIndexable(category.id));
   const baseUrl = SITE_URL;
@@ -23,21 +22,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date(`${CONTENT_UPDATED}T00:00:00Z`);
   const toolPagesModified = new Date(`${TOOL_PAGES_UPDATED}T00:00:00Z`);
 
-  // Individual exam routes (noindexed long-tail exams are left out)
-  const examRoutes = exams.filter(isExamIndexable).map((exam) => ({
-    url: `${baseUrl}/resize/${exam.id}`,
-    lastModified: toolPagesModified,
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
+  // Exam preset pages are intentionally removed from the sitemap to avoid low-value indexation.
+  const examRoutes: MetadataRoute.Sitemap = [];
 
-  // Category routes
-  const categoryRoutes = CATEGORY_DESCRIPTIONS.filter((category) => isExamCategoryIndexable(category.id)).map((category) => ({
-    url: `${baseUrl}/exams/${category.slug}`,
-    lastModified,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
+  // Category routes are also intentionally removed; category hubs are not indexed as exam preset directories.
+  const categoryRoutes: MetadataRoute.Sitemap = [];
 
   // Guide routes
   const guideRoutes = guides.map((guide) => ({
@@ -192,5 +181,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...staticRoutes, ...landingRoutes, ...categoryRoutes, ...guideCategoryRoutes, ...guideRoutes, ...examRoutes];
+  return [...staticRoutes, ...landingRoutes, ...guideCategoryRoutes, ...guideRoutes];
 }

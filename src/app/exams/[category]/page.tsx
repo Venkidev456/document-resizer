@@ -102,7 +102,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: exam.name,
-      url: `${SITE_URL}/resize/${exam.id}`,
+      url: `${SITE_URL}/tools/resize-image-to-kb`,
     })),
   };
 
@@ -177,7 +177,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             {exams.map((exam) => (
               <Link
                 key={exam.id}
-                href={`/resize/${exam.id}`}
+                href="/tools/resize-image-to-kb"
                 className="group border rounded-lg p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 bg-white min-h-44 sm:min-h-48 flex flex-col justify-between"
               >
                 {/* Exam Name */}
@@ -270,7 +270,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             Choose an exam above and prepare your perfect application photo in seconds.
           </p>
           <Link
-            href={exams.length > 0 ? `/resize/${exams[0].id}` : '/'}
+            href={exams.length > 0 ? '/tools/resize-image-to-kb' : '/'}
             className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition"
           >
             Start Now

@@ -7,7 +7,7 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
 
-type DesktopMenu = 'tools' | 'exams' | null;
+type DesktopMenu = 'image' | 'pdf' | null;
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -52,7 +52,6 @@ export default function Navbar() {
     </button>
   );
 
-  // Menus stay in the DOM (just hidden) so crawlers see every tool link.
   const panelClass = (menu: Exclude<DesktopMenu, null>) =>
     `absolute top-full rounded-lg border bg-white shadow-lg transition-all ${
       desktopMenu === menu ? 'visible opacity-100' : 'invisible opacity-0'
@@ -82,16 +81,16 @@ export default function Navbar() {
           {/* Desktop menu */}
           <div className="relative hidden items-center gap-7 md:flex">
             <div
-              onMouseEnter={() => setDesktopMenu('tools')}
+              onMouseEnter={() => setDesktopMenu('image')}
               onMouseLeave={() => setDesktopMenu(null)}
             >
-              {menuButton('tools', 'Tools')}
+              {menuButton('image', 'Image tools')}
               <div
-                id="nav-menu-tools"
-                className={`${panelClass('tools')} right-0 w-[42rem] max-w-[calc(100vw-1.5rem)] p-5`}
+                id="nav-menu-image"
+                className={`${panelClass('image')} right-0 w-[42rem] max-w-[calc(100vw-1.5rem)] p-5`}
               >
-                <div className="grid grid-cols-3 gap-6">
-                  {TOOL_CATALOG.map((group) => (
+                <div className="grid grid-cols-2 gap-6">
+                  {TOOL_CATALOG.filter((group) => group.id === 'image').map((group) => (
                     <div key={group.id}>
                       <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">{group.label}</p>
                       <ul className="space-y-1">
@@ -115,35 +114,50 @@ export default function Navbar() {
                   onClick={closeAll}
                   className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
                 >
-                  See all tools and exams →
+                  Browse image tools →
                 </Link>
               </div>
             </div>
 
             <div
-              className="relative"
-              onMouseEnter={() => setDesktopMenu('exams')}
+              onMouseEnter={() => setDesktopMenu('pdf')}
               onMouseLeave={() => setDesktopMenu(null)}
             >
-              {menuButton('exams', 'Exams')}
-              <div id="nav-menu-exams" className={`${panelClass('exams')} left-0 w-64 py-2`}>
-                {CATEGORY_DESCRIPTIONS.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    href={`/exams/${cat.slug}`}
-                    onClick={closeAll}
-                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50"
-                  >
-                    <span className="text-xl" aria-hidden="true">{cat.icon}</span>
-                    <span className="text-sm font-semibold">{cat.name}</span>
-                  </Link>
-                ))}
+              {menuButton('pdf', 'PDF tools')}
+              <div
+                id="nav-menu-pdf"
+                className={`${panelClass('pdf')} right-0 w-[28rem] max-w-[calc(100vw-1.5rem)] p-5`}
+              >
+                <div className="space-y-3">
+                  {TOOL_CATALOG.filter((group) => group.id === 'pdf').map((group) => (
+                    <div key={group.id}>
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">{group.label}</p>
+                      <ul className="space-y-1">
+                        {group.tools.map((tool) => (
+                          <li key={tool.href}>
+                            <Link
+                              href={tool.href}
+                              onClick={closeAll}
+                              className="block rounded px-2 py-1.5 text-sm font-medium text-gray-900 hover:bg-blue-50 hover:text-blue-700"
+                            >
+                              {tool.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  href="/tools"
+                  onClick={closeAll}
+                  className="mt-4 block border-t pt-3 text-sm font-semibold text-blue-700 hover:underline"
+                >
+                  Browse PDF tools →
+                </Link>
               </div>
             </div>
 
-            <Link href="/tools" className="font-medium hover:text-blue-600">
-              All Tools
-            </Link>
             <Link href="/guides" className="font-medium hover:text-blue-600">
               Guides
             </Link>
@@ -166,18 +180,11 @@ export default function Navbar() {
         {/* Mobile menu */}
         {isOpen && (
           <div className="mt-4 max-h-[75vh] space-y-1 overflow-y-auto md:hidden">
-            {[
-              ...TOOL_CATALOG.map((group) => ({
-                id: group.id,
-                label: group.label,
-                links: group.tools.map((tool) => ({ href: tool.href, label: tool.label })),
-              })),
-              {
-                id: 'categories',
-                label: 'Exams by category',
-                links: CATEGORY_DESCRIPTIONS.map((cat) => ({ href: `/exams/${cat.slug}`, label: `${cat.icon} ${cat.name}` })),
-              },
-            ].map((section) => (
+            {TOOL_CATALOG.map((group) => ({
+              id: group.id,
+              label: group.label,
+              links: group.tools.map((tool) => ({ href: tool.href, label: tool.label })),
+            })).map((section) => (
               <div key={section.id}>
                 <button
                   type="button"
@@ -209,7 +216,6 @@ export default function Navbar() {
             ))}
 
             {[
-              { href: '/tools', label: 'All Tools' },
               { href: '/guides', label: 'Guides' },
               { href: '/about', label: 'About' },
               { href: '/contact', label: 'Contact' },

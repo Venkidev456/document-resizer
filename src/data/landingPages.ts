@@ -69,30 +69,25 @@ export interface LandingPage {
 }
 
 const IMAGE_RELATED: LandingLink[] = [
-  { href: '/tools/resize-image-to-10kb', label: 'Resize image to 10KB', description: 'Tiny signature and thumb slots.' },
-  { href: '/tools/resize-image-to-20kb', label: 'Resize image to 20KB', description: 'For signatures and small photo slots.' },
-  { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'The most common exam photo limit.' },
-  { href: '/tools/resize-image-to-100kb', label: 'Resize image to 100KB', description: 'For certificates and larger photos.' },
-  { href: '/tools/resize-image-to-200kb', label: 'Resize image to 200KB', description: 'Scans and high-quality photos.' },
-  { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Hit both the minimum and maximum.' },
-  { href: '/tools/resize-image-to-kb', label: 'Resize image in KB (any size)', description: 'Any KB limit and pixel size.' },
+  { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the exact pixels and KB limit the form needs.' },
+  { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Crop and compress signatures without stretching the ink.' },
+  { href: '/tools/photo-size-checker', label: 'Photo size checker', description: 'Check the image before uploading to the portal.' },
+  { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to upload-friendly JPG.' },
   { href: '/tools/image-compressor', label: 'Image compressor (bulk)', description: 'Compress up to 20 images at once, download as ZIP.' },
+  { href: '/tools/add-name-date-on-photo', label: 'Add name and date on photo', description: 'Place the required print on the front of the photo.' },
 ];
 
 const PDF_RELATED: LandingLink[] = [
-  { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Strict certificate and marksheet limits.' },
-  { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Multi-page documents with a 200KB cap.' },
-  { href: '/tools/compress-pdf-to-300kb', label: 'Compress PDF to 300KB', description: 'Longer scans and combined documents.' },
-  { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose any target size.' },
+  { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose any target size from 50KB to 500KB.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Turn photos or scans into a PDF with a KB limit.' },
   { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several PDFs and images into one file.' },
+  { href: '/tools/split-pdf', label: 'Split PDF', description: 'Keep only the pages the portal wants to upload.' },
   { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Portal wants JPG? Convert pages to images.' },
 ];
 
 const JPG_PDF_RELATED: LandingLink[] = [
-  { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Strictest limit — one clean page.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF converter (any size)', description: 'No size limit, A4, Letter, or image size.' },
-  { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Already have a PDF? Shrink it instead.' },
+  { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Already have a PDF? Shrink it instead.' },
   { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Add existing PDFs to your images in one file.' },
 ];
 
@@ -202,8 +197,9 @@ const CONVERTER_PAGES: LandingPage[] = [
       PRIVACY_FAQ,
     ],
     related: [
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Crop to exact pixels for exam photos.' },
-      ...without(CONVERTER_RELATED, 'heic-to-jpg-under-50kb').slice(0, 3),
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set exact pixels and a custom file limit.' },
+      { href: '/tools/photo-size-checker', label: 'Photo size checker', description: 'Check dimensions and file size before upload.' },
+      { href: '/tools/image-compressor', label: 'Image compressor', description: 'Compress multiple images before upload.' },
     ],
   },
   {
@@ -520,7 +516,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       ...without(IMAGE_RELATED, 'resize-image-to-100kb'),
-      { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'When the form needs a PDF instead.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'When the form needs a PDF instead.' },
     ],
   },
   {
@@ -590,8 +586,8 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { href: '/tools/signature-resize', label: 'Signature resizer (custom)', description: 'Any size and KB target.' },
       { href: '/guides/how-to-scan-signature', label: 'How to scan a signature', description: 'Get a clean image first.' },
-      { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
-      { href: '/tools/resize-image-to-20kb', label: 'Resize image to 20KB', description: 'Max-only 20KB compression.' },
+      { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Clean and trim signatures to the required box.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the exact pixel size and KB limit.' },
     ],
   },
   {
@@ -653,7 +649,7 @@ export const LANDING_PAGES: LandingPage[] = [
         { href: '/tools/split-pdf', label: 'Keep only the pages the form needs', description: 'Split the PDF and upload just the required page or pages. Fewer pages leave more KB for each.' },
         { href: '/guides/scan-documents-with-phone', label: 'Rescan in greyscale at a lower resolution', description: 'Use your scanner app’s greyscale or B&W filter and crop to the paper edge. This usually saves more than any compression setting.' },
         { href: '/tools/jpg-to-pdf', label: 'Rebuild the PDF from page photos', description: 'If the original PDF is a mix of large images, photograph each page and build a new PDF with the 100KB limit selected.' },
-        { href: '/tools/compress-pdf-to-200kb', label: 'Check whether the form allows 200KB', description: 'Some forms allow a larger limit for multi-page documents. Use it rather than squeezing four pages into 100KB.' },
+        { href: '/tools/compress-pdf', label: 'Check whether the form allows 200KB', description: 'Some forms allow a larger limit for multi-page documents. Use it rather than squeezing four pages into 100KB.' },
       ],
     },
     steps: [
@@ -740,7 +736,7 @@ export const LANDING_PAGES: LandingPage[] = [
         { href: '/tools/split-pdf', label: 'Drop pages the form does not ask for', description: 'Split out instructions pages, blank backs and duplicate copies, then compress what is left.' },
         { href: '/guides/scan-documents-with-phone', label: 'Rescan the heaviest page in greyscale', description: 'One colour photo-scan can use more than the rest of the file together. Rescan it cropped and in greyscale.' },
         { href: '/tools/merge-pdf', label: 'Re-merge separate scans under 200KB', description: 'If the pages came from different PDFs, merge them again with a 200KB size limit set.' },
-        { href: '/tools/compress-pdf-to-100kb', label: 'Need it even smaller?', description: 'For a single page that must be under 100KB, use the 100KB page and its page-budget table.' },
+        { href: '/tools/compress-pdf', label: 'Need it even smaller?', description: 'For a single page that must be under 100KB, use the custom PDF tool and set the form limit.' },
       ],
     },
     steps: [
@@ -828,10 +824,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Which SSC exams are covered?', a: 'CGL, CHSL, GD, MTS, Stenographer, and Selection Post — open each exam page for its specific sizes.' },
     ],
     related: [
-      { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Enforces the SSC-style minimum and maximum.' },
+      { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Enforces the SSC-style minimum and maximum.' },
       { href: '/guides/how-to-scan-signature', label: 'How to scan a signature', description: 'Get a clean signature image first.' },
       { href: '/guides/photo-rejection-reasons', label: 'Why exam photos get rejected', description: '10 common reasons.' },
-      { href: '/exams/central', label: 'All central government exams', description: 'UPSC, RRB, and more.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the exact pixel size and file-size target for a form.' },
     ],
   },
   {
@@ -892,7 +888,7 @@ export const LANDING_PAGES: LandingPage[] = [
       items: [
         { href: '/guides/scan-documents-with-phone', label: 'Rescan with your phone’s document mode', description: 'A straightened, cropped black-and-white scan needs a fraction of the bytes of a colour photo.' },
         { href: '/tools/split-pdf', label: 'Already have a multi-page PDF?', description: 'Split out just the page the form asks for, then convert or compress that page alone.' },
-        { href: '/tools/compress-pdf-to-100kb', label: 'Check whether the form allows 100KB', description: 'If it does, the extra room keeps small print and seals far clearer.' },
+        { href: '/tools/compress-pdf', label: 'Check whether the form allows 100KB', description: 'If it does, the extra room keeps small print and seals far clearer.' },
         { href: '/tools/heic-to-jpg', label: 'iPhone photo in HEIC format?', description: 'HEIC is converted automatically here, but you can also convert it to JPG first.' },
       ],
     },
@@ -1149,7 +1145,7 @@ export const LANDING_PAGES: LandingPage[] = [
     fixes: {
       heading: 'Still over 10KB, or too blurry? Try these',
       items: [
-        { href: '/tools/signature-resize-10kb-to-20kb', label: 'Form says 10KB to 20KB?', description: 'Use the range page so the file lands above the minimum as well as below the maximum.' },
+        { href: '/tools/signature-resize', label: 'Form says 10KB to 20KB?', description: 'Use the signature resizer so the file lands above the minimum as well as below the maximum.' },
         { href: '/guides/how-to-scan-signature', label: 'Photograph the signature again', description: 'Daylight, black ink, white paper and a straight-on shot shrink far better than a shadowy photo.' },
         { href: '/guides/kb-pixels-dpi-explained', label: 'Understand KB, pixels and DPI', description: 'Why pixel size, not DPI, decides how small the file can get.' },
         { href: '/tools/heic-to-jpg', label: 'iPhone photo will not open?', description: 'Convert HEIC to JPG first, then resize it to 10KB here.' },
@@ -1296,7 +1292,7 @@ export const LANDING_PAGES: LandingPage[] = [
         { href: '/tools/resize-image-to-kb', label: 'Lower the width, not just the quality', description: 'Set the width to about 1600 px for a photo or 1400 px for a scan, then compress again. Fewer pixels keep detail better than very low JPEG quality.' },
         { href: '/guides/scan-documents-with-phone', label: 'Crop and rescan the document', description: 'Crop to the paper edge and shoot in even light. Shadows and background texture are what make scans heavy.' },
         { href: '/tools/heic-to-jpg', label: 'Convert iPhone HEIC photos first if your form rejects them', description: 'This tool already reads HEIC. Use the converter if you only need a JPG copy without resizing.' },
-        { href: '/tools/jpg-to-pdf', label: 'Several pages? Make one PDF instead', description: 'Combine the page photos into a single PDF with a 200KB limit rather than forcing them into one image.' },
+        { href: '/tools/merge-pdf', label: 'Several pages? Merge them into one PDF', description: 'Combine the page photos into a single PDF and use the main compress-pdf tool for the final limit.' },
       ],
     },
     steps: [
@@ -1324,7 +1320,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       ...without(IMAGE_RELATED, 'resize-image-to-200kb'),
-      { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'When the form needs a PDF instead.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF to the needed size', description: 'When the form needs a PDF instead.' },
     ],
   },
   {
@@ -1380,7 +1376,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       ...without(PDF_RELATED, 'compress-pdf-to-50kb'),
-      { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Start from a photo instead.' },
+      { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Start from the main converter instead of a keyword-only variant.' },
     ],
   },
   {
@@ -1583,8 +1579,8 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
-      { href: '/resize/neet-ug', label: 'NEET UG photo resizer', description: 'Photo and signature sizes from the 2026 bulletin.' },
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Without name and date.' },
+      { href: '/tools/resize-image-to-kb', label: 'NEET UG photo resizer', description: 'Use the supported resize tool with the official photo and signature sizes.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image to exact size', description: 'Set the correct pixels and KB limit without a keyword-only variant.' },
       { href: '/guides/name-and-date-on-exam-photo', label: 'Name and date on photo guide', description: 'Formats and common mistakes.' },
     ],
   },
@@ -1642,8 +1638,8 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Are my photo and signature uploaded?', a: 'No. They are combined on your device and never sent to KbSnap.' },
     ],
     related: [
-      { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'Separate signature upload.' },
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Separate photo upload.' },
+      { href: '/tools/signature-resize', label: 'Signature resizer', description: 'Separate signature upload.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image to exact KB', description: 'Separate photo upload.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Print name and DOP on the photo.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport size photo maker', description: 'Print sheets for studio-style photos.' },
     ],
@@ -1725,10 +1721,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Is my photo uploaded?', a: 'No. The photo and print sheet are created in your browser.' },
     ],
     related: [
-      { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Exam photo uploads.' },
       { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Any KB limit and pixel size.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & signature joiner', description: 'One combined upload image.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add name & date on photo', description: 'Name and DOP below the photo.' },
+      { href: '/tools/photo-size-checker', label: 'Photo size checker', description: 'Confirm dimensions and file size before upload.' },
     ],
   },
   {
@@ -1785,9 +1781,9 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/merge-pdf', label: 'Merge PDF (no size limit)', description: 'Lossless merge of any number of pages.' },
-      { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Shrink a single PDF.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Choose the exact max size the form allows and keep the pages readable.' },
       { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Only images? Convert them directly with a size limit.' },
-      { href: '/tools/compress-pdf-to-100kb', label: 'Compress PDF to 100KB', description: 'Stricter certificate limits.' },
+      { href: '/tools/split-pdf', label: 'Split PDF', description: 'Remove blank or extra pages before the final compression pass.' },
     ],
   },
   ...[100, 200].map((kb): LandingPage => ({
@@ -1842,7 +1838,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG (any size)', description: 'Full-quality images at 72–300 DPI.' },
-      { href: `/tools/compress-pdf-to-${kb}kb`, label: `Compress PDF to ${kb}KB`, description: 'Portal accepts PDFs? Keep it as a PDF.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF (custom size)', description: 'Portal accepts PDFs? Use the main PDF compressor instead of a size-only keyword variant.' },
       { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Already have JPGs? Shrink them in bulk.' },
     ],
   })),

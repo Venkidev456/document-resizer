@@ -1,5 +1,5 @@
 // Legacy Vite-SPA URLs (/resizer/<preset-slug>/ etc.) still indexed/linked externally — 301 them
-// to their Next.js equivalents so link equity isn't lost to 404s.
+// to the current general resize tool so they keep working without exposing the removed exam preset pages.
 
 const RESIZER_SLUG_TO_EXAM = {
   'ssc-cgl-signature': 'ssc-cgl',
@@ -78,18 +78,18 @@ const RESIZER_SLUG_TO_EXAM = {
   'polytechnic-admissions-signature': 'polytechnic',
 };
 
-// Legacy presets with no matching exam page — send to the closest category hub instead.
+// Legacy presets with no matching exam page — route them to a broad tool or category hub instead.
 const RESIZER_SLUG_TO_PATH = {
-  'rpf-constable-photo': '/exams/police',
-  'rpf-constable-signature': '/exams/police',
-  'rpf-si-photo': '/exams/police',
-  'rpf-si-signature': '/exams/police',
-  'iaf-agniveer-vayu-photo': '/exams/defence',
-  'iaf-agniveer-vayu-signature': '/exams/defence',
-  'lic-aao-ado-photo': '/exams/banking',
-  'lic-aao-ado-signature': '/exams/banking',
-  'nabard-grade-a-photo': '/exams/banking',
-  'nabard-grade-a-signature': '/exams/banking',
+  'rpf-constable-photo': '/tools/resize-image-to-kb',
+  'rpf-constable-signature': '/tools/resize-image-to-kb',
+  'rpf-si-photo': '/tools/resize-image-to-kb',
+  'rpf-si-signature': '/tools/resize-image-to-kb',
+  'iaf-agniveer-vayu-photo': '/tools/resize-image-to-kb',
+  'iaf-agniveer-vayu-signature': '/tools/resize-image-to-kb',
+  'lic-aao-ado-photo': '/tools/resize-image-to-kb',
+  'lic-aao-ado-signature': '/tools/resize-image-to-kb',
+  'nabard-grade-a-photo': '/tools/resize-image-to-kb',
+  'nabard-grade-a-signature': '/tools/resize-image-to-kb',
   'custom-spec': '/tools/resize-image-to-kb',
 };
 
@@ -105,19 +105,41 @@ const STATIC_LEGACY = {
   '/guides/mobile-vs-desktop': '/guides/live-photo-capture-guide',
   // Exam-rule guides removed because their claims could not be checked against official notices.
   '/guides/ssc-signature-guidelines': '/guides/name-and-date-on-exam-photo',
-  '/guides/upsc-photo-resize': '/resize/upsc',
+  '/guides/upsc-photo-resize': '/tools/resize-image-to-kb',
   '/guides/rrb-photo-resize': '/guides/photo-rejection-reasons',
   '/guides/neet-jee-photo-guidelines': '/guides/name-and-date-on-exam-photo',
 };
 
 export function getLegacyRedirectMap() {
-  const map = { ...STATIC_LEGACY };
+  const map = {
+    ...STATIC_LEGACY,
+    '/resize': '/tools/resize-image-to-kb',
+    '/resize/:examId': '/tools/resize-image-to-kb',
+    '/exams': '/tools',
+    '/exams/:category': '/tools',
+    '/resizer': '/tools/resize-image-to-kb',
+    '/resizer/:slug': '/tools/resize-image-to-kb',
+  };
   for (const [slug, examId] of Object.entries(RESIZER_SLUG_TO_EXAM)) {
-    map[`/resizer/${slug}`] = `/resize/${examId}`;
+    map[`/resizer/${slug}`] = `/tools/resize-image-to-kb`;
   }
   for (const [slug, path] of Object.entries(RESIZER_SLUG_TO_PATH)) {
     map[`/resizer/${slug}`] = path;
   }
+
+  // Thin / duplicate utility pages should redirect to the main tool page instead of competing as low-value routes.
+  map['/tools/resize-image-to-20kb'] = '/tools/resize-image-to-kb';
+  map['/tools/resize-image-to-30kb'] = '/tools/resize-image-to-kb';
+  map['/tools/compress-pdf-to-50kb'] = '/tools/compress-pdf';
+  map['/tools/compress-pdf-to-500kb'] = '/tools/compress-pdf';
+  map['/tools/jpg-to-pdf-under-50kb'] = '/tools/jpg-to-pdf';
+  map['/tools/jpg-to-pdf-under-100kb'] = '/tools/jpg-to-pdf';
+  map['/tools/jpg-to-pdf-under-200kb'] = '/tools/jpg-to-pdf';
+  map['/tools/jpg-to-pdf-under-300kb'] = '/tools/jpg-to-pdf';
+  map['/tools/pdf-to-jpg-under-100kb'] = '/tools/pdf-to-jpg';
+  map['/tools/pdf-to-jpg-under-200kb'] = '/tools/pdf-to-jpg';
+  map['/tools/heic-to-jpg-under-50kb'] = '/tools/heic-to-jpg';
+  map['/tools/merge-pdf-under-200kb'] = '/tools/merge-pdf';
   return map;
 }
 
@@ -127,7 +149,5 @@ export function getLegacyRedirects() {
     destination,
     permanent: true,
   }));
-  rules.push({ source: '/resizer', destination: '/tools', permanent: true });
-  rules.push({ source: '/resizer/:slug', destination: '/tools', permanent: true });
   return rules;
 }

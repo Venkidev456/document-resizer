@@ -29,7 +29,7 @@ export const GUIDES: Guide[] = [
     description: 'A printed passport photo and an exam upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
     category: 'comparison',
     relatedExams: ['upsc', 'ssc-cgl', 'neet-ug', 'jee-main'],
-    relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-50kb', '/tools/add-name-date-on-photo'],
+    relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-kb', '/tools/add-name-date-on-photo'],
     updated: '2026-09-27',
     content: `# Passport vs. Exam Photo: What's the Difference?
 
@@ -87,7 +87,7 @@ Sizes change between recruitment cycles, and different posts under the same body
     description: 'Wrong pixel size, a file outside the KB range, HEIC instead of JPG, a sideways photo: 10 reasons portals reject photos and signatures, with a fix for each.',
     category: 'guidance',
     relatedExams: ['ssc-cgl', 'neet-ug', 'upsc', 'ibps'],
-    relatedTools: ['/tools/photo-size-checker', '/tools/resize-image-to-50kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
+    relatedTools: ['/tools/photo-size-checker', '/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
     updated: '2026-09-29',
     content: `# Exam Photo Rejected? 10 Common Reasons and How to Fix Each
 
@@ -142,7 +142,7 @@ KbSnap's tools crop to an exact pixel size, compress to a KB range, convert HEIC
     description: 'Get your signature right: hardware tips, lighting, and best practices for scanning or photographing signatures for exam portals.',
     category: 'technique',
     relatedExams: [],
-    relatedTools: ['/tools/signature-resize-10kb-to-20kb', '/tools/signature-resize'],
+    relatedTools: ['/tools/signature-resize', '/tools/photo-size-checker'],
     content: `# How to Scan a Signature Properly for Exam Upload
 
 Signatures are often the hardest document to get right for exam upload — lighting, ink visibility, and cropping are all critical. Here's how to do it correctly.
@@ -289,7 +289,7 @@ A studio photo (usually ₹50–150 for a set) is a safe fallback, but not neces
     description: 'IBPS, SBI and RBI forms ask for four documents: exact sizes, how to write the handwritten declaration, thumb impression rules and mistakes that get rejected.',
     category: 'exam-specific',
     relatedExams: ['ibps', 'sbi-clerk', 'sbi-po', 'rbi-assistant'],
-    relatedTools: ['/tools/resize-image-to-50kb', '/tools/signature-resize-10kb-to-20kb', '/tools/photo-signature-joiner'],
+    relatedTools: ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/photo-signature-joiner'],
     sources: [
       {
         title: 'IBPS CRP-PO/MTs-XVI detailed notification (June 2026), scanning and upload guidelines',
@@ -371,7 +371,7 @@ Keep the original photos and papers. Bank exams often ask candidates to repeat t
     description: 'A step-by-step way to shrink a phone photo to 20KB, 50KB or 100KB for an online form without making it blurry — and why the obvious shortcuts fail.',
     category: 'technique',
     relatedExams: ['ssc-cgl', 'ibps', 'rrb-ntpc', 'neet-ug'],
-    relatedTools: ['/tools/resize-image-to-kb', '/tools/resize-image-to-20kb', '/tools/resize-image-to-200kb'],
+    relatedTools: ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/image-compressor'],
     published: '2026-09-27',
     content: `# How to Reduce Photo Size in KB on Your Phone
 
@@ -394,7 +394,7 @@ The right order is: **first set the exact pixel size the form asks for, then low
 4. **Crop, don't stretch.** Drag the frame so your face and the top of your shoulders fill it. Stretching a photo into a different shape makes faces look too wide or too thin.
 5. **Download and check** the size and dimensions shown before you upload. A good result is inside the range with a small margin, not exactly on the limit.
 
-For common targets there are pages with the size already selected: [20KB](/tools/resize-image-to-20kb), [50KB](/tools/resize-image-to-50kb), [100KB](/tools/resize-image-to-100kb) and [200KB](/tools/resize-image-to-200kb).
+For common targets, choose a limit from [Resize Image in KB](/tools/resize-image-to-kb) or use the generic [Compress PDF](/tools/compress-pdf) flow for document files.
 
 ## Shortcuts That Usually Fail
 
@@ -494,7 +494,7 @@ The [exam directory](/tools#exam-directory) lists commonly published sizes for m
     description: 'Why certificate PDFs are too large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when a portal has a strict limit.',
     category: 'technique',
     relatedExams: ['ibps', 'sbi-po', 'upsc', 'ssc-cgl'],
-    relatedTools: ['/tools/compress-pdf', '/tools/compress-pdf-to-100kb', '/tools/compress-pdf-to-200kb', '/tools/split-pdf', '/tools/merge-pdf', '/tools/pdf-to-jpg'],
+    relatedTools: ['/tools/compress-pdf', '/tools/split-pdf', '/tools/merge-pdf', '/tools/pdf-to-jpg'],
     published: '2026-09-27',
     content: `# How to Compress a PDF for an Online Application
 
@@ -511,7 +511,7 @@ There are two very different kinds of PDF:
 
 1. **Start from the best source.** If you can download the official digital PDF, use it instead of scanning a printout.
 2. **Remove what the form doesn't need.** Blank back pages, instructions pages and duplicates all cost bytes. Use [Split PDF](/tools/split-pdf) to keep only the pages you need.
-3. **Compress to your limit.** Open [Compress PDF](/tools/compress-pdf) and pick the limit, or use a size page such as [100KB](/tools/compress-pdf-to-100kb) or [200KB](/tools/compress-pdf-to-200kb).
+3. **Compress to your limit.** Open [Compress PDF](/tools/compress-pdf), pick the limit the form demands, and check the final file size before you upload.
 4. **Check the result.** Open the downloaded file and zoom into small print — roll numbers, dates and seals must still be readable.
 
 ## How KbSnap Compresses (and When Text Stays Selectable)
@@ -530,7 +530,7 @@ These are rough guides for phone scans of black text on white paper. Coloured do
 
 ## Several Documents in One File
 
-When a form has one slot for "all educational certificates", combine them with [Merge PDF](/tools/merge-pdf), which also accepts JPG photos of documents. There is a [Merge PDF under 200KB](/tools/merge-pdf-under-200kb) page for the common 200KB limit. Put documents in the order the form lists them.
+When a form has one slot for "all educational certificates", combine them with [Merge PDF](/tools/merge-pdf), which also accepts JPG photos of documents. Put the pages in the order the form lists them and set the size cap inside the tool before you download.
 
 ## When the Portal Wants JPG, Not PDF
 
@@ -559,7 +559,7 @@ See [How to Scan Documents With Your Phone](/guides/scan-documents-with-phone) f
     description: 'Get clean, readable, small scans of certificates, ID cards and marksheets using only your phone — lighting, framing, cropping and file-size tips.',
     category: 'technique',
     relatedExams: ['ibps', 'sbi-clerk', 'rrb-ntpc', 'ssc-cgl'],
-    relatedTools: ['/tools/jpg-to-pdf', '/tools/merge-pdf', '/tools/compress-pdf-to-200kb', '/tools/resize-image-to-200kb'],
+    relatedTools: ['/tools/jpg-to-pdf', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
     content: `# How to Scan Documents With Your Phone
 
@@ -589,7 +589,7 @@ Crop exactly to the edges of the paper. The desk around a page is wasted space a
 
 | The form asks for | Do this |
 |---|---|
-| A PDF under a KB limit | Make a PDF with [JPG to PDF](/tools/jpg-to-pdf) and pick the limit, e.g. [under 100KB](/tools/jpg-to-pdf-under-100kb) |
+| A PDF under a KB limit | Make a PDF with [JPG to PDF](/tools/jpg-to-pdf) and set the maximum size in the tool before download. |
 | Several pages in one PDF | Add all pages to JPG to PDF, or combine files with [Merge PDF](/tools/merge-pdf) |
 | A JPG image | Compress with the [Image Compressor](/tools/image-compressor) or [Resize Image in KB](/tools/resize-image-to-kb) |
 | Front and back of an ID card | Scan both sides separately; combine them only if the form asks for one file |
@@ -637,7 +637,7 @@ Signs your file is HEIC:
 
 1. Open [HEIC to JPG](/tools/heic-to-jpg) in Safari on your iPhone (or on any computer).
 2. Choose your photos — up to 20 at once.
-3. Keep Quality at 90%, or choose a KB limit if the form has one. For a typical exam photo limit, use [HEIC to JPG under 50KB](/tools/heic-to-jpg-under-50kb).
+3. Keep Quality at 90%, or choose a KB limit if the form has one. For a typical exam photo limit, use [HEIC to JPG](/tools/heic-to-jpg) and set the KB cap in the tool before you download.
 4. Download the JPG files.
 
 The conversion happens on your phone; the photos are not uploaded anywhere.
@@ -665,7 +665,7 @@ Renaming \`IMG_1234.HEIC\` to \`IMG_1234.jpg\` does not change the format inside
     description: 'When exams ask for your name and "date of photo" on the photograph, what they usually expect, how to add it neatly, and mistakes that lead to rejection.',
     category: 'guidance',
     relatedExams: ['neet-ug', 'ssc-cgl', 'ssc-chsl', 'tnpsc'],
-    relatedTools: ['/tools/add-name-date-on-photo', '/tools/resize-image-to-50kb'],
+    relatedTools: ['/tools/add-name-date-on-photo', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
     content: `# How to Add Name and Date on an Exam Photo
 

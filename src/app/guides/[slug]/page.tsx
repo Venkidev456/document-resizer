@@ -320,7 +320,7 @@ async function GuidePage({ params }: GuidePageProps) {
                   {relatedExams.map((exam) => (
                     <Link
                       key={exam.id}
-                      href={`/resize/${exam.id}`}
+                      href="/tools/resize-image-to-kb"
                       className="block p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-400 transition"
                     >
                       <div className="font-semibold text-sm">{exam.name}</div>

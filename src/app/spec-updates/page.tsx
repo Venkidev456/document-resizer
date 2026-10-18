@@ -65,7 +65,7 @@ export default function SpecUpdatesPage() {
                 <li key={entry.examId} className="rounded-lg border border-green-200 bg-white p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-xl font-bold text-gray-900">
-                      <Link href={`/resize/${entry.examId}`} className="hover:underline">{entry.examName}</Link>
+                      <Link href="/tools/resize-image-to-kb" className="hover:underline">{entry.examName}</Link>
                     </h3>
                     {entry.checkedOn && (
                       <p className="text-sm text-gray-600">

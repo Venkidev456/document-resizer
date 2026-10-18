@@ -20,14 +20,9 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
   test('should have accessible buttons', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    
-    // Find CTA button
-    const buttons = page.locator('main a[href="/resize/upsc"]');
-    
-    if (await buttons.count() > 0) {
-      const firstBtn = buttons.first();
-      expect(await firstBtn.isVisible()).toBeTruthy();
-    }
+
+    const buttons = page.locator('main a[href="/tools/resize-image-to-kb"]');
+    await expect(buttons.first()).toBeVisible();
   });
 
   test('should have proper page structure', async ({ page }) => {
@@ -61,15 +56,13 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test('exam pages should be properly structured', async ({ page }) => {
-    await page.goto('/resize/upsc');
+  test('tool pages should be properly structured', async ({ page }) => {
+    await page.goto('/tools/resize-image-to-kb');
     await page.waitForLoadState('networkidle');
-    
-    // Check for main content
+
     const main = page.locator('main');
     await expect(main).toBeVisible();
-    
-    // Check for semantic content sections
+
     const sections = page.locator('section');
     expect(await sections.count()).toBeGreaterThan(0);
   });

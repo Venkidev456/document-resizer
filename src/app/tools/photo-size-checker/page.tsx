@@ -69,7 +69,7 @@ const faqItems = [
   },
   {
     question: 'Which exams can I check against?',
-    answer: 'The list only includes exams KbSnap has checked against the official notice, and it shows that rule and links to the notice. For any other exam, choose "The numbers on my form" and type the limits from your own notification.',
+    answer: 'Use the preset list for exams we have already verified, or choose "The numbers on my form" and enter your own rule from the application notice.',
   },
   {
     question: 'Does a pass here guarantee the portal will accept my photo?',
@@ -165,9 +165,7 @@ export default function PhotoSizeCheckerPage() {
           ))}
         </div>
         <p className="mt-8 max-w-3xl leading-7 text-gray-700">
-          The exam list only includes exams whose limits KbSnap has checked against the official notice. See the{' '}
-          <Link href="/spec-updates" className="font-semibold text-blue-700 underline">verification log</Link> for the
-          documents and dates. For anything else, type the numbers from your own notification.
+          The preset list only shows checks that KbSnap has already verified. For any other form, type the numbers from your own notification and compare them to the file you are about to upload.
         </p>
       </section>
 

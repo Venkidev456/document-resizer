@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const TOPICS: { category: Guide['category']; heading: string; intro: string }[] = [
   { category: 'technique', heading: 'How-to guides', intro: 'Step-by-step techniques for photos, signatures, scans and PDFs.' },
   { category: 'guidance', heading: 'Understand the rules', intro: 'What upload requirements mean and why files get rejected.' },
-  { category: 'exam-specific', heading: 'Exam-specific guides', intro: 'Notes for exams with unusual photo, signature or document rules.' },
+  { category: 'exam-specific', heading: 'Form-specific guides', intro: 'Notes for common photo, signature and document requirements across application portals.' },
   { category: 'comparison', heading: 'Comparisons', intro: 'Differences that often confuse applicants.' },
 ];
 
@@ -87,7 +87,7 @@ export default function GuidesPage() {
       {/* Browse by Category */}
       <section className="bg-gray-50 py-16">
         <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-12 text-center">Browse by Exam Category</h2>
+          <h2 className="text-3xl font-bold mb-12 text-center">Browse by format or type</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {visibleCategories.map((category) => (
@@ -98,8 +98,8 @@ export default function GuidesPage() {
               >
                 <div className="text-4xl mb-3">{category.icon}</div>
                 <h3 className="font-bold text-lg mb-2 hover:text-blue-600 transition">{category.name}</h3>
-                <p className="text-sm text-gray-600 mb-4">Guides for {category.name.toLowerCase()} exams</p>
-                <div className="text-blue-600 font-semibold text-sm">View Guides →</div>
+                <p className="text-sm text-gray-600 mb-4">Guides for {category.name.toLowerCase()} form requirements</p>
+                <div className="text-blue-600 font-semibold text-sm">View guides →</div>
               </Link>
             ))}
           </div>
@@ -157,13 +157,13 @@ export default function GuidesPage() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to resize your photo?</h2>
           <p className="text-lg text-blue-100 mb-8">
-            Pick your exam and let KbSnap handle the rest
+            Choose the right utility and get the exact output you need
           </p>
           <Link
-            href="/"
+            href="/tools"
             className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
           >
-            Select Your Exam →
+            Explore tools →
           </Link>
         </div>
       </section>
