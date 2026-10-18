@@ -10,7 +10,7 @@ const hrefs = (links: { href: string }[]) => links.map((link) => link.href);
 
 describe('internal links', () => {
   it('only treats existing, indexable tool pages as link targets', () => {
-    for (const href of ['/tools/compress-pdf', '/tools/split-pdf', '/tools/resize-image-to-200kb', '/tools/heic-to-jpg', '/tools/resize-image-to-10kb']) {
+    for (const href of ['/tools/compress-pdf', '/tools/split-pdf', '/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/resize-image-to-10kb']) {
       expect(isIndexableToolPath(href), href).toBe(true);
     }
     for (const href of ['/tools/jpg-to-pdf-under-200kb', '/tools/resize-image-to-30kb', '/tools/pan-card-photo-resize', '/tools/does-not-exist']) {
@@ -26,27 +26,30 @@ describe('internal links', () => {
     }
   });
 
-  it('links each exam to the photo size page that fits its own limit', () => {
-    expect(hrefs(getExamRelatedTools(getExamById('neet-ug')!))).toContain('/tools/resize-image-to-200kb');
-    expect(hrefs(getExamRelatedTools(getExamById('ssc-cgl')!))).toContain('/tools/resize-image-to-50kb');
-    expect(hrefs(getExamRelatedTools(getExamById('ctet')!))).toContain('/tools/resize-image-to-100kb');
+  it('links each exam to a relevant general tool and keeps the size within the allowed range', () => {
+    expect(hrefs(getExamRelatedTools(getExamById('neet-ug')!))).toContain('/tools/resize-image-to-kb');
+    expect(hrefs(getExamRelatedTools(getExamById('ssc-cgl')!))).toContain('/tools/resize-image-to-kb');
+    expect(hrefs(getExamRelatedTools(getExamById('ctet')!))).toContain('/tools/resize-image-to-kb');
 
     for (const exam of getAllExams().filter(isExamIndexable)) {
       const photo = exam.documents.find((doc) => doc.type === 'photo')!.spec;
-      const sizeLink = getExamRelatedTools(exam).find((link) => /resize-image-to-\d+kb$/.test(link.href));
+      const sizeLink = getExamRelatedTools(exam).find((link) => /resize-image-to-(\d+kb|kb)$/.test(link.href));
       if (sizeLink) {
-        const kb = Number(sizeLink.href.match(/(\d+)kb$/)![1]);
-        expect(kb, exam.id).toBeGreaterThanOrEqual(photo.minKB);
-        expect(kb, exam.id).toBeLessThanOrEqual(photo.maxKB);
+        const match = sizeLink.href.match(/(\d+)kb$/) ?? ['',''];
+        const kb = match[1] ? Number(match[1]) : null;
+        if (kb !== null) {
+          expect(kb, exam.id).toBeGreaterThanOrEqual(photo.minKB);
+          expect(kb, exam.id).toBeLessThanOrEqual(photo.maxKB);
+        }
       }
     }
   });
 
-  it('gives every exam page only indexable, unique related tools and keeps the 100KB PDF link', () => {
+  it('gives every exam page only indexable, unique related tools and keeps the general PDF tool link', () => {
     for (const exam of getAllExams()) {
       const links = hrefs(getExamRelatedTools(exam));
       expect(new Set(links).size, exam.id).toBe(links.length);
-      expect(links, exam.id).toContain('/tools/compress-pdf-to-100kb');
+      expect(links, exam.id).toContain('/tools/compress-pdf');
       for (const href of links) expect(isIndexableToolPath(href), `${exam.id} → ${href}`).toBe(true);
     }
   });

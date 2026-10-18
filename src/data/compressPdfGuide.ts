@@ -25,9 +25,9 @@ export const COMPRESS_PDF_GUIDE: { heading: string; paragraphs: string[] }[] = [
 // Short answer box at the top of /tools/compress-pdf: which limit to pick and what usually fits.
 // General guidance only. Exam-specific limits belong on exam pages, with an official source.
 export const COMPRESS_PDF_QUICK_ANSWER: { limit: string; fits: string; href?: string }[] = [
-  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or a marksheet front and back', href: '/tools/compress-pdf-to-100kb' },
-  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a degree with marksheets or a multi-page letter', href: '/tools/compress-pdf-to-200kb' },
-  { limit: 'Any other limit', fits: 'Pick 50KB, 300KB or 500KB in the tool, or type a custom size' },
+  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or a marksheet front and back', href: '/tools/compress-pdf' },
+  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a degree with marksheets or a multi-page letter', href: '/tools/compress-pdf' },
+  { limit: 'Any other limit', fits: 'Pick 50KB, 300KB or 500KB in the tool, or type a custom size', href: '/tools/compress-pdf' },
 ];
 
 export const COMPRESS_PDF_TOO_BIG =

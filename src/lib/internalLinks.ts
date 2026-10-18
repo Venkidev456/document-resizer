@@ -39,14 +39,15 @@ export function getToolLink(href: string, label?: string): ToolLink | undefined 
   return { href, label: label ?? STATIC_TOOL_LABELS[href] ?? getLandingPage(landingSlug(href))!.breadcrumb };
 }
 
-const IMAGE_SIZE_PAGES_KB = [10, 20, 30, 50, 100, 200];
+const IMAGE_SIZE_PAGES_KB = [20, 30, 50, 100, 200];
 
 /** Largest indexed "resize image to N KB" page whose N falls inside the [minKB, maxKB] range. */
 export function getImageSizePageForRange(minKB: number, maxKB: number): ToolLink | undefined {
   const kb = [...IMAGE_SIZE_PAGES_KB]
     .reverse()
     .find((size) => size >= minKB && size <= maxKB && isIndexableToolPath(`/tools/resize-image-to-${size}kb`));
-  return kb ? getToolLink(`/tools/resize-image-to-${kb}kb`, `Resize photo to ${kb}KB`) : undefined;
+  if (!kb) return getToolLink('/tools/resize-image-to-kb', 'Resize photo to exact size');
+  return getToolLink(`/tools/resize-image-to-${kb}kb`, `Resize photo to ${kb}KB`);
 }
 
 /** "Related tools" on /resize/[examId], chosen from the exam's own limits. Only indexable pages are returned. */
@@ -56,13 +57,9 @@ export function getExamRelatedTools(exam: Exam): ToolLink[] {
 
   const links: (ToolLink | undefined)[] = [
     photo ? getImageSizePageForRange(photo.minKB, photo.maxKB) ?? getToolLink('/tools/resize-image-to-kb') : undefined,
-    signature
-      ? signature.minKB <= 10 && signature.maxKB >= 20
-        ? getToolLink('/tools/signature-resize-10kb-to-20kb', 'Signature resize 10KB–20KB')
-        : getToolLink('/tools/signature-resize')
-      : undefined,
+    signature ? getToolLink('/tools/signature-resize', 'Signature resizer') : undefined,
     getToolLink('/tools/photo-size-checker', 'Check your file before you upload'),
-    getToolLink('/tools/compress-pdf-to-100kb', 'Compress certificate PDF to 100KB'),
+    getToolLink('/tools/compress-pdf', 'Compress certificate PDF to a form limit'),
     getToolLink('/tools/jpg-to-pdf', 'Convert marksheet JPG to PDF'),
     photo && signature ? getToolLink('/tools/photo-signature-joiner', 'Join photo and signature in one image') : undefined,
     getToolLink('/tools/add-name-date-on-photo', 'Add name and date on photo'),

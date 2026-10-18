@@ -36,20 +36,17 @@ describe('indexing rules', () => {
     for (const slug of ['resize-image-to-20kb', 'merge-pdf-under-200kb', 'jpg-to-pdf-under-100kb', 'compress-pdf-to-500kb']) {
       expect(isLandingIndexable(slug), slug).toBe(false);
     }
-    expect(isLandingIndexable('resize-image-to-50kb')).toBe(true);
+    expect(isLandingIndexable('resize-image-to-50kb')).toBe(false);
   });
 
-  it('indexes the size pages that earn search clicks and carry their own guide', () => {
+  it('keeps only the general tools and real indexable landing pages in search', () => {
     const urls = sitemap().map((entry) => entry.url);
-    for (const slug of ['compress-pdf-to-300kb', 'resize-image-to-10kb']) {
-      expect(isLandingIndexable(slug), slug).toBe(true);
-      expect(urls, slug).toContain(`${SITE_URL}/tools/${slug}`);
-      const page = LANDING_PAGES.find((p) => p.slug === slug)!;
-      expect(page.guide?.length, slug).toBeGreaterThanOrEqual(3);
-      expect(page.fixes?.items.length, slug).toBeGreaterThanOrEqual(3);
+    for (const slug of ['resize-image-to-50kb', 'resize-image-to-100kb', 'resize-image-to-200kb', 'signature-resize-10kb-to-20kb', 'compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'compress-pdf-to-300kb']) {
+      expect(isLandingIndexable(slug), slug).toBe(false);
+      expect(urls, slug).not.toContain(`${SITE_URL}/tools/${slug}`);
     }
-    expect(isLandingIndexable('jpg-to-pdf-under-50kb')).toBe(false);
-    expect(urls).not.toContain(`${SITE_URL}/tools/jpg-to-pdf-under-50kb`);
+    expect(isLandingIndexable('resize-image-to-kb')).toBe(true);
+    expect(urls).toContain(`${SITE_URL}/tools/resize-image-to-kb`);
   });
 
   it('never points related links or fixes at noindexed pages', () => {
@@ -59,25 +56,6 @@ describe('indexing rules', () => {
         expect(noindex.has(link.href), `${page.slug} -> ${link.href}`).toBe(false);
       }
     }
-  });
-
-  it('indexes the 100KB, 200KB and 300KB compress-PDF pages and lists them in the sitemap', () => {
-    const urls = sitemap().map((entry) => entry.url);
-    for (const slug of ['compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'compress-pdf-to-300kb']) {
-      expect(isLandingIndexable(slug), slug).toBe(true);
-      expect(urls, slug).toContain(`${SITE_URL}/tools/${slug}`);
-    }
-    for (const slug of ['compress-pdf-to-50kb', 'compress-pdf-to-500kb']) {
-      expect(urls, slug).not.toContain(`${SITE_URL}/tools/${slug}`);
-    }
-  });
-
-  it('indexes the 200KB image page and lists it in the sitemap, keeping 30KB out', () => {
-    const urls = sitemap().map((entry) => entry.url);
-    expect(isLandingIndexable('resize-image-to-200kb')).toBe(true);
-    expect(urls).toContain(`${SITE_URL}/tools/resize-image-to-200kb`);
-    expect(isLandingIndexable('resize-image-to-30kb')).toBe(false);
-    expect(urls).not.toContain(`${SITE_URL}/tools/resize-image-to-30kb`);
   });
 
   it('never lists a noindexed path in the sitemap', () => {

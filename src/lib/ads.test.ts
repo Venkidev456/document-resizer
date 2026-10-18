@@ -6,7 +6,7 @@ describe('getAdEligiblePaths', () => {
   const paths = getAdEligiblePaths();
 
   it('allows ads on indexable content pages', () => {
-    for (const path of ['/', '/tools', '/tools/compress-pdf', '/tools/resize-image-to-50kb', '/guides', '/faq', '/about']) {
+    for (const path of ['/', '/tools', '/tools/compress-pdf', '/tools/resize-image-to-kb', '/guides', '/faq', '/about']) {
       expect(paths, path).toContain(path);
     }
   });

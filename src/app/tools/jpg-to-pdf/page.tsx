@@ -222,13 +222,13 @@ export default function JpgToPdfPage() {
             <span className="font-semibold text-blue-700">Compress PDF →</span>
             <p className="mt-2 text-sm text-gray-600">Shrink an existing PDF to 100KB, 200KB, or a custom size.</p>
           </Link>
-          <Link href="/tools/resize-image-to-100kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-            <span className="font-semibold text-blue-700">Resize Image to 100KB →</span>
-            <p className="mt-2 text-sm text-gray-600">When the form wants a JPG instead of a PDF.</p>
+          <Link href="/tools/resize-image-to-kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Resize image to any KB →</span>
+            <p className="mt-2 text-sm text-gray-600">Use exact pixels and a custom file limit when a form wants a JPG instead of a PDF.</p>
           </Link>
-          <Link href="/tools/signature-resize-10kb-to-20kb" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-            <span className="font-semibold text-blue-700">Signature Resize 10KB–20KB →</span>
-            <p className="mt-2 text-sm text-gray-600">Signatures with a minimum and maximum size.</p>
+          <Link href="/tools/signature-resize" className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
+            <span className="font-semibold text-blue-700">Signature resizer →</span>
+            <p className="mt-2 text-sm text-gray-600">Fix signatures that have a minimum and maximum file size.</p>
           </Link>
         </div>
       </section>

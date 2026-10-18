@@ -64,10 +64,10 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
     id: 'size',
     heading: 'By size',
     tools: [
-      { href: '/tools/resize-image-to-50kb', label: 'Resize Image to 50KB', description: 'The most common exam photo limit.' },
-      { href: '/tools/resize-image-to-100kb', label: 'Resize Image to 100KB', description: 'For certificates and larger photos.' },
-      { href: '/tools/resize-image-to-200kb', label: 'Resize Image to 200KB', description: 'Scans and high-quality photos.' },
-      { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature 10KB to 20KB', description: 'Hit both the minimum and maximum.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Set the exact photo size and KB limit for your form.' },
+      { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Crop, clean and trim signatures to the required box.' },
+      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Verify the pixel and KB size before uploading.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink documents to the limit the form accepts.' },
     ],
   },
 ].map((group) => ({
