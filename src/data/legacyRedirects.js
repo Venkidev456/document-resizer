@@ -128,6 +128,7 @@ export function getLegacyRedirectMap() {
   }
 
   // Thin / duplicate utility pages should redirect to the main tool page instead of competing as low-value routes.
+  map['/tools/resize-image-to-20kb'] = '/tools/resize-image-to-kb';
   map['/tools/resize-image-to-30kb'] = '/tools/resize-image-to-kb';
   map['/tools/compress-pdf-to-50kb'] = '/tools/compress-pdf';
   map['/tools/compress-pdf-to-500kb'] = '/tools/compress-pdf';

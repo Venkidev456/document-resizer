@@ -33,21 +33,23 @@ describe('indexing rules', () => {
   });
 
   it('noindexes duplicate size variants', () => {
-    for (const slug of ['merge-pdf-under-200kb', 'jpg-to-pdf-under-100kb', 'compress-pdf-to-500kb']) {
+    for (const slug of ['resize-image-to-20kb', 'merge-pdf-under-200kb', 'jpg-to-pdf-under-100kb', 'compress-pdf-to-500kb']) {
       expect(isLandingIndexable(slug), slug).toBe(false);
     }
-    expect(isLandingIndexable('resize-image-to-20kb')).toBe(true);
+    expect(isLandingIndexable('resize-image-to-50kb')).toBe(true);
   });
 
   it('indexes the size pages that earn search clicks and carry their own guide', () => {
     const urls = sitemap().map((entry) => entry.url);
-    for (const slug of ['compress-pdf-to-300kb', 'resize-image-to-10kb', 'jpg-to-pdf-under-50kb']) {
+    for (const slug of ['compress-pdf-to-300kb', 'resize-image-to-10kb']) {
       expect(isLandingIndexable(slug), slug).toBe(true);
       expect(urls, slug).toContain(`${SITE_URL}/tools/${slug}`);
       const page = LANDING_PAGES.find((p) => p.slug === slug)!;
       expect(page.guide?.length, slug).toBeGreaterThanOrEqual(3);
       expect(page.fixes?.items.length, slug).toBeGreaterThanOrEqual(3);
     }
+    expect(isLandingIndexable('jpg-to-pdf-under-50kb')).toBe(false);
+    expect(urls).not.toContain(`${SITE_URL}/tools/jpg-to-pdf-under-50kb`);
   });
 
   it('never points related links or fixes at noindexed pages', () => {

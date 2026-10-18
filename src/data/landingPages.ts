@@ -70,7 +70,7 @@ export interface LandingPage {
 
 const IMAGE_RELATED: LandingLink[] = [
   { href: '/tools/resize-image-to-10kb', label: 'Resize image to 10KB', description: 'Tiny signature and thumb slots.' },
-  { href: '/tools/resize-image-to-20kb', label: 'Resize image to 20KB', description: 'For signatures and small photo slots.' },
+  { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature resize 10KB–20KB', description: 'For signatures and small photo slots.' },
   { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'The most common exam photo limit.' },
   { href: '/tools/resize-image-to-100kb', label: 'Resize image to 100KB', description: 'For certificates and larger photos.' },
   { href: '/tools/resize-image-to-200kb', label: 'Resize image to 200KB', description: 'Scans and high-quality photos.' },
@@ -202,7 +202,8 @@ const CONVERTER_PAGES: LandingPage[] = [
     ],
     related: [
       { href: '/tools/resize-image-to-50kb', label: 'Resize image to 50KB', description: 'Crop to exact pixels for exam photos.' },
-      ...without(CONVERTER_RELATED, 'heic-to-jpg-under-50kb').slice(0, 3),
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set exact pixels and a custom file limit.' },
+      { href: '/tools/image-compressor', label: 'Image compressor', description: 'Compress multiple images before upload.' },
     ],
   },
   {
@@ -590,7 +591,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { href: '/tools/signature-resize', label: 'Signature resizer (custom)', description: 'Any size and KB target.' },
       { href: '/guides/how-to-scan-signature', label: 'How to scan a signature', description: 'Get a clean image first.' },
       { href: '/tools/ssc-photo-resizer', label: 'SSC photo & signature resizer', description: 'Presets for CGL, CHSL, GD, MTS.' },
-      { href: '/tools/resize-image-to-20kb', label: 'Resize image to 20KB', description: 'Max-only 20KB compression.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the exact pixel size and KB limit.' },
     ],
   },
   {

@@ -64,7 +64,6 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
     id: 'size',
     heading: 'By size',
     tools: [
-      { href: '/tools/resize-image-to-20kb', label: 'Resize Image to 20KB', description: 'For signatures and small photo slots.' },
       { href: '/tools/resize-image-to-50kb', label: 'Resize Image to 50KB', description: 'The most common exam photo limit.' },
       { href: '/tools/resize-image-to-100kb', label: 'Resize Image to 100KB', description: 'For certificates and larger photos.' },
       { href: '/tools/resize-image-to-200kb', label: 'Resize Image to 200KB', description: 'Scans and high-quality photos.' },

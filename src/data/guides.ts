@@ -29,7 +29,7 @@ export const GUIDES: Guide[] = [
     description: 'A printed passport photo and an exam upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
     category: 'comparison',
     relatedExams: ['upsc', 'ssc-cgl', 'neet-ug', 'jee-main'],
-    relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-50kb', '/tools/add-name-date-on-photo'],
+    relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-kb', '/tools/add-name-date-on-photo'],
     updated: '2026-09-27',
     content: `# Passport vs. Exam Photo: What's the Difference?
 
@@ -371,7 +371,7 @@ Keep the original photos and papers. Bank exams often ask candidates to repeat t
     description: 'A step-by-step way to shrink a phone photo to 20KB, 50KB or 100KB for an online form without making it blurry — and why the obvious shortcuts fail.',
     category: 'technique',
     relatedExams: ['ssc-cgl', 'ibps', 'rrb-ntpc', 'neet-ug'],
-    relatedTools: ['/tools/resize-image-to-kb', '/tools/resize-image-to-20kb', '/tools/resize-image-to-200kb'],
+    relatedTools: ['/tools/resize-image-to-kb', '/tools/signature-resize-10kb-to-20kb', '/tools/resize-image-to-200kb'],
     published: '2026-09-27',
     content: `# How to Reduce Photo Size in KB on Your Phone
 
@@ -394,7 +394,7 @@ The right order is: **first set the exact pixel size the form asks for, then low
 4. **Crop, don't stretch.** Drag the frame so your face and the top of your shoulders fill it. Stretching a photo into a different shape makes faces look too wide or too thin.
 5. **Download and check** the size and dimensions shown before you upload. A good result is inside the range with a small margin, not exactly on the limit.
 
-For common targets there are pages with the size already selected: [20KB](/tools/resize-image-to-20kb), [50KB](/tools/resize-image-to-50kb), [100KB](/tools/resize-image-to-100kb) and [200KB](/tools/resize-image-to-200kb).
+For common targets there are pages with the size already selected: [50KB](/tools/resize-image-to-50kb), [100KB](/tools/resize-image-to-100kb) and [200KB](/tools/resize-image-to-200kb), or choose any limit from [Resize Image in KB](/tools/resize-image-to-kb).
 
 ## Shortcuts That Usually Fail
 
