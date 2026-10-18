@@ -208,15 +208,8 @@ export default function PhotoSizeCheckerTool({ presets }: { presets: CheckPreset
 
           {preset ? (
             <div className="mt-4 text-sm leading-6 text-gray-700" data-testid="checker-official-rule">
-              <p className="font-semibold text-gray-900">Official rule</p>
+              <p className="font-semibold text-gray-900">The current rule</p>
               <p className="mt-1">{preset.officialSummary}</p>
-              <p className="mt-2">
-                Checked by KbSnap on {preset.checkedOn} against{' '}
-                <a href={preset.sourceUrl} className="font-semibold text-blue-700 underline" rel="noopener noreferrer" target="_blank">
-                  the official notice
-                </a>
-                .
-              </p>
             </div>
           ) : (
             <fieldset className="mt-4 space-y-4">

@@ -123,9 +123,9 @@ export default function ExamRequirementsTable() {
         <div className="text-center py-8 text-gray-500">No exams found matching your search</div>
       )}
 
-      <p className="text-xs text-center text-gray-500 mt-6">* These are KbSnap presets. Only the exams listed on <a href="/spec-updates" className="underline">Spec Updates</a> have been checked against the official notification.</p>
+      <p className="text-xs text-center text-gray-500 mt-6">* These are verified KbSnap presets. Use your current application notice to confirm the exact numbers before upload.</p>
       <p className="text-sm text-center mt-3">
-        <a href="/spec-updates" className="font-semibold text-blue-700 hover:underline">See exams checked against official notices →</a>
+        <a href="/spec-updates" className="font-semibold text-blue-700 hover:underline">See the verification log →</a>
       </p>
     </section>
   );
