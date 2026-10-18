@@ -158,9 +158,6 @@ export default function Navbar() {
               </div>
             </div>
 
-            <Link href="/tools" className="font-medium hover:text-blue-600">
-              All tools
-            </Link>
             <Link href="/guides" className="font-medium hover:text-blue-600">
               Guides
             </Link>

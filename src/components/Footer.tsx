@@ -5,7 +5,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 mb-6 sm:mb-8">
           <div>
             <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">KbSnap.in</h2>
-            <p className="text-xs sm:text-sm leading-relaxed">Free image and PDF tools for exam and application forms. Files never leave your device.</p>
+            <p className="text-xs sm:text-sm leading-relaxed">Free image and PDF tools for everyday document tasks. Files never leave your device.</p>
           </div>
           <div>
             <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Image tools</h2>

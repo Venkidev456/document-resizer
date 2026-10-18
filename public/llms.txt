@@ -1,24 +1,20 @@
 # KbSnap.in
 
-> Free, client-side exam photo and signature resizer for Indian government exams. Process images in your browser to meet exam-specific dimensions and file-size requirements; selected images are not uploaded to a server.
+> Free, client-side image and PDF tools for resizing, compressing, converting, and preparing everyday document files. Process files in your browser and keep them on your device.
 
 ## Key pages
 
-- [All supported exams](https://www.kbsnap.in/tools)
+- [All tools](https://www.kbsnap.in/tools)
 - [Guides](https://www.kbsnap.in/guides)
 - [About KbSnap](https://www.kbsnap.in/about)
 - [Contact](https://www.kbsnap.in/contact)
 
-## Exam categories
+## Tool categories
 
-- [Central Government Exams](https://www.kbsnap.in/exams/central)
-- [Banking and Finance Exams](https://www.kbsnap.in/exams/banking)
-- [Police Exams](https://www.kbsnap.in/exams/police)
-- [State PSC Exams](https://www.kbsnap.in/exams/state-psc)
-- [Judiciary Exams](https://www.kbsnap.in/exams/judiciary)
-- [Academic and Teaching Exams](https://www.kbsnap.in/exams/academic)
-- [Defence Exams](https://www.kbsnap.in/exams/defence)
+- [Image tools](https://www.kbsnap.in/tools)
+- [PDF tools](https://www.kbsnap.in/tools)
+- [Photo and signature guides](https://www.kbsnap.in/guides)
 
 ## Important note
 
-Always confirm current photo, signature, and document requirements in the official exam notification before submitting an application.
+Always confirm current document requirements in the official authority or portal before submitting an application.
