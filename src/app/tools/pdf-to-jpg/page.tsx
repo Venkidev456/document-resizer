@@ -79,11 +79,11 @@ const schemas = [
 ];
 
 const related = [
-  { href: '/tools/pdf-to-jpg-under-100kb', label: 'PDF to JPG under 100KB', description: 'Small JPGs for image-only upload slots.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Go the other way: turn images into a PDF.' },
   { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Keep it as a PDF, just smaller.' },
   { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several PDFs into one.' },
   { href: '/tools/pdf-to-png', label: 'PDF to PNG', description: 'Lossless images for diagrams and slides.' },
+  { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Reduce document photos before they are uploaded.' },
 ];
 
 export default function PdfToJpgPage() {

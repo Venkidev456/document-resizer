@@ -126,6 +126,19 @@ export function getLegacyRedirectMap() {
   for (const [slug, path] of Object.entries(RESIZER_SLUG_TO_PATH)) {
     map[`/resizer/${slug}`] = path;
   }
+
+  // Thin / duplicate utility pages should redirect to the main tool page instead of competing as low-value routes.
+  map['/tools/resize-image-to-30kb'] = '/tools/resize-image-to-kb';
+  map['/tools/compress-pdf-to-50kb'] = '/tools/compress-pdf';
+  map['/tools/compress-pdf-to-500kb'] = '/tools/compress-pdf';
+  map['/tools/jpg-to-pdf-under-50kb'] = '/tools/jpg-to-pdf';
+  map['/tools/jpg-to-pdf-under-100kb'] = '/tools/jpg-to-pdf';
+  map['/tools/jpg-to-pdf-under-200kb'] = '/tools/jpg-to-pdf';
+  map['/tools/jpg-to-pdf-under-300kb'] = '/tools/jpg-to-pdf';
+  map['/tools/pdf-to-jpg-under-100kb'] = '/tools/pdf-to-jpg';
+  map['/tools/pdf-to-jpg-under-200kb'] = '/tools/pdf-to-jpg';
+  map['/tools/heic-to-jpg-under-50kb'] = '/tools/heic-to-jpg';
+  map['/tools/merge-pdf-under-200kb'] = '/tools/merge-pdf';
   return map;
 }
 

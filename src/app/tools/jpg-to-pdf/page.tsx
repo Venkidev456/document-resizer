@@ -34,10 +34,10 @@ export const metadata: Metadata = {
 };
 
 const SIZE_PAGES = [
-  { href: '/tools/jpg-to-pdf-under-50kb', label: 'Under 50KB', description: 'One cleanly cropped page.' },
-  { href: '/tools/jpg-to-pdf-under-100kb', label: 'Under 100KB', description: 'Certificates, ID front and back.' },
-  { href: '/tools/jpg-to-pdf-under-200kb', label: 'Under 200KB', description: 'Marksheets, 4–6 page scans.' },
-  { href: '/tools/jpg-to-pdf-under-300kb', label: 'Under 300KB', description: 'Longer document sets.' },
+  { href: '/tools/jpg-to-pdf', label: 'Any size', description: 'Choose the exact KB limit inside the tool.' },
+  { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink PDFs that are already created.' },
+  { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several files into one PDF.' },
+  { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn the final pages into images when needed.' },
 ];
 
 const faqItems = [

@@ -530,7 +530,7 @@ These are rough guides for phone scans of black text on white paper. Coloured do
 
 ## Several Documents in One File
 
-When a form has one slot for "all educational certificates", combine them with [Merge PDF](/tools/merge-pdf), which also accepts JPG photos of documents. There is a [Merge PDF under 200KB](/tools/merge-pdf-under-200kb) page for the common 200KB limit. Put documents in the order the form lists them.
+When a form has one slot for "all educational certificates", combine them with [Merge PDF](/tools/merge-pdf), which also accepts JPG photos of documents. Put the pages in the order the form lists them and set the size cap inside the tool before you download.
 
 ## When the Portal Wants JPG, Not PDF
 
@@ -589,7 +589,7 @@ Crop exactly to the edges of the paper. The desk around a page is wasted space a
 
 | The form asks for | Do this |
 |---|---|
-| A PDF under a KB limit | Make a PDF with [JPG to PDF](/tools/jpg-to-pdf) and pick the limit, e.g. [under 100KB](/tools/jpg-to-pdf-under-100kb) |
+| A PDF under a KB limit | Make a PDF with [JPG to PDF](/tools/jpg-to-pdf) and set the maximum size in the tool before download. |
 | Several pages in one PDF | Add all pages to JPG to PDF, or combine files with [Merge PDF](/tools/merge-pdf) |
 | A JPG image | Compress with the [Image Compressor](/tools/image-compressor) or [Resize Image in KB](/tools/resize-image-to-kb) |
 | Front and back of an ID card | Scan both sides separately; combine them only if the form asks for one file |
@@ -637,7 +637,7 @@ Signs your file is HEIC:
 
 1. Open [HEIC to JPG](/tools/heic-to-jpg) in Safari on your iPhone (or on any computer).
 2. Choose your photos — up to 20 at once.
-3. Keep Quality at 90%, or choose a KB limit if the form has one. For a typical exam photo limit, use [HEIC to JPG under 50KB](/tools/heic-to-jpg-under-50kb).
+3. Keep Quality at 90%, or choose a KB limit if the form has one. For a typical exam photo limit, use [HEIC to JPG](/tools/heic-to-jpg) and set the KB cap in the tool before you download.
 4. Download the JPG files.
 
 The conversion happens on your phone; the photos are not uploaded anywhere.

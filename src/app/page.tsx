@@ -69,7 +69,6 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
       { href: '/tools/resize-image-to-100kb', label: 'Resize Image to 100KB', description: 'For certificates and larger photos.' },
       { href: '/tools/resize-image-to-200kb', label: 'Resize Image to 200KB', description: 'Scans and high-quality photos.' },
       { href: '/tools/signature-resize-10kb-to-20kb', label: 'Signature 10KB to 20KB', description: 'Hit both the minimum and maximum.' },
-      { href: '/tools/merge-pdf-under-200kb', label: 'Merge PDF under 200KB', description: 'Combine documents into one PDF under 200KB.' },
     ],
   },
 ].map((group) => ({

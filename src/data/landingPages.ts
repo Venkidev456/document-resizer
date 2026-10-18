@@ -90,7 +90,6 @@ const PDF_RELATED: LandingLink[] = [
 ];
 
 const JPG_PDF_RELATED: LandingLink[] = [
-  { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Strictest limit — one clean page.' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF converter (any size)', description: 'No size limit, A4, Letter, or image size.' },
   { href: '/tools/compress-pdf-to-200kb', label: 'Compress PDF to 200KB', description: 'Already have a PDF? Shrink it instead.' },
   { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Add existing PDFs to your images in one file.' },
@@ -1380,7 +1379,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       ...without(PDF_RELATED, 'compress-pdf-to-50kb'),
-      { href: '/tools/jpg-to-pdf-under-50kb', label: 'JPG to PDF under 50KB', description: 'Start from a photo instead.' },
+      { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Start from the main converter instead of a keyword-only variant.' },
     ],
   },
   {
