@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
 
 type DesktopMenu = 'image' | 'pdf' | null;

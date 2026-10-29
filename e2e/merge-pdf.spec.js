@@ -95,9 +95,9 @@ test('merges PDFs and an image losslessly in the chosen order', async ({ page })
   expect(uploads()).toEqual([]);
 });
 
-test('merge under 200KB compresses image-heavy PDFs to fit', async ({ page }) => {
+test('merge with ?size=200 compresses image-heavy PDFs to fit', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto('/tools/merge-pdf-under-200kb');
+  await page.goto('/tools/merge-pdf?size=200');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByRole('button', { name: '200KB', exact: true })).toHaveAttribute('aria-pressed', 'true');
 

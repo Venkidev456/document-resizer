@@ -74,13 +74,10 @@ test('warns when a signature sits small in a wide white box', async ({ page }) =
   await expect(page.getByTestId('upload-check-signature-fill')).toHaveAttribute('data-level', 'warn');
 });
 
-test('verified exam presets show the official rule and its source', async ({ page }) => {
+test('has no exam presets; the rule always comes from the form', async ({ page }) => {
   await openChecker(page);
-  await page.getByTestId('checker-preset').selectOption('ibps-photo');
-  const rule = page.getByTestId('checker-official-rule');
-  await expect(rule).toContainText('200×230');
-  await expect(rule.getByRole('link', { name: 'the official notice' })).toHaveAttribute('href', /^https:\/\/www\.ibps\.in\//);
-  await expect(page.locator('option[value="ssc-cgl-photo"]')).toHaveCount(0);
+  await expect(page.getByTestId('checker-preset')).toHaveCount(0);
+  await expect(page.getByTestId('checker-max-kb')).toBeVisible();
 });
 
 test('checker page is indexable and listed in the sitemap', async ({ page, request }) => {

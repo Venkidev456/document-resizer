@@ -21,8 +21,7 @@ const ROUTES = [
   '/tools/webp-to-png',
   '/tools/jpg-to-webp',
   '/tools/add-watermark',
-  '/tools/resize-image-to-50kb',
-  '/resize/upsc',
+  '/tools/resize-image-to-kb?size=50',
   '/guides/passport-vs-exam-photo',
 ];
 

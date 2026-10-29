@@ -14,8 +14,9 @@ async function decodeDownload(page, download) {
 }
 
 test('small signature still meets a 10KB minimum without changing its pixel size', async ({ page }) => {
-  await page.goto('/tools/signature-resize-10kb-to-20kb');
+  await page.goto('/tools/signature-resize?min=10&max=20');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await expect(page.getByTestId('min-kb-note')).toContainText('10KB');
   await page.getByTestId('tool-file-input').setInputFiles({
     name: 'signature.png',
     mimeType: 'image/png',
@@ -36,8 +37,9 @@ test('small signature still meets a 10KB minimum without changing its pixel size
 });
 
 test('KB page shrinks a large photo to fit 20KB instead of failing', async ({ page }) => {
-  await page.goto('/tools/resize-image-to-20kb');
+  await page.goto('/tools/resize-image-to-kb?size=20');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: '20KB', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('tool-file-input').setInputFiles({
     name: 'photo.png',
     mimeType: 'image/png',

@@ -9,21 +9,3 @@ export function withBrand(title: string): string {
   const branded = `${title} | ${BRAND}`;
   return branded.length <= MAX_TITLE_LENGTH ? branded : title;
 }
-
-export function examCategoryTitle(categoryName: string): string {
-  return withBrand(`${categoryName}: Photo & Signature Sizes`);
-}
-
-export function guideCategoryTitle(categoryName: string): string {
-  return withBrand(`${categoryName}: Upload Guides`);
-}
-
-export function examCategoryDescription(category: { id: string; description: string }): string {
-  return category.id === 'Other'
-    ? 'Resize photos and signatures for IOCL, police clearance, and other government applications to the required pixels and KB size.'
-    : category.description;
-}
-
-export function guideCategoryDescription(categoryName: string): string {
-  return `Upload guides for ${categoryName}: photo and signature rules, scanning and compression tips, and the mistakes that get applications rejected.`;
-}

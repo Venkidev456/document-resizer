@@ -43,7 +43,7 @@ export default function FAQPage() {
         <div className="mx-auto max-w-4xl px-4 text-center">
           <h1 className="mb-4 text-4xl font-bold md:text-5xl">Frequently Asked Questions</h1>
           <p className="text-lg text-blue-100">
-            Practical answers for preparing exam photos and signatures correctly.
+            Practical answers for preparing photos, signatures and PDFs for online forms.
           </p>
         </div>
       </section>

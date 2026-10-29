@@ -1,26 +1,19 @@
 import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
-import PdfCompressorTool from '@/components/PdfCompressorTool';
-import ImagesToPdfTool from '@/components/ImagesToPdfTool';
 import PhotoSignatureJoinerTool from '@/components/PhotoSignatureJoinerTool';
 import PassportPhotoTool from '@/components/PassportPhotoTool';
-import MergePdfTool from '@/components/MergePdfTool';
 import PdfToJpgTool from '@/components/PdfToJpgTool';
 import ImageCompressorTool from '@/components/ImageCompressorTool';
 import ResizeImageTool from '@/components/ResizeImageTool';
 import WatermarkTool from '@/components/WatermarkTool';
 import TrustBlock from '@/components/TrustBlock';
 import RelatedToolLink from '@/components/RelatedToolLink';
-import { getExamById, type Exam } from '@/data/exams';
 import type { LandingPage } from '@/data/landingPages';
 import { SITE_URL } from '@/lib/site';
 import { getGuideBySlug } from '@/data/guides';
 
 const TOOL_GUIDES: Partial<Record<LandingPage['tool']['kind'], string[]>> = {
   image: ['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'photo-rejection-reasons'],
-  pdf: ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
-  'images-to-pdf': ['scan-documents-with-phone', 'compress-pdf-for-online-application'],
-  'merge-pdf': ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
   'pdf-to-jpg': ['compress-pdf-for-online-application', 'kb-pixels-dpi-explained'],
   'image-convert': ['heic-to-jpg-iphone-photo-uploads', 'reduce-photo-size-in-kb-on-phone'],
   'resize-image': ['kb-pixels-dpi-explained', 'reduce-photo-size-in-kb-on-phone'],
@@ -29,14 +22,8 @@ const TOOL_GUIDES: Partial<Record<LandingPage['tool']['kind'], string[]>> = {
   'passport-photo': ['passport-vs-exam-photo', 'kb-pixels-dpi-explained'],
 };
 
-function formatSpec(exam: Exam, type: 'photo' | 'signature'): string {
-  const spec = exam.documents.find((d) => d.type === type)?.spec;
-  return spec ? `${spec.w}\u00d7${spec.h} px \u00b7 ${spec.minKB}\u2013${spec.maxKB}KB` : '\u2014';
-}
-
 export default function ToolLandingPage({ page }: { page: LandingPage }) {
   const url = `${SITE_URL}/tools/${page.slug}`;
-  const exams = (page.examIds ?? []).map((id) => getExamById(id)).filter((e): e is Exam => Boolean(e));
 
   const schemas = [
     {
@@ -74,21 +61,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
   const guides = (TOOL_GUIDES[tool.kind] ?? [])
     .map((slug) => getGuideBySlug(slug))
     .filter((guide): guide is NonNullable<typeof guide> => Boolean(guide));
-  const imagePresets =
-    tool.kind === 'image'
-      ? tool.presets ??
-        (tool.presetsFromExams
-          ? exams.flatMap((exam) => {
-              const spec = exam.documents.find((d) => d.type === tool.presetsFromExams)?.spec;
-              return spec ? [{ label: exam.name, width: spec.w, height: spec.h, targetKB: spec.maxKB }] : [];
-            })
-          : [])
-      : [];
-
-  const tableRows =
-    page.table?.examColumns && exams.length > 0
-      ? exams.map((exam) => [exam, ...page.table!.examColumns!.map((col) => formatSpec(exam, col))] as const)
-      : null;
+  const imagePresets = tool.kind === 'image' ? tool.presets ?? [] : [];
 
   return (
     <main>
@@ -114,16 +87,10 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
 
       <section className="bg-gray-100 py-6 sm:py-10" aria-label={`${page.breadcrumb} tool`}>
         <div className="mx-auto max-w-5xl px-4">
-          {tool.kind === 'pdf' ? (
-            <PdfCompressorTool initialTargetKB={tool.initialTargetKB} />
-          ) : tool.kind === 'images-to-pdf' ? (
-            <ImagesToPdfTool initialMaxKB={tool.initialMaxKB} />
-          ) : tool.kind === 'photo-signature-joiner' ? (
+          {tool.kind === 'photo-signature-joiner' ? (
             <PhotoSignatureJoinerTool />
           ) : tool.kind === 'passport-photo' ? (
             <PassportPhotoTool />
-          ) : tool.kind === 'merge-pdf' ? (
-            <MergePdfTool initialMaxKB={tool.initialMaxKB} />
           ) : tool.kind === 'pdf-to-jpg' ? (
             <PdfToJpgTool initialMaxKB={tool.initialMaxKB} initialFormat={tool.format} />
           ) : tool.kind === 'resize-image' ? (
@@ -135,6 +102,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
               converter={{ toolId: page.slug, output: tool.output, inputLabel: tool.inputLabel }}
               initialMode={tool.initialMaxKB ? 'target' : 'quality'}
               initialTargetKB={tool.initialMaxKB}
+              urlPreset={tool.urlPreset}
             />
           ) : (
             <SingleDocumentTool
@@ -143,7 +111,6 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
               presets={imagePresets}
               preserveOriginalDimensions={tool.preserveOriginalDimensions}
               enableSignatureCleanup={tool.enableSignatureCleanup}
-              minTargetKB={tool.minTargetKB}
               nameDateOverlay={tool.nameDateOverlay}
               overlayDefaultOn={tool.nameDateOverlay}
               downloadName={tool.downloadName}
@@ -196,27 +163,14 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
                 </tr>
               </thead>
               <tbody>
-                {tableRows
-                  ? tableRows.map(([exam, ...cells]) => (
-                      <tr key={exam.id} className="border-b border-gray-200">
-                        <th scope="row" className="px-3 py-2 font-medium">
-                          <Link href="/tools/resize-image-to-kb" className="text-blue-700 hover:underline">
-                            {exam.name}
-                          </Link>
-                        </th>
-                        {cells.map((cell, i) => (
-                          <td key={i} className="px-3 py-2 text-gray-700">{cell}</td>
-                        ))}
-                      </tr>
-                    ))
-                  : page.table.rows.map((row) => (
-                      <tr key={row[0]} className="border-b border-gray-200">
-                        <th scope="row" className="px-3 py-2 font-medium text-gray-900">{row[0]}</th>
-                        {row.slice(1).map((cell, i) => (
-                          <td key={i} className="px-3 py-2 text-gray-700">{cell}</td>
-                        ))}
-                      </tr>
+                {page.table.rows.map((row) => (
+                  <tr key={row[0]} className="border-b border-gray-200">
+                    <th scope="row" className="px-3 py-2 font-medium text-gray-900">{row[0]}</th>
+                    {row.slice(1).map((cell, i) => (
+                      <td key={i} className="px-3 py-2 text-gray-700">{cell}</td>
                     ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

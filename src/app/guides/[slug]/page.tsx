@@ -1,8 +1,7 @@
 import React from 'react';
-import { GUIDES, getGuideBySlug, getGuideStaticParams, getGuidesByExam, type Guide } from '@/data/guides';
+import { GUIDES, getGuideBySlug, getGuideStaticParams, type Guide } from '@/data/guides';
 import { CONTENT_UPDATED, OWNER, OWNER_PERSON_SCHEMA } from '@/lib/site';
 import { isGuideIndexable } from '@/lib/indexing';
-import { getAllExams } from '@/data/exams';
 import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import Link from 'next/link';
@@ -193,11 +192,6 @@ async function GuidePage({ params }: GuidePageProps) {
     notFound();
   }
 
-  const allExams = getAllExams();
-  const relatedExams = allExams.filter((e) =>
-    guide.relatedExams.includes(e.id)
-  );
-
   const relatedTools = getGuideRelatedTools(guide);
   const allGuides = GUIDES.map((g) => ({ slug: g.slug, title: g.shortTitle ?? g.title }));
   const updated = guide.updated ?? CONTENT_UPDATED;
@@ -309,25 +303,6 @@ async function GuidePage({ params }: GuidePageProps) {
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
-
-            {/* Related Exams */}
-            {relatedExams.length > 0 && (
-              <div className="mt-12 pt-8 border-t">
-                <h2 className="text-2xl font-bold mb-4">Exams This Guide Applies To</h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {relatedExams.map((exam) => (
-                    <Link
-                      key={exam.id}
-                      href="/tools/resize-image-to-kb"
-                      className="block p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-400 transition"
-                    >
-                      <div className="font-semibold text-sm">{exam.name}</div>
-                      <div className="text-xs text-gray-500">{exam.documents.length} docs</div>
-                    </Link>
-                  ))}
-                </div>
               </div>
             )}
           </div>

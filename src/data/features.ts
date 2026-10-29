@@ -15,7 +15,7 @@ export const FEATURES: Feature[] = [
   {
     id: 'exact-dimensions',
     title: 'Exact dimensions',
-    description: 'Pixel sizes from an exam preset or from your notification.',
+    description: 'Type the width and height in pixels from your form, and the photo is cropped to fit, never stretched.',
     icon: '📏',
   },
   {

@@ -7,7 +7,7 @@ export interface CatalogTool {
 }
 
 export interface CatalogGroup {
-  id: 'image' | 'pdf' | 'exam';
+  id: 'image' | 'pdf';
   label: string;
   tools: CatalogTool[];
 }
@@ -23,9 +23,11 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Check a photo or signature before you upload it.' },
       { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
       { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller JPGs from PNGs and screenshots.' },
+      { href: '/tools/jpg-to-png', label: 'JPG to PNG', description: 'Lossless PNG copies of JPG images.' },
+      { href: '/tools/webp-to-jpg', label: 'WebP to JPG', description: 'Make downloaded WebP images upload-friendly.' },
       { href: '/tools/webp-to-png', label: 'WebP to PNG', description: 'Lossless PNG that keeps transparent areas.' },
       { href: '/tools/jpg-to-webp', label: 'JPG to WebP', description: 'Smaller images for websites and apps.' },
-      { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print name and date of photo for NEET, SSC and more.' },
+      { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print your name and date of photo below the photo, at the exact size.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },
       { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Clean paper shadows and resize signatures.' },
@@ -40,6 +42,7 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Combine images into one PDF, optionally under a KB limit.' },
       { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file, losslessly.' },
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn PDF pages into JPG or PNG images.' },
+      { href: '/tools/pdf-to-png', label: 'PDF to PNG', description: 'Lossless PNG pages for diagrams and slides.' },
       { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract pages or split a PDF into parts.' },
       { href: '/tools/organize-pdf', label: 'Organize PDF', description: 'Reorder, remove and rotate pages with previews.' },
       { href: '/tools/rotate-pdf', label: 'Rotate PDF', description: 'Turn sideways or upside-down pages and save.' },

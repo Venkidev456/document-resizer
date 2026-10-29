@@ -6,6 +6,7 @@ import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
+import { MERGE_PDF_PRESETS } from '@/lib/sizePreset';
 
 const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/merge-pdf'];
 
@@ -114,9 +115,9 @@ export default function MergePdfPage() {
         </div>
       </section>
 
-      <section className="bg-gray-100 py-6 sm:py-10" aria-label="Merge PDF tool">
+      <section id="tool" className="scroll-mt-4 bg-gray-100 py-6 sm:py-10" aria-label="Merge PDF tool">
         <div className="mx-auto max-w-5xl px-4">
-          <MergePdfTool />
+          <MergePdfTool urlPreset={MERGE_PDF_PRESETS} />
           <div className="mt-6">
             <TrustBlock />
           </div>
@@ -142,6 +143,22 @@ export default function MergePdfPage() {
             <li>Assignment pages photographed on a phone, submitted as one file.</li>
           </ul>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-10" data-testid="merge-pdf-one-or-separate">
+        <h2 className="text-2xl font-bold">One combined PDF or separate files?</h2>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          The answer changes how much room each page gets. Five one-page documents uploaded separately can each use
+          the full limit. The same five pages merged into one{' '}
+          <Link href="/tools/merge-pdf?size=200#tool" className="font-semibold text-blue-700 underline">200KB PDF</Link>{' '}
+          share it, about 40KB each: still readable, but with far less margin for faint stamps or handwriting.
+        </p>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          So read the upload section of the form first. If it shows a separate slot for each document, compress each
+          file on its own. If it has a single slot for several documents, merge them in the order the form lists, then
+          apply the limit once. KbSnap merges without loss first and compresses only when the merged file is over the
+          limit, and it shows the final size before you download.
+        </p>
       </section>
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">

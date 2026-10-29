@@ -39,14 +39,15 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('document-resizer-consent', 'rejected'));
 });
 
-test('exam page crops to the exact spec and prints name and date on the photo', async ({ page }) => {
-  await page.goto('/resize/tnpsc');
-  const step = page.getByTestId('exam-step-photo');
+test('name & date page crops to the exact size and prints name and date on the photo', async ({ page }) => {
+  await page.goto('/tools/add-name-date-on-photo');
+  const step = page.locator('main');
   await expect(step.locator('[data-tool-hydrated="true"]')).toBeVisible();
-  await expect(page.getByTestId('exam-step-signature').getByTestId('name-date-controls')).toHaveCount(0);
 
   await step.getByTestId('tool-file-input').setInputFiles(photoPng);
   await expect(step.getByTestId('crop-canvas')).toBeVisible();
+  await step.getByLabel('Width (px)').fill('275');
+  await step.getByLabel('Height (px)').fill('354');
   await step.getByLabel('Print name & date on photo').check();
   await step.getByLabel('Name', { exact: true }).fill('Asha Rao');
   await step.getByRole('button', { name: /Resize to \d+KB max/ }).click();
@@ -77,29 +78,29 @@ test('exam page crops to the exact spec and prints name and date on the photo', 
   expect(pixels.dark).toBeGreaterThan(20);
 });
 
-test('image and PDF size pages open with their size preselected', async ({ page }) => {
-  for (const [slug, label] of [
-    ['resize-image-to-10kb', '10KB'],
-    ['resize-image-to-30kb', '30KB'],
-    ['resize-image-to-200kb', '200KB'],
-    ['compress-pdf-to-50kb', '50KB'],
-    ['compress-pdf-to-100kb', '100KB'],
-    ['compress-pdf-to-200kb', '200KB'],
-    ['compress-pdf-to-300kb', '300KB'],
-    ['compress-pdf-to-500kb', '500KB'],
+test('parent tools open with the ?size= preset selected', async ({ page }) => {
+  for (const [path, label] of [
+    ['/tools/resize-image-to-kb?size=10', '10KB'],
+    ['/tools/resize-image-to-kb?size=30', '30KB'],
+    ['/tools/resize-image-to-kb?size=200', '200KB'],
+    ['/tools/compress-pdf?size=50', '50KB'],
+    ['/tools/compress-pdf?size=100', '100KB'],
+    ['/tools/compress-pdf?size=200', '200KB'],
+    ['/tools/compress-pdf?size=300', '300KB'],
+    ['/tools/compress-pdf?size=500', '500KB'],
   ]) {
-    await page.goto(`/tools/${slug}`);
+    await page.goto(path);
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
     await expect(page.getByRole('button', { name: label, exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
   }
 });
 
-test('add name & date page has the overlay switched on with exam presets', async ({ page }) => {
+test('add name & date page has the overlay switched on with generic presets', async ({ page }) => {
   await page.goto('/tools/add-name-date-on-photo');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByLabel('Print name & date on photo')).toBeChecked();
-  await expect(page.getByRole('button', { name: /NEET UG/ })).toBeVisible();
-  await expect(page.locator('table a[href="/resize/neet-ug"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Small form photo/ })).toBeVisible();
+  await expect(page.locator('a[href^="/resize/"]')).toHaveCount(0);
 });
 
 test('photo and signature joiner creates one JPG at the chosen size and KB', async ({ page }) => {

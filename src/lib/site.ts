@@ -6,11 +6,14 @@ export const LEGAL_PAGES_UPDATED = '2026-10-04';
 /** Date tool pages and specs were last reviewed (shown as "Updated <Month YYYY>"). */
 export const CONTENT_UPDATED = '2026-09-29';
 
-/** Date /tools/compress-pdf was last edited (short answer box, size page links). */
-export const COMPRESS_PDF_UPDATED = '2026-10-09';
+/** Date /tools/compress-pdf was last edited (page budget table, size presets). */
+export const COMPRESS_PDF_UPDATED = '2026-10-29';
 
-/** Date the verified exam pages and main tool pages were last edited (rejection reasons, guide links). */
+/** Date the main tool pages were last edited (rejection reasons, guide links). */
 export const TOOL_PAGES_UPDATED = '2026-10-09';
+
+/** Date the parent tools that absorbed the removed size pages were last edited. */
+export const SIZE_PRESET_PAGES_UPDATED = '2026-10-29';
 
 // The only public mailbox; support, privacy and legal requests all go here.
 export const CONTACT_EMAIL = 'support@kbsnap.in';

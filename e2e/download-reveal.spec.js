@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function processSignature(page) {
-  await page.goto('/tools/signature-resize-10kb-to-20kb');
+  await page.goto('/tools/signature-resize?min=10&max=20');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await page.getByTestId('tool-file-input').setInputFiles({
     name: 'signature.png',

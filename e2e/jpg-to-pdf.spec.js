@@ -99,8 +99,8 @@ test('keeps the PDF under a 200KB limit', async ({ page }) => {
   expect(bytes.length).toBeLessThanOrEqual(200 * 1024);
 });
 
-test('50KB landing page starts at 50KB and fits a grainy photo by lowering resolution', async ({ page }) => {
-  await page.goto('/tools/jpg-to-pdf-under-50kb');
+test('?size=50 starts at 50KB and fits a grainy photo by lowering resolution', async ({ page }) => {
+  await page.goto('/tools/jpg-to-pdf?size=50');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByRole('button', { name: '50KB', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
@@ -115,10 +115,17 @@ test('50KB landing page starts at 50KB and fits a grainy photo by lowering resol
   expect(bytes.length).toBeLessThanOrEqual(50 * 1024);
 });
 
-test('main page links to every JPG to PDF size page', async ({ page }) => {
+test('main page links each size limit to a ?size= preset, not to separate pages', async ({ page }) => {
   for (const kb of [50, 100, 200, 300]) {
-    await expect(page.locator(`main a[href="/tools/jpg-to-pdf-under-${kb}kb"]`).first()).toBeVisible();
+    await expect(page.locator(`main a[href="/tools/jpg-to-pdf?size=${kb}#tool"]`).first()).toBeVisible();
   }
+  await expect(page.locator('main a[href*="jpg-to-pdf-under-"]')).toHaveCount(0);
+});
+
+test('ignores a size that is not on the list and keeps the default', async ({ page }) => {
+  await page.goto('/tools/jpg-to-pdf?size=123');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: '200KB', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('rejects unsupported and fake image files with clear messages', async ({ page }) => {

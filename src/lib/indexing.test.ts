@@ -1,28 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { getAllExams } from '@/data/exams';
 import { GUIDES } from '@/data/guides';
-import { SPEC_VERIFICATION } from '@/data/specVerification';
 import { LANDING_PAGES } from '@/data/landingPages';
+import { SIZE_VARIANT_REDIRECTS, getLegacyRedirectMap } from '@/data/legacyRedirects.js';
 import sitemap from '@/app/sitemap';
 import robots from '@/app/robots';
 import { SITE_URL } from './site';
-import { getNoindexPaths, isExamIndexable, isGuideIndexable, isLandingIndexable } from './indexing';
+import { getNoindexPaths, isGuideIndexable, isLandingIndexable } from './indexing';
+
+const sitemapPaths = () => new Set(sitemap().map((entry) => entry.url.replace(SITE_URL, '') || '/'));
 
 describe('indexing rules', () => {
-  it('indexes only exams verified against an official source', () => {
-    for (const exam of getAllExams()) {
-      const record = SPEC_VERIFICATION[exam.id];
-      expect(isExamIndexable(exam), exam.id).toBe(record?.status === 'verified' && Boolean(record.sourceUrl));
-    }
-  });
-
-  it('keeps unchecked exams out of the index and checked ones in', () => {
-    const exams = getAllExams();
-    const byId = (id: string) => exams.find((exam) => exam.id === id)!;
-    for (const id of ['upsc', 'rrb-ntpc', 'iocl']) expect(isExamIndexable(byId(id)), id).toBe(false);
-    for (const id of ['ssc-cgl', 'neet-ug', 'sbi-po']) expect(isExamIndexable(byId(id)), id).toBe(true);
-  });
-
   it('indexes exam-specific guides only when they cite a source', () => {
     for (const guide of GUIDES.filter((g) => g.category === 'exam-specific')) {
       expect(isGuideIndexable(guide), guide.slug).toBe((guide.sources?.length ?? 0) > 0);
@@ -33,15 +20,26 @@ describe('indexing rules', () => {
   });
 
   it('keeps landing pages indexable unless explicitly blocked', () => {
-    for (const slug of ['resize-image-to-kb', 'resize-image-to-50kb', 'compress-pdf-to-500kb']) {
-      expect(isLandingIndexable(slug), slug).toBe(true);
+    for (const page of LANDING_PAGES) {
+      expect(isLandingIndexable(page.slug), page.slug).toBe(true);
     }
   });
 
   it('keeps indexable landing pages in search', () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(isLandingIndexable('resize-image-to-kb')).toBe(true);
     expect(urls).toContain(`${SITE_URL}/tools/resize-image-to-kb`);
+    expect(urls).toContain(`${SITE_URL}/tools/heic-to-jpg`);
+  });
+
+  it('never lists a redirected or removed URL in the sitemap', () => {
+    const paths = sitemapPaths();
+    for (const source of Object.keys(getLegacyRedirectMap())) {
+      expect(paths.has(source), source).toBe(false);
+    }
+    for (const source of Object.keys(SIZE_VARIANT_REDIRECTS)) expect(paths.has(source), source).toBe(false);
+    for (const path of paths) {
+      expect(path, path).not.toMatch(/^\/(resize|exams|spec-updates|sentry)|^\/guides\/category|\?/);
+    }
   });
 
   it('never points related links or fixes at noindexed pages', () => {
@@ -54,11 +52,10 @@ describe('indexing rules', () => {
   });
 
   it('never lists a noindexed path in the sitemap', () => {
-    const sitemapPaths = new Set(sitemap().map((entry) => entry.url.replace(SITE_URL, '') || '/'));
+    const paths = sitemapPaths();
     for (const path of getNoindexPaths()) {
-      expect(sitemapPaths.has(path), path).toBe(false);
+      expect(paths.has(path), path).toBe(false);
     }
-    expect(sitemapPaths.has('/spec-updates')).toBe(true);
   });
 
   it('lists only unique canonical https://www URLs in the sitemap', () => {

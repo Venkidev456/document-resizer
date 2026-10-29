@@ -33,7 +33,7 @@ export default function TrustBlock({ updated = CONTENT_UPDATED }: { updated?: st
         <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-gray-700" aria-hidden="true" />
         <p>
           <strong className="block text-gray-900">Independent tool</strong>
-          KbSnap is not affiliated with UPSC, SSC, NTA, IBPS or any government body.
+          KbSnap is not affiliated with any government body, exam authority or recruiter.
         </p>
       </div>
     </aside>

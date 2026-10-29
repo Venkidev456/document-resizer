@@ -10,7 +10,6 @@ export interface Guide {
   shortTitle?: string;
   description: string;
   category: 'comparison' | 'exam-specific' | 'technique' | 'guidance';
-  relatedExams: string[]; // exam IDs
   /** /tools paths shown as "Tools for this guide"; noindexed tools are skipped. */
   relatedTools?: string[];
   /** ISO dates; `updated` defaults to CONTENT_UPDATED. */
@@ -28,9 +27,8 @@ export const GUIDES: Guide[] = [
     shortTitle: 'Passport vs Exam Photo',
     description: 'A printed passport photo and an exam upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
     category: 'comparison',
-    relatedExams: ['upsc', 'ssc-cgl', 'neet-ug', 'jee-main'],
     relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-kb', '/tools/add-name-date-on-photo'],
-    updated: '2026-09-27',
+    updated: '2026-10-29',
     content: `# Passport vs. Exam Photo: What's the Difference?
 
 Many candidates assume the passport-size photo they had printed at a studio is also what an exam portal wants. It usually isn't. A printed passport photo is measured in **millimetres**; an exam upload is measured in **pixels and kilobytes (KB)**. Mixing up the two is one of the most common reasons an upload is rejected.
@@ -66,7 +64,7 @@ Exam portals do not print anything, so for an upload **DPI does not matter at al
 **From a digital photo to an exam upload:**
 
 1. Take a front-facing photo in daylight against a plain light wall.
-2. Open the exam's page in the [exam directory](/tools#exam-directory), or use [Resize Image in KB](/tools/resize-image-to-kb) and enter the pixel size and KB limit from your notification.
+2. Open [Resize Image in KB](/tools/resize-image-to-kb) and enter the pixel size and KB limit from your notification.
 3. Crop so your face and the top of your shoulders fill the frame, then download and check the size shown.
 
 **From a digital photo to prints:** use the [Passport Size Photo Maker](/tools/passport-size-photo-maker). It makes a 300 DPI photo (for example 413×531 px for 35×45 mm) and an A4 or 4×6 inch sheet you can print at any photo shop. Ask for "actual size" printing, not "fit to page".
@@ -86,7 +84,6 @@ Sizes change between recruitment cycles, and different posts under the same body
     shortTitle: 'Photo Rejection Reasons',
     description: 'Wrong pixel size, a file outside the KB range, HEIC instead of JPG, a sideways photo: 10 reasons portals reject photos and signatures, with a fix for each.',
     category: 'guidance',
-    relatedExams: ['ssc-cgl', 'neet-ug', 'upsc', 'ibps'],
     relatedTools: ['/tools/photo-size-checker', '/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
     updated: '2026-09-29',
     content: `# Exam Photo Rejected? 10 Common Reasons and How to Fix Each
@@ -141,7 +138,6 @@ KbSnap's tools crop to an exact pixel size, compress to a KB range, convert HEIC
     shortTitle: 'Scan a Signature',
     description: 'Get your signature right: hardware tips, lighting, and best practices for scanning or photographing signatures for exam portals.',
     category: 'technique',
-    relatedExams: [],
     relatedTools: ['/tools/signature-resize', '/tools/photo-size-checker'],
     content: `# How to Scan a Signature Properly for Exam Upload
 
@@ -204,8 +200,8 @@ Some candidates sign differently every time. For exam upload:
     shortTitle: 'Taking the Photo Yourself',
     description: 'Where to stand, which light to use, how far away the camera should be and how to frame your face, so a photo taken at home passes the portal check first time.',
     category: 'technique',
-    relatedExams: [],
     relatedTools: ['/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
+    updated: '2026-10-29',
     content: `# Taking Exam Photos at Home: Camera Settings and Lighting
 
 Most candidates take exam photos at home using a smartphone. Here's how to get it right on the first try, without a visit to a professional photo studio.
@@ -224,7 +220,7 @@ Most candidates take exam photos at home using a smartphone. Here's how to get i
 | **App** | Native Camera app (iPhone or Android) |
 | **Mode** | Portrait or Standard (not night/low-light mode) |
 | **Resolution** | Highest available (iPhone 12+: 12MP; Pixel 6: 50MP) |
-| **Aspect Ratio** | Auto (let the phone handle it; kbsnap.in will crop to the exam ratio) |
+| **Aspect Ratio** | Auto (let the phone handle it; kbsnap.in will crop to the shape your form needs) |
 | **Zoom** | 1x (no zoom; keeps face sharp) |
 | **HDR** | On (improves lighting balance) |
 | **Flash** | Off (creates harsh shadows and washes out skin tone) |
@@ -268,7 +264,7 @@ Light should come **from above and in front** — mimic a professional studio se
 Use kbsnap.in to fine-tune:
 - **Brightness:** If face is too dark.
 - **Contrast:** If face blends into background.
-- **Crop:** The tool locks to the exam's aspect ratio, so you can pan/zoom within the locked frame.
+- **Crop:** The crop frame keeps the width-to-height shape you entered, so you can pan and zoom inside it without stretching your face.
 
 ## When to Retake
 
@@ -283,96 +279,14 @@ A studio photo (usually ₹50–150 for a set) is a safe fallback, but not neces
 `,
   },
   {
-    slug: 'bank-exam-document-upload',
-    title: 'Bank Exam Uploads: Photo, Signature, Thumb and Declaration',
-    shortTitle: 'Bank Exam Four Documents',
-    description: 'IBPS, SBI and RBI forms ask for four documents: exact sizes, how to write the handwritten declaration, thumb impression rules and mistakes that get rejected.',
-    category: 'exam-specific',
-    relatedExams: ['ibps', 'sbi-clerk', 'sbi-po', 'rbi-assistant'],
-    relatedTools: ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/photo-signature-joiner'],
-    sources: [
-      {
-        title: 'IBPS CRP-PO/MTs-XVI detailed notification (June 2026), scanning and upload guidelines',
-        url: 'https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf',
-      },
-    ],
-    content: `# IBPS & Bank Exam Uploads: Photo, Signature, Thumb and Declaration
-
-Most exams ask for a photo and a signature. Bank recruitment forms from IBPS, and often SBI and RBI, ask for **four documents**: photograph, signature, left thumb impression and a handwritten declaration. The application cannot be submitted until all four pass the portal's checks.
-
-## The Four Documents at a Glance
-
-| Document | Pixel size | File size | What to prepare |
-|----------|-----------|-----------|-----------------|
-| **Photograph** | 200×230px | 20–50KB | Recent colour passport-style photo, light background |
-| **Signature** | 140×60px | 10–20KB | Black ink on white paper |
-| **Left thumb impression** | 240×240px | 20–50KB | Blue or black ink on white paper |
-| **Handwritten declaration** | 800×400px | 50–100KB | Black ink, your own handwriting, in English |
-
-These are the sizes used in recent IBPS notifications and in the KbSnap presets. Always confirm them in the notification you are applying under.
-
-## 1. Photograph
-
-- Take the photo against a plain white or light background, facing the camera, with both ears visible if possible.
-- Do not wear a cap or dark glasses. Religious headwear is allowed but must not cover the face.
-- At 200×230px the photo is small, so crop close: your face should fill most of the frame.
-- Keep the same photo handy — bank exams usually ask you to bring printed copies of the uploaded photo to the exam and to the interview.
-
-## 2. Signature
-
-- Sign on plain white paper with a black ink pen. Use your normal running signature.
-- **Signatures in CAPITAL letters are not accepted** by IBPS.
-- The same signature is matched against your call letter, attendance sheet and joining documents, so sign the way you always will.
-- 140×60px is tiny. Crop tightly around the ink so the signature fills the box, and keep paper cleanup on so the background turns clean white.
-
-## 3. Left Thumb Impression
-
-- Use a stamp pad with blue or black ink and press your **left** thumb once on white paper. Do not smudge or roll it.
-- If you do not have a left thumb, notifications allow the right thumb — check the exact wording.
-- Scan or photograph the impression straight on, in good light, and crop it to a square.
-- The ridges must be visible. A blob of ink with no lines, or a very faint print, is a common rejection reason.
-
-## 4. Handwritten Declaration
-
-Write the declaration text given in your notification on white paper in black ink. Recent IBPS notifications use this wording:
-
-**"I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required."**
-
-- Write it yourself, in English, in your normal handwriting — **not in CAPITAL letters**.
-- A declaration typed or written by someone else is not accepted, and the application can be cancelled later.
-- Write your full name exactly as in the application form.
-- Leave a margin around the text so nothing is cut off when you crop to 800×400px (a 2:1 box).
-
-## Preparing All Four Files with KbSnap
-
-- **Photo and signature:** open the IBPS, SBI Clerk, SBI PO or RBI Assistant exam page — both presets are already set to the exact pixels and KB range.
-- **Thumb impression:** use Resize Image in KB with a custom size of 240×240px and a 50KB maximum.
-- **Declaration:** use Resize Image in KB with a custom size of 800×400px and a 100KB maximum. Keep it above 50KB; if the result is too small, crop a little wider or use a sharper photo of the page.
-- Check the pass/fail result for every file before you download it.
-
-## Common Rejection Reasons
-
-- ❌ Signature or declaration written in CAPITAL letters
-- ❌ Declaration text typed, or written in someone else's handwriting
-- ❌ Thumb impression smudged, too faint or from the wrong thumb
-- ❌ Photo and signature uploaded in each other's slots
-- ❌ Declaration file below the 50KB minimum after heavy compression
-- ❌ Blurry or skewed scans taken at an angle
-
-## After You Submit
-
-Keep the original photos and papers. Bank exams often ask candidates to repeat the signature, thumb impression and declaration in person at the exam centre, and the handwriting is compared with what you uploaded.
-`,
-  },
-  {
     slug: 'reduce-photo-size-in-kb-on-phone',
     title: 'Reduce Photo Size in KB on Your Phone (Android & iPhone)',
     shortTitle: 'Reduce Photo KB on Phone',
     description: 'A step-by-step way to shrink a phone photo to 20KB, 50KB or 100KB for an online form without making it blurry — and why the obvious shortcuts fail.',
     category: 'technique',
-    relatedExams: ['ssc-cgl', 'ibps', 'rrb-ntpc', 'neet-ug'],
     relatedTools: ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/image-compressor'],
     published: '2026-09-27',
+    updated: '2026-10-29',
     content: `# How to Reduce Photo Size in KB on Your Phone
 
 A photo from a modern phone is usually **2–6 MB** and **3000–4000 pixels** wide. Most application forms want something like **20–50KB** at a few hundred pixels. That is a 50–100× reduction, and how you do it decides whether the result looks sharp or blocky.
@@ -394,7 +308,7 @@ The right order is: **first set the exact pixel size the form asks for, then low
 4. **Crop, don't stretch.** Drag the frame so your face and the top of your shoulders fill it. Stretching a photo into a different shape makes faces look too wide or too thin.
 5. **Download and check** the size and dimensions shown before you upload. A good result is inside the range with a small margin, not exactly on the limit.
 
-For common targets, choose a limit from [Resize Image in KB](/tools/resize-image-to-kb) or use the generic [Compress PDF](/tools/compress-pdf) flow for document files.
+For common targets, choose a limit from [Resize Image in KB](/tools/resize-image-to-kb). For document files, use [Compress PDF](/tools/compress-pdf) instead.
 
 ## Shortcuts That Usually Fail
 
@@ -414,7 +328,7 @@ Some Android galleries show "Edit → Resize", but the result is a fixed percent
 ## If the Photo Still Won't Fit
 
 - **Too big at the lowest sensible quality?** The pixel size is probably larger than required — check the notification again. A plain background also helps a lot.
-- **Too small (below the minimum KB)?** Rare, but it happens with very small pixel sizes. Increase quality, or open your exam in the [exam directory](/tools#exam-directory) — exam pages aim for a size inside both the minimum and maximum.
+- **Too small (below the minimum KB)?** Rare, but it happens with very small pixel sizes. Increase the pixel size slightly, or for a signature use the [10–20KB signature preset](/tools/signature-resize?min=10&max=20), which keeps the file above the minimum.
 - **Portal still says "invalid"?** Read [Why Was My Exam Photo Rejected?](/guides/photo-rejection-reasons) for the other common causes.
 `,
   },
@@ -424,9 +338,9 @@ Some Android galleries show "Edit → Resize", but the result is a fixed percent
     shortTitle: 'KB vs Pixels vs DPI',
     description: 'Does 200 DPI change the KB? How many pixels is 3.5×4.5 cm? Which number does the portal check? KB, pixels and DPI explained with worked examples.',
     category: 'guidance',
-    relatedExams: ['upsc', 'ibps', 'sbi-clerk', 'gate'],
     relatedTools: ['/tools/resize-image-to-kb', '/tools/image-compressor'],
     published: '2026-09-27',
+    updated: '2026-10-29',
     content: `# KB, Pixels and DPI Explained
 
 Application forms describe photos with a mix of units — pixels, centimetres, KB and sometimes DPI. Understanding what each one means makes almost every upload problem easy to fix.
@@ -484,7 +398,7 @@ Document uploads (certificates, caste or income certificates, marksheets) are of
 - Correct shape — cropped, not stretched
 - Plain background and sharp face
 
-The [exam directory](/tools#exam-directory) lists commonly published sizes for many exams, but always confirm them in the current notification.
+Sizes differ between forms and change between years, so always take the numbers from the current notification and type them into the tool.
 `,
   },
   {
@@ -493,7 +407,6 @@ The [exam directory](/tools#exam-directory) lists commonly published sizes for m
     shortTitle: 'Compress PDF for Forms',
     description: 'Why certificate PDFs are too large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when a portal has a strict limit.',
     category: 'technique',
-    relatedExams: ['ibps', 'sbi-po', 'upsc', 'ssc-cgl'],
     relatedTools: ['/tools/compress-pdf', '/tools/split-pdf', '/tools/merge-pdf', '/tools/pdf-to-jpg'],
     published: '2026-09-27',
     content: `# How to Compress a PDF for an Online Application
@@ -558,7 +471,6 @@ See [How to Scan Documents With Your Phone](/guides/scan-documents-with-phone) f
     shortTitle: 'Scan Documents With Phone',
     description: 'Get clean, readable, small scans of certificates, ID cards and marksheets using only your phone — lighting, framing, cropping and file-size tips.',
     category: 'technique',
-    relatedExams: ['ibps', 'sbi-clerk', 'rrb-ntpc', 'ssc-cgl'],
     relatedTools: ['/tools/jpg-to-pdf', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
     content: `# How to Scan Documents With Your Phone
@@ -616,9 +528,9 @@ Documents contain personal details. Be careful with apps that upload files to a 
     shortTitle: 'HEIC vs JPG on iPhone',
     description: 'Why application portals reject iPhone photos, how to convert HEIC to JPG in seconds, and the camera setting that stops the problem for good.',
     category: 'technique',
-    relatedExams: ['neet-ug', 'jee-main', 'ssc-cgl', 'upsc'],
     relatedTools: ['/tools/heic-to-jpg', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
+    updated: '2026-10-29',
     content: `# iPhone Photos Rejected? HEIC vs JPG and How to Fix It
 
 If you took your photo on an iPhone, the most common reason an upload fails is simple: the file is **HEIC**, not JPG.
@@ -637,7 +549,7 @@ Signs your file is HEIC:
 
 1. Open [HEIC to JPG](/tools/heic-to-jpg) in Safari on your iPhone (or on any computer).
 2. Choose your photos — up to 20 at once.
-3. Keep Quality at 90%, or choose a KB limit if the form has one. For a typical exam photo limit, use [HEIC to JPG](/tools/heic-to-jpg) and set the KB cap in the tool before you download.
+3. Keep Quality at 90%, or switch to Max file size if the form has a KB limit — for a 50KB photo limit, [open the converter with 50KB selected](/tools/heic-to-jpg?size=50).
 4. Download the JPG files.
 
 The conversion happens on your phone; the photos are not uploaded anywhere.
@@ -664,9 +576,9 @@ Renaming \`IMG_1234.HEIC\` to \`IMG_1234.jpg\` does not change the format inside
     shortTitle: 'Name & Date on Photo',
     description: 'When exams ask for your name and "date of photo" on the photograph, what they usually expect, how to add it neatly, and mistakes that lead to rejection.',
     category: 'guidance',
-    relatedExams: ['neet-ug', 'ssc-cgl', 'ssc-chsl', 'tnpsc'],
     relatedTools: ['/tools/add-name-date-on-photo', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
+    updated: '2026-10-29',
     content: `# How to Add Name and Date on an Exam Photo
 
 Some exams ask for the candidate's **name** and the **date the photo was taken** to appear on the photograph itself. The aim is to make sure the photo is recent and belongs to you. The exact rules differ by exam and change between years, so treat this guide as practical advice and follow your notification wherever it differs.
@@ -683,7 +595,7 @@ Some exams instead want the name and date **handwritten on a slate** or placard 
 ## Adding It Digitally
 
 1. Take a fresh photo against a plain light wall.
-2. Open [Add Name & Date on Photo](/tools/add-name-date-on-photo), or the page for your exam in the [exam directory](/tools#exam-directory) — exams that commonly need it have the option ready.
+2. Open [Add Name & Date on Photo](/tools/add-name-date-on-photo) and enter the pixel size and KB limit from your form, or start from one of its presets.
 3. Enter your name exactly as in your application and the date the photo was taken.
 4. Choose **"strip below the photo"** so your face is not covered.
 5. Crop, download, and check that the text is readable and the size is inside the KB range.
@@ -716,17 +628,6 @@ export function getGuideBySlug(slug: string): Guide | undefined {
 
 export function getGuidesByCategory(category: string): Guide[] {
   return GUIDES.filter((guide) => guide.category === category);
-}
-
-export function getGuidesByExam(examId: string): Guide[] {
-  return GUIDES.filter((guide) => guide.relatedExams.includes(examId));
-}
-
-export function getGuidesForExams(examIds: readonly string[]): Guide[] {
-  const examIdSet = new Set(examIds);
-  return GUIDES.filter((guide) =>
-    guide.relatedExams.some((examId) => examIdSet.has(examId))
-  );
 }
 
 export function getAllGuides(): Guide[] {
