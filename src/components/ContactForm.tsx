@@ -3,8 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 const SUBJECTS = [
-  { value: 'missing-exam', label: 'Request an exam or document type' },
-  { value: 'exam-requirement-change', label: 'Report a wrong or changed exam spec' },
+  { value: 'rejected-upload', label: 'A portal rejected my file' },
   { value: 'technical-issue', label: 'Technical issue / bug' },
   { value: 'feature-request', label: 'Feature request' },
   { value: 'feedback', label: 'General feedback' },
@@ -21,17 +20,11 @@ export default function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Links such as /contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form preselect the form.
+  // Links such as /contact?subject=technical-issue#contact-form preselect the subject.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const subject = params.get('subject') ?? '';
-    const exam = (params.get('exam') ?? '').replace(/[^\w\s&().,/-]/g, '').slice(0, 80).trim();
+    const subject = new URLSearchParams(window.location.search).get('subject') ?? '';
     if (!SUBJECTS.some((option) => option.value === subject)) return;
-    setFormData((prev) => ({
-      ...prev,
-      subject,
-      message: prev.message || (exam ? `Exam: ${exam}\n` : ''),
-    }));
+    setFormData((prev) => ({ ...prev, subject }));
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {

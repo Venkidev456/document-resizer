@@ -94,9 +94,9 @@ export const PAGE_META = {
       'Who builds KbSnap and how it works: free, privacy-first tools that resize photos, signatures and PDFs to the size online forms ask for, in your browser.',
   },
   '/contact': {
-    title: 'Contact KbSnap — Report a Changed Exam Spec or Get Help',
+    title: 'Contact KbSnap — Report a Problem or Get Help',
     description:
-      'Contact KbSnap to report a changed exam photo requirement, request a document preset, share feedback or get help with the resizer.',
+      'Contact KbSnap to report a rejected upload or a bug, suggest a tool, share feedback or get help with the photo, signature and PDF tools.',
   },
   '/privacy': {
     title: withBrand('Privacy Policy'),

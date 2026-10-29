@@ -45,16 +45,16 @@ export default function ContactPage() {
             Get in Touch
           </h1>
           <p className="text-lg text-gray-600">
-            Have a question, bug report, or exam requirement to share? We'd love to hear from you.
+            Have a question, a bug report or an idea for KbSnap? We&apos;d love to hear from you.
           </p>
         </div>
 
         {/* Contact Categories */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
           <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
-            <h3 className="font-bold text-lg mb-2 text-gray-900">📋 Exam Changes</h3>
+            <h3 className="font-bold text-lg mb-2 text-gray-900">📄 Rejected Upload</h3>
             <p className="text-sm text-gray-700">
-              Report when an exam's photo/signature requirements change.
+              Tell us when a portal rejected a file made with KbSnap.
             </p>
           </div>
           <div className="bg-amber-50 p-6 rounded-lg border border-amber-200">
@@ -71,38 +71,14 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {/* Request an exam / report a wrong spec */}
-        <section className="mb-12 rounded-lg border border-blue-200 bg-white p-6" data-testid="request-exam">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Request an exam or report a wrong spec</h2>
-          <p className="text-gray-700 mb-4">
-            Can&apos;t find your exam, or does a size on KbSnap not match your notification? Tell us the exam name and,
-            if you can, a link to the official notice or the page number that shows the photo and signature rules.
-            We check every report against the official source before changing a preset.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href="/contact?subject=missing-exam#contact-form"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700"
-            >
-              Request an exam
-            </a>
-            <a
-              href="/contact?subject=exam-requirement-change#contact-form"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-600 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50"
-            >
-              Report a wrong spec
-            </a>
-          </div>
-        </section>
-
         {/* What We Can Help With */}
         <section className="mb-12 rounded-lg border border-gray-200 bg-gray-50 p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-3">What We Can Help With</h2>
           <p className="text-gray-700 mb-3">
-            Contact us about technical problems, incorrect document specifications, suggested exams, and improvements to KbSnap. Include the exam name, browser or device, and any error message so we can understand the issue.
+            Contact us about technical problems, files a portal rejected, tool ideas and improvements to KbSnap. Include the tool you used, your browser or device, the size limit your form gives, and any error message so we can reproduce the issue.
           </p>
           <p className="text-gray-700">
-            For photo preparation advice, browse our <a href="/guides" className="text-blue-600 hover:underline">exam photo and signature guides</a> first. They cover common rejection reasons, signature scanning, and exam-specific requirements.
+            For photo and document preparation advice, browse our <a href="/guides" className="text-blue-600 hover:underline">photo, signature and PDF guides</a> first. They cover common rejection reasons, signature scanning and PDF compression.
           </p>
         </section>
 
@@ -120,7 +96,7 @@ export default function ContactPage() {
                   {CONTACT_EMAIL}
                 </a>
               </p>
-              <p className="text-sm text-gray-500 mt-1">Support, spec corrections, privacy and legal requests</p>
+              <p className="text-sm text-gray-500 mt-1">Support, bug reports, privacy and legal requests</p>
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 mb-2">Who reads your message</h3>

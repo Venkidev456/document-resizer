@@ -87,10 +87,11 @@ test('signature resizer exposes editable presets and cleanup controls', async ({
   await expect(page.getByLabel('Clean paper background')).toBeChecked();
   await expect(page.getByLabel(/Cleanup threshold/)).toBeVisible();
 });
-test('contact form preselects the subject from a link', async ({ page }) => {
-  await page.goto('/contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form');
-  await expect(page.getByLabel(/Subject/)).toHaveValue('exam-requirement-change');
-  await expect(page.getByLabel(/Message/)).toHaveValue('Exam: SSC CGL\n');
+test('contact form preselects the subject from a link and has no exam requests', async ({ page }) => {
+  await page.goto('/contact?subject=technical-issue#contact-form');
+  await expect(page.getByLabel(/Subject/)).toHaveValue('technical-issue');
+  await expect(page.getByTestId('request-exam')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/request an exam|wrong spec/i);
 });
 
 test('signature resizer enforces the 10KB minimum from ?min=10&max=20', async ({ page }) => {
