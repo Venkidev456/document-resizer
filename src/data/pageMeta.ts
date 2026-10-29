@@ -6,17 +6,17 @@ export interface PageMeta {
 }
 
 // Title and meta description of every hand-built page. Data-driven pages keep theirs in
-// landingPages.ts, guides.ts and examPageContent.ts; src/lib/pageMeta.test.ts checks them all.
+// landingPages.ts and guides.ts; src/lib/pageMeta.test.ts checks them all.
 export const PAGE_META = {
   '/': {
-    title: 'KbSnap: Exam Photo & Signature Resizer, KB & PDF Tools',
+    title: 'KbSnap: Resize Photos, Signatures & PDFs to Exact KB',
     description:
-      'Resize photos and signatures to the exact KB and pixels, compress and merge PDFs, and check exam specs for SSC, NEET, IBPS and GATE. Free, nothing uploaded.',
+      'Resize photos and signatures to the exact KB and pixels, compress, merge and convert PDFs, and check a file before you upload it. Free, nothing uploaded.',
   },
   '/tools': {
     title: withBrand('Free Photo, Signature & PDF Tools for Online Forms'),
     description:
-      'Resize images in KB, compress PDFs, make JPG to PDF and prepare exam photos and signatures for SSC, NEET, IBPS and more. Your files stay on your device.',
+      'Resize images in KB, compress PDFs, make JPG to PDF, convert HEIC and WebP, and prepare photos and signatures for online forms. Files stay on your device.',
   },
   '/tools/resize-image-to-kb': {
     title: withBrand('Reduce Image Size in KB — Resize Photo to Any KB'),
@@ -29,7 +29,7 @@ export const PAGE_META = {
       'Compress up to 20 JPG, PNG, WebP or HEIC images at once to 20KB, 50KB, 100KB or any size, then download them as a ZIP. Nothing leaves your device.',
   },
   '/tools/photo-size-checker': {
-    title: withBrand('Photo Size Checker: Will Your Exam Photo Pass?'),
+    title: withBrand('Photo Size Checker: Will Your Photo Be Accepted?'),
     description:
       'Check a photo or signature before you upload: real JPG or renamed PNG, KB range, pixel size, sideways rotation and signature fill. Free, on your device.',
   },
@@ -79,29 +79,24 @@ export const PAGE_META = {
       'Add page numbers to a PDF: pick the corner, style (1, Page 1, 1 / 10) and start number, or skip the cover page. Runs in your browser; nothing uploaded.',
   },
   '/guides': {
-    title: withBrand('Exam Photo, Signature & Document Upload Guides'),
+    title: withBrand('Photo, Signature & Document Upload Guides'),
     description:
       'Practical guides for online application uploads: reduce photo size in KB, scan documents with your phone, compress PDFs, fix HEIC photos and avoid rejections.',
   },
   '/faq': {
-    title: withBrand('Exam Photo & Signature FAQ: Sizes, KB, Privacy'),
+    title: withBrand('Photo, Signature & PDF FAQ: Sizes, KB, Privacy'),
     description:
-      'Answers about exam photo sizes, signature rules, image privacy, JPG conversion and exact KB compression for Indian exam and job applications.',
+      'Answers about photo and signature sizes, KB limits, image privacy, JPG conversion and PDF compression for online application forms.',
   },
   '/about': {
-    title: 'About KbSnap — Free, Private Exam Photo Resizer',
+    title: 'About KbSnap — Free, Private Photo and PDF Tools',
     description:
-      'Who builds KbSnap and how it works: a free, privacy-first tool that resizes photos, signatures and PDFs to the size Indian exam and job portals ask for.',
+      'Who builds KbSnap and how it works: free, privacy-first tools that resize photos, signatures and PDFs to the size online forms ask for, in your browser.',
   },
   '/contact': {
-    title: 'Contact KbSnap — Report a Changed Exam Spec or Get Help',
+    title: 'Contact KbSnap — Report a Problem or Get Help',
     description:
-      'Contact KbSnap to report a changed exam photo requirement, request a document preset, share feedback or get help with the resizer.',
-  },
-  '/spec-updates': {
-    title: withBrand('Exam Spec Updates & Verification Log'),
-    description:
-      'Which KbSnap exam photo and signature presets have been checked against the official notification, when, and against which document.',
+      'Contact KbSnap to report a rejected upload or a bug, suggest a tool, share feedback or get help with the photo, signature and PDF tools.',
   },
   '/privacy': {
     title: withBrand('Privacy Policy'),

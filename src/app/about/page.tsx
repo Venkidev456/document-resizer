@@ -1,15 +1,12 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
 import { CONTACT_EMAIL, CONTENT_UPDATED, OWNER, OWNER_PERSON_SCHEMA, SITE_URL } from '@/lib/site';
-import { getAllExams } from '@/data/exams';
 import { GUIDES } from '@/data/guides';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
-import { getVerifiedExamIds } from '@/data/specVerification';
 import { PAGE_META } from '@/data/pageMeta';
 
 export const metadata: Metadata = {
   ...PAGE_META['/about'],
-  keywords: 'about kbsnap, exam resizer, photo resize, privacy',
+  keywords: 'about kbsnap, photo resizer, pdf compressor, privacy',
   alternates: {
     canonical: '/about',
   },
@@ -37,8 +34,6 @@ export default function AboutPage() {
     },
   };
 
-  const verifiedCount = getVerifiedExamIds().length;
-
   const toolCount = TOOL_CATALOG.reduce((total, group) => total + group.tools.length, 0);
   const reviewedOn = new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -48,7 +43,6 @@ export default function AboutPage() {
   });
 
   const stats = [
-    { number: String(getAllExams().length), label: 'Exam Presets' },
     { number: String(toolCount), label: 'Free Tools' },
     { number: String(GUIDES.length), label: 'In-depth Guides' },
     { number: '0', label: 'Files Uploaded to Our Servers' },
@@ -89,7 +83,7 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">About KbSnap.in</h1>
           <p className="text-lg text-blue-100 mb-4">
-            Helping Indian exam and job applicants prepare photos, signatures and documents that meet portal size rules.
+            Helping people prepare photos, signatures and documents that meet the size rules of online forms.
           </p>
         </div>
       </section>
@@ -109,7 +103,7 @@ export default function AboutPage() {
             built one that runs entirely in your browser.
           </p>
           <p>
-            I write the guides, check exam presets against official notifications, and fix every reported problem myself.
+            I write the guides, test every tool with real photos and documents, and fix every reported problem myself.
             If something on the site is wrong or out of date, email me at{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">{CONTACT_EMAIL}</a>.
           </p>
@@ -121,10 +115,10 @@ export default function AboutPage() {
         <div className="bg-blue-50 border-l-4 border-blue-600 rounded-lg p-8 mb-12">
           <h2 className="text-2xl font-bold mb-4">Our Mission</h2>
           <p className="text-gray-700 text-lg leading-relaxed mb-4">
-            Photo rejections shouldn't derail your career. Many candidates see an upload rejected — not because of their qualifications, but because a photo or signature is a few pixels or kilobytes outside the portal's rules.
+            A rejected upload shouldn&apos;t cost you a deadline. Many applications get stuck not because of the applicant, but because a photo, signature or PDF is a few pixels or kilobytes outside the form&apos;s rules.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
-            KbSnap.in exists to solve this problem. It is a free, privacy-first tool that resizes and compresses exam photos to the exact pixel size and KB range in your notification, so you can focus on what matters: your preparation.
+            KbSnap.in exists to solve this problem. It is a free, privacy-first set of tools that resizes and compresses photos, signatures and PDFs to the exact pixel size and KB limit your form gives, so you can get back to the application itself.
           </p>
         </div>
       </section>
@@ -133,7 +127,7 @@ export default function AboutPage() {
       <section className="bg-gray-50 py-12">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-bold mb-12 text-center">By The Numbers</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {stats.map((stat) => (
               <div key={stat.label} className="bg-white rounded-lg p-6 text-center">
                 <div className="text-4xl font-bold text-blue-600 mb-2">{stat.number}</div>
@@ -193,33 +187,30 @@ export default function AboutPage() {
 
       {/* Editorial policy */}
       <section className="max-w-4xl mx-auto px-4 py-16" data-testid="editorial-policy">
-        <h2 className="text-3xl font-bold mb-6">How We Research and Maintain Exam Specs</h2>
+        <h2 className="text-3xl font-bold mb-6">How We Build and Maintain the Tools and Guides</h2>
         <div className="space-y-4 text-gray-700 leading-relaxed">
           <p>
-            Photo and signature rules change between notification cycles, so every preset on KbSnap is treated as a
-            starting point, not an official rule. Here is how we keep the information useful:
+            Upload rules differ from form to form and change from year to year, so KbSnap does not tell you what your
+            form requires. Instead, every tool lets you type the exact numbers from your own instructions and shows
+            whether the finished file meets them. Here is how we keep the site useful:
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong>Sources:</strong> the starting presets were compiled from sizes commonly published for each exam.
-              I then check them one by one against the official notification or information bulletin. So far{' '}
-              {verifiedCount} of {getAllExams().length} exam presets have been checked this way; each exam page says
-              whether its preset is verified, and the full log with links to the official documents is on the{' '}
-              <Link href="/spec-updates" className="text-blue-700 underline">spec updates page</Link>.
+              <strong>Testing:</strong> every tool has automated tests that run real JPG, PNG and PDF files through it
+              in desktop and mobile browser engines, and the tests run again before every change goes live.
             </li>
             <li>
-              <strong>Reviews:</strong> presets, tools and guides were last reviewed on{' '}
-              <time dateTime={CONTENT_UPDATED}>{reviewedOn}</time>. Exam pages link to official notices where a rule has
-              recently changed (for example, SSC&apos;s move to live photo capture).
+              <strong>Reviews:</strong> tools and guides were last reviewed on{' '}
+              <time dateTime={CONTENT_UPDATED}>{reviewedOn}</time>. Each guide shows the date it was last updated.
             </li>
             <li>
-              <strong>Corrections:</strong> if a portal rejects a file made with KbSnap, or you spot a spec that has
-              changed, please <a href="/contact" className="text-blue-700 underline">tell us</a>. We review every report and
-              update the preset when the current notification confirms the change.
+              <strong>Corrections:</strong> if a portal rejects a file made with KbSnap, or a guide is wrong or out of
+              date, please <a href="/contact" className="text-blue-700 underline">tell us</a>. We read every report and
+              fix the tool or the guide.
             </li>
             <li>
-              <strong>Independence:</strong> KbSnap is not affiliated with UPSC, SSC, NTA, IBPS, any PSC or any
-              government body. Always confirm the final requirement in your official notification.
+              <strong>Independence:</strong> KbSnap is not affiliated with any government body, exam authority or
+              recruiter. Always confirm the final requirement in your form&apos;s official instructions.
             </li>
           </ul>
         </div>
@@ -227,22 +218,22 @@ export default function AboutPage() {
 
       {/* Who We Serve */}
       <section className="max-w-4xl mx-auto px-4 py-16">
-        <h2 className="text-3xl font-bold mb-8">Who We Serve</h2>
+        <h2 className="text-3xl font-bold mb-8">Who Uses KbSnap</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border-l-4 border-blue-600">
             <div className="text-3xl mb-3">🎓</div>
-            <h3 className="font-bold mb-2">Central Exams</h3>
-            <p className="text-sm text-gray-700">UPSC, SSC, NEET, JEE, RRB, GATE, and more.</p>
+            <h3 className="font-bold mb-2">Applicants</h3>
+            <p className="text-sm text-gray-700">Job, exam, admission and scholarship forms with strict photo and document limits.</p>
           </div>
           <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border-l-4 border-green-600">
-            <div className="text-3xl mb-3">🏦</div>
-            <h3 className="font-bold mb-2">Banking & Finance</h3>
-            <p className="text-sm text-gray-700">IBPS, SBI, RBI, NICL, and other banks.</p>
+            <div className="text-3xl mb-3">🏛️</div>
+            <h3 className="font-bold mb-2">Citizen services</h3>
+            <p className="text-sm text-gray-700">ID, certificate and KYC uploads where every file has a KB limit.</p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border-l-4 border-purple-600">
-            <div className="text-3xl mb-3">📍</div>
-            <h3 className="font-bold mb-2">State & Local Exams</h3>
-            <p className="text-sm text-gray-700">State PSCs, Police, Judiciary, and more.</p>
+            <div className="text-3xl mb-3">💼</div>
+            <h3 className="font-bold mb-2">Everyday documents</h3>
+            <p className="text-sm text-gray-700">Shrinking, converting and merging PDFs and photos for email and sharing.</p>
           </div>
         </div>
       </section>

@@ -3,7 +3,6 @@ import { explainError } from './errorMessages';
 import { slugify, smartFileName, smartNameFromFile } from './fileNames';
 import { buildSpecChecks, formatFromBytes } from './specChecks';
 import { scrubFeedbackNote } from './feedback';
-import { searchExams } from '@/data/exams';
 
 describe('explainError', () => {
   it('names the KB target and size when the output is too large', () => {
@@ -122,23 +121,5 @@ describe('scrubFeedbackNote', () => {
 
   it('caps the note at 100 characters', () => {
     expect(scrubFeedbackNote('a'.repeat(300))).toHaveLength(100);
-  });
-});
-
-describe('searchExams', () => {
-  it('matches words in any order and ignores spacing', () => {
-    for (const query of ['ssc cgl', 'cgl ssc', 'ssc-cgl', 'ssccgl', 'SSC  CGL']) {
-      expect(searchExams(query).map((exam) => exam.id)).toContain('ssc-cgl');
-    }
-  });
-
-  it('lists exams whose name starts with the query first', () => {
-    const [first] = searchExams('neet');
-    expect(first.name.toLowerCase().startsWith('neet') || first.id.startsWith('neet')).toBe(true);
-  });
-
-  it('returns nothing for unknown exams and everything for an empty query', () => {
-    expect(searchExams('zzzz-not-an-exam')).toEqual([]);
-    expect(searchExams('  ').length).toBeGreaterThan(100);
   });
 });

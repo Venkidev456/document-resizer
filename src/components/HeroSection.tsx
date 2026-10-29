@@ -10,7 +10,7 @@ const TASKS = [
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF' },
 ];
 
-export default function HeroSection({ verifiedCount }: { verifiedCount: number }) {
+export default function HeroSection() {
   return (
     <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white py-8 sm:py-12 md:py-16">
       <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6">
@@ -27,7 +27,7 @@ export default function HeroSection({ verifiedCount }: { verifiedCount: number }
         <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-x-6 mb-6 sm:mb-8 text-sm sm:text-base">
           {[
             'Files stay on your device',
-            `${verifiedCount} verified form rules`,
+            'Size checked before you download',
             'Free, no sign-up',
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">

@@ -9,6 +9,8 @@ import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ResultSummary from './tool-ui/ResultSummary';
 import ToolProgress from './tool-ui/ToolProgress';
+import SizePresetSync from './SizePresetSync';
+import type { SizePresetConfig } from '@/lib/sizePreset';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
@@ -38,7 +40,13 @@ const SIZE_LIMITS: { label: string; value: number | null }[] = [
   { label: '1MB', value: 1024 },
 ];
 
-export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: number | null }) {
+export default function MergePdfTool({
+  initialMaxKB = null,
+  urlPreset,
+}: {
+  initialMaxKB?: number | null;
+  urlPreset?: SizePresetConfig;
+}) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [items, setItems] = useState<MergeItem[]>([]);
   const [maxKB, setMaxKB] = useState<number | null>(initialMaxKB);
@@ -198,6 +206,16 @@ export default function MergePdfTool({ initialMaxKB = null }: { initialMaxKB?: n
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      {urlPreset && (
+        <SizePresetSync
+          config={urlPreset}
+          onPreset={({ size }) => {
+            if (size === null) return;
+            setMaxKB(size);
+            setResult(null);
+          }}
+        />
+      )}
       <input
         ref={fileInputRef}
         data-testid="tool-file-input"

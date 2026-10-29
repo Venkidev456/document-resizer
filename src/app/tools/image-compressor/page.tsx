@@ -163,17 +163,17 @@ export default function ImageCompressorPage() {
       <section className="mx-auto max-w-5xl px-4 pb-10">
         <h2 className="text-2xl font-bold">Compress to an exact size for a form</h2>
         <p className="mt-3 max-w-3xl leading-7 text-gray-700">
-          Government and exam portals usually need exact pixels as well as a KB limit. These tools crop and resize
-          for you:
+          Government and exam portals usually need exact pixels as well as a KB limit. Resize Image in KB crops to
+          the pixels and compresses to the limit in one step. Pick the limit to start with it selected:
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           {[10, 20, 30, 50, 100, 200].map((kb) => (
             <Link
               key={kb}
-              href={`/tools/resize-image-to-${kb}kb`}
+              href={`/tools/resize-image-to-kb?size=${kb}`}
               className="border border-gray-200 bg-white px-4 py-2 font-semibold text-blue-700 hover:border-blue-500"
             >
-              Resize image to {kb}KB
+              {kb}KB
             </Link>
           ))}
         </div>

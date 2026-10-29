@@ -9,6 +9,8 @@ import ResultSummary from './tool-ui/ResultSummary';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import ToolProgress from './tool-ui/ToolProgress';
+import SizePresetSync from './SizePresetSync';
+import type { SizePresetConfig } from '@/lib/sizePreset';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
 import {
   MAX_COMPRESS_FILES,
@@ -48,10 +50,12 @@ export default function ImageCompressorTool({
   initialTargetKB = 100,
   initialMode,
   converter,
+  urlPreset,
 }: {
   initialTargetKB?: number;
   initialMode?: CompressMode['kind'];
   converter?: ConverterConfig;
+  urlPreset?: SizePresetConfig;
 }) {
   const TOOL = converter?.toolId ?? 'image-compressor';
   const outputLabel = OUTPUT_LABELS[converter?.output ?? 'jpeg'];
@@ -252,6 +256,17 @@ export default function ImageCompressorTool({
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      {urlPreset && (
+        <SizePresetSync
+          config={urlPreset}
+          onPreset={({ size }) => {
+            if (size === null) return;
+            setModeKind('target');
+            setCustomKB('');
+            changeSetting(setTargetKB)(size);
+          }}
+        />
+      )}
       <input
         ref={fileInputRef}
         data-testid="tool-file-input"

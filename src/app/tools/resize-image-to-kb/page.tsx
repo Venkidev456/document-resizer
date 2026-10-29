@@ -3,9 +3,9 @@ import Link from 'next/link';
 import SingleDocumentTool from '@/components/SingleDocumentTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
-import { isIndexableToolPath } from '@/lib/internalLinks';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
+import { IMAGE_KB_PRESETS } from '@/lib/sizePreset';
 
 const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/resize-image-to-kb'];
 
@@ -32,13 +32,13 @@ export const metadata: Metadata = {
   },
 };
 
-const SIZE_PAGES = [
-  { kb: 10, use: 'Very strict signature and thumb impression slots' },
-  { kb: 20, use: 'Signatures and strict application portals' },
-  { kb: 30, use: 'Small exam photos and signatures with a 30KB cap' },
-  { kb: 50, use: 'Exam photographs and recruitment forms' },
-  { kb: 100, use: 'Larger photographs and identity documents' },
-  { kb: 200, use: 'Certificates, scans, and university or visa portals' },
+const SIZE_TARGETS = [
+  { kb: 10, use: 'Signatures, thumb impressions, very small photo boxes', pixels: 'Signature 140×60 to 300×120; thumb 200×200 to 240×240; photo 150×180 to 200×230' },
+  { kb: 20, use: 'Signatures and small photo slots', pixels: 'Signature up to 350×150; photo 200×230 to 300×400' },
+  { kb: 30, use: 'Small photos and signatures with a 30KB cap', pixels: 'Photo 200×230 to 300×400' },
+  { kb: 50, use: 'Passport-style photos on application forms', pixels: '200×230 to 413×531' },
+  { kb: 100, use: 'ID cards and certificates uploaded as images', pixels: '800 to 1200 px wide, cropped to the paper' },
+  { kb: 200, use: 'Full-page scans and larger photos', pixels: 'Up to about 1600 px on the long side' },
 ];
 
 const faqItems = [
@@ -68,11 +68,13 @@ const faqItems = [
   },
   {
     question: 'How do I get a file between 10KB and 20KB?',
-    answer: 'Use the Signature resize 10KB–20KB page. It enforces the 10KB minimum as well as the 20KB maximum, so the file passes both ends of the rule.',
+    answer: 'Use the Signature Resizer with the 10–20KB preset. It enforces the 10KB minimum as well as the 20KB maximum, so the file passes both ends of the rule.',
+  },
+  {
+    question: 'Why does my photo look blurry at 10KB or 20KB?',
+    answer: 'The pixel size is too large for the limit, so the JPEG quality had to drop a long way. Enter a smaller width and height, such as 200×230 for a photo, or check whether the form allows a larger file.',
   },
 ];
-
-const VISIBLE_SIZE_PAGES = SIZE_PAGES.filter((size) => isIndexableToolPath(`/tools/resize-image-to-${size.kb}kb`));
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
@@ -140,7 +142,7 @@ export default function ResizeImageToKBPage() {
         </div>
       </section>
 
-      <section className="bg-gray-100 py-8 sm:py-12" aria-label="Image resizing tool">
+      <section id="tool" className="scroll-mt-4 bg-gray-100 py-8 sm:py-12" aria-label="Image resizing tool">
         <div className="mx-auto max-w-5xl px-4">
           <SingleDocumentTool
             initialTarget={{ width: 1200, height: 1200, targetKB: 20 }}
@@ -148,6 +150,7 @@ export default function ResizeImageToKBPage() {
             preserveOriginalDimensions
             downloadName="kbsnap-resized-image"
             analyticsTool="resize-image-to-kb"
+            urlPreset={IMAGE_KB_PRESETS}
           />
           <div className="mt-6">
             <TrustBlock />
@@ -162,8 +165,8 @@ export default function ResizeImageToKBPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-2 md:py-16">
-        <div>
+      <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
+        <div className="max-w-3xl">
           <h2 className="text-2xl font-bold">How the KB image resizer works</h2>
           <ol className="mt-5 space-y-4 text-gray-700">
             <li><strong>1. Upload:</strong> choose a JPG, PNG, HEIC, or WebP image.</li>
@@ -172,39 +175,70 @@ export default function ResizeImageToKBPage() {
             <li><strong>4. Download:</strong> verify the actual dimensions and KB size before submitting the JPEG.</li>
           </ol>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold">Choose the right target</h2>
-          <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="KB targets and common uses">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-gray-300">
-                  <th className="py-3 pr-4">Target</th>
-                  <th className="py-3">Common use</th>
+        <h2 className="mt-12 text-2xl font-bold">What fits in each KB limit</h2>
+        <p className="mt-3 max-w-3xl leading-7 text-gray-700">
+          A small file can only hold a small picture. These pixel sizes stay clear at each limit; choose a limit to set it in the tool.
+        </p>
+        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="KB limits, common uses and suggested pixel sizes">
+          <table className="w-full border-collapse text-left text-sm" data-testid="kb-size-table">
+            <thead>
+              <tr className="border-b border-gray-300">
+                <th scope="col" className="py-3 pr-4">Limit</th>
+                <th scope="col" className="py-3 pr-4">Common use</th>
+                <th scope="col" className="py-3">Suggested pixel size</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-700">
+              {SIZE_TARGETS.map((size) => (
+                <tr key={size.kb} className="border-b border-gray-200">
+                  <th scope="row" className="py-3 pr-4 font-semibold">
+                    <Link href={`/tools/resize-image-to-kb?size=${size.kb}#tool`} className="text-blue-700 hover:underline">
+                      {size.kb}KB
+                    </Link>
+                  </th>
+                  <td className="py-3 pr-4">{size.use}</td>
+                  <td className="py-3">{size.pixels}</td>
                 </tr>
-              </thead>
-              <tbody className="text-gray-700">
-                {VISIBLE_SIZE_PAGES.map((size) => (
-                  <tr key={size.kb} className="border-b border-gray-200">
-                    <td className="py-3 pr-4 font-semibold">
-                      <Link href={`/tools/resize-image-to-${size.kb}kb`} className="text-blue-700 hover:underline">
-                        Resize image to {size.kb}KB
-                      </Link>
-                    </td>
-                    <td className="py-3">{size.use}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit printed in your current form or notification.</p>
-          <p className="mt-2 text-sm text-gray-600">
-            Many images and no pixel requirement?{' '}
-            <Link href="/tools/image-compressor" className="font-semibold text-blue-700 hover:underline">
-              Use the bulk image compressor
-            </Link>
-            .
-          </p>
+              ))}
+            </tbody>
+          </table>
         </div>
+        <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit printed in your current form or notification.</p>
+        <p className="mt-2 text-sm text-gray-600">
+          Many images and no pixel requirement?{' '}
+          <Link href="/tools/image-compressor" className="font-semibold text-blue-700 hover:underline">
+            Use the bulk image compressor
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-12" data-testid="kb-guide">
+        <h2 className="text-2xl font-bold">Is the limit a maximum or a minimum?</h2>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          Read the line on the form again before you resize. &ldquo;Up to 20KB&rdquo; is only a maximum, but
+          &ldquo;10KB to 20KB&rdquo; also sets a minimum, and a 9KB file is rejected just like a 25KB one. Signatures
+          are mostly white paper, so they shrink below a minimum easily. For a range like that, use the{' '}
+          <Link href="/tools/signature-resize?min=10&max=20" className="font-semibold text-blue-700 underline">
+            signature resizer with the 10–20KB preset
+          </Link>
+          , which keeps the file above the minimum too.
+        </p>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          Aim a little under a maximum rather than exactly on it. Some portals count a kilobyte as 1,000 bytes and
+          others as 1,024, so a file a few KB below the limit passes either way.
+        </p>
+        <h2 className="mt-8 text-2xl font-bold">Fewer pixels beat lower quality</h2>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          There are two ways to make a JPEG smaller: lower its quality or lower its pixel size. At small limits the
+          order matters. A 600×250 signature squeezed into 10KB turns blocky around every stroke, while the same
+          signature at 300×120 fits at high quality and looks crisp, because the portal shows it small anyway.
+        </p>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          So set the pixel size first. If the form lists one, type it in exactly; if not, start from the table above.
+          Crop away empty background and shadows before compressing, since every background pixel costs bytes. Then
+          open the downloaded file at full size and check that the face, text or ink is still sharp.
+        </p>
       </section>
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">

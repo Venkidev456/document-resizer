@@ -5,6 +5,7 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
+import { SIGNATURE_KB_PRESETS } from '@/lib/sizePreset';
 
 const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/signature-resize'];
 
@@ -26,8 +27,16 @@ export const metadata: Metadata = {
 
 const faqItems = [
   {
-    question: 'What size should an exam signature be?',
-    answer: 'There is no universal signature size. The IBPS bank notification, for example, asks for 140×60px and 10–20KB, while other authorities use different dimensions. Always verify the current notification and edit the values before processing.',
+    question: 'What size should a signature be?',
+    answer: 'There is no universal signature size. Many application forms ask for a small wide image such as 140×60px with a 10–20KB range, while others use different dimensions. Always check the current notice and edit the values before processing.',
+  },
+  {
+    question: 'How do I resize my signature between 10KB and 20KB?',
+    answer: 'Open the 10–20KB preset, set the pixel size from your form, crop close to the ink and process. The tool keeps the file above 10KB and below 20KB, and shows a pass or fail result before you download.',
+  },
+  {
+    question: 'My signature file is only 5KB. How do I make it at least 10KB?',
+    answer: 'With the 10–20KB preset the minimum is enforced by keeping a higher JPEG quality. If the file is still too small, increase the width and height slightly; a tiny image cannot hold 10KB of detail.',
   },
   {
     question: 'How do I resize a signature in KB?',
@@ -95,12 +104,12 @@ export default function SignatureResizePage() {
         </div>
       </section>
 
-      <section className="bg-gray-100 py-8 sm:py-12" aria-label="Signature resizing tool">
+      <section id="tool" className="scroll-mt-4 bg-gray-100 py-8 sm:py-12" aria-label="Signature resizing tool">
         <div className="mx-auto max-w-5xl px-4">
           <SingleDocumentTool
             initialTarget={{ width: 140, height: 60, targetKB: 20 }}
             presets={[
-              { label: 'IBPS / Banks (140×60)', width: 140, height: 60, targetKB: 20 },
+              { label: 'Small signature (140×60)', width: 140, height: 60, targetKB: 20 },
               { label: 'Wide signature', width: 350, height: 150, targetKB: 50 },
               { label: 'Square signature', width: 400, height: 400, targetKB: 100 },
             ]}
@@ -108,14 +117,39 @@ export default function SignatureResizePage() {
             enableSignatureCleanup
             downloadName="kbsnap-signature"
             analyticsTool="signature-resize"
+            urlPreset={SIGNATURE_KB_PRESETS}
           />
           <div className="mt-6">
             <TrustBlock />
           </div>
           <p className="mt-4 text-sm text-gray-600">
-            Presets are starting values drawn from common exam formats, not universal requirements. Confirm your current notification before download.
+            Presets are starting values for common signature boxes, not universal requirements. Confirm your current notice before download.
           </p>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pt-12" data-testid="signature-range">
+        <h2 className="text-2xl font-bold">Forms with a minimum and a maximum</h2>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          Many forms reject a signature under 10KB as well as one over 20KB. The maximum keeps uploads fast; the
+          minimum stops a tiny, unreadable image. A signature is mostly white paper, so it compresses easily below
+          10KB, which is why a plain &ldquo;compress to 20KB&rdquo; tool can produce a file that is too small.
+        </p>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          If your form gives a range like this, open the{' '}
+          <Link href="/tools/signature-resize?min=10&max=20#tool" className="font-semibold text-blue-700 underline">
+            10–20KB preset
+          </Link>
+          . It sets 20KB as the target and keeps the file at 10KB or more, ideally landing around 12–18KB.
+        </p>
+        <h3 className="mt-8 text-lg font-bold">Why signatures get rejected</h3>
+        <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-5 text-gray-700">
+          <li>The signature is small inside a big white box. Crop closer so the ink fills most of the image.</li>
+          <li>The file is under the minimum KB, even though it is under the maximum.</li>
+          <li>It is written in capital letters when the form asks for your usual running signature.</li>
+          <li>The photo is blurred or shadowed. Sign with a darker pen and photograph it in daylight.</li>
+          <li>The pixel dimensions are wrong even though the KB size is correct.</li>
+        </ul>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-2 md:py-16">

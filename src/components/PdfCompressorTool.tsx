@@ -28,6 +28,8 @@ import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import PdfPagePreview from './tool-ui/PdfPagePreview';
+import SizePresetSync from './SizePresetSync';
+import type { SizePresetConfig } from '@/lib/sizePreset';
 
 const PDF_NEXT_STEPS = [
   { href: '/tools/merge-pdf', label: 'Merge PDFs into one file' },
@@ -46,7 +48,13 @@ const QUICK_TARGETS = [50, 100, 200, 300, 500];
 /** Page render scales tried in order; lower ones only after a memory or canvas failure. */
 const RASTER_SCALES = [1.5, 1.0, 0.7];
 
-export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTargetKB?: number }) {
+export default function PdfCompressorTool({
+  initialTargetKB = 200,
+  urlPreset,
+}: {
+  initialTargetKB?: number;
+  urlPreset?: SizePresetConfig;
+}) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isSupported, setIsSupported] = useState(true);
   const [file, setFile] = useState<File | null>(null);
@@ -218,6 +226,17 @@ export default function PdfCompressorTool({ initialTargetKB = 200 }: { initialTa
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      {urlPreset && (
+        <SizePresetSync
+          config={urlPreset}
+          onPreset={({ size }) => {
+            if (size === null) return;
+            setUseCustom(false);
+            setTargetKB(size);
+            setResult(null);
+          }}
+        />
+      )}
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 p-4 sm:p-6 lg:col-start-1 lg:row-start-1 lg:p-8">
           {!file ? (

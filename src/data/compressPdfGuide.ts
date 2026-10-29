@@ -23,17 +23,25 @@ export const COMPRESS_PDF_GUIDE: { heading: string; paragraphs: string[] }[] = [
 ];
 
 // Short answer box at the top of /tools/compress-pdf: which limit to pick and what usually fits.
-// General guidance only. Exam-specific limits belong on exam pages, with an official source.
 export const COMPRESS_PDF_QUICK_ANSWER: { limit: string; fits: string; href?: string }[] = [
-  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or a marksheet front and back', href: '/tools/compress-pdf' },
-  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a degree with marksheets or a multi-page letter', href: '/tools/compress-pdf' },
-  { limit: 'Any other limit', fits: 'Pick 50KB, 300KB or 500KB in the tool, or type a custom size', href: '/tools/compress-pdf' },
+  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or a marksheet front and back', href: '/tools/compress-pdf?size=100' },
+  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a degree with marksheets or a multi-page letter', href: '/tools/compress-pdf?size=200' },
+  { limit: 'Any other limit', fits: 'Pick 50KB, 300KB or 500KB in the tool, or type a custom size' },
+];
+
+// Readable pages per limit, assuming ~40KB+ per scanned page is comfortable and 20–35KB is tight.
+export const COMPRESS_PDF_PAGE_BUDGET: { kb: number; comfortable: string; tight: string }[] = [
+  { kb: 50, comfortable: '1 cleanly scanned page', tight: '2 pages of large, high-contrast print' },
+  { kb: 100, comfortable: '1–2 pages', tight: '3–4 pages' },
+  { kb: 200, comfortable: 'Up to 5 pages', tight: '6–10 pages' },
+  { kb: 300, comfortable: 'Up to 8 pages', tight: '9–15 pages' },
+  { kb: 500, comfortable: 'Up to 15 pages', tight: '16–25 pages' },
 ];
 
 export const COMPRESS_PDF_TOO_BIG =
   'Won’t go small enough? Remove pages the form does not ask for, rescan the heaviest page in greyscale and cropped to the paper edge, or check whether the form allows a larger limit. Always use the limit printed in your form’s instructions.';
 
-// FAQ shown (and marked up as FAQPage) on /tools/compress-pdf. Size pages must not repeat these questions.
+// FAQ shown (and marked up as FAQPage) on /tools/compress-pdf.
 export const COMPRESS_PDF_FAQ: { question: string; answer: string }[] = [
   {
     question: 'Is this PDF compressor free?',
@@ -50,6 +58,22 @@ export const COMPRESS_PDF_FAQ: { question: string; answer: string }[] = [
   {
     question: 'Does PDF compression reduce quality?',
     answer: 'KbSnap first compresses only the images inside your PDF, so text stays sharp and selectable. If the target is still too small, pages are converted into compressed images; text then looks the same but can no longer be selected.',
+  },
+  {
+    question: 'How many pages fit in a 100KB or 200KB PDF?',
+    answer: 'Divide the limit by the number of pages. About 40KB or more per scanned page keeps normal print easy to read, so 100KB suits one or two pages and 200KB suits up to about five. Below roughly 25KB per page, stamps, signatures and small print start to blur.',
+  },
+  {
+    question: 'My PDF is already under the limit. Should I still compress it?',
+    answer: 'No. If the file already fits, upload it as it is. Compressing a file that already fits only lowers its quality.',
+  },
+  {
+    question: 'Is 100KB the same as 0.1MB?',
+    answer: 'Close enough for most forms, but not exactly: some portals count 1KB as 1,024 bytes and others as 1,000. Finishing a few KB under the stated limit passes either way.',
+  },
+  {
+    question: 'Can I compress a password-protected PDF?',
+    answer: 'Not directly. Open it in your PDF viewer, enter the password, save an unlocked copy, and compress that copy here.',
   },
   {
     question: 'Does the tool work on mobile?',

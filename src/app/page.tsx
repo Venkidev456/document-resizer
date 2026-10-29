@@ -1,10 +1,8 @@
-import { getAllExams } from '@/data/exams';
 import { getGuideBySlug } from '@/data/guides';
 import HeroSection from '@/components/HeroSection';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
 import ComparisonTable from '@/components/ComparisonTable';
 import { CONTACT_EMAIL, OWNER_PERSON_SCHEMA } from '@/lib/site';
-import { getVerifiedExamIds } from '@/data/specVerification';
 import { isGuideIndexable } from '@/lib/indexing';
 import { isIndexableToolPath } from '@/lib/internalLinks';
 import { PAGE_META } from '@/data/pageMeta';
@@ -49,7 +47,7 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
         href: '/tools/compress-pdf',
         label: 'Compress PDF',
         description: 'Reduce a PDF to 50KB–500KB or a custom size.',
-        sizes: [50, 100, 200, 300, 500].map((kb) => ({ href: `/tools/compress-pdf-to-${kb}kb`, label: `${kb}KB` })),
+        sizes: [50, 100, 200, 300, 500].map((kb) => ({ href: `/tools/compress-pdf?size=${kb}`, label: `${kb}KB` })),
       },
       { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Combine images into one PDF, optionally under a KB limit.' },
       { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file, losslessly.' },
@@ -70,9 +68,7 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
   },
 ].map((group) => ({
   ...group,
-  tools: group.tools
-    .filter((tool) => isIndexableToolPath(tool.href))
-    .map((tool) => ({ ...tool, sizes: tool.sizes?.filter((size) => isIndexableToolPath(size.href)) })),
+  tools: group.tools.filter((tool) => isIndexableToolPath(tool.href)),
 }));
 
 const HOME_GUIDE_SLUGS = [
@@ -83,12 +79,6 @@ const HOME_GUIDE_SLUGS = [
 ];
 
 export default function Home() {
-  const exams = getAllExams();
-  const verifiedCount = getVerifiedExamIds().length;
-  const featuredExams = ['upsc', 'ssc-cgl', 'neet-ug', 'ibps'].map(
-    (id) => exams.find((e) => e.id === id)
-  );
-
   const guides = HOME_GUIDE_SLUGS.map(getGuideBySlug).filter(
     (guide): guide is NonNullable<typeof guide> => !!guide && isGuideIndexable(guide)
   );
@@ -108,7 +98,7 @@ export default function Home() {
     },
     {
       q: 'What file format do I get?',
-      a: 'A JPEG file compressed to your exam\'s exact KB range. If you upload PNG, HEIC, or WebP, we re-encode to real JPEG automatically.',
+      a: 'A real JPEG file at or below the KB limit you choose. If you upload PNG, HEIC, or WebP, it is re-encoded to JPEG automatically.',
     },
     {
       q: 'How do I resize a photo to 20KB or 50KB?',
@@ -119,8 +109,8 @@ export default function Home() {
       a: 'Open Compress PDF, add the file and pick 100KB, 200KB or a custom limit. Compression is best effort: text-heavy and short PDFs shrink easily, while long scanned PDFs may need fewer pages or a lower scan quality to fit.',
     },
     {
-      q: 'Does KbSnap work for PDFs and images, not only exams?',
-      a: 'Yes. Besides the exam presets, there are general tools to resize and compress images, convert HEIC, PNG and WebP to JPG, make passport size photos, and compress, merge, split, organize and convert PDFs, for any form or portal.',
+      q: 'Does KbSnap work for PDFs and images, not only photos for forms?',
+      a: 'Yes. Besides photo and signature resizing, there are general tools to compress images, convert HEIC, PNG and WebP to JPG, make passport size photos, add watermarks, and compress, merge, split, organize and convert PDFs.',
     },
     {
       q: 'Is KbSnap free?',
@@ -208,7 +198,7 @@ export default function Home() {
       />
 
       {/* Hero Section */}
-      <HeroSection verifiedCount={verifiedCount} />
+      <HeroSection />
 
       {/* Popular Tools */}
       <section className="max-w-6xl mx-auto px-3 sm:px-4 py-12 md:py-16">

@@ -65,9 +65,9 @@ test('converts selected pages to JPG at 150 DPI and zips them, without uploading
   expect(uploads).toEqual([]);
 });
 
-test('100KB landing page keeps every JPG under the limit', async ({ page }) => {
+test('?size=100 keeps every JPG under the limit', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('/tools/pdf-to-jpg-under-100kb');
+  await page.goto('/tools/pdf-to-jpg?size=100');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByRole('button', { name: '100KB', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('combobox', { name: 'Resolution' }).selectOption('300');
@@ -90,8 +90,9 @@ test('encodes pages in the image worker, and on the main thread where workers ca
     if (!/pdf\.worker/.test(worker.url())) workers.push(worker.url());
   });
   const convertOnePage = async () => {
-    await page.goto('/tools/pdf-to-jpg-under-100kb');
+    await page.goto('/tools/pdf-to-jpg?size=100');
     await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: '100KB', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('tool-file-input').setInputFiles({ name: 'id.pdf', mimeType: 'application/pdf', buffer: await samplePdf(1) });
     await page.getByRole('button', { name: 'Convert 1 page to JPG' }).click();
     await expect(page.getByTestId('page-image')).toHaveCount(1, { timeout: 60_000 });

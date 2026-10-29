@@ -127,21 +127,40 @@ export function getLegacyRedirectMap() {
     map[`/resizer/${slug}`] = path;
   }
 
-  // Thin / duplicate utility pages should redirect to the main tool page instead of competing as low-value routes.
-  map['/tools/resize-image-to-20kb'] = '/tools/resize-image-to-kb';
-  map['/tools/resize-image-to-30kb'] = '/tools/resize-image-to-kb';
-  map['/tools/compress-pdf-to-50kb'] = '/tools/compress-pdf';
-  map['/tools/compress-pdf-to-500kb'] = '/tools/compress-pdf';
-  map['/tools/jpg-to-pdf-under-50kb'] = '/tools/jpg-to-pdf';
-  map['/tools/jpg-to-pdf-under-100kb'] = '/tools/jpg-to-pdf';
-  map['/tools/jpg-to-pdf-under-200kb'] = '/tools/jpg-to-pdf';
-  map['/tools/jpg-to-pdf-under-300kb'] = '/tools/jpg-to-pdf';
-  map['/tools/pdf-to-jpg-under-100kb'] = '/tools/pdf-to-jpg';
-  map['/tools/pdf-to-jpg-under-200kb'] = '/tools/pdf-to-jpg';
-  map['/tools/heic-to-jpg-under-50kb'] = '/tools/heic-to-jpg';
-  map['/tools/merge-pdf-under-200kb'] = '/tools/merge-pdf';
+  // Size-variant pages were near-duplicates of their parent tool; the parent reads the size from the URL.
+  Object.assign(map, SIZE_VARIANT_REDIRECTS);
+
+  // Exam-specific pages were removed from the site.
+  map['/spec-updates'] = '/guides';
+  map['/guides/category'] = '/guides';
+  map['/guides/category/:slug'] = '/guides';
+  map['/tools/ssc-photo-resizer'] = '/tools/signature-resize?min=10&max=20';
+  map['/guides/bank-exam-document-upload'] = '/guides/photo-rejection-reasons';
   return map;
 }
+
+export const SIZE_VARIANT_REDIRECTS = {
+  '/tools/resize-image-to-10kb': '/tools/resize-image-to-kb?size=10',
+  '/tools/resize-image-to-20kb': '/tools/resize-image-to-kb?size=20',
+  '/tools/resize-image-to-30kb': '/tools/resize-image-to-kb?size=30',
+  '/tools/resize-image-to-50kb': '/tools/resize-image-to-kb?size=50',
+  '/tools/resize-image-to-100kb': '/tools/resize-image-to-kb?size=100',
+  '/tools/resize-image-to-200kb': '/tools/resize-image-to-kb?size=200',
+  '/tools/signature-resize-10kb-to-20kb': '/tools/signature-resize?min=10&max=20',
+  '/tools/compress-pdf-to-50kb': '/tools/compress-pdf?size=50',
+  '/tools/compress-pdf-to-100kb': '/tools/compress-pdf?size=100',
+  '/tools/compress-pdf-to-200kb': '/tools/compress-pdf?size=200',
+  '/tools/compress-pdf-to-300kb': '/tools/compress-pdf?size=300',
+  '/tools/compress-pdf-to-500kb': '/tools/compress-pdf?size=500',
+  '/tools/jpg-to-pdf-under-50kb': '/tools/jpg-to-pdf?size=50',
+  '/tools/jpg-to-pdf-under-100kb': '/tools/jpg-to-pdf?size=100',
+  '/tools/jpg-to-pdf-under-200kb': '/tools/jpg-to-pdf?size=200',
+  '/tools/jpg-to-pdf-under-300kb': '/tools/jpg-to-pdf?size=300',
+  '/tools/pdf-to-jpg-under-100kb': '/tools/pdf-to-jpg?size=100',
+  '/tools/pdf-to-jpg-under-200kb': '/tools/pdf-to-jpg?size=200',
+  '/tools/merge-pdf-under-200kb': '/tools/merge-pdf?size=200',
+  '/tools/heic-to-jpg-under-50kb': '/tools/heic-to-jpg?size=50',
+};
 
 export function getLegacyRedirects() {
   const rules = Object.entries(getLegacyRedirectMap()).map(([source, destination]) => ({

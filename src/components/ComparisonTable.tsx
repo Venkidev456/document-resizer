@@ -17,7 +17,7 @@ const comparisons: ComparisonRow[] = [
     desktopSoftware: true,
   },
   {
-    feature: 'Pre-set Exam Dimensions',
+    feature: 'Exact Pixel Size and KB Range Together',
     kbsnap: true,
     onlineUpload: 'Varies',
     desktopSoftware: 'Manual setup needed',

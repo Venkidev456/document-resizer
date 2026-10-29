@@ -87,12 +87,19 @@ test('signature resizer exposes editable presets and cleanup controls', async ({
   await expect(page.getByLabel('Clean paper background')).toBeChecked();
   await expect(page.getByLabel(/Cleanup threshold/)).toBeVisible();
 });
-test('contact page links preselect "Report a wrong spec" with the exam name', async ({ page }) => {
-  await page.goto('/resize/ssc-cgl');
-  const report = page.getByTestId('report-wrong-spec');
-  await expect(report).toHaveAttribute('href', '/contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form');
-  await page.goto('/contact?subject=exam-requirement-change&exam=SSC%20CGL#contact-form');
-  await expect(page.getByLabel(/Subject/)).toHaveValue('exam-requirement-change');
-  await expect(page.getByLabel(/Message/)).toHaveValue('Exam: SSC CGL\n');
-  await expect(page.getByTestId('request-exam').getByRole('link', { name: 'Request an exam' })).toBeVisible();
+test('contact form preselects the subject from a link and has no exam requests', async ({ page }) => {
+  await page.goto('/contact?subject=technical-issue#contact-form');
+  await expect(page.getByLabel(/Subject/)).toHaveValue('technical-issue');
+  await expect(page.getByTestId('request-exam')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/request an exam|wrong spec/i);
+});
+
+test('signature resizer enforces the 10KB minimum from ?min=10&max=20', async ({ page }) => {
+  await page.goto('/tools/signature-resize?min=10&max=20');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await expect(page.getByLabel('Maximum file size (KB)')).toHaveValue('20');
+  await expect(page.getByTestId('min-kb-note')).toContainText('at least 10KB');
+  await page.goto('/tools/signature-resize');
+  await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
+  await expect(page.getByTestId('min-kb-note')).toHaveCount(0);
 });

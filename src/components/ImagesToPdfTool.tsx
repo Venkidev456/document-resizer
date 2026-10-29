@@ -8,6 +8,8 @@ import DownloadFeedback from './tool-ui/DownloadFeedback';
 import PassFailSeal from './PassFailSeal';
 import FileQueue, { moveInArray } from './tool-ui/FileQueue';
 import ToolProgress from './tool-ui/ToolProgress';
+import SizePresetSync from './SizePresetSync';
+import type { SizePresetConfig } from '@/lib/sizePreset';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import OutputPreview from './tool-ui/OutputPreview';
@@ -43,7 +45,13 @@ function formatKB(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)}MB` : `${Math.round(bytes / 1024)}KB`;
 }
 
-export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?: number | null }) {
+export default function ImagesToPdfTool({
+  initialMaxKB = 200,
+  urlPreset,
+}: {
+  initialMaxKB?: number | null;
+  urlPreset?: SizePresetConfig;
+}) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [items, setItems] = useState<ImageItem[]>([]);
   const [pageSize, setPageSize] = useState<PageSize>('a4');
@@ -191,6 +199,16 @@ export default function ImagesToPdfTool({ initialMaxKB = 200 }: { initialMaxKB?:
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      {urlPreset && (
+        <SizePresetSync
+          config={urlPreset}
+          onPreset={({ size }) => {
+            if (size === null) return;
+            setMaxKB(size);
+            setResult(null);
+          }}
+        />
+      )}
       <input
         ref={fileInputRef}
         data-testid="tool-file-input"

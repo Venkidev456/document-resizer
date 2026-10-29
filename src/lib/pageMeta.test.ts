@@ -2,19 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { PAGE_META } from '@/data/pageMeta';
 import { LANDING_PAGES } from '@/data/landingPages';
 import { GUIDES } from '@/data/guides';
-import { EXAM_PAGE_CONTENT } from '@/data/examPageContent';
-import { CATEGORY_DESCRIPTIONS } from '@/data/categoryDescriptions';
-import { getSpecVerification } from '@/data/specVerification';
-import { isExamCategoryIndexable, isGuideCategoryIndexable, isGuideIndexable, isLandingIndexable } from './indexing';
-import {
-  MAX_DESCRIPTION_LENGTH,
-  MAX_TITLE_LENGTH,
-  examCategoryDescription,
-  examCategoryTitle,
-  guideCategoryDescription,
-  guideCategoryTitle,
-  withBrand,
-} from './titles';
+import { isGuideIndexable, isLandingIndexable } from './indexing';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, withBrand } from './titles';
 
 interface IndexedMeta {
   path: string;
@@ -36,22 +25,6 @@ const indexedMeta: IndexedMeta[] = [
     title: withBrand(guide.title),
     description: guide.description,
     h1: guide.title,
-  })),
-  ...Object.entries(EXAM_PAGE_CONTENT).map(([examId, content]) => ({
-    path: `/resize/${examId}`,
-    title: content.title,
-    description: content.description,
-    h1: content.h1,
-  })),
-  ...CATEGORY_DESCRIPTIONS.filter((category) => isExamCategoryIndexable(category.id)).map((category) => ({
-    path: `/exams/${category.slug}`,
-    title: examCategoryTitle(category.name),
-    description: examCategoryDescription(category),
-  })),
-  ...CATEGORY_DESCRIPTIONS.filter((category) => isGuideCategoryIndexable(category.id)).map((category) => ({
-    path: `/guides/category/${category.slug}`,
-    title: guideCategoryTitle(category.name),
-    description: guideCategoryDescription(category.name),
   })),
 ];
 
@@ -111,17 +84,6 @@ describe('search titles and descriptions', () => {
         return phrase.filter((w) => h1Words.has(w)).length / phrase.length < 0.6;
       })
       .map((meta) => `${meta.path}: "${meta.title}" vs "${meta.h1}"`);
-    expect(problems.length, problems.join('\n')).toBe(0);
-  });
-
-  it('state the month each exam was checked, matching spec-verification.json', () => {
-    const problems = Object.entries(EXAM_PAGE_CONTENT).flatMap(([examId, content]) => {
-      const { checkedOn } = getSpecVerification(examId);
-      const month = checkedOn
-        ? new Date(`${checkedOn}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-        : 'no checkedOn';
-      return content.description.endsWith(`Checked ${month}.`) ? [] : [`${examId}: expected "Checked ${month}."`];
-    });
     expect(problems.length, problems.join('\n')).toBe(0);
   });
 });

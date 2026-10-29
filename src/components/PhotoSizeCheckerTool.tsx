@@ -6,10 +6,8 @@ import { AlertTriangle, CheckCircle2, RotateCcw, Upload, XCircle } from 'lucide-
 import { readImageKind } from '@/lib/fileValidation';
 import { buildUploadChecks, overallLevel, type CheckLevel, type UploadFacts, type UploadRules } from '@/lib/uploadCheck';
 import { measureInkFillFromBlob } from '@/processing/signatureFill';
-import type { CheckPreset } from '@/data/uploadCheckPresets';
 import { fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
 
-const CUSTOM = 'custom';
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 const VERDICT: Record<CheckLevel, { heading: string; className: string }> = {
@@ -48,8 +46,7 @@ function parseNumber(value: string): number | undefined {
   return value.trim() !== '' && Number.isFinite(number) && number > 0 ? number : undefined;
 }
 
-export default function PhotoSizeCheckerTool({ presets }: { presets: CheckPreset[] }) {
-  const [presetId, setPresetId] = useState(CUSTOM);
+export default function PhotoSizeCheckerTool() {
   const [customDocument, setCustomDocument] = useState<'photo' | 'signature'>('photo');
   const [minKB, setMinKB] = useState('');
   const [maxKB, setMaxKB] = useState('50');
@@ -63,17 +60,14 @@ export default function PhotoSizeCheckerTool({ presets }: { presets: CheckPreset
 
   useEffect(() => setIsHydrated(true), []);
 
-  const preset = presets.find((item) => item.id === presetId);
-  const rules: UploadRules = preset
-    ? preset.rules
-    : { minKB: parseNumber(minKB), maxKB: parseNumber(maxKB), width: parseNumber(width), height: parseNumber(height) };
-  const documentType = preset ? preset.document : customDocument;
+  const rules: UploadRules = { minKB: parseNumber(minKB), maxKB: parseNumber(maxKB), width: parseNumber(width), height: parseNumber(height) };
+  const documentType = customDocument;
 
   const checks = useMemo(
-    () => (facts ? buildUploadChecks(facts, rules, { document: documentType, pixelsPreferred: preset?.pixelsPreferred }) : []),
+    () => (facts ? buildUploadChecks(facts, rules, { document: documentType }) : []),
     // Rules are plain numbers; compare them by value.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [facts, rules.minKB, rules.maxKB, rules.width, rules.height, documentType, preset?.pixelsPreferred]
+    [facts, rules.minKB, rules.maxKB, rules.width, rules.height, documentType]
   );
   const verdict = checks.length > 0 ? overallLevel(checks) : null;
 
@@ -81,14 +75,14 @@ export default function PhotoSizeCheckerTool({ presets }: { presets: CheckPreset
     if (!verdict || !file) return;
     trackEvent('upload_check_completed', {
       tool: 'photo-size-checker',
-      preset: preset?.id ?? CUSTOM,
+      preset: 'custom',
       verdict,
       file_type: fileTypeOf(file),
       input_size_bucket: sizeBucket(file.size),
     });
-    // Once per checked file and rule set.
+    // Once per checked file.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [verdict, file, presetId]);
+  }, [verdict, file]);
 
   async function handleFile(selected: File | null) {
     if (!selected) return;
@@ -161,7 +155,6 @@ export default function PhotoSizeCheckerTool({ presets }: { presets: CheckPreset
                 <>
                   <div className={`mt-5 border p-4 ${VERDICT[verdict].className}`} role="status">
                     <p className="text-lg font-bold">{VERDICT[verdict].heading}</p>
-                    {preset && <p className="mt-1 text-sm">Checked against the {preset.examName} {preset.document} limits.</p>}
                   </div>
                   <ul className="mt-5 space-y-3">
                     {checks.map((check) => (
@@ -189,62 +182,39 @@ export default function PhotoSizeCheckerTool({ presets }: { presets: CheckPreset
         </div>
 
         <aside className="border-t border-gray-200 bg-gray-50 p-4 sm:p-6 lg:border-l lg:border-t-0">
-          <h2 className="text-lg font-bold">What to check against</h2>
-          <label className="mt-4 block text-sm font-medium" htmlFor="checker-preset">Requirement</label>
-          <select
-            id="checker-preset"
-            data-testid="checker-preset"
-            value={presetId}
-            onChange={(event) => setPresetId(event.target.value)}
-            className="mt-1 w-full"
-          >
-            <option value={CUSTOM}>The numbers on my form</option>
-            {presets.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.examName} — {item.document}
-              </option>
-            ))}
-          </select>
-
-          {preset ? (
-            <div className="mt-4 text-sm leading-6 text-gray-700" data-testid="checker-official-rule">
-              <p className="font-semibold text-gray-900">The current rule</p>
-              <p className="mt-1">{preset.officialSummary}</p>
+          <h2 className="text-lg font-bold">The numbers on your form</h2>
+          <fieldset className="mt-4 space-y-4">
+            <div>
+              <span className="block text-sm font-medium">This file is a</span>
+              <div className="mt-1 flex gap-4 text-sm">
+                {(['photo', 'signature'] as const).map((value) => (
+                  <label key={value} className="flex min-h-11 items-center gap-2">
+                    <input type="radio" name="checker-document" checked={customDocument === value} onChange={() => setCustomDocument(value)} />
+                    {value === 'photo' ? 'Photo' : 'Signature'}
+                  </label>
+                ))}
+              </div>
             </div>
-          ) : (
-            <fieldset className="mt-4 space-y-4">
-              <div>
-                <span className="block text-sm font-medium">This file is a</span>
-                <div className="mt-1 flex gap-4 text-sm">
-                  {(['photo', 'signature'] as const).map((value) => (
-                    <label key={value} className="flex min-h-11 items-center gap-2">
-                      <input type="radio" name="checker-document" checked={customDocument === value} onChange={() => setCustomDocument(value)} />
-                      {value === 'photo' ? 'Photo' : 'Signature'}
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm font-medium">
-                  Min KB
-                  <input data-testid="checker-min-kb" type="number" inputMode="decimal" min="0" value={minKB} onChange={(event) => setMinKB(event.target.value)} placeholder="e.g. 20" className="mt-1" />
-                </label>
-                <label className="text-sm font-medium">
-                  Max KB
-                  <input data-testid="checker-max-kb" type="number" inputMode="decimal" min="0" value={maxKB} onChange={(event) => setMaxKB(event.target.value)} placeholder="e.g. 50" className="mt-1" />
-                </label>
-                <label className="text-sm font-medium">
-                  Width px
-                  <input data-testid="checker-width" type="number" inputMode="numeric" min="0" value={width} onChange={(event) => setWidth(event.target.value)} placeholder="optional" className="mt-1" />
-                </label>
-                <label className="text-sm font-medium">
-                  Height px
-                  <input data-testid="checker-height" type="number" inputMode="numeric" min="0" value={height} onChange={(event) => setHeight(event.target.value)} placeholder="optional" className="mt-1" />
-                </label>
-              </div>
-              <p className="text-xs text-gray-600">Leave pixels empty if your form gives only a KB limit.</p>
-            </fieldset>
-          )}
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-sm font-medium">
+                Min KB
+                <input data-testid="checker-min-kb" type="number" inputMode="decimal" min="0" value={minKB} onChange={(event) => setMinKB(event.target.value)} placeholder="e.g. 20" className="mt-1" />
+              </label>
+              <label className="text-sm font-medium">
+                Max KB
+                <input data-testid="checker-max-kb" type="number" inputMode="decimal" min="0" value={maxKB} onChange={(event) => setMaxKB(event.target.value)} placeholder="e.g. 50" className="mt-1" />
+              </label>
+              <label className="text-sm font-medium">
+                Width px
+                <input data-testid="checker-width" type="number" inputMode="numeric" min="0" value={width} onChange={(event) => setWidth(event.target.value)} placeholder="optional" className="mt-1" />
+              </label>
+              <label className="text-sm font-medium">
+                Height px
+                <input data-testid="checker-height" type="number" inputMode="numeric" min="0" value={height} onChange={(event) => setHeight(event.target.value)} placeholder="optional" className="mt-1" />
+              </label>
+            </div>
+            <p className="text-xs text-gray-600">Copy the numbers from your form&apos;s instructions. Leave pixels empty if it gives only a KB limit.</p>
+          </fieldset>
         </aside>
       </div>
     </div>

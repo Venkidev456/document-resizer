@@ -6,6 +6,8 @@ import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import ToolProgress from './tool-ui/ToolProgress';
+import SizePresetSync from './SizePresetSync';
+import type { SizePresetConfig } from '@/lib/sizePreset';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import ShareFileButton from './tool-ui/ShareFileButton';
@@ -47,9 +49,11 @@ type ResultImage = PageImage & { url: string };
 export default function PdfToJpgTool({
   initialMaxKB = null,
   initialFormat = 'jpeg',
+  urlPreset,
 }: {
   initialMaxKB?: number | null;
   initialFormat?: PdfImageFormat;
+  urlPreset?: SizePresetConfig;
 }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -203,6 +207,14 @@ export default function PdfToJpgTool({
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      {urlPreset && (
+        <SizePresetSync
+          config={urlPreset}
+          onPreset={({ size }) => {
+            if (size !== null) settingChange(setMaxKB)(size);
+          }}
+        />
+      )}
       <input
         ref={fileInputRef}
         data-testid="tool-file-input"

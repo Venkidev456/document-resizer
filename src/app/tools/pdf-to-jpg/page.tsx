@@ -6,6 +6,7 @@ import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
+import { PDF_TO_JPG_PRESETS } from '@/lib/sizePreset';
 
 const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/pdf-to-jpg'];
 
@@ -112,9 +113,9 @@ export default function PdfToJpgPage() {
         </div>
       </section>
 
-      <section className="bg-gray-100 py-6 sm:py-10" aria-label="PDF to JPG tool">
+      <section id="tool" className="scroll-mt-4 bg-gray-100 py-6 sm:py-10" aria-label="PDF to JPG tool">
         <div className="mx-auto max-w-5xl px-4">
-          <PdfToJpgTool />
+          <PdfToJpgTool urlPreset={PDF_TO_JPG_PRESETS} />
           <div className="mt-6">
             <TrustBlock />
           </div>
@@ -140,6 +141,34 @@ export default function PdfToJpgPage() {
             <li>Printing a single page as a photo at 300 DPI.</li>
           </ul>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-10" data-testid="pdf-to-jpg-dpi">
+        <h2 className="text-2xl font-bold">Which resolution should I choose?</h2>
+        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Resolution and A4 page size in pixels">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-gray-300">
+                <th scope="col" className="py-3 pr-4">Resolution</th>
+                <th scope="col" className="py-3 pr-4">A4 page in pixels</th>
+                <th scope="col" className="py-3">Best for</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-700">
+              <tr className="border-b border-gray-200"><th scope="row" className="py-3 pr-4">72 DPI</th><td className="py-3 pr-4">595×842</td><td className="py-3">Very small limits and viewing on a phone</td></tr>
+              <tr className="border-b border-gray-200"><th scope="row" className="py-3 pr-4">150 DPI</th><td className="py-3 pr-4">1240×1754</td><td className="py-3">Most form uploads (default)</td></tr>
+              <tr className="border-b border-gray-200"><th scope="row" className="py-3 pr-4">300 DPI</th><td className="py-3 pr-4">2480×3508</td><td className="py-3">Printing or very small text</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 max-w-3xl leading-7 text-gray-700">
+          Some portals accept only JPG uploads with a limit per image, such as{' '}
+          <Link href="/tools/pdf-to-jpg?size=100#tool" className="font-semibold text-blue-700 underline">100KB</Link> or{' '}
+          <Link href="/tools/pdf-to-jpg?size=200#tool" className="font-semibold text-blue-700 underline">200KB</Link>.
+          With a limit set, each page is saved at the highest JPEG quality that fits, and its pixel size is reduced
+          only when a detailed page still does not fit. If text looks soft, try 150 DPI instead of 300: fewer pixels
+          leave more of the limit for quality.
+        </p>
       </section>
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">

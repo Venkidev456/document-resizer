@@ -4,7 +4,6 @@ import PhotoSizeCheckerTool from '@/components/PhotoSizeCheckerTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
-import { getCheckPresets } from '@/data/uploadCheckPresets';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
 
@@ -68,8 +67,8 @@ const faqItems = [
     answer: 'It depends on the portal. Some count 1KB as 1,024 bytes (51,200 bytes for 50KB), others as 1,000 (50,000 bytes). Files that fall between the two are flagged so you can aim a little lower.',
   },
   {
-    question: 'Which exams can I check against?',
-    answer: 'Use the preset list for exams we have already verified, or choose "The numbers on my form" and enter your own rule from the application notice.',
+    question: 'Where do I find the numbers to check against?',
+    answer: 'In the upload or "scanning instructions" section of your form\'s official instructions. Copy the minimum and maximum KB, and the width and height in pixels if they are given. Rules differ between forms and change between years, so always use the current instructions.',
   },
   {
     question: 'Does a pass here guarantee the portal will accept my photo?',
@@ -121,8 +120,6 @@ const related = [
 ];
 
 export default function PhotoSizeCheckerPage() {
-  const presets = getCheckPresets();
-
   return (
     <main>
       {schemas.map((schema) => (
@@ -147,7 +144,7 @@ export default function PhotoSizeCheckerPage() {
 
       <section className="bg-gray-100 py-6 sm:py-10" aria-label="Photo size checker">
         <div className="mx-auto max-w-5xl px-4">
-          <PhotoSizeCheckerTool presets={presets} />
+          <PhotoSizeCheckerTool />
           <div className="mt-6">
             <TrustBlock />
           </div>
@@ -165,7 +162,7 @@ export default function PhotoSizeCheckerPage() {
           ))}
         </div>
         <p className="mt-8 max-w-3xl leading-7 text-gray-700">
-          The preset list only shows checks that KbSnap has already verified. For any other form, type the numbers from your own notification and compare them to the file you are about to upload.
+          KbSnap does not guess what your form requires. Type the numbers from your own instructions and the checker compares the file you are about to upload against exactly those limits.
         </p>
       </section>
 

@@ -31,13 +31,13 @@ const tool = (page) => page.locator('[data-tool-hydrated="true"]').first();
 const alertText = (page) => tool(page).locator('[role="alert"]').filter({ hasText: /\S/ }).first();
 const input = (page) => tool(page).getByTestId('tool-file-input');
 
-// --- Single image tools (KB resizer, signature, PAN card, exam pages, passport photo) ---
+// --- Single image tools (KB resizer, signature, PAN card, name & date, passport photo) ---
 
 const SINGLE_IMAGE_TOOLS = [
   { url: '/tools/resize-image-to-kb', action: /^Resize to/ },
   { url: '/tools/signature-resize', action: /^Resize to/ },
   { url: '/tools/pan-card-photo-resize', action: /^Resize to/ },
-  { url: '/resize/ssc-cgl', action: /^Resize to/ },
+  { url: '/tools/add-name-date-on-photo', action: /^Resize to/ },
   { url: '/tools/passport-size-photo-maker', action: /^Create photo/ },
 ];
 
@@ -374,7 +374,7 @@ async function dropFile(page, target, { name, mimeType, buffer }) {
 
 const DROP_TARGETS = [
   { url: '/tools/resize-image-to-kb', file: () => png(), ready: (page) => tool(page).getByTestId('crop-canvas') },
-  { url: '/resize/ssc-cgl', file: () => png(), ready: (page) => tool(page).getByTestId('crop-canvas') },
+  { url: '/tools/signature-resize', file: () => png(), ready: (page) => tool(page).getByTestId('crop-canvas') },
   { url: '/tools/passport-size-photo-maker', file: () => png(), ready: (page) => page.getByTestId('crop-canvas') },
   { url: '/tools/compress-pdf', file: async () => ({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await createValidPdfBuffer(2) }), ready: (page) => page.getByText('doc.pdf').first() },
 ];

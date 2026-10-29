@@ -53,7 +53,7 @@ export default function Footer() {
             />
           </a>
           <p>&copy; 2026 KbSnap.in. Files are processed in your browser and never uploaded.</p>
-          <p className="mt-2 text-gray-400">KbSnap is an independent tool and is not affiliated with UPSC, SSC, NTA, IBPS or any government body.</p>
+          <p className="mt-2 text-gray-400">KbSnap is an independent tool and is not affiliated with any government body, exam authority or recruiter.</p>
         </div>
       </div>
     </footer>

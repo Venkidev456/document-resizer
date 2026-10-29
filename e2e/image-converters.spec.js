@@ -53,8 +53,8 @@ test('JPG to PNG outputs a PNG', async ({ page }) => {
   expect(Array.from(bytes.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
 });
 
-test('HEIC to JPG under 50KB starts in max-size mode at 50KB', async ({ page }) => {
-  await page.goto('/tools/heic-to-jpg-under-50kb');
+test('HEIC to JPG with ?size=50 starts in max-size mode at 50KB', async ({ page }) => {
+  await page.goto('/tools/heic-to-jpg?size=50');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Max file size' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: '50KB', exact: true })).toHaveAttribute('aria-pressed', 'true');

@@ -1,9 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
-import { LANDING_PAGES } from '@/data/landingPages';
 import { TOOL_CATALOG } from '@/data/toolCatalog';
 import { PAGE_META } from '@/data/pageMeta';
+
+const SIZE_SHORTCUTS = [
+  { tool: 'Resize image', href: '/tools/resize-image-to-kb', sizes: [10, 20, 30, 50, 100, 200] },
+  { tool: 'Compress PDF', href: '/tools/compress-pdf', sizes: [50, 100, 200, 300, 500] },
+  { tool: 'JPG to PDF', href: '/tools/jpg-to-pdf', sizes: [50, 100, 200, 300] },
+];
 
 export const metadata: Metadata = {
   ...PAGE_META['/tools'],
@@ -54,17 +59,23 @@ export default function ToolsPage() {
       ))}
 
       <section className="mb-12 border-y border-gray-200 py-8" aria-labelledby="tools-by-size">
-        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Tools by file size</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {LANDING_PAGES.map((page) => (
-            <Link
-              key={page.slug}
-              href={`/tools/${page.slug}`}
-              className="border border-gray-200 bg-white px-4 py-3 hover:border-blue-500"
-            >
-              <h3 className="font-semibold text-gray-900">{page.breadcrumb}</h3>
-              <p className="mt-1 text-sm text-gray-600">{page.description.split('. ')[0]}.</p>
-            </Link>
+        <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Start with a size limit</h2>
+        <p className="mb-5 text-gray-600">Pick the limit printed on your form; the tool opens with it already selected.</p>
+        <div className="space-y-4">
+          {SIZE_SHORTCUTS.map((group) => (
+            <div key={group.href} className="flex flex-wrap items-center gap-2">
+              <span className="mr-2 w-32 font-semibold text-gray-900">{group.tool}</span>
+              {group.sizes.map((kb) => (
+                <Link
+                  key={kb}
+                  href={`${group.href}?size=${kb}`}
+                  aria-label={`${group.tool} to ${kb}KB`}
+                  className="inline-flex min-h-11 items-center border border-gray-200 bg-white px-4 font-semibold text-blue-700 hover:border-blue-500"
+                >
+                  {kb}KB
+                </Link>
+              ))}
+            </div>
           ))}
         </div>
       </section>

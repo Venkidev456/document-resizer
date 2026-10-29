@@ -28,6 +28,8 @@ import {
 } from '@/processing/processingEngine';
 import { getPhotoArea, type NameDateOverlay, type OverlayPlacement } from '@/processing/nameDateOverlay';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import SizePresetSync from './SizePresetSync';
+import type { SizePresetConfig } from '@/lib/sizePreset';
 
 interface ToolTarget {
   width: number;
@@ -66,6 +68,8 @@ interface SingleDocumentToolProps {
   nextSteps?: NextStep[];
   /** Exam preset rules to tick off against the finished file. */
   specCheck?: SpecCheckConfig;
+  /** Accept `?size=` / `?min=` from the URL, limited to these values. */
+  urlPreset?: SizePresetConfig;
 }
 
 function todayInputValue(): string {
@@ -86,13 +90,15 @@ export default function SingleDocumentTool({
   cleanupDefaultOn = enableSignatureCleanup,
   outputFormat = 'jpg',
   downloadName,
-  minTargetKB = 0,
+  minTargetKB: initialMinKB = 0,
   nameDateOverlay = false,
   overlayDefaultOn = false,
   analyticsTool = 'resize-image',
   nextSteps = EXAM_NEXT_STEPS,
   specCheck,
+  urlPreset,
 }: SingleDocumentToolProps) {
+  const [minTargetKB, setMinTargetKB] = useState(initialMinKB);
   const [isHydrated, setIsHydrated] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -334,6 +340,16 @@ export default function SingleDocumentTool({
 
   return (
     <div className="border border-gray-200 bg-white" data-tool-hydrated={isHydrated}>
+      {urlPreset && (
+        <SizePresetSync
+          config={urlPreset}
+          onPreset={({ size, min }) => {
+            if (size !== null) setTargetKB(size);
+            if (min !== null) setMinTargetKB(min);
+            setResult(null);
+          }}
+        />
+      )}
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div ref={previewContainerRef} className="p-4 sm:p-6 lg:p-8">
           {!file ? (
@@ -551,6 +567,11 @@ export default function SingleDocumentTool({
               className="mt-1"
             />
           </label>
+          {minTargetKB > 0 && minTargetKB < targetKBValue && (
+            <p className="mt-2 text-xs text-gray-600" data-testid="min-kb-note">
+              Minimum enforced: the file will be at least {minTargetKB}KB.
+            </p>
+          )}
 
           {!targetIsValid && (
             <p className="mt-2 text-xs text-red-700">Use dimensions from 10–4000px and a target from 1–10,000KB.</p>

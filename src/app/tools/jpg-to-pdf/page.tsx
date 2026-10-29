@@ -5,6 +5,7 @@ import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
 import { PAGE_META } from '@/data/pageMeta';
+import { JPG_TO_PDF_PRESETS } from '@/lib/sizePreset';
 
 const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/jpg-to-pdf'];
 
@@ -33,11 +34,11 @@ export const metadata: Metadata = {
   },
 };
 
-const SIZE_PAGES = [
-  { href: '/tools/jpg-to-pdf', label: 'Any size', description: 'Choose the exact KB limit inside the tool.' },
-  { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink PDFs that are already created.' },
-  { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine several files into one PDF.' },
-  { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn the final pages into images when needed.' },
+const PAGE_BUDGET = [
+  { kb: 50, fits: '1 cleanly cropped page', note: 'Text stays readable on a single black-and-white scan' },
+  { kb: 100, fits: '1–3 pages', note: 'Good for an ID card front and back, or one certificate' },
+  { kb: 200, fits: 'Up to 5–6 pages', note: 'Marksheets and multi-page letters; photos look softer' },
+  { kb: 300, fits: 'Up to 8 pages', note: 'Longer sets; check the smallest print on the last page' },
 ];
 
 const faqItems = [
@@ -137,9 +138,9 @@ export default function JpgToPdfPage() {
         </div>
       </section>
 
-      <section className="bg-gray-100 py-6 sm:py-12" aria-label="JPG to PDF conversion tool">
+      <section id="tool" className="scroll-mt-4 bg-gray-100 py-6 sm:py-12" aria-label="JPG to PDF conversion tool">
         <div className="mx-auto max-w-5xl px-4">
-          <ImagesToPdfTool />
+          <ImagesToPdfTool urlPreset={JPG_TO_PDF_PRESETS} />
           <div className="mt-6">
             <TrustBlock />
           </div>
@@ -168,16 +169,39 @@ export default function JpgToPdfPage() {
       <section className="mx-auto max-w-5xl px-4 pb-12">
         <h2 className="text-2xl font-bold">JPG to PDF with a size limit</h2>
         <p className="mt-3 max-w-3xl leading-7 text-gray-700">
-          Upload forms reject files that are even 1KB over the limit. Open the page for your limit to start with it already selected.
+          Upload forms reject files that are even 1KB over the limit. The limit is shared by every page, so fewer pages
+          means sharper pages. If lower JPEG quality alone cannot reach the limit, the tool also lowers the image
+          resolution step by step so text stays readable instead of turning blocky. Choose a limit to set it in the tool.
         </p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-          {SIZE_PAGES.map((link) => (
-            <Link key={link.href} href={link.href} className="block border border-gray-200 bg-white p-5 hover:border-blue-500">
-              <span className="font-semibold text-blue-700">JPG to PDF {link.label} →</span>
-              <p className="mt-2 text-sm text-gray-600">{link.description}</p>
-            </Link>
-          ))}
+        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Pages that fit at each PDF size limit">
+          <table className="w-full border-collapse text-left text-sm" data-testid="jpg-to-pdf-page-budget">
+            <thead>
+              <tr className="border-b border-gray-300">
+                <th scope="col" className="py-3 pr-4">Limit</th>
+                <th scope="col" className="py-3 pr-4">Pages that fit well</th>
+                <th scope="col" className="py-3">What to expect</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-700">
+              {PAGE_BUDGET.map((row) => (
+                <tr key={row.kb} className="border-b border-gray-200">
+                  <th scope="row" className="py-3 pr-4 font-semibold">
+                    <Link href={`/tools/jpg-to-pdf?size=${row.kb}#tool`} className="text-blue-700 hover:underline">
+                      Under {row.kb}KB
+                    </Link>
+                  </th>
+                  <td className="py-3 pr-4">{row.fits}</td>
+                  <td className="py-3">{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+        <p className="mt-3 text-sm text-gray-600">
+          Estimates for typical phone photos of documents. When a form has a separate upload slot for each document,
+          make a separate PDF for each one so every file gets the whole limit. Already have a PDF?{' '}
+          <Link href="/tools/compress-pdf" className="font-semibold text-blue-700 underline">Compress it instead</Link>.
+        </p>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-10 px-4 pb-12 md:grid-cols-2">

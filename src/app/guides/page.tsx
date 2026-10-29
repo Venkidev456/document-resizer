@@ -1,8 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { GUIDES, type Guide } from '@/data/guides';
-import { getCategoryBySlug } from '@/data/categoryDescriptions';
-import { isGuideCategoryIndexable } from '@/lib/indexing';
 import { getGuidesHubSchemas } from '@/lib/structuredData';
 import { PAGE_META } from '@/data/pageMeta';
 
@@ -11,7 +9,7 @@ const DESCRIPTION = PAGE_META['/guides'].description;
 export const metadata: Metadata = {
   title: PAGE_META['/guides'].title,
   description: DESCRIPTION,
-  keywords: 'exam photo rejected, exam photo guide, photo resize tutorial, rejection reasons',
+  keywords: 'photo rejected, photo size guide, compress pdf guide, scan documents with phone',
   alternates: {
     canonical: '/guides',
   },
@@ -20,27 +18,10 @@ export const metadata: Metadata = {
 const TOPICS: { category: Guide['category']; heading: string; intro: string }[] = [
   { category: 'technique', heading: 'How-to guides', intro: 'Step-by-step techniques for photos, signatures, scans and PDFs.' },
   { category: 'guidance', heading: 'Understand the rules', intro: 'What upload requirements mean and why files get rejected.' },
-  { category: 'exam-specific', heading: 'Form-specific guides', intro: 'Notes for common photo, signature and document requirements across application portals.' },
   { category: 'comparison', heading: 'Comparisons', intro: 'Differences that often confuse applicants.' },
 ];
 
-const CATEGORIES = [
-  { slug: 'central', name: 'Central', icon: '🏛️' },
-  { slug: 'banking', name: 'Banking', icon: '🏦' },
-  { slug: 'police', name: 'Police', icon: '👮' },
-  { slug: 'state-psc', name: 'State PSC', icon: '📍' },
-  { slug: 'judiciary', name: 'Judiciary', icon: '⚖️' },
-  { slug: 'academic', name: 'Academic', icon: '🎓' },
-  { slug: 'defence', name: 'Defence', icon: '🪖' },
-  { slug: 'other', name: 'Other', icon: '📋' },
-];
-
 export default function GuidesPage() {
-  const visibleCategories = CATEGORIES.filter((category) => {
-    const categoryInfo = getCategoryBySlug(category.slug);
-    return categoryInfo ? isGuideCategoryIndexable(categoryInfo.id) : false;
-  });
-
   return (
     <main>
       {getGuidesHubSchemas(
@@ -84,28 +65,6 @@ export default function GuidesPage() {
       })}
       <div className="pb-16" />
 
-      {/* Browse by Category */}
-      <section className="bg-gray-50 py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-12 text-center">Browse by format or type</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {visibleCategories.map((category) => (
-              <Link
-                key={category.slug}
-                href={`/guides/category/${category.slug}`}
-                className="bg-white rounded-lg p-6 border hover:shadow-lg transition hover:border-blue-400"
-              >
-                <div className="text-4xl mb-3">{category.icon}</div>
-                <h3 className="font-bold text-lg mb-2 hover:text-blue-600 transition">{category.name}</h3>
-                <p className="text-sm text-gray-600 mb-4">Guides for {category.name.toLowerCase()} form requirements</p>
-                <div className="text-blue-600 font-semibold text-sm">View guides →</div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Popular Topics */}
       <section className="max-w-4xl mx-auto px-4 py-16">
         <h2 className="text-3xl font-bold mb-8">Popular Topics</h2>
@@ -113,7 +72,7 @@ export default function GuidesPage() {
           <div className="bg-blue-50 border-l-4 border-blue-600 rounded-lg p-6">
             <h3 className="font-bold text-lg mb-3">📐 Photo Dimensions</h3>
             <p className="text-sm text-gray-700 mb-4">
-              Different exams require different photo sizes. Learn how to resize your photo to the exact specifications.
+              Forms ask for different photo sizes. Learn how millimetres, pixels and KB relate, and how to resize to the exact numbers.
             </p>
             <Link href="/guides/passport-vs-exam-photo" className="text-blue-600 font-semibold text-sm">
               Compare passport and exam photo requirements →

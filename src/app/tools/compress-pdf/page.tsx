@@ -4,17 +4,11 @@ import PdfCompressorTool from '@/components/PdfCompressorTool';
 import TrustBlock from '@/components/TrustBlock';
 import ToolGuides from '@/components/ToolGuides';
 import { SITE_URL } from '@/lib/site';
-import { COMPRESS_PDF_FAQ as faqItems, COMPRESS_PDF_GUIDE, COMPRESS_PDF_QUICK_ANSWER, COMPRESS_PDF_TOO_BIG } from '@/data/compressPdfGuide';
-import { getLandingPage } from '@/data/landingPages';
-import { isLandingIndexable } from '@/lib/indexing';
+import { COMPRESS_PDF_FAQ as faqItems, COMPRESS_PDF_GUIDE, COMPRESS_PDF_PAGE_BUDGET, COMPRESS_PDF_QUICK_ANSWER, COMPRESS_PDF_TOO_BIG } from '@/data/compressPdfGuide';
 import { PAGE_META } from '@/data/pageMeta';
+import { COMPRESS_PDF_PRESETS } from '@/lib/sizePreset';
 
 const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/compress-pdf'];
-
-// Only indexed size pages are linked as "compress to a size" targets; the rest are noindexed near-duplicates.
-const SIZE_PAGES = [50, 100, 200, 300, 500]
-  .map((kb) => ({ kb, slug: `compress-pdf-to-${kb}kb` }))
-  .filter(({ slug }) => getLandingPage(slug) && isLandingIndexable(slug));
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -126,7 +120,7 @@ export default function CompressPdfPage() {
                       <tr key={row.limit} className="border-b border-gray-100 last:border-0 text-gray-800">
                         <th scope="row" className="py-2 pr-4 font-semibold">
                           {row.href ? (
-                            <Link href={row.href} className="text-blue-700 hover:underline">{row.limit}</Link>
+                            <Link href={`${row.href}#tool`} className="text-blue-700 hover:underline">{row.limit}</Link>
                           ) : (
                             row.limit
                           )}
@@ -142,9 +136,9 @@ export default function CompressPdfPage() {
           </div>
         </section>
 
-        <section className="-order-1 bg-gray-100 py-6 sm:py-12 md:order-none" aria-label="PDF compression tool">
+        <section id="tool" className="-order-1 scroll-mt-4 bg-gray-100 py-6 sm:py-12 md:order-none" aria-label="PDF compression tool">
           <div className="mx-auto max-w-5xl px-4">
-            <PdfCompressorTool />
+            <PdfCompressorTool urlPreset={COMPRESS_PDF_PRESETS} />
             <div className="mt-6">
               <TrustBlock />
             </div>
@@ -191,21 +185,37 @@ export default function CompressPdfPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-12">
-        <h2 className="text-2xl font-bold">Compress PDF to a specific size</h2>
-        <div className="mt-5 flex flex-wrap gap-3" data-testid="compress-pdf-size-links">
-          {SIZE_PAGES.map(({ kb, slug }) => (
-            <Link
-              key={kb}
-              href={`/tools/${slug}`}
-              className="border border-gray-200 bg-white px-4 py-2 font-semibold text-blue-700 hover:border-blue-500"
-            >
-              Compress PDF to {kb}KB
-            </Link>
-          ))}
+        <h2 className="text-2xl font-bold">How many pages fit at each limit?</h2>
+        <p className="mt-3 max-w-3xl leading-7 text-gray-700">
+          The limit is shared by every page, so divide it by the page count. Scanned pages stay easy to read at about
+          40KB each; below about 25KB, stamps, signatures and small print blur first. Choose a limit to set it in the tool.
+        </p>
+        <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Pages that fit at each PDF size limit">
+          <table className="w-full border-collapse text-left text-sm" data-testid="compress-pdf-page-budget">
+            <thead>
+              <tr className="border-b border-gray-300">
+                <th scope="col" className="py-3 pr-4">Form limit</th>
+                <th scope="col" className="py-3 pr-4">Comfortably readable</th>
+                <th scope="col" className="py-3">Possible, check small print</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-700">
+              {COMPRESS_PDF_PAGE_BUDGET.map((row) => (
+                <tr key={row.kb} className="border-b border-gray-200">
+                  <th scope="row" className="py-3 pr-4 font-semibold">
+                    <Link href={`/tools/compress-pdf?size=${row.kb}#tool`} className="text-blue-700 hover:underline">
+                      {row.kb}KB
+                    </Link>
+                  </th>
+                  <td className="py-3 pr-4">{row.comfortable}</td>
+                  <td className="py-3">{row.tight}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         <p className="mt-3 text-sm text-gray-600">
-          Each size page explains what fits at that limit and what to try when a PDF won&apos;t go lower.
-          For other sizes, pick a target in the tool above.
+          Typed or digitally issued PDFs are mostly text and fit far more pages. For any other limit, type a custom target in the tool.
         </p>
         <h2 className="mt-10 text-2xl font-bold">Related tools</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -241,7 +251,7 @@ export default function CompressPdfPage() {
           </div>
         </div>
       </section>
-      <ToolGuides slugs={['compress-pdf-for-online-application', 'scan-documents-with-phone', 'bank-exam-document-upload']} />
+      <ToolGuides slugs={['compress-pdf-for-online-application', 'scan-documents-with-phone']} />
     </main>
   );
 }
