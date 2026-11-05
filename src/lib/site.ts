@@ -9,8 +9,11 @@ export const CONTENT_UPDATED = '2026-09-29';
 /** Date /tools/compress-pdf was last edited (page budget table, size presets). */
 export const COMPRESS_PDF_UPDATED = '2026-10-29';
 
-/** Date the main tool pages were last edited (rejection reasons, guide links). */
-export const TOOL_PAGES_UPDATED = '2026-10-09';
+/** Date the PDF page tools (split, organize, rotate, page numbers) were last edited (how-it-works sections). */
+export const TOOL_PAGES_UPDATED = '2026-11-05';
+
+/** Date /about was last edited (how we test our tools). */
+export const ABOUT_PAGE_UPDATED = '2026-11-05';
 
 /** Date the parent tools that absorbed the removed size pages were last edited. */
 export const SIZE_PRESET_PAGES_UPDATED = '2026-10-29';

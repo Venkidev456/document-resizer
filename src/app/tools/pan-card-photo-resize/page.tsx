@@ -142,7 +142,7 @@ export default function PanCardPhotoResizePage() {
             analyticsTool="pan-card-photo-resize"
           />
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits />
           </div>
           <p className="mt-4 text-sm text-gray-600">
             Presets convert the commonly published cm sizes to pixels at 200 DPI and start at 50KB. They have not been checked against the current Protean or UTIITSL instructions — enter the size and KB limit printed on your form.

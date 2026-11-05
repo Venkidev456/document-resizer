@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import OrganizePdfTool from '@/components/OrganizePdfTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolArticle, { type ArticleSection } from '@/components/ToolArticle';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
@@ -83,6 +84,46 @@ const related = [
   { href: '/tools/add-page-numbers', label: 'Add Page Numbers', description: 'Number the pages after reordering.' },
 ];
 
+const ARTICLE: ArticleSection[] = [
+  {
+    heading: 'How organizing works',
+    paragraphs: [
+      'When you add a PDF, your browser draws a small preview of each page. Moving, deleting and rotating pages only changes a list of instructions on screen, so you can undo anything until you save: deleted pages stay greyed out and come back with one press.',
+      'When you press Save PDF, KbSnap copies the pages you kept into a new PDF in the new order, applying any quarter turns you chose. Pages are copied as they are stored rather than redrawn, so there is no quality loss and nothing is uploaded.',
+    ],
+  },
+  {
+    heading: 'Common problems and the fix for each',
+    paragraphs: [
+      'Most messy scans fall into one of these patterns.',
+    ],
+    table: {
+      headers: ['Problem', 'What you see', 'Fix', 'Result'],
+      rows: [
+        ['Back-to-front scan', 'Pages run 8, 7, 6 … 1', 'Reverse page order', 'Pages run 1, 2, 3 … 8'],
+        ['Blank backs from double-sided scanning', '10 one-sided sheets give 20 pages; pages 2, 4, 6 … 20 are blank', 'Press the bin under each blank page', '10 pages, with no blanks'],
+        ['One page out of place', 'Page 5 should come first', 'Press the left arrow under it four times', 'Page 5 moves to the front'],
+        ['A sideways page', 'Page 3 reads bottom to top', 'Rotate page 3 right', 'Every page reads upright'],
+      ],
+      caption: 'The page number under each preview is its position in the original file, so you can always see where a page came from.',
+    },
+  },
+  {
+    heading: 'When to organize before uploading',
+    paragraphs: [
+      'Application portals often state the order in which documents should appear in a single PDF, for example identity proof first and address proof after it. Reordering here is much quicker than rescanning every sheet in the right order.',
+      'It is also worth a quick pass whenever a scanner app or a merge has produced a long document: removing blank and duplicate pages makes the file shorter for the person reading it, and the PDF gets smaller by the size of the pages you removed.',
+    ],
+  },
+  {
+    heading: 'What to watch out for',
+    paragraphs: [
+      'Deleting pages reduces the file size only by what those pages held themselves. Fonts and images shared with pages you kept stay in the file, so removing two pages from a text-heavy PDF may save less than you expect. Use Compress PDF when you need a specific size.',
+      'Bookmarks and fillable form fields are not carried over to the saved copy. Files up to 50MB can be organized, and previews are shown for the first 150 pages; for longer documents, split out the section you need first. Password-protected PDFs must be unlocked in your PDF viewer before you add them.',
+    ],
+  },
+];
+
 export default function OrganizePdfPage() {
   return (
     <main>
@@ -137,6 +178,8 @@ export default function OrganizePdfPage() {
           </ul>
         </div>
       </section>
+
+      <ToolArticle sections={ARTICLE} />
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">
         <div className="mx-auto max-w-3xl px-4">

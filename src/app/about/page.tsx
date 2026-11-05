@@ -216,6 +216,38 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Testing */}
+      <section className="max-w-4xl mx-auto px-4 pb-4" data-testid="how-we-test">
+        <h2 className="text-3xl font-bold mb-6">How We Test Our Tools</h2>
+        <div className="space-y-4 text-gray-700 leading-relaxed">
+          <p>
+            Before any change goes live, an automated test suite opens every tool in four browser setups and runs real
+            files through it from start to download:
+          </p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>
+              <strong>Browsers:</strong> Chrome on desktop and on an Android phone (Pixel 7 profile), and Safari&apos;s
+              engine on desktop and on an iPhone (iPhone 12 profile).
+            </li>
+            <li>
+              <strong>Files:</strong> JPG, PNG and WebP images, and multi-page PDFs. The suite also feeds in a corrupted PDF
+              and a password-protected PDF to check that the tools explain the problem instead of failing silently.
+            </li>
+            <li>
+              <strong>Checks:</strong> the pixel size and KB size of each result, that the download button appears only when
+              a file is ready, and, for the main image and PDF tools, that no network request carries your file off the device.
+            </li>
+          </ul>
+          <h3 className="text-lg font-bold text-gray-900 pt-2">Known limits</h3>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Image tools accept up to 20 images of 20MB each; PDF page tools accept one PDF of up to 50MB.</li>
+            <li>Password-protected PDFs can&apos;t be opened. Remove the password in your PDF viewer first.</li>
+            <li>Animated WebP and Live Photos are saved as a single still image.</li>
+            <li>Very large photos and long PDFs can be slow on older phones, because all the work happens on your device.</li>
+          </ul>
+        </div>
+      </section>
+
       {/* Who We Serve */}
       <section className="max-w-4xl mx-auto px-4 py-16">
         <h2 className="text-3xl font-bold mb-8">Who Uses KbSnap</h2>

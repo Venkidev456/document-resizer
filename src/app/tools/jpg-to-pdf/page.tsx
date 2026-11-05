@@ -142,7 +142,7 @@ export default function JpgToPdfPage() {
         <div className="mx-auto max-w-5xl px-4">
           <ImagesToPdfTool urlPreset={JPG_TO_PDF_PRESETS} />
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits />
           </div>
         </div>
       </section>

@@ -153,7 +153,7 @@ export default function ResizeImageToKBPage() {
             urlPreset={IMAGE_KB_PRESETS}
           />
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits />
           </div>
           <p className="mt-4 text-sm text-gray-700" data-testid="checker-link">
             Already have a file and not sure it will pass?{' '}

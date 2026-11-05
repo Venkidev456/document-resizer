@@ -140,7 +140,7 @@ export default function CompressPdfPage() {
           <div className="mx-auto max-w-5xl px-4">
             <PdfCompressorTool urlPreset={COMPRESS_PDF_PRESETS} />
             <div className="mt-6">
-              <TrustBlock />
+              <TrustBlock formLimits />
             </div>
           </div>
         </section>

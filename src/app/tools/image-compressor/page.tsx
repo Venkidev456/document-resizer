@@ -134,7 +134,7 @@ export default function ImageCompressorPage() {
         <div className="mx-auto max-w-5xl px-4">
           <ImageCompressorTool />
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits />
           </div>
         </div>
       </section>

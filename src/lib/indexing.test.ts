@@ -76,5 +76,6 @@ describe('indexing rules', () => {
     expect(config.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
     for (const rule of rules) expect(rule.disallow ?? [], 'robots disallow').toEqual([]);
+    expect(rules.find((rule) => rule.userAgent === 'Mediapartners-Google')?.allow, 'AdSense crawler').toBe('/');
   });
 });

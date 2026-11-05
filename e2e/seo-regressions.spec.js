@@ -225,3 +225,36 @@ test('guide pages link matching, indexable tools in the raw HTML', async ({ requ
     expect(html, href).not.toMatch(/<meta name="robots" content="noindex/);
   }
 });
+
+test('unknown URLs get a real 404 with full navigation and no ads', async ({ page }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const response = await page.goto('/resize-old-page-that-does-not-exist');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/doesn.t exist/);
+  await expect(page.getByTestId('not-found').locator('a[href="/tools/resize-image-to-kb"]')).toBeVisible();
+  await expect(page.locator('footer a[href="/faq"]')).toBeVisible();
+  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
+});
+
+test('tool pages carry server-rendered help, and the official-limit note only where form limits apply', async ({ request }, testInfo) => {
+  desktopOnly(testInfo);
+
+  const words = (html) =>
+    (html.match(/<main[\s\S]*<\/main>/)?.[0] ?? '')
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean).length;
+
+  for (const path of ['/tools/png-to-jpg', '/tools/jpg-to-png', '/tools/webp-to-jpg', '/tools/heic-to-jpg', '/tools/rotate-pdf', '/tools/split-pdf', '/tools/organize-pdf', '/tools/add-page-numbers']) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toContain('latest official notification');
+    expect(words(html), `${path} needs substantial static text`).toBeGreaterThan(700);
+  }
+
+  for (const path of ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/photo-signature-joiner']) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toContain('latest official notification');
+  }
+});

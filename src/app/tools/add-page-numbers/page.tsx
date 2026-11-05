@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageNumbersTool from '@/components/PageNumbersTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolArticle, { type ArticleSection } from '@/components/ToolArticle';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
@@ -83,6 +84,46 @@ const related = [
   { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract only the pages you need.' },
 ];
 
+const ARTICLE: ArticleSection[] = [
+  {
+    heading: 'How page numbers are added',
+    paragraphs: [
+      'KbSnap opens your PDF in the browser and writes each number onto its page as real text in black Helvetica, leaving the existing content untouched. Because it is real text, the numbers stay sharp at any zoom and can be selected and searched like the rest of the document.',
+      "The number sits a fixed distance from the edges: 4% of the page's shorter side, and never less than 18 points. On an A4 page that is about 8.4 mm from the edge. The position is worked out from the page as it is displayed, so landscape and rotated pages get an upright number in the corner you picked.",
+    ],
+  },
+  {
+    heading: 'Page number formats at a glance',
+    paragraphs: [
+      'Choose the style that suits the document. This is what the third page of a 10-page PDF shows with each one.',
+    ],
+    table: {
+      headers: ['Style', 'Page 3 of a 10-page PDF shows'],
+      rows: [
+        ['1', '3'],
+        ['Page 1', 'Page 3'],
+        ['1 / 10', '3 / 10'],
+        ['Page 1 of 10', 'Page 3 of 10'],
+      ],
+      caption: 'Sizes: Small is 10 pt (about 3.5 mm), Medium is 12 pt (about 4.2 mm) and Large is 16 pt (about 5.6 mm).',
+    },
+  },
+  {
+    heading: 'A worked example: cover pages and continued numbering',
+    paragraphs: [
+      'Say a 12-page project report has a cover. Tick “Don’t number the first page”, keep Start at 1 and pick the “Page 1 of 10” style. The cover stays blank, page 2 shows “Page 1 of 11” and the last page shows “Page 11 of 11”, because only 11 pages are numbered.',
+      'If an appendix is in a separate 8-page PDF, set Start at to 12 for that file. Its pages run from “Page 12 of 19” to “Page 19 of 19”, so the two files read as one continuous document when printed together.',
+    ],
+  },
+  {
+    heading: 'When to use it, and what to watch out for',
+    paragraphs: [
+      'Numbers help most on documents someone else has to read or refer to: a report or thesis for submission, a set of certificates merged into one file, or a long print-out that must stay in order. Add them as the last step, after merging, organizing and rotating, so the numbering matches the final page order.',
+      'Check the preview before downloading. Scans that run right to the edge, or pages that already have a footer, can put the new number on top of existing text; pick a different corner if that happens. Black numbers are hard to read on very dark pages, and pages that already carry printed numbers will end up with two. The numbers become part of the PDF, so keep your original file in case you need a version without them.',
+    ],
+  },
+];
+
 export default function AddPageNumbersPage() {
   return (
     <main>
@@ -137,6 +178,8 @@ export default function AddPageNumbersPage() {
           </ul>
         </div>
       </section>
+
+      <ToolArticle sections={ARTICLE} />
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">
         <div className="mx-auto max-w-3xl px-4">
