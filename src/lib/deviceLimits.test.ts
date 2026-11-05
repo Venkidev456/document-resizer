@@ -19,6 +19,12 @@ describe('heavyJobWarning', () => {
     expect(heavyJobWarning({ totalBytes: 2 * MB, pages: 80, rendersPages: false }, 2)).toBe('');
   });
 
+  it('names images instead of pages for image batches', () => {
+    const warning = heavyJobWarning({ totalBytes: 80 * MB, pages: 12, rendersPages: true, unit: 'images' }, 4);
+    expect(warning).toContain('fewer images at a time');
+    expect(warning).not.toContain('pages');
+  });
+
   it('assumes a mid-range phone when memory is unknown', () => {
     expect(heavyJobWarning({ totalBytes: 2 * MB, pages: 101, rendersPages: true })).not.toBe('');
     expect(heavyJobWarning({ totalBytes: 2 * MB, pages: 99, rendersPages: true })).toBe('');

@@ -130,6 +130,11 @@ export default function SingleDocumentTool({
   const [availableWidth, setAvailableWidth] = useState(300);
 
   useEffect(() => setIsHydrated(true), []);
+  useEffect(() => {
+    trackEvent('tool_view', { tool: analyticsTool, document: downloadName });
+    // Once per mounted tool.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Set on the client so the server-rendered HTML doesn't depend on the server's clock.
   useEffect(() => setOverlayDate(todayInputValue()), []);
 
@@ -243,6 +248,7 @@ export default function SingleDocumentTool({
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: analyticsTool, document: downloadName });
     setFile(null);
     setPreviewUrl('');
     setNaturalSize(EMPTY_SIZE);

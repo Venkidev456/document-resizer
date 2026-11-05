@@ -51,3 +51,28 @@ export function dropIndexForY(rowMidpoints: number[], from: number, y: number): 
   const target = above > from ? above - 1 : above;
   return Math.min(Math.max(target, 0), rowMidpoints.length - 1);
 }
+
+type Box = { left: number; top: number; width: number; height: number };
+
+/**
+ * Index of the grid card a dragged card should move to: the card under the pointer, or the card
+ * whose centre is nearest when the pointer is in a gap or outside the grid.
+ */
+export function dropIndexForPoint(boxes: Box[], x: number, y: number): number {
+  let best = 0;
+  let bestDistance = Infinity;
+  boxes.forEach((box, index) => {
+    if (x >= box.left && x <= box.left + box.width && y >= box.top && y <= box.top + box.height) {
+      bestDistance = -1;
+      best = index;
+      return;
+    }
+    if (bestDistance < 0) return;
+    const distance = Math.hypot(box.left + box.width / 2 - x, box.top + box.height / 2 - y);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = index;
+    }
+  });
+  return best;
+}

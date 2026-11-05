@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Archive, Download, ImageDown, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
@@ -9,16 +10,20 @@ import ResultSummary from './tool-ui/ResultSummary';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import ToolProgress from './tool-ui/ToolProgress';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
+import TransparencyNotice from './tool-ui/TransparencyNotice';
 import SizePresetSync from './SizePresetSync';
 import type { SizePresetConfig } from '@/lib/sizePreset';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
 import {
   MAX_COMPRESS_FILES,
+  resolveOutputMime,
   type CompressMode,
   type CompressedImage,
   type OutputFormat,
 } from '@/processing/imageCompress';
 import { compressImageOffThread } from '@/processing/imageCompressRunner';
+import { detectTransparency } from '@/processing/transparency';
 import { smartFileName, smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes, percentSaved } from '@/lib/download';
 import { errorTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
@@ -74,6 +79,9 @@ export default function ImageCompressorTool({
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [compareId, setCompareId] = useState<string | null>(null);
+  const [transparentIds, setTransparentIds] = useState<Set<string>>(() => new Set());
+  const [stopped, setStopped] = useState<{ done: number; total: number } | null>(null);
+  const cancelRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const actionRef = useRef<HTMLButtonElement | null>(null);
   const urlsRef = useRef<string[]>([]);
@@ -101,6 +109,7 @@ export default function ImageCompressorTool({
       return {};
     });
     setCompareId(null);
+    setStopped(null);
   }
 
   async function handleFiles(fileList: FileList | null) {
@@ -139,6 +148,12 @@ export default function ImageCompressorTool({
     }
     setErrors(newErrors);
     setIsAdding(false);
+    // Advisory check after the files are listed, so it never delays adding them.
+    for (const item of added) {
+      if (await detectTransparency(item.source, item.kind)) {
+        setTransparentIds((current) => new Set(current).add(item.id));
+      }
+    }
   }
 
   function removeItem(id: string) {
@@ -146,6 +161,11 @@ export default function ImageCompressorTool({
       const target = current.find((item) => item.id === id);
       if (target) URL.revokeObjectURL(target.previewUrl);
       return current.filter((item) => item.id !== id);
+    });
+    setTransparentIds((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
     });
     setResults((current) => {
       const next = { ...current };
@@ -158,10 +178,12 @@ export default function ImageCompressorTool({
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL, file_count: items.length });
     items.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     clearResults();
     setItems([]);
     setErrors([]);
+    setTransparentIds(new Set());
   }
 
   function changeSetting<T>(setter: (value: T) => void) {
@@ -177,12 +199,15 @@ export default function ImageCompressorTool({
       modeKind === 'target' ? { kind: 'target', maxKB: targetKB } : { kind: 'quality', quality: quality / 100 };
     clearResults();
     setErrors([]);
+    cancelRef.current = false;
     trackEvent('processing_started', { tool: TOOL, file_count: items.length, mode: modeKind, format });
 
     const next: Record<string, ItemResult> = {};
     let totalOut = 0;
     let firstErrorType = '';
     for (let i = 0; i < items.length; i += 1) {
+      // Cancel takes effect between images; finished results stay downloadable.
+      if (cancelRef.current) break;
       setProgress({ current: i + 1, total: items.length });
       const item = items[i];
       try {
@@ -203,6 +228,16 @@ export default function ImageCompressorTool({
       setResults({ ...next });
     }
     setProgress(null);
+    const finished = Object.keys(next).length;
+    if (cancelRef.current && finished < items.length) {
+      cancelRef.current = false;
+      setStopped({ done: finished, total: items.length });
+      trackEvent('processing_cancelled', { tool: TOOL, file_count: items.length, done_count: finished });
+      const firstDone = items.find((item) => next[item.id]?.ok);
+      if (firstDone) setCompareId(firstDone.id);
+      return;
+    }
+    cancelRef.current = false;
     const failed = Object.values(next).filter((r) => !r.ok).length;
     if (failed === items.length) {
       trackEvent('processing_failed', {
@@ -241,6 +276,9 @@ export default function ImageCompressorTool({
   }
 
   const busy = isAdding || progress !== null;
+  const flattenedCount = items.filter(
+    (item) => transparentIds.has(item.id) && resolveOutputMime(item.kind, format) === 'image/jpeg'
+  ).length;
   const compareEntry = successful.find(({ item }) => item.id === compareId);
   const hasResults = Object.keys(results).length > 0;
   const downloadRef = useRevealDownload(hasResults && !progress && successful.length > 0);
@@ -429,7 +467,17 @@ export default function ImageCompressorTool({
               label={`${progressVerb} image ${progress.current} of ${progress.total}...`}
               done={progress.current - 1}
               total={progress.total}
+              onCancel={progress.total > 1 ? () => (cancelRef.current = true) : undefined}
+              cancelLabel="Stop after this image"
             />
+          )}
+
+          {stopped && !progress && (
+            <p role="status" data-testid="job-stopped" className="mt-4 border-l-4 border-gray-400 bg-gray-50 p-3 text-sm text-gray-800">
+              Stopped. {stopped.done} of {stopped.total} images finished
+              {stopped.done > 0 ? ' and ready to download.' : '.'} Press {converter ? 'Convert' : 'Compress'} to run the
+              whole batch again.
+            </p>
           )}
 
           {hasResults && !progress && successful.length > 0 && (
@@ -577,6 +625,29 @@ export default function ImageCompressorTool({
               ))}
             </select>
           </label>
+
+          <TransparencyNotice
+            count={flattenedCount}
+            total={items.length}
+            alternative={
+              !converter ? (
+                'Choose “Same as original” or WebP as the output format to keep it.'
+              ) : converter.toolId === 'webp-to-jpg' ? (
+                <>
+                  Need it see-through? Use{' '}
+                  <Link href="/tools/webp-to-png" className="font-semibold underline">WebP to PNG</Link> instead.
+                </>
+              ) : (
+                <>
+                  Need it see-through and smaller? Use the{' '}
+                  <Link href="/tools/image-compressor" className="font-semibold underline">Image Compressor</Link> with WebP output.
+                </>
+              )
+            }
+          />
+          <HeavyJobNotice
+            job={items.length > 0 ? { totalBytes: items.reduce((sum, item) => sum + item.size, 0), pages: items.length, rendersPages: true, unit: 'images' } : null}
+          />
 
           <button
             ref={actionRef}

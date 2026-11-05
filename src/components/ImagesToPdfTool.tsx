@@ -136,6 +136,7 @@ export default function ImagesToPdfTool({
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: 'jpg-to-pdf', file_count: items.length });
     items.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     setItems([]);
     setResult(null);

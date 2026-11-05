@@ -131,6 +131,7 @@ export default function MergePdfTool({
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL, file_count: items.length });
     items.forEach(revoke);
     setItems([]);
     setResult(null);

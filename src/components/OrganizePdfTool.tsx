@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Download, LayoutGrid, RotateCcw, RotateCw, Trash2, Undo2, Upload } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { ArrowLeft, ArrowRight, Download, GripVertical, LayoutGrid, RotateCcw, RotateCw, Trash2, Undo2, Upload } from 'lucide-react';
+import { moveInArray } from './tool-ui/FileQueue';
+import { dropIndexForPoint } from './tool-ui/mobileTools';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import ProcessingErrorNotice from './tool-ui/ProcessingErrorNotice';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
@@ -46,6 +48,11 @@ export default function OrganizePdfTool({ variant = 'organize' }: { variant?: Va
   const downloadRef = useRevealDownload(Boolean(result));
   const actionRef = useRef<HTMLButtonElement | null>(null);
   const thumbRun = useRef(0);
+  const gridRef = useRef<HTMLOListElement | null>(null);
+  // Mouse: native drag-and-drop on the whole card. Touch/pen: the grip handle (native drag doesn't fire for touch).
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const [pointerDrag, setPointerDrag] = useState<{ from: number; over: number } | null>(null);
 
   const pdf = useSinglePdf((loaded: SinglePdf) => {
     setPages(Array.from({ length: loaded.pageCount }, (_, index) => ({ source: index + 1, rotate: 0, deleted: false })));
@@ -101,6 +108,38 @@ export default function OrganizePdfTool({ variant = 'organize' }: { variant?: Va
     update(next);
   }
 
+  function moveTo(from: number, to: number) {
+    if (from === to || from < 0 || to < 0 || from >= pages.length || to >= pages.length) return;
+    update(moveInArray(pages, from, to));
+  }
+
+  function cardIndexAt(x: number, y: number): number {
+    const cards = gridRef.current?.querySelectorAll<HTMLElement>(':scope > li') ?? [];
+    return dropIndexForPoint(Array.from(cards, (card) => card.getBoundingClientRect()), x, y);
+  }
+
+  function startPointerDrag(event: PointerEvent<HTMLSpanElement>, index: number) {
+    if (isBusy || event.pointerType === 'mouse') return;
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Unknown pointer id (e.g. synthetic events); dragging still works while over the handle.
+    }
+    setPointerDrag({ from: index, over: index });
+  }
+
+  function movePointerDrag(event: PointerEvent<HTMLSpanElement>) {
+    if (!pointerDrag) return;
+    const over = cardIndexAt(event.clientX, event.clientY);
+    if (over !== pointerDrag.over) setPointerDrag({ ...pointerDrag, over });
+  }
+
+  function endPointerDrag() {
+    if (pointerDrag) moveTo(pointerDrag.from, pointerDrag.over);
+    setPointerDrag(null);
+  }
+
   async function handleSave() {
     if (!source || kept.length === 0 || isBusy) return;
     setIsBusy(true);
@@ -137,6 +176,7 @@ export default function OrganizePdfTool({ variant = 'organize' }: { variant?: Va
   }
 
   function startOver() {
+    trackEvent('workflow_reset', { tool: copy.tool, page_count: source?.pageCount ?? 0 });
     pdf.clear();
     setPages([]);
     setResult(null);
@@ -198,20 +238,70 @@ export default function OrganizePdfTool({ variant = 'organize' }: { variant?: Va
               {source.pageCount > MAX_THUMBNAILS && (
                 <p className="mt-3 text-xs text-gray-600">Previews are shown for the first {MAX_THUMBNAILS} pages.</p>
               )}
-              <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4" aria-label="Pages">
-                {pages.map((page, index) => (
+              <ol ref={gridRef} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4" aria-label="Pages">
+                {pages.map((page, index) => {
+                  const draggable = variant === 'organize' && pages.length > 1;
+                  const isDragged = pointerDrag?.from === index || dragFrom === index;
+                  const isTarget = !isDragged && (pointerDrag?.over === index || (dragFrom !== null && dragOver === index));
+                  return (
                   <li
                     key={page.source}
                     data-testid="page-card"
                     data-deleted={page.deleted}
-                    className={`flex min-w-0 flex-col border p-2 ${page.deleted ? 'border-dashed border-gray-300 bg-gray-100' : 'border-gray-200 bg-white'}`}
+                    draggable={draggable && !isBusy}
+                    onDragStart={(event) => {
+                      setDragFrom(index);
+                      event.dataTransfer.effectAllowed = 'move';
+                      // Firefox needs data set for the drag to start.
+                      event.dataTransfer.setData('text/plain', String(page.source));
+                    }}
+                    onDragOver={(event) => {
+                      if (dragFrom === null) return;
+                      event.preventDefault();
+                      if (dragOver !== index) setDragOver(index);
+                    }}
+                    onDrop={(event) => {
+                      if (dragFrom === null) return;
+                      event.preventDefault();
+                      moveTo(dragFrom, index);
+                      setDragFrom(null);
+                      setDragOver(null);
+                    }}
+                    onDragEnd={() => {
+                      setDragFrom(null);
+                      setDragOver(null);
+                    }}
+                    className={`relative flex min-w-0 flex-col border p-2 ${draggable && !isBusy ? '[@media(pointer:fine)]:cursor-grab' : ''} ${
+                      isDragged
+                        ? 'border-blue-700 bg-blue-50 opacity-60'
+                        : isTarget
+                          ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-500'
+                          : page.deleted
+                            ? 'border-dashed border-gray-300 bg-gray-100'
+                            : 'border-gray-200 bg-white'
+                    }`}
                   >
+                    {draggable && (
+                      // Touch shortcut; keyboard and screen-reader users have the move buttons.
+                      <span
+                        aria-hidden="true"
+                        data-testid="page-drag-handle"
+                        onPointerDown={(event) => startPointerDrag(event, index)}
+                        onPointerMove={movePointerDrag}
+                        onPointerUp={endPointerDrag}
+                        onPointerCancel={() => setPointerDrag(null)}
+                        className={`absolute left-1 top-1 z-10 flex h-11 w-11 touch-none items-center justify-center border border-gray-300 bg-white/90 text-gray-500 [@media(pointer:fine)]:hidden ${isBusy ? 'opacity-40' : 'cursor-grab'}`}
+                      >
+                        <GripVertical size={18} />
+                      </span>
+                    )}
                     <div className="flex aspect-[3/4] items-center justify-center overflow-hidden bg-gray-50">
                       {thumbs[page.source] ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={thumbs[page.source]}
                           alt=""
+                          draggable={false}
                           className={`max-h-full max-w-full shadow transition-transform ${page.deleted ? 'opacity-30' : ''}`}
                           style={{ transform: `rotate(${page.rotate}deg)` }}
                         />
@@ -254,7 +344,8 @@ export default function OrganizePdfTool({ variant = 'organize' }: { variant?: Va
                       </div>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ol>
             </>
           )}
@@ -332,7 +423,7 @@ export default function OrganizePdfTool({ variant = 'organize' }: { variant?: Va
           )}
           <p className="mt-4 text-sm text-gray-600">
             {variant === 'organize'
-              ? 'Use the arrows to move pages, the bin to remove one, and the arrows in a circle to turn it.'
+              ? 'Drag a page to move it (on touch screens, drag its grip), or use the arrows. The bin removes a page and the arrows in a circle turn it.'
               : 'Turn single pages with their buttons, or every page at once.'}
           </p>
 

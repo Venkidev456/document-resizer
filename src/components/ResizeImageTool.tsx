@@ -7,8 +7,11 @@ import DownloadFeedback from './tool-ui/DownloadFeedback';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import ToolProgress from './tool-ui/ToolProgress';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
+import TransparencyNotice from './tool-ui/TransparencyNotice';
 import { createImageItem, validateImageForPdf, MAX_IMAGE_SIZE_MB, type ImageItem } from '@/processing/imagesToPdf';
-import { MAX_COMPRESS_FILES, type OutputFormat } from '@/processing/imageCompress';
+import { MAX_COMPRESS_FILES, resolveOutputMime, type OutputFormat } from '@/processing/imageCompress';
+import { detectTransparency } from '@/processing/transparency';
 import {
   DEFAULT_DPI,
   fromPixels,
@@ -77,6 +80,9 @@ export default function ResizeImageTool() {
   const [isAdding, setIsAdding] = useState(false);
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  const [transparentIds, setTransparentIds] = useState<Set<string>>(() => new Set());
+  const [stopped, setStopped] = useState<{ done: number; total: number } | null>(null);
+  const cancelRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const actionRef = useRef<HTMLButtonElement | null>(null);
   const urlsRef = useRef<string[]>([]);
@@ -97,6 +103,7 @@ export default function ResizeImageTool() {
       Object.values(current).forEach((result) => result.ok && URL.revokeObjectURL(result.url));
       return {};
     });
+    setStopped(null);
   }
 
   const first = items[0];
@@ -146,6 +153,11 @@ export default function ResizeImageTool() {
     }
     setErrors(newErrors);
     setIsAdding(false);
+    for (const item of added) {
+      if (await detectTransparency(item.source, item.kind)) {
+        setTransparentIds((current) => new Set(current).add(item.id));
+      }
+    }
   }
 
   function removeItem(id: string) {
@@ -153,6 +165,11 @@ export default function ResizeImageTool() {
       const target = current.find((item) => item.id === id);
       if (target) URL.revokeObjectURL(target.previewUrl);
       return current.filter((item) => item.id !== id);
+    });
+    setTransparentIds((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
     });
     setResults((current) => {
       const next = { ...current };
@@ -163,6 +180,8 @@ export default function ResizeImageTool() {
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL, file_count: items.length });
+    setTransparentIds(new Set());
     items.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     clearResults();
     setItems([]);
@@ -230,11 +249,14 @@ export default function ResizeImageTool() {
     if (items.length === 0 || progress || !settings) return;
     clearResults();
     setErrors([]);
+    cancelRef.current = false;
     trackEvent('processing_started', { tool: TOOL, file_count: items.length, unit, fit });
     const next: Record<string, ItemResult> = {};
     let totalOut = 0;
     let firstErrorType = '';
     for (let i = 0; i < items.length; i += 1) {
+      // Cancel takes effect between images; finished results stay downloadable.
+      if (cancelRef.current) break;
       setProgress({ current: i + 1, total: items.length });
       const item = items[i];
       try {
@@ -253,6 +275,14 @@ export default function ResizeImageTool() {
       setResults({ ...next });
     }
     setProgress(null);
+    const finished = Object.keys(next).length;
+    if (cancelRef.current && finished < items.length) {
+      cancelRef.current = false;
+      setStopped({ done: finished, total: items.length });
+      trackEvent('processing_cancelled', { tool: TOOL, file_count: items.length, done_count: finished });
+      return;
+    }
+    cancelRef.current = false;
     const failed = Object.values(next).filter((r) => !r.ok).length;
     if (failed === items.length) trackEvent('processing_failed', { tool: TOOL, error_type: firstErrorType || 'unknown' });
     else trackEvent('processing_completed', { tool: TOOL, file_count: items.length - failed, output_size_bucket: sizeBucket(totalOut) });
@@ -284,6 +314,9 @@ export default function ResizeImageTool() {
   }
 
   const busy = isAdding || progress !== null;
+  const flattenedCount = items.filter(
+    (item) => transparentIds.has(item.id) && resolveOutputMime(item.kind, format) === 'image/jpeg'
+  ).length;
   const hasResults = Object.keys(results).length > 0;
   const downloadRef = useRevealDownload(hasResults && !progress && successful.length > 0);
   const shareFiles = useMemo(
@@ -411,7 +444,22 @@ export default function ResizeImageTool() {
             </div>
           )}
 
-          {progress && <ToolProgress label={`Resizing image ${progress.current} of ${progress.total}...`} done={progress.current - 1} total={progress.total} />}
+          {progress && (
+            <ToolProgress
+              label={`Resizing image ${progress.current} of ${progress.total}...`}
+              done={progress.current - 1}
+              total={progress.total}
+              onCancel={progress.total > 1 ? () => (cancelRef.current = true) : undefined}
+              cancelLabel="Stop after this image"
+            />
+          )}
+
+          {stopped && !progress && (
+            <p role="status" data-testid="job-stopped" className="mt-4 border-l-4 border-gray-400 bg-gray-50 p-3 text-sm text-gray-800">
+              Stopped. {stopped.done} of {stopped.total} images finished
+              {stopped.done > 0 ? ' and ready to download.' : '.'} Press Resize to run the whole batch again.
+            </p>
+          )}
 
           {hasResults && !progress && successful.length > 0 && (
             <div className="mt-6 space-y-4 border-t border-gray-200 pt-6" data-testid="tool-result">
@@ -602,6 +650,16 @@ export default function ResizeImageTool() {
               {items.length > 1 && keepAspect && ' (first image; others keep their own shape)'}
             </p>
           )}
+
+          <TransparencyNotice
+            count={flattenedCount}
+            total={items.length}
+            fill={background.toLowerCase() === '#ffffff' ? 'white' : 'the border colour'}
+            alternative="Save as PNG or WebP to keep it."
+          />
+          <HeavyJobNotice
+            job={items.length > 0 ? { totalBytes: items.reduce((sum, item) => sum + item.size, 0), pages: items.length, rendersPages: true, unit: 'images' } : null}
+          />
 
           <button
             ref={actionRef}

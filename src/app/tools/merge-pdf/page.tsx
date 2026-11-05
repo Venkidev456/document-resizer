@@ -27,7 +27,7 @@ const faqItems = [
   {
     question: 'Does merging reduce quality?',
     answer:
-      'No. Pages are copied exactly as they are, so text stays sharp and selectable. Only if you choose a size limit and the merged file is too big are pages re-rendered as compressed images.',
+      'PDF pages are copied exactly as they are, so text stays sharp and selectable. Photos are saved as high-quality JPEG pages. Only if you choose a size limit and the merged file is too big are pages re-rendered as compressed images.',
   },
   {
     question: 'Can I combine JPG photos and PDFs together?',
@@ -35,7 +35,7 @@ const faqItems = [
   },
   {
     question: 'How do I change the page order?',
-    answer: 'Use the up and down arrows next to each file, or drag files on a computer. Files are merged top to bottom.',
+    answer: 'Use the up and down arrows next to each file, drag a row with the mouse, or drag the grip handle on a touch screen. Files are merged top to bottom.',
   },
   {
     question: 'Why can’t I add a password-protected PDF?',
@@ -109,8 +109,8 @@ export default function MergePdfPage() {
           </nav>
           <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">Merge PDF Files Online — Free, No Upload</h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
-            Combine PDFs and document photos into one PDF, in the order you choose. Pages are merged without
-            quality loss, and you can set a size limit when a portal needs one small file.
+            Combine PDFs and document photos into one PDF, in the order you choose. PDF pages are copied
+            unchanged, and you can set a size limit when a portal needs one small file.
           </p>
         </div>
       </section>

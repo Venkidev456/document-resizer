@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorTypeOf, fileTypeOf } from './analytics';
+import { durationBucket, enrichEventParams, errorTypeOf, fileTypeOf } from './analytics';
 
 describe('fileTypeOf', () => {
   it('uses the MIME type when present', () => {
@@ -36,5 +36,37 @@ describe('errorTypeOf', () => {
   it('does not leak the raw message', () => {
     const type = errorTypeOf(new Error('ramesh-kumar-photo.jpg failed for no known reason'));
     expect(type).not.toContain('ramesh');
+  });
+});
+
+describe('enrichEventParams', () => {
+  it('adds tool_name to funnel events only', () => {
+    expect(enrichEventParams('tool_view', { tool: 'merge-pdf' })).toEqual({ tool: 'merge-pdf', tool_name: 'merge-pdf' });
+    expect(enrichEventParams('feedback_shown', { tool: 'merge-pdf' })).toEqual({ tool: 'merge-pdf' });
+  });
+
+  it('buckets the time between processing_started and the job end for the same tool', () => {
+    enrichEventParams('processing_started', { tool: 'split-pdf' }, 1_000);
+    expect(enrichEventParams('processing_completed', { tool: 'split-pdf' }, 13_000).duration_bucket).toBe('10s_30s');
+    // The start is consumed, so a second end event has no duration.
+    expect(enrichEventParams('processing_completed', { tool: 'split-pdf' }, 14_000).duration_bucket).toBeUndefined();
+    enrichEventParams('processing_started', { tool: 'split-pdf' }, 0);
+    expect(enrichEventParams('processing_cancelled', { tool: 'split-pdf' }, 500).duration_bucket).toBe('under_2s');
+  });
+
+  it('mirrors error_type as error_category and labels downloads as batch or single', () => {
+    expect(enrichEventParams('processing_failed', { tool: 'x', error_type: 'invalid_pdf' }).error_category).toBe('invalid_pdf');
+    expect(enrichEventParams('download_completed', { tool: 'x', file_count: 1 }).batch_or_single).toBe('single');
+    expect(enrichEventParams('download_completed', { tool: 'x', file_count: 3, zip: true }).batch_or_single).toBe('batch');
+    expect(enrichEventParams('download_completed', { tool: 'x' }).batch_or_single).toBe('single');
+  });
+
+  it.each([
+    [500, 'under_2s'],
+    [5_000, '2s_10s'],
+    [45_000, '30s_60s'],
+    [120_000, 'over_60s'],
+  ])('durationBucket(%i) is %s', (ms, bucket) => {
+    expect(durationBucket(ms)).toBe(bucket);
   });
 });

@@ -20,6 +20,8 @@ import { sanitizeFilename } from '@/lib/fileValidation';
 import { compressPdfKeepingText } from '@/processing/pdfKeepText';
 import { isInputError } from '@/processing/recovery';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { isCancelled, raceCancel, throwIfCancelled } from '@/lib/cancel';
+import { pdfLegibilityCheck } from '@/lib/pdfLegibility';
 import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
 import ResultNextSteps from './ResultNextSteps';
@@ -72,8 +74,11 @@ export default function PdfCompressorTool({
   const downloadRef = useRevealDownload(Boolean(result?.sizeValid));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const actionRef = useRef<HTMLButtonElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const [cancelled, setCancelled] = useState(false);
 
   useEffect(() => setIsHydrated(true), []);
+  useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => setIsSupported(isPdfProcessingSupported()), []);
   useEffect(() => {
     trackEvent('tool_view', { tool: 'compress-pdf' });
@@ -100,6 +105,7 @@ export default function PdfCompressorTool({
 
     setFailure(null);
     setResult(null);
+    setCancelled(false);
     setFile(selectedFile);
     setPageCount(null);
     trackEvent('upload_started', { tool: 'compress-pdf', input_size_bucket: sizeBucket(selectedFile!.size) });
@@ -130,16 +136,27 @@ export default function PdfCompressorTool({
     setError('');
     setFailure(null);
     setResult(null);
+    setCancelled(false);
     setPhase('rendering');
     setProgressLabel('Reading PDF...');
     trackEvent('processing_started', { tool: 'compress-pdf', page_count_bucket: pageCount ?? 0 });
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const { signal } = controller;
+    // Work that can't be interrupted may report progress after a cancel; ignore it.
+    const live = <A extends unknown[]>(update: (...args: A) => void) => (...args: A) => {
+      if (!signal.aborted) update(...args);
+    };
 
     try {
       setProgressLabel('Compressing images inside the PDF...');
-      const kept = await compressPdfKeepingText(file, effectiveTargetKB, (step, total) => {
-        setProgressLabel(`Compressing images, keeping text (step ${step} of ${total})...`);
-        setProgressStep({ done: step, total });
-      }).catch(() => null);
+      const kept = await raceCancel(
+        compressPdfKeepingText(file, effectiveTargetKB, live((step: number, total: number) => {
+          setProgressLabel(`Compressing images, keeping text (step ${step} of ${total})...`);
+          setProgressStep({ done: step, total });
+        })).catch(() => null),
+        signal
+      );
 
       if (kept?.sizeValid) {
         const blob = new Blob([kept.bytes as BlobPart], { type: 'application/pdf' });
@@ -154,19 +171,25 @@ export default function PdfCompressorTool({
       for (let attempt = 0; attempt < RASTER_SCALES.length && !compressed; attempt += 1) {
         const scale = RASTER_SCALES[attempt];
         try {
+          throwIfCancelled(signal);
           setPhase('rendering');
-          const rendered = await renderPdfPages(file, ({ page, total }) => {
+          const rendered = await renderPdfPages(file, live(({ page, total }: { page: number; total: number }) => {
             setProgressLabel(`Processing page ${page} of ${total}`);
             setProgressStep({ done: page, total });
-          }, scale);
+          }), scale, signal);
 
+          throwIfCancelled(signal);
           setPhase('compressing');
           setProgressLabel('Optimizing file size...');
           setProgressStep(null);
-          compressed = await compressRenderedPages(rendered, 0, effectiveTargetKB, (pass) => {
-            setProgressLabel(`Optimizing file size (pass ${pass})...`);
-          }, () => renderPdfPages(file, undefined, scale));
+          compressed = await raceCancel(
+            compressRenderedPages(rendered, 0, effectiveTargetKB, live((pass: number) => {
+              setProgressLabel(`Optimizing file size (pass ${pass})...`);
+            }), () => renderPdfPages(file, undefined, scale)),
+            signal
+          );
         } catch (attemptError) {
+          if (isCancelled(attemptError)) throw attemptError;
           const lastAttempt = isInputError(attemptError) || attempt === RASTER_SCALES.length - 1;
           // The text-keeping pass already produced a smaller (if not small enough) PDF: offer that instead of an error.
           if (lastAttempt && kept) break;
@@ -189,9 +212,15 @@ export default function PdfCompressorTool({
         output_size_bucket: sizeBucket(compressed.blob.size),
       });
     } catch (processError) {
-      setFailure(errorTypeOf(processError));
-      trackEvent('processing_failed', { tool: 'compress-pdf', error_type: errorTypeOf(processError), file_type: fileTypeOf(file) });
+      if (isCancelled(processError)) {
+        setCancelled(true);
+        trackEvent('processing_cancelled', { tool: 'compress-pdf', page_count_bucket: pageCount ?? 0 });
+      } else {
+        setFailure(errorTypeOf(processError));
+        trackEvent('processing_failed', { tool: 'compress-pdf', error_type: errorTypeOf(processError), file_type: fileTypeOf(file) });
+      }
     } finally {
+      if (abortRef.current === controller) abortRef.current = null;
       setPhase('idle');
       setProgressLabel('');
       setProgressStep(null);
@@ -207,6 +236,8 @@ export default function PdfCompressorTool({
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: 'compress-pdf' });
+    setCancelled(false);
     setFile(null);
     setPageCount(null);
     setResult(null);
@@ -222,6 +253,10 @@ export default function PdfCompressorTool({
     [result, file]
   );
   const isProcessing = phase !== 'idle';
+  const legibility =
+    file && pageCount !== null && targetIsValid
+      ? pdfLegibilityCheck({ targetKB: effectiveTargetKB, pageCount, fileBytes: file.size })
+      : { level: 'ok' as const, kbPerPage: 0, message: '' };
   const reductionPercent = result && file ? Math.round((1 - result.blob.size / file.size) * 100) : 0;
 
   return (
@@ -293,7 +328,20 @@ export default function PdfCompressorTool({
             <ProcessingErrorNotice reason={failure} context={{ kind: 'pdf' }} tool="compress-pdf" fileType={fileTypeOf(file)} onRetry={handleProcess} />
           )}
 
-          {isProcessing && <ToolProgress label={progressLabel} done={progressStep?.done} total={progressStep?.total} />}
+          {isProcessing && (
+            <ToolProgress
+              label={progressLabel}
+              done={progressStep?.done}
+              total={progressStep?.total}
+              onCancel={() => abortRef.current?.abort()}
+            />
+          )}
+
+          {cancelled && !isProcessing && !result && (
+            <p role="status" data-testid="job-stopped" className="mt-6 border-l-4 border-gray-400 bg-gray-50 p-3 text-sm text-gray-800">
+              Compression cancelled. Your PDF is still selected — change the target size or press Compress to try again.
+            </p>
+          )}
 
           {result && (
             <div className="mt-6 border-t border-gray-200 pt-6" data-testid="tool-result">
@@ -387,6 +435,18 @@ export default function PdfCompressorTool({
             Target size is best effort. KbSnap first compresses the images inside your PDF and keeps text
             selectable. If that is not enough, pages are converted to images to reach the target.
           </p>
+
+          {legibility.level !== 'ok' && (
+            <p
+              data-testid="legibility-warning"
+              data-level={legibility.level}
+              className={`mt-4 border-l-4 p-3 text-sm leading-6 ${
+                legibility.level === 'risky' ? 'border-red-600 bg-red-50 text-red-900' : 'border-amber-500 bg-amber-50 text-amber-900'
+              }`}
+            >
+              {legibility.message}
+            </p>
+          )}
 
           <HeavyJobNotice job={file && pageCount !== null ? { totalBytes: file.size, pages: pageCount, rendersPages: true } : null} />
 

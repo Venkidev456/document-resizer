@@ -40,7 +40,7 @@ export const TOOL_CATALOG: CatalogGroup[] = [
     tools: [
       { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Reduce a PDF to 50KB–500KB or a custom size.' },
       { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Combine images into one PDF, optionally under a KB limit.' },
-      { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file, losslessly.' },
+      { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file in any order.' },
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn PDF pages into JPG or PNG images.' },
       { href: '/tools/pdf-to-png', label: 'PDF to PNG', description: 'Lossless PNG pages for diagrams and slides.' },
       { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract pages or split a PDF into parts.' },

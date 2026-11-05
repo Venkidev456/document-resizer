@@ -4,6 +4,10 @@ Date captured: 2026-09-24
 Scope: Discovery/inventory only. No feature code, dependencies, or routes were changed to
 produce this document.
 
+> **Status:** historical snapshot. The exam routes listed in §2 (`/resize/[examId]`,
+> `/exams/*`) have since been removed and 301-redirect to general tools
+> (`src/data/legacyRedirects.js`). See §12 for the current quality safeguards.
+
 ## 1. Build & test commands
 
 | Command | Purpose | Result |
@@ -237,3 +241,21 @@ future phases adding new analytics events don't require new env vars (reuse
 No dependencies were installed, no routes were added or changed, and no existing files were
 modified besides the creation of this document. Phase 1 (PDF Compressor) requires its own
 plan and approval before implementation begins, per the phased rollout the user confirmed.
+
+## 12. Current quality safeguards (Phase B)
+
+- **Cancel long jobs:** `ToolProgress` takes `onCancel`. Batch image tools (Image
+  Compressor, format converters, Resize) stop after the current image. PDF to JPG stops
+  between pages and keeps the pages it already converted. Compress PDF aborts through an
+  `AbortSignal`, using `src/lib/cancel.ts` (`throwIfCancelled`, `raceCancel`). Cancellation
+  fires `processing_cancelled`; it is not counted as a failure.
+- **Compress PDF legibility:** `src/lib/pdfLegibility.ts` warns when the target leaves less
+  than about 25 KB per page (caution) or 12 KB per page (risky).
+- **Transparency to JPG:** `src/processing/transparency.ts` and `TransparencyNotice` warn
+  before transparent PNG/WebP images are flattened to JPG.
+- **Organize PDF:** cards can be dragged with a mouse, or moved on touch screens with the
+  grip handle (`dropIndexForPoint`). The arrow buttons still work.
+- **Analytics:** `trackEvent` adds `tool_name` to funnel events. It also adds
+  `duration_bucket`, `error_category` and `batch_or_single` where relevant. File names and
+  contents are never sent. Sentry events are scrubbed (`src/lib/sentryPrivacy.ts`).
+- **E2E coverage:** `e2e/quality-safeguards.spec.js`.

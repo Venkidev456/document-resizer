@@ -3,6 +3,7 @@
 // PDF Compressor: main-thread rendering (pdfjs-dist) + off-thread rebuild/compression.
 import { checkMagicBytes, PDF_MAGIC_BYTES } from '@/lib/fileValidation';
 import { buildPdf } from './pdfBuildRunner';
+import { throwIfCancelled } from '@/lib/cancel';
 
 export const MAX_PDF_SIZE_MB = 50;
 
@@ -131,14 +132,17 @@ async function renderPage(doc: PdfDocumentProxy, pageNumber: number, scale: numb
 export async function renderPdfPages(
   file: File,
   onProgress?: (progress: PdfRenderProgress) => void,
-  scale = 1.5
+  scale = 1.5,
+  signal?: AbortSignal
 ): Promise<RenderedPdf> {
+  throwIfCancelled(signal);
   const { doc, loadingTask } = await loadPdfDocument(file);
   const pageCount = doc.numPages;
   const pages: RenderedPdfPage[] = [];
 
   try {
     for (let i = 1; i <= pageCount; i += 1) {
+      throwIfCancelled(signal);
       pages.push(await renderPage(doc, i, scale));
       onProgress?.({ page: i, total: pageCount });
     }
@@ -161,11 +165,14 @@ export async function renderPdfPagesEach(
   file: File,
   pageNumbers: number[],
   scale: number,
-  onPage: (bitmap: ImageBitmap, pageNumber: number, index: number, rerender: () => Promise<ImageBitmap>) => Promise<void>
+  onPage: (bitmap: ImageBitmap, pageNumber: number, index: number, rerender: () => Promise<ImageBitmap>) => Promise<void>,
+  signal?: AbortSignal
 ): Promise<number> {
+  throwIfCancelled(signal);
   const { doc, loadingTask } = await loadPdfDocument(file);
   try {
     for (let index = 0; index < pageNumbers.length; index += 1) {
+      throwIfCancelled(signal);
       const pageNumber = pageNumbers[index];
       if (pageNumber < 1 || pageNumber > doc.numPages) continue;
       const { bitmap } = await renderPage(doc, pageNumber, scale);

@@ -312,6 +312,7 @@ export default function SplitPdfTool() {
             <button
               type="button"
               onClick={() => {
+                trackEvent('workflow_reset', { tool: TOOL, page_count: source?.pageCount ?? 0 });
                 setSource(null);
                 setParts([]);
                 setError('');

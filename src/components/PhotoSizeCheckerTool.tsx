@@ -58,7 +58,10 @@ export default function PhotoSizeCheckerTool() {
   const [isReading, setIsReading] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  useEffect(() => setIsHydrated(true), []);
+  useEffect(() => {
+    setIsHydrated(true);
+    trackEvent('tool_view', { tool: 'photo-size-checker' });
+  }, []);
 
   const rules: UploadRules = { minKB: parseNumber(minKB), maxKB: parseNumber(maxKB), width: parseNumber(width), height: parseNumber(height) };
   const documentType = customDocument;
@@ -94,6 +97,7 @@ export default function PhotoSizeCheckerTool() {
     setIsReading(true);
     setFile(selected);
     setFacts(null);
+    trackEvent('upload_started', { tool: 'photo-size-checker', file_type: fileTypeOf(selected), input_size_bucket: sizeBucket(selected.size) });
     try {
       setFacts(await readFacts(selected));
     } catch {
@@ -105,6 +109,7 @@ export default function PhotoSizeCheckerTool() {
   }
 
   function reset() {
+    trackEvent('workflow_reset', { tool: 'photo-size-checker' });
     setFile(null);
     setFacts(null);
     setError('');

@@ -56,7 +56,10 @@ export default function PhotoSignatureJoinerTool() {
   const downloadRef = useRevealDownload(result?.status === 'pass');
   const [resultUrl, setResultUrl] = useState('');
 
-  useEffect(() => setIsHydrated(true), []);
+  useEffect(() => {
+    setIsHydrated(true);
+    trackEvent('tool_view', { tool: TOOL });
+  }, []);
   useEffect(() => () => { if (photo.preview) URL.revokeObjectURL(photo.preview); }, [photo.preview]);
   useEffect(() => () => { if (signature.preview) URL.revokeObjectURL(signature.preview); }, [signature.preview]);
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
@@ -144,6 +147,7 @@ export default function PhotoSignatureJoinerTool() {
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL });
     setPhoto(EMPTY);
     setSignature(EMPTY);
     setError('');
