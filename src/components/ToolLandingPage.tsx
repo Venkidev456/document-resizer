@@ -12,6 +12,9 @@ import type { LandingPage } from '@/data/landingPages';
 import { SITE_URL } from '@/lib/site';
 import { getGuideBySlug } from '@/data/guides';
 
+// Tools used to meet a form's photo/signature size rules; converters and PDF/page tools are not.
+const FORM_LIMIT_KINDS: LandingPage['tool']['kind'][] = ['image', 'photo-signature-joiner', 'passport-photo'];
+
 const TOOL_GUIDES: Partial<Record<LandingPage['tool']['kind'], string[]>> = {
   image: ['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'photo-rejection-reasons'],
   'pdf-to-jpg': ['compress-pdf-for-online-application', 'kb-pixels-dpi-explained'],
@@ -119,7 +122,7 @@ export default function ToolLandingPage({ page }: { page: LandingPage }) {
           )}
           {page.toolNote && <p className="mt-4 text-sm text-gray-600">{page.toolNote}</p>}
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits={FORM_LIMIT_KINDS.includes(tool.kind)} />
           </div>
         </div>
       </section>

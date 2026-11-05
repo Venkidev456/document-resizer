@@ -146,7 +146,7 @@ export default function PhotoSizeCheckerPage() {
         <div className="mx-auto max-w-5xl px-4">
           <PhotoSizeCheckerTool />
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits />
           </div>
         </div>
       </section>

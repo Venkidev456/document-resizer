@@ -120,7 +120,7 @@ export default function SignatureResizePage() {
             urlPreset={SIGNATURE_KB_PRESETS}
           />
           <div className="mt-6">
-            <TrustBlock />
+            <TrustBlock formLimits />
           </div>
           <p className="mt-4 text-sm text-gray-600">
             Presets are starting values for common signature boxes, not universal requirements. Confirm your current notice before download.

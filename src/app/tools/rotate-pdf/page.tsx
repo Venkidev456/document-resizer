@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import OrganizePdfTool from '@/components/OrganizePdfTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolArticle, { type ArticleSection } from '@/components/ToolArticle';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
@@ -83,6 +84,46 @@ const related = [
   { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract only the pages you need.' },
 ];
 
+const ARTICLE: ArticleSection[] = [
+  {
+    heading: 'How rotating a PDF works',
+    paragraphs: [
+      'Every page in a PDF carries a rotation setting that viewers read when they draw the page. KbSnap changes only that setting on the pages you turn and then saves a fresh copy of the document. The text, images and vector drawings on the page are not redrawn or recompressed, so the quality is identical, text you could select before is still selectable, and the file size stays about the same.',
+      'The previews you see are drawn by your browser from the PDF on your device. When you press Save rotated PDF, the new file is built in the page as well, so the document never leaves your phone or computer.',
+    ],
+  },
+  {
+    heading: 'When a quick rotation saves the day',
+    paragraphs: [
+      'Phone scanner apps often guess the orientation of a landscape certificate wrongly and save it on its side. Portal previews then show the page sideways, and the person checking your application has to tilt their head or download the file to read it.',
+      'Double-sided scans are another common case: a single sheet fed the wrong way round comes out upside down in the middle of an otherwise correct document. Turn just that page and leave the rest alone. If every page came out sideways because the whole stack was fed in landscape, All left or All right fixes the document in one press.',
+    ],
+  },
+  {
+    heading: 'Which way to turn the page',
+    paragraphs: [
+      'Look at where the top of the text is pointing, then use this table to pick the button.',
+    ],
+    table: {
+      headers: ['How the page looks now', 'Press', 'Turn applied'],
+      rows: [
+        ['Top of the text points left (reads bottom to top)', 'Rotate right', '90° clockwise'],
+        ['Top of the text points right (reads top to bottom)', 'Rotate left', '90° anticlockwise'],
+        ['Upside down', 'Rotate right twice (or left twice)', '180°'],
+        ['Every page sideways in the same direction', 'All right or All left', '90° on every page'],
+      ],
+      caption: "A quarter turn swaps the displayed width and height: a portrait A4 page (210 × 297 mm) shows as landscape (297 × 210 mm). Pages you don't touch keep their own size and rotation.",
+    },
+  },
+  {
+    heading: 'What to watch out for',
+    paragraphs: [
+      'Rotation fixes orientation, not tilt. A page photographed at a slight angle will still lean after a quarter turn, so rescan it or straighten it in your scanner app before making the PDF.',
+      'The rotated PDF is rebuilt from its pages, so bookmarks in the side panel and fillable form fields from the original file are not carried over. Fill in and save any form first, then rotate the finished copy. Password-protected PDFs cannot be opened; remove the password in your PDF viewer and add the unlocked copy. Previews are shown for the first 150 pages, so for very long documents use All left or All right, or split out the pages you need first.',
+    ],
+  },
+];
+
 export default function RotatePdfPage() {
   return (
     <main>
@@ -137,6 +178,8 @@ export default function RotatePdfPage() {
           </ul>
         </div>
       </section>
+
+      <ToolArticle sections={ARTICLE} />
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">
         <div className="mx-auto max-w-3xl px-4">

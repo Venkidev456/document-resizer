@@ -2,6 +2,7 @@ import { GUIDES } from '@/data/guides';
 import { LANDING_PAGES } from '@/data/landingPages';
 import type { MetadataRoute } from 'next';
 import {
+  ABOUT_PAGE_UPDATED,
   COMPRESS_PDF_UPDATED,
   CONTENT_UPDATED,
   LEGAL_PAGES_UPDATED,
@@ -32,7 +33,7 @@ const STATIC_PAGES: [path: string, updated: string][] = [
   ['/guides', SIZE_PRESET_PAGES_UPDATED],
   ['/faq', SIZE_PRESET_PAGES_UPDATED],
   ['/contact', CONTENT_UPDATED],
-  ['/about', SIZE_PRESET_PAGES_UPDATED],
+  ['/about', ABOUT_PAGE_UPDATED],
   ['/privacy', LEGAL_PAGES_UPDATED],
   ['/terms', LEGAL_PAGES_UPDATED],
 ];

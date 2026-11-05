@@ -29,6 +29,8 @@ export default function Footer() {
             <h2 className="font-bold text-white mb-2 sm:mb-4 text-sm sm:text-base">Company</h2>
             <ul className="text-xs sm:text-sm">
               <li><a href="/about" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">About</a></li>
+              <li><a href="/guides" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Guides</a></li>
+              <li><a href="/faq" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">FAQ</a></li>
               <li><a href="/contact" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Contact</a></li>
               <li><a href="/privacy" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Privacy Policy</a></li>
               <li><a href="/terms" className="inline-block py-1.5 sm:py-2 text-gray-300 hover:text-white">Terms of Service</a></li>

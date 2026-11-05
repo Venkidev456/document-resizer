@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SplitPdfTool from '@/components/SplitPdfTool';
 import TrustBlock from '@/components/TrustBlock';
+import ToolArticle, { type ArticleSection } from '@/components/ToolArticle';
 import ToolGuides from '@/components/ToolGuides';
 import RelatedToolLink from '@/components/RelatedToolLink';
 import { SITE_URL } from '@/lib/site';
@@ -84,6 +85,46 @@ const related = [
   { href: '/tools/organize-pdf', label: 'Organize PDF', description: 'Reorder, remove or rotate pages in one PDF.' },
 ];
 
+const ARTICLE: ArticleSection[] = [
+  {
+    heading: 'How splitting works',
+    paragraphs: [
+      'KbSnap reads the page list of your PDF and copies the pages you choose into one or more new PDF files. Pages are copied exactly as they are stored, without being turned into images, so text stays sharp and selectable and links keep working. Each new file is named after the pages it contains, so a part holding pages 2 to 4 and page 7 is easy to tell apart from the others.',
+      'One split can create up to 200 files. A single result downloads as a PDF; several results can be downloaded one by one or together as a ZIP. Everything happens in your browser, so the original document is never uploaded.',
+    ],
+  },
+  {
+    heading: 'Choosing a split mode',
+    paragraphs: [
+      'The four modes cover most jobs. Here is what each one produces from the same 30-page PDF.',
+    ],
+    table: {
+      headers: ['Mode', 'You type', 'Result from a 30-page PDF'],
+      rows: [
+        ['Extract pages', '2-4, 7', '1 PDF with 4 pages (2, 3, 4 and 7)'],
+        ['Every page', 'nothing', '30 PDFs of 1 page each'],
+        ['Custom ranges', '1-10, 11-20, 21-30', '3 PDFs of 10 pages each'],
+        ['Every N pages', '4', '8 PDFs: seven of 4 pages and a last one of 2 pages'],
+      ],
+      caption: 'The tool shows how many files will be created before you press Split, so you can correct a typo in the ranges first.',
+    },
+  },
+  {
+    heading: 'When splitting helps',
+    paragraphs: [
+      'Upload forms often ask for one specific document, such as a single marksheet, while your scanner app saved every certificate into one long PDF. Extract only the page the form wants instead of rescanning.',
+      'Splitting also helps with per-file size limits. In a scanned PDF almost all of the size comes from the page images, so the size is spread roughly evenly across pages: a 12-page scan of 6MB averages about 0.5MB per page, and splitting it every 4 pages gives files of roughly 2MB each. Check the size shown for each part before uploading.',
+    ],
+  },
+  {
+    heading: 'What to watch out for',
+    paragraphs: [
+      'The parts do not always add up to the original size. Fonts and images shared by several pages are copied into every part that uses them, so with a text-heavy PDF even a single page can be a large share of the whole file. If a part is still too big, run it through Compress PDF afterwards; splitting itself never lowers image quality to save space.',
+      'Bookmarks and fillable form fields are not carried into the new files. Password-protected PDFs need to be unlocked in your PDF viewer first. If you only want to remove a few pages and keep everything else in one file, Extract pages with the pages you want to keep is quicker than splitting and merging again.',
+    ],
+  },
+];
+
 export default function SplitPdfPage() {
   return (
     <main>
@@ -139,6 +180,8 @@ export default function SplitPdfPage() {
           </ul>
         </div>
       </section>
+
+      <ToolArticle sections={ARTICLE} />
 
       <section className="border-y border-gray-200 bg-gray-50 py-12">
         <div className="mx-auto max-w-3xl px-4">
