@@ -557,11 +557,11 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: 'passport-size-photo-maker',
     breadcrumb: 'Passport Size Photo Maker',
-    title: 'Passport Size Photo Maker Online — 35×45 mm, A4 & 4×6 Sheets',
-    updated: '2026-10-09',
+    title: 'Passport Size Photo Maker — 35×45 mm, Stamp Size, A4 Sheet',
+    updated: '2026-11-05',
     description:
-      'Make a passport-size photo (35×45 mm, 2×2 inch, or custom) and a printable A4 or 4×6 sheet at 300 DPI. Also download a KB-compressed JPG. Free, no upload.',
-    keywords: ['passport size photo maker', 'passport size photo online', 'passport photo print sheet', '35x45 photo maker', 'passport photo a4 sheet'],
+      'Make a passport size photo (35×45 mm, 2×2 inch), a stamp size or custom photo, and a printable A4 or 4×6 sheet at 300 DPI, or a JPG in KB. Free, no upload.',
+    keywords: ['passport size photo maker', 'passport size photo online', 'passport photo print sheet', '35x45 photo maker', 'passport photo a4 sheet', 'stamp size photo', 'passport size photo size in inch'],
     h1: 'Passport Size Photo Maker Online',
     intro:
       'Crop your photo to passport size, download a digital JPG for online forms, or make a print-ready A4 or 4×6 sheet with multiple copies and cutting guides.',
@@ -624,6 +624,8 @@ export const LANDING_PAGES: LandingPage[] = [
     },
     faq: [
       { q: 'How do I make a passport size photo online?', a: 'Upload a front-facing photo, choose 35×45 mm (or your required size), crop, and download the JPG or a print sheet.' },
+      { q: 'What is the passport size photo size in inches?', a: '35×45 mm is about 1.38×1.77 inches, or 413×531 pixels at 300 DPI. The square 2×2 inch size used for US visas is 51×51 mm (600×600 pixels).' },
+      { q: 'What is a stamp size photo?', a: 'There is no single standard: “stamp size” means a photo smaller than passport size, often 25×35 mm or 20×25 mm. Choose 25×35 mm or enter the size from your form in mm, then print a sheet.' },
       { q: 'How many passport photos fit on an A4 sheet?', a: 'Thirty 35×45 mm photos fit on A4 with margins and gaps. You can also choose fewer copies.' },
       { q: 'Can I print 4×6 inch photo sheets?', a: 'Yes. Choose “4×6 inch photo paper” — six 35×45 mm photos fit on one sheet.' },
       { q: 'Can I get a passport photo under 50KB for an online form?', a: 'Yes. Pick 50KB under “Digital photo” and press Create photo.' },

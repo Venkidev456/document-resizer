@@ -1,5 +1,7 @@
 // Legacy Vite-SPA URLs (/resizer/<preset-slug>/ etc.) still indexed/linked externally — 301 them
-// to the current general resize tool so they keep working without exposing the removed exam preset pages.
+// to the closest current tool so they keep working without exposing the removed exam preset pages.
+// Signature presets go to the signature resizer and everything else to the general resize tool, so the
+// redirect target still matches what people searched for.
 
 const RESIZER_SLUG_TO_EXAM = {
   'ssc-cgl-signature': 'ssc-cgl',
@@ -81,15 +83,15 @@ const RESIZER_SLUG_TO_EXAM = {
 // Legacy presets with no matching exam page — route them to a broad tool or category hub instead.
 const RESIZER_SLUG_TO_PATH = {
   'rpf-constable-photo': '/tools/resize-image-to-kb',
-  'rpf-constable-signature': '/tools/resize-image-to-kb',
+  'rpf-constable-signature': '/tools/signature-resize',
   'rpf-si-photo': '/tools/resize-image-to-kb',
-  'rpf-si-signature': '/tools/resize-image-to-kb',
+  'rpf-si-signature': '/tools/signature-resize',
   'iaf-agniveer-vayu-photo': '/tools/resize-image-to-kb',
-  'iaf-agniveer-vayu-signature': '/tools/resize-image-to-kb',
+  'iaf-agniveer-vayu-signature': '/tools/signature-resize',
   'lic-aao-ado-photo': '/tools/resize-image-to-kb',
-  'lic-aao-ado-signature': '/tools/resize-image-to-kb',
+  'lic-aao-ado-signature': '/tools/signature-resize',
   'nabard-grade-a-photo': '/tools/resize-image-to-kb',
-  'nabard-grade-a-signature': '/tools/resize-image-to-kb',
+  'nabard-grade-a-signature': '/tools/signature-resize',
   'custom-spec': '/tools/resize-image-to-kb',
 };
 
@@ -104,7 +106,7 @@ const STATIC_LEGACY = {
   '/guides/common-mistakes': '/guides/photo-rejection-reasons',
   '/guides/mobile-vs-desktop': '/guides/live-photo-capture-guide',
   // Exam-rule guides removed because their claims could not be checked against official notices.
-  '/guides/ssc-signature-guidelines': '/guides/name-and-date-on-exam-photo',
+  '/guides/ssc-signature-guidelines': '/guides/signature-size-for-online-forms',
   '/guides/upsc-photo-resize': '/tools/resize-image-to-kb',
   '/guides/rrb-photo-resize': '/guides/photo-rejection-reasons',
   '/guides/neet-jee-photo-guidelines': '/guides/name-and-date-on-exam-photo',
@@ -118,14 +120,15 @@ export function getLegacyRedirectMap() {
     '/exams': '/tools',
     '/exams/:category': '/tools',
     '/resizer': '/tools/resize-image-to-kb',
-    '/resizer/:slug': '/tools/resize-image-to-kb',
   };
-  for (const [slug, examId] of Object.entries(RESIZER_SLUG_TO_EXAM)) {
-    map[`/resizer/${slug}`] = `/tools/resize-image-to-kb`;
+  for (const slug of Object.keys(RESIZER_SLUG_TO_EXAM)) {
+    map[`/resizer/${slug}`] = slug.endsWith('-signature') ? '/tools/signature-resize' : '/tools/resize-image-to-kb';
   }
   for (const [slug, path] of Object.entries(RESIZER_SLUG_TO_PATH)) {
     map[`/resizer/${slug}`] = path;
   }
+  // Next.js applies redirects in order, so the catch-all must come after the specific preset slugs.
+  map['/resizer/:slug'] = '/tools/resize-image-to-kb';
 
   // Size-variant pages were near-duplicates of their parent tool; the parent reads the size from the URL.
   Object.assign(map, SIZE_VARIANT_REDIRECTS);
@@ -135,7 +138,7 @@ export function getLegacyRedirectMap() {
   map['/guides/category'] = '/guides';
   map['/guides/category/:slug'] = '/guides';
   map['/tools/ssc-photo-resizer'] = '/tools/signature-resize?min=10&max=20';
-  map['/guides/bank-exam-document-upload'] = '/guides/photo-rejection-reasons';
+  map['/guides/bank-exam-document-upload'] = '/guides/handwritten-declaration-thumb-impression';
   return map;
 }
 

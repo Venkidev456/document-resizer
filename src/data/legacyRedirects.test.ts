@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SIZE_VARIANT_REDIRECTS, getLegacyRedirectMap, getLegacyRedirects } from './legacyRedirects.js';
 import { LEGACY_PRESET_SLUGS } from './legacyPresetSlugs.js';
 import { LANDING_PAGES } from './landingPages';
+import { GUIDES } from './guides';
 
 const pathOf = (url: string) => url.split('?')[0];
 
@@ -41,6 +42,33 @@ describe('legacy redirects', () => {
     for (const page of LANDING_PAGES) {
       expect(redirected.has(`/tools/${page.slug}`), page.slug).toBe(false);
     }
+  });
+
+  it('sends legacy signature presets to the signature resizer and photo presets to the image resizer', () => {
+    for (const slug of LEGACY_PRESET_SLUGS) {
+      const expected = slug.endsWith('-signature') ? '/tools/signature-resize' : '/tools/resize-image-to-kb';
+      expect(map[`/resizer/${slug}`], slug).toBe(expected);
+    }
+  });
+
+  it('lists the /resizer catch-all after every specific preset (Next.js matches in order)', () => {
+    const sources = getLegacyRedirects().map((rule) => rule.source);
+    const catchAll = sources.indexOf('/resizer/:slug');
+    expect(catchAll).toBeGreaterThan(-1);
+    for (const slug of LEGACY_PRESET_SLUGS) {
+      expect(sources.indexOf(`/resizer/${slug}`), slug).toBeLessThan(catchAll);
+    }
+  });
+
+  it('sends removed guides to a live guide or tool', () => {
+    const guideSlugs = new Set(GUIDES.map((guide) => guide.slug));
+    for (const [source, destination] of Object.entries(map)) {
+      if (!source.startsWith('/guides/') || source.includes(':')) continue;
+      const path = pathOf(destination);
+      if (path.startsWith('/guides/')) expect(guideSlugs.has(path.slice('/guides/'.length)), `${source} → ${path}`).toBe(true);
+    }
+    expect(map['/guides/ssc-signature-guidelines']).toBe('/guides/signature-size-for-online-forms');
+    expect(map['/guides/bank-exam-document-upload']).toBe('/guides/handwritten-declaration-thumb-impression');
   });
 
   it('produces permanent Next.js redirect rules', () => {

@@ -61,8 +61,8 @@ test('noindexed tools are ad-free; removed exam guides and pages redirect', asyn
 
   for (const [source, target] of [
     ['/guides/upsc-photo-resize', '/tools/resize-image-to-kb'],
-    ['/guides/ssc-signature-guidelines', '/guides/name-and-date-on-exam-photo'],
-    ['/guides/bank-exam-document-upload', '/guides/photo-rejection-reasons'],
+    ['/guides/ssc-signature-guidelines', '/guides/signature-size-for-online-forms'],
+    ['/guides/bank-exam-document-upload', '/guides/handwritten-declaration-thumb-impression'],
     ['/resize/ssc-selection-post', '/tools/resize-image-to-kb'],
     ['/exams/police', '/tools'],
   ]) {

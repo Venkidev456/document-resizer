@@ -23,7 +23,8 @@ const LANDING_SLUGS = [
 
 const LEGACY_REDIRECTS = [
   ['/guides/getting-started', '/guides/passport-vs-exam-photo'],
-  ['/resizer/ssc-cgl-signature/', '/tools/resize-image-to-kb'],
+  ['/resizer/ssc-cgl-signature/', '/tools/signature-resize'],
+  ['/resizer/maharashtra-police-signature/', '/tools/signature-resize'],
   ['/resizer/upsc-ias-photo', '/tools/resize-image-to-kb'],
   ['/resizer/neet-postcard-photo/', '/tools/resize-image-to-kb'],
   ['/resizer/lic-aao-ado-photo/', '/tools/resize-image-to-kb'],
@@ -34,7 +35,8 @@ const LEGACY_REDIRECTS = [
   ['/exams/banking', '/tools'],
   ['/spec-updates', '/guides'],
   ['/guides/category/central', '/guides'],
-  ['/guides/bank-exam-document-upload', '/guides/photo-rejection-reasons'],
+  ['/guides/bank-exam-document-upload', '/guides/handwritten-declaration-thumb-impression'],
+  ['/guides/ssc-signature-guidelines', '/guides/signature-size-for-online-forms'],
   ['/privacy-policy/', '/privacy'],
   ['/terms-of-service', '/terms'],
   ['/features/', '/'],
