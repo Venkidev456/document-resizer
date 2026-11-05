@@ -24,7 +24,7 @@ export const PAGE_META = {
       'Reduce a JPG, PNG or iPhone HEIC photo to 10KB, 20KB, 50KB, 100KB, 200KB or any KB, at the exact pixel size your form asks for. Free, no upload.',
   },
   '/tools/image-compressor': {
-    title: withBrand('Image Compressor — Compress 20 Photos to KB at Once'),
+    title: withBrand('Image Compressor — Compress Photos to Any KB, Free'),
     description:
       'Compress up to 20 JPG, PNG, WebP or HEIC images at once to 20KB, 50KB, 100KB or any size, then download them as a ZIP. Nothing leaves your device.',
   },
@@ -39,14 +39,14 @@ export const PAGE_META = {
       'Resize, crop and clean a handwritten signature for exam and government forms. Turn grey paper white and set exact pixels and KB, without uploading it.',
   },
   '/tools/jpg-to-pdf': {
-    title: withBrand('JPG to PDF in KB: Make a PDF Under 50–500KB'),
+    title: withBrand('JPG to PDF Under 50KB, 100KB, 300KB or 500KB'),
     description:
-      'Turn JPG, PNG, HEIC or WebP photos into one PDF, reorder pages, pick A4 or Letter, and keep the file under 50KB to 500KB. Free, runs in your browser.',
+      'Combine JPG, PNG, HEIC or WebP photos into one PDF under 50KB, 100KB, 200KB, 300KB or 500KB. Reorder pages, pick A4 or Letter. Free, in your browser.',
   },
   '/tools/compress-pdf': {
-    title: withBrand('Compress PDF to KB — 50KB to 500KB, No Upload'),
+    title: withBrand('Compress PDF to 300KB, 200KB, 100KB or 50KB'),
     description:
-      'Reduce a PDF to 50KB, 100KB, 200KB, 300KB, 500KB or a custom size in your browser. Text stays selectable when possible. Your file never leaves your device.',
+      'Reduce a PDF to 300KB, 200KB, 100KB, 50KB, 500KB or a custom size in your browser. Text stays selectable when possible. Your file never leaves your device.',
   },
   '/tools/merge-pdf': {
     title: withBrand('Merge PDF and JPG Online Free — Optional KB Limit'),
@@ -54,9 +54,9 @@ export const PAGE_META = {
       'Combine PDFs and JPG, PNG or HEIC photos into one PDF in any order. Lossless merge in your browser, with an optional 100KB–1MB size limit. Free.',
   },
   '/tools/pdf-to-jpg': {
-    title: withBrand('PDF to JPG High Quality (up to 300 DPI) or Under KB'),
+    title: withBrand('PDF to JPG Converter — Under 100KB or 300 DPI'),
     description:
-      'Convert PDF pages to JPG or PNG at 72, 150 or 300 DPI, or cap each image at a KB limit. Pick pages and download as a ZIP. Runs in your browser.',
+      'Convert PDF pages to JPG or PNG under 50KB, 100KB, 200KB or 500KB, or in high quality at 150 or 300 DPI. Pick pages and download as a ZIP. No upload.',
   },
   '/tools/split-pdf': {
     title: withBrand('Split PDF Online Free — Extract Pages, No Upload'),

@@ -620,6 +620,172 @@ If the notification asks for handwriting, print the photo or hold a slate, write
 Save the original photo without text. If a later stage — document verification, counselling or a different exam — asks for the photo without a name and date, you can make a clean copy without taking a new photo.
 `,
   },
+  {
+    slug: 'signature-size-for-online-forms',
+    title: 'Signature Size for Online Forms: Pixels, cm and KB',
+    shortTitle: 'Signature Size: px, cm, KB',
+    description: 'What "max width 450px and max height 200px", "6 cm × 2 cm" or "10–20KB" means for a signature upload, how to convert cm to pixels, and how to hit the range.',
+    category: 'guidance',
+    relatedTools: ['/tools/signature-resize', '/tools/photo-size-checker', '/tools/photo-signature-joiner'],
+    published: '2026-11-05',
+    updated: '2026-11-05',
+    content: `# Signature Size for Online Forms: Pixels, cm and KB
+
+There is no single "correct" signature size. Every application form sets its own numbers, and they are written in different ways: some give exact pixels, some give a maximum width and height, some give centimetres, and almost all give a KB limit. This guide explains how to read each kind of rule and turn it into a file the portal accepts. Always take the actual numbers from the notice for the form you are filling in.
+
+## The Three Numbers a Portal Checks
+
+| What the form says | What it means | Where you set it in KbSnap |
+|---|---|---|
+| Pixels (e.g. 140×60 px) | The width and height of the image file | Width and Height boxes |
+| Centimetres (e.g. 6 cm × 2 cm) | A printed size; you convert it to pixels | Convert first (table below), then enter the pixels |
+| File size (e.g. 10–20KB) | How big the JPG file is on disk | Target KB, or the 10–20KB preset |
+
+DPI is only a link between centimetres and pixels. A portal that checks the upload looks at the pixel size and the file size, not at the DPI written inside the file. Our [KB, pixels and DPI guide](/guides/kb-pixels-dpi-explained) explains this in more detail.
+
+## "Max Width 450px and Max Height 200px": What It Means
+
+A rule like **"signature must be max width 450px and max height 200px"** sets an upper limit on each side. Your image passes if its width is 450 pixels or less **and** its height is 200 pixels or less. It does not have to be exactly 450×200.
+
+The simplest safe choice is to make the file **exactly 450×200 px**. That uses the full allowed box, keeps the writing large and readable, and leaves no doubt about the limits. If your signature is very long and thin, a shape such as 450×150 px also passes and leaves less empty paper above and below the ink.
+
+What fails:
+
+- **451 px or more in either direction.** A photo from a phone is usually 3000–4000 px wide, so an unresized photo always fails a maximum rule.
+- **The right box, but sideways.** 200×450 is not the same as 450×200. Check that the width is the larger number for a normal signature.
+- **A tiny image.** 120×50 px passes "max 450×200" but may fall under a minimum KB limit or look blurred to the person checking it.
+
+If the form gives a **minimum** size too (for example "min 200×80, max 450×200"), stay between the two on both sides.
+
+## Converting Centimetres to Pixels
+
+Some notices describe the signature box in centimetres, for example **"6 cm × 2 cm"** or **"3.5 cm × 1.5 cm"**. To turn centimetres into pixels you need a DPI value: pixels = cm ÷ 2.54 × DPI. If the notice states a DPI, use it. If it does not, 200 DPI is a reasonable starting point for an online upload, because it keeps the file small while staying readable.
+
+| Size in cm | Pixels at 200 DPI | Pixels at 300 DPI |
+|---|---|---|
+| 6 × 2 cm | 472 × 157 px | 709 × 236 px |
+| 5 × 2 cm | 394 × 157 px | 591 × 236 px |
+| 4 × 2 cm | 315 × 157 px | 472 × 236 px |
+| 3.5 × 1.5 cm | 276 × 118 px | 413 × 177 px |
+
+Enter the pixel numbers in the [Signature Resizer](/tools/signature-resize), then set the KB limit from the same notice.
+
+## Hitting a KB Range Such as 10–20KB
+
+A signature is mostly white paper, so it compresses very easily. That is why a signature resized to the right pixels often comes out at 4–8KB, which a form with a **10KB minimum** rejects even though it is "under 20KB".
+
+- Open the [10–20KB signature preset](/tools/signature-resize?min=10&max=20#tool). It aims for 20KB and keeps the file at 10KB or more.
+- If the file still comes out too small, increase the pixel size a little (for example 140×60 to 160×70) when the form allows it. A tiny image cannot hold 10KB of detail.
+- Do not pad the file with a large white border to gain KB. Crop close to the ink instead and use a slightly larger pixel size.
+- If the file is too big, reduce the pixel size towards the minimum the form allows, or lower the KB target.
+
+## Writing the Signature Itself
+
+- Sign on plain, unlined white paper with a dark pen. Most forms ask for black or blue ink; follow your notice.
+- Use your normal running signature. Many forms state that a signature written in capital letters will not be accepted.
+- Sign once, large and clear. A signature squeezed into a small corner loses detail when it is cropped.
+- Photograph it in daylight with the phone held flat above the paper, or use a scanner. Our [signature scanning guide](/guides/how-to-scan-signature) covers lighting and angles.
+
+## Step by Step With KbSnap
+
+1. Open the [Signature Resizer](/tools/signature-resize) and upload the photo or scan of your signature.
+2. Enter the width and height in pixels. For a maximum-only rule, use the maximum (for example 450 and 200). For centimetres, convert using the table above.
+3. Set the KB target, or start from the 10–20KB preset when the form gives that range.
+4. Crop closely around the ink without cutting the first or last stroke.
+5. Leave background cleanup on so grey paper turns white and the ink becomes darker.
+6. Check the result screen: it shows the final pixels and KB before you download.
+7. If you want a second opinion, drop the downloaded file into the [Photo Size Checker](/tools/photo-size-checker).
+
+## Before You Upload: a Quick Checklist
+
+- Width and height are inside every limit on the form, in the right orientation.
+- The file size is inside the KB range, including the minimum.
+- The file is a real JPG (not a renamed PNG or HEIC) if the form asks for JPG/JPEG.
+- The ink is dark, the paper is white and the whole signature is visible.
+- You kept the original photo so you can make another size later.
+
+If one form asks for a combined image of your photo and signature on one page, use the [Photo & Signature Joiner](/tools/photo-signature-joiner) instead of uploading them separately.
+`,
+  },
+  {
+    slug: 'handwritten-declaration-thumb-impression',
+    title: 'Handwritten Declaration & Thumb Impression Upload Guide',
+    shortTitle: 'Declaration & Thumb Impression',
+    description: 'How to write, photograph, crop and resize a handwritten declaration and a left thumb impression for an online form, and the mistakes that get them rejected.',
+    category: 'technique',
+    relatedTools: ['/tools/signature-resize', '/tools/resize-image-to-kb', '/tools/photo-size-checker'],
+    published: '2026-11-05',
+    updated: '2026-11-05',
+    content: `# Handwritten Declaration & Thumb Impression Upload Guide
+
+Most online applications ask for a photo and a signature. Some recruitment forms — bank recruitment applications are the best-known example — also ask for two more images: a **left thumb impression** and a **handwritten declaration**. Both are handwritten or inked on paper, so they behave much more like a signature than a photo when you resize them. This guide explains how to prepare each one so it passes the upload check and stays readable. The exact wording, pixel size and KB range always come from the notice for your form.
+
+## What Each Document Is
+
+| Document | What it shows | Typical shape |
+|---|---|---|
+| Handwritten declaration | A short statement, copied in your own handwriting, that the information you gave is correct | Wide rectangle (landscape) |
+| Left thumb impression | An ink print of your left thumb on white paper | Square or close to square |
+| Signature | Your normal running signature | Wide, short rectangle |
+
+Notices give each one its own pixel size and KB range. A declaration is usually allowed a larger file than a signature, because it contains several lines of writing. For example, a form might ask for a declaration of around 800×400 px and a thumb impression of around 240×240 px — but use the numbers in your own notice, not these examples.
+
+## Writing the Handwritten Declaration
+
+1. **Copy the exact text from your notice.** The declaration wording is printed in the instructions. Write it word for word, with your name where the notice shows a blank.
+2. **Use your own handwriting.** The declaration is meant to be a handwriting sample. Do not type it, print it, or ask someone else to write it.
+3. **Write in normal running handwriting.** Many notices say a declaration written in capital letters will not be accepted.
+4. **Use black or blue ink on plain white paper,** as the notice asks. Avoid lined notebook paper; the lines show up in the image and make the text harder to read.
+5. **Leave space around the text.** Write in the middle of the page with a margin on all sides, so cropping does not cut letters off.
+6. **Keep it to a neat block.** Large, even writing across 3–5 lines resizes far better than small writing squeezed into one corner.
+
+## Making the Left Thumb Impression
+
+1. Use a stamp-pad with **blue or black ink**, as the notice asks.
+2. Press your **left thumb** lightly onto the pad so it is evenly covered, not soaked.
+3. Press it onto plain white paper with steady pressure and lift it straight up. Do not slide it; a smudged print may be rejected.
+4. Make two or three prints on the same sheet and choose the clearest one, where the ridge lines are visible.
+5. If you cannot give a left thumb impression, follow the notice — forms usually explain what to do instead. Do not substitute another finger on your own.
+
+## Photographing or Scanning Them
+
+- **Light:** use daylight from a window or a bright, even lamp. A shadow across the paper turns the background grey and hides faint strokes.
+- **Angle:** hold the phone flat above the paper, not at an angle, so the lines of text stay straight.
+- **Distance:** fill most of the frame with the declaration or the thumb print. Zooming in later loses detail.
+- **Scanning apps:** a phone's built-in document scanner (in Google Drive, Files or the iPhone Notes app) flattens and straightens the page well.
+
+If the image comes out as HEIC on an iPhone, convert it first with [HEIC to JPG](/tools/heic-to-jpg) or change the camera format; our [HEIC guide](/guides/heic-to-jpg-iphone-photo-uploads) shows how.
+
+## Resizing to the Pixel Size and KB Range
+
+Because both documents are dark ink on white paper, the [Signature Resizer](/tools/signature-resize) is the best fit for them: its background cleanup turns grey paper white and makes the ink darker, which is exactly what a verifier needs to read.
+
+1. Open the Signature Resizer and upload the declaration (or the thumb impression).
+2. Enter the width and height in pixels from your notice. For a thumb impression, use a square size if the notice gives one.
+3. Enter the maximum KB as the target.
+4. Crop around the text or the print, keeping a small white margin.
+5. Process and check the final pixels and KB on the result screen.
+
+**If the file comes out below the minimum KB:** cleaned-up handwriting compresses very well, so a declaration can come out too small. Increase the pixel size towards the largest the form allows, or untick background cleanup so some paper texture stays, or use [Resize Image to KB](/tools/resize-image-to-kb). Never add a big blank border just to make the file heavier.
+
+**If it comes out above the maximum:** reduce the pixel size towards the smallest allowed, or lower the KB target.
+
+## Common Reasons These Uploads Are Rejected
+
+- The declaration is typed, printed or written by someone else.
+- The declaration is written in capital letters when the notice asks for normal handwriting.
+- The wording differs from the text in the notice, or your name is missing.
+- The thumb impression is smudged, too faint or too heavily inked to show ridges.
+- The right thumb (or a finger) was used without the notice allowing it.
+- The image is sideways, upside down or cropped through the text.
+- The file is outside the pixel size or the KB range, including a file that is too small.
+- The four images were uploaded in the wrong boxes — for example the signature in the declaration slot.
+
+## Before You Submit
+
+Open each downloaded file once more and read it at the size the portal will show. Check the pixel size and KB with the [Photo Size Checker](/tools/photo-size-checker), and keep the original photos so you can make a new copy if the portal asks you to upload again. For the photo and signature themselves, see [signature sizes in pixels, cm and KB](/guides/signature-size-for-online-forms) and [common photo rejection reasons](/guides/photo-rejection-reasons).
+`,
+  },
 ];
 
 export function getGuideBySlug(slug: string): Guide | undefined {

@@ -12,7 +12,7 @@ const { title: TITLE, description: DESCRIPTION } = PAGE_META['/tools/signature-r
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ['signature resize', 'resize signature', 'signature resizer', 'signature compressor', 'signature resize in kb'],
+  keywords: ['signature resize', 'resize signature', 'signature resizer', 'signature compressor', 'signature resize in kb', 'signature size in pixels', 'signature 10kb to 20kb'],
   alternates: {
     canonical: '/tools/signature-resize',
   },
@@ -37,6 +37,14 @@ const faqItems = [
   {
     question: 'My signature file is only 5KB. How do I make it at least 10KB?',
     answer: 'With the 10–20KB preset the minimum is enforced by keeping a higher JPEG quality. If the file is still too small, increase the width and height slightly; a tiny image cannot hold 10KB of detail.',
+  },
+  {
+    question: 'My form says "max width 450px and max height 200px". What size should I use?',
+    answer: 'A maximum rule means each side must be that size or smaller. The safest choice is to enter exactly 450 × 200 px: it uses the whole allowed box and keeps the writing readable. A long, thin signature can also be 450 × 150 px. Width is the larger number for a normal signature.',
+  },
+  {
+    question: 'How do I convert a signature size in cm to pixels?',
+    answer: 'Pixels = cm ÷ 2.54 × DPI. At 200 DPI, 6 × 2 cm is 472 × 157 px and 3.5 × 1.5 cm is 276 × 118 px; at 300 DPI they are 709 × 236 px and 413 × 177 px. Use the DPI from your notice if it gives one.',
   },
   {
     question: 'How do I resize a signature in KB?',
@@ -167,7 +175,9 @@ export default function SignatureResizePage() {
           <p className="mt-3 leading-7 text-amber-900">
             A signature accepted by one portal may be rejected by another. Edit the dimensions and KB target to match the form you are completing.
           </p>
-          <Link href="/guides/how-to-scan-signature" className="mt-4 inline-block font-semibold">Read the signature scanning guide</Link>
+          <Link href="/guides/signature-size-for-online-forms" className="mt-4 inline-block font-semibold">Signature sizes in pixels, cm and KB</Link>
+          <br />
+          <Link href="/guides/how-to-scan-signature" className="mt-2 inline-block font-semibold">Read the signature scanning guide</Link>
         </div>
       </section>
 
@@ -184,7 +194,7 @@ export default function SignatureResizePage() {
           </div>
         </div>
       </section>
-      <ToolGuides slugs={['how-to-scan-signature', 'kb-pixels-dpi-explained', 'photo-rejection-reasons']} />
+      <ToolGuides slugs={['signature-size-for-online-forms', 'how-to-scan-signature', 'handwritten-declaration-thumb-impression', 'kb-pixels-dpi-explained']} />
     </main>
   );
 }
