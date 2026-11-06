@@ -110,6 +110,7 @@ export default function SingleDocumentTool({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [mirrored, setMirrored] = useState(false);
   const [brightness, setBrightness] = useState(0);
   const [contrast, setContrast] = useState(0);
   const [cleanupEnabled, setCleanupEnabled] = useState(cleanupDefaultOn);
@@ -220,6 +221,7 @@ export default function SingleDocumentTool({
         setPan({ x: 0, y: 0 });
         setZoom(1);
         setRotation(0);
+        setMirrored(false);
       };
       image.onerror = () => rejectUnreadableFile('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = nextPreviewUrl;
@@ -242,6 +244,7 @@ export default function SingleDocumentTool({
     setPan({ x: 0, y: 0 });
     setZoom(1);
     setRotation(0);
+    setMirrored(false);
     setBrightness(0);
     setContrast(0);
     setResult(null);
@@ -281,6 +284,7 @@ export default function SingleDocumentTool({
         minKB,
         maxKB: targetKBValue,
         rotation,
+        mirror: mirrored,
         brightness,
         contrast,
         cleanupEnabled,
@@ -390,6 +394,7 @@ export default function SingleDocumentTool({
                 pan={pan}
                 zoom={zoom}
                 rotation={rotation}
+                mirrored={mirrored}
                 brightness={brightness}
                 contrast={contrast}
                 onPanChange={setPan}
@@ -398,6 +403,11 @@ export default function SingleDocumentTool({
                 onReset={resetAdjustments}
                 onRotate={() => {
                   setRotation((current) => (current + 90) % 360);
+                  setResult(null);
+                }}
+                // Mirroring a signature would make it unusable, so the signature tool doesn't offer it.
+                onMirror={enableSignatureCleanup ? undefined : () => {
+                  setMirrored((current) => !current);
                   setResult(null);
                 }}
               />

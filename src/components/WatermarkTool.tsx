@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, Download, FileText, Image as ImageIcon, Plus, RotateCcw, Stamp, Trash2, Upload } from 'lucide-react';
+import { Archive, ChevronLeft, ChevronRight, Download, FileText, Image as ImageIcon, Plus, RotateCcw, Stamp, Trash2, Upload } from 'lucide-react';
 import { useRevealDownload } from './tool-ui/useRevealDownload';
 import DownloadFeedback from './tool-ui/DownloadFeedback';
 import OutputPreview from './tool-ui/OutputPreview';
@@ -52,11 +52,8 @@ interface ResultFile {
   blob: Blob;
 }
 
-const MAX_PREVIEW_PAGES = 1;
-
 interface PreviewBase {
   bitmaps: ImageBitmap[];
-  totalPages: number;
 }
 
 function PreviewPage({
@@ -115,6 +112,8 @@ export default function WatermarkTool() {
   const [logo, setLogo] = useState<{ name: string; bitmap: ImageBitmap } | null>(null);
   const [tile, setTile] = useState<WatermarkTile | null>(null);
   const [base, setBase] = useState<PreviewBase | null>(null);
+  // Which file and page the preview shows; falls back to the first file when that one is removed.
+  const [previewAt, setPreviewAt] = useState<{ id: string; page: number } | null>(null);
   const [results, setResults] = useState<ResultFile[]>([]);
   const [downloaded, setDownloaded] = useState(false);
   const [isReading, setIsReading] = useState(false);
@@ -136,23 +135,23 @@ export default function WatermarkTool() {
   }, [text, style.color, style.bold, mode, logo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const first = items[0];
+  const previewItem = items.find((item) => item.id === previewAt?.id) ?? first;
+  const previewPage = previewItem && previewAt?.id === previewItem.id ? Math.min(Math.max(1, previewAt.page), previewItem.pageCount) : 1;
+  const previewIndex = previewItem ? items.indexOf(previewItem) : -1;
   useEffect(() => {
     let cancelled = false;
     const created: ImageBitmap[] = [];
     setBase(null);
-    if (!first) return;
+    if (!previewItem) return;
     (async () => {
       try {
-        let totalPages = 1;
-        if (first.type === 'image') {
-          created.push(await createImageBitmap(first.image.source));
+        if (previewItem.type === 'image') {
+          created.push(await createImageBitmap(previewItem.image.source));
         } else {
-          const file = new File([first.bytes as BlobPart], first.name, { type: 'application/pdf' });
-          const count = Math.min(first.pageCount, MAX_PREVIEW_PAGES);
-          totalPages = first.pageCount;
+          const file = new File([previewItem.bytes as BlobPart], previewItem.name, { type: 'application/pdf' });
           await renderPdfPagesEach(
             file,
-            Array.from({ length: count }, (_, i) => i + 1),
+            [previewPage],
             1,
             async (bitmap) => {
               if (cancelled) bitmap.close();
@@ -161,7 +160,7 @@ export default function WatermarkTool() {
           );
         }
         if (cancelled) created.forEach((bitmap) => bitmap.close());
-        else if (created.length > 0) setBase({ bitmaps: created, totalPages });
+        else if (created.length > 0) setBase({ bitmaps: created });
       } catch {
         // The preview is optional; processing reports real problems.
         if (cancelled) created.forEach((bitmap) => bitmap.close());
@@ -170,7 +169,7 @@ export default function WatermarkTool() {
     return () => {
       cancelled = true;
     };
-  }, [first]);
+  }, [previewItem, previewPage]);
 
   function edit(patch: Partial<WatermarkStyle>) {
     setStyle((current) => ({ ...current, ...patch }));
@@ -248,6 +247,7 @@ export default function WatermarkTool() {
   function resetAll() {
     trackEvent('workflow_reset', { tool: TOOL, file_count: items.length });
     setItems([]);
+    setPreviewAt(null);
     setResults([]);
     setErrors([]);
   }
@@ -330,6 +330,7 @@ export default function WatermarkTool() {
         onChange={(event) => handleLogo(event.target.files)}
         className="sr-only"
         id="watermark-logo-input"
+        tabIndex={-1}
         aria-label="Choose a logo image"
       />
       <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -337,7 +338,7 @@ export default function WatermarkTool() {
           {items.length === 0 ? (
             <label
               htmlFor="watermark-input"
-              className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
+              className="upload-zone flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center hover:border-blue-500 hover:bg-blue-50 sm:min-h-72"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -357,7 +358,7 @@ export default function WatermarkTool() {
                 <div className="flex gap-2">
                   <label
                     htmlFor="watermark-input"
-                    className={`inline-flex min-h-11 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
+                    className={`upload-zone inline-flex min-h-11 cursor-pointer items-center gap-1 border border-gray-300 px-3 text-sm font-semibold hover:border-blue-500 ${busy ? 'pointer-events-none opacity-50' : ''}`}
                   >
                     <Plus size={16} aria-hidden="true" /> Add more
                   </label>
@@ -381,7 +382,7 @@ export default function WatermarkTool() {
                           bitmap={bitmap}
                           tile={tile}
                           style={style}
-                          label={`Preview of ${first?.name ?? 'the file'} with the watermark`}
+                          label={`Preview of ${previewItem?.name ?? 'the file'}${previewItem?.type === 'pdf' ? `, page ${previewPage}` : ''}, with the watermark`}
                           onMove={moveMark}
                           movable={style.layout === 'custom'}
                         />
@@ -391,10 +392,54 @@ export default function WatermarkTool() {
                     <p role="status" className="py-8 text-center text-sm text-gray-600">Preparing preview...</p>
                   )}
                 </div>
+                {previewItem && (items.length > 1 || previewItem.pageCount > 1) && (
+                  <div role="group" aria-label="Choose what to preview" className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                    {items.length > 1 && (
+                      <label className="flex w-full max-w-xs items-center gap-2 text-xs font-semibold text-gray-700">
+                        <span className="flex-none">Preview</span>
+                        <select
+                          data-testid="watermark-preview-file"
+                          value={previewItem.id}
+                          onChange={(event) => setPreviewAt({ id: event.target.value, page: 1 })}
+                          className="min-h-11 text-sm"
+                        >
+                          {items.map((item, index) => (
+                            <option key={item.id} value={item.id}>{`File ${index + 1}: ${item.name}`}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {previewItem.pageCount > 1 && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Previous page"
+                          disabled={previewPage <= 1}
+                          onClick={() => setPreviewAt({ id: previewItem.id, page: previewPage - 1 })}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-gray-300 bg-white hover:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ChevronLeft size={18} aria-hidden="true" />
+                        </button>
+                        <span className="min-w-24 text-center text-sm font-semibold text-gray-800" data-testid="watermark-preview-page" aria-live="polite">
+                          Page {previewPage} of {previewItem.pageCount}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Next page"
+                          disabled={previewPage >= previewItem.pageCount}
+                          onClick={() => setPreviewAt({ id: previewItem.id, page: previewPage + 1 })}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-gray-300 bg-white hover:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
                 <figcaption className="mt-2 text-center text-xs text-gray-600">
-                  {first?.type === 'pdf' ? 'Page 1 of ' : ''}
-                  {first?.name}
-                  {first?.type === 'pdf' && first.pageCount > 1 ? ` · the watermark is added to all ${first.pageCount} pages` : ''}.{style.layout === 'custom' ? ' Tap or drag on the page to place the watermark.' : ''}
+                  {items.length > 1 ? `File ${previewIndex + 1} of ${items.length} · ` : ''}
+                  {previewItem?.name}
+                  {previewItem?.type === 'pdf' && previewItem.pageCount > 1 ? ` · the watermark is added to all ${previewItem.pageCount} pages` : ''}.{style.layout === 'custom' ? ' Tap or drag on the page to place the watermark.' : ''}
                 </figcaption>
               </figure>
 

@@ -54,6 +54,7 @@ export default function PassportPhotoTool() {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [mirrored, setMirrored] = useState(false);
   const [brightness, setBrightness] = useState(0);
   const [presetId, setPresetId] = useState(PHOTO_PRESETS[0].id);
   const [customMm, setCustomMm] = useState({ w: 35, h: 45 });
@@ -128,6 +129,7 @@ export default function PassportPhotoTool() {
         setPan({ x: 0, y: 0 });
         setZoom(1);
         setRotation(0);
+        setMirrored(false);
       };
       image.onerror = () => rejectUnreadableFile('This image could not be previewed. Try a JPG, PNG, HEIC, or WebP file.');
       image.src = url;
@@ -154,6 +156,7 @@ export default function PassportPhotoTool() {
       minKB: 0,
       maxKB: targetKB,
       rotation,
+      mirror: mirrored,
       brightness,
       contrast: 0,
     });
@@ -254,6 +257,7 @@ export default function PassportPhotoTool() {
     setPan({ x: 0, y: 0 });
     setZoom(1);
     setRotation(0);
+    setMirrored(false);
     setBrightness(0);
     setResult(null);
     setError('');
@@ -311,15 +315,18 @@ export default function PassportPhotoTool() {
                 pan={pan}
                 zoom={zoom}
                 rotation={rotation}
+                mirrored={mirrored}
                 brightness={brightness}
                 onPanChange={setPan}
                 onZoomChange={setZoom}
                 onChange={setCrop}
-                onReset={() => { setPan({ x: 0, y: 0 }); setZoom(1); setRotation(0); }}
+                onReset={() => { setPan({ x: 0, y: 0 }); setZoom(1); setRotation(0); setMirrored(false); setResult(null); }}
                 onRotate={() => { setRotation((r) => (r + 90) % 360); setResult(null); }}
+                onMirror={() => { setMirrored((m) => !m); setResult(null); }}
               />
               <p className="mt-3 max-w-sm text-center text-xs text-gray-600">
                 Zoom and drag so your head and the top of your shoulders fill the frame, with a little space above your hair.
+                Taken with a front camera? Use Mirror if the photo looks flipped.
               </p>
             </div>
           ) : (

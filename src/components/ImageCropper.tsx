@@ -19,6 +19,8 @@ interface ImageCropperProps {
   pan: { x: number; y: number };
   zoom: number;
   rotation: number;
+  /** Shows the photo flipped left to right. */
+  mirrored?: boolean;
   brightness?: number;
   contrast?: number;
   onLoad?: () => void;
@@ -26,6 +28,8 @@ interface ImageCropperProps {
   onZoomChange?: (zoom: number) => void;
   onReset?: () => void;
   onRotate?: () => void;
+  /** When set, a Mirror button is shown. */
+  onMirror?: () => void;
   onChange?: (crop: CropArea) => void;
 }
 
@@ -116,6 +120,7 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
       pan,
       zoom,
       rotation,
+      mirrored = false,
       brightness = 0,
       contrast = 0,
       onLoad,
@@ -123,6 +128,7 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
       onZoomChange,
       onReset,
       onRotate,
+      onMirror,
       onChange,
     },
     ref
@@ -254,7 +260,7 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
               position: 'absolute',
               left: '50%',
               top: '50%',
-              transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) rotate(${rotation}deg)`,
+              transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) rotate(${rotation}deg)${mirrored ? ' scaleX(-1)' : ''}`,
               filter: `brightness(${100 + (brightness || 0)}%) contrast(${100 + (contrast || 0)}%)`,
               touchAction: 'none',
               pointerEvents: 'none',
@@ -314,6 +320,20 @@ const ImageCropper = React.forwardRef<HTMLDivElement, ImageCropperProps>(
             >
               ↻ Rotate
             </button>
+            {onMirror && (
+              <button
+                type="button"
+                data-testid="mirror-button"
+                onClick={onMirror}
+                aria-pressed={mirrored}
+                title="Flip left to right, e.g. to undo a mirrored selfie-camera photo"
+                className={`min-h-11 flex-1 px-3 py-2 rounded-lg text-sm font-semibold transition ${
+                  mirrored ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-gray-100 hover:bg-gray-200'
+                }`}
+              >
+                ⇋ Mirror
+              </button>
+            )}
           </div>
         </div>
       </div>

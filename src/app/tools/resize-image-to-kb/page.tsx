@@ -171,7 +171,7 @@ export default function ResizeImageToKBPage() {
           <ol className="mt-5 space-y-4 text-gray-700">
             <li><strong>1. Upload:</strong> choose a JPG, PNG, HEIC, or WebP image.</li>
             <li><strong>2. Set the limit:</strong> select 10KB to 200KB, or enter a custom maximum.</li>
-            <li><strong>3. Adjust:</strong> crop, rotate, or change the output dimensions when the form requires specific pixels.</li>
+            <li><strong>3. Adjust:</strong> crop, rotate, mirror a flipped selfie, or change the output dimensions when the form requires specific pixels.</li>
             <li><strong>4. Download:</strong> verify the actual dimensions and KB size before submitting the JPEG.</li>
           </ol>
         </div>

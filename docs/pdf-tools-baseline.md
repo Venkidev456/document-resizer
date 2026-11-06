@@ -259,3 +259,18 @@ plan and approval before implementation begins, per the phased rollout the user 
   `duration_bucket`, `error_category` and `batch_or_single` where relevant. File names and
   contents are never sent. Sentry events are scrubbed (`src/lib/sentryPrivacy.ts`).
 - **E2E coverage:** `e2e/quality-safeguards.spec.js`.
+
+## 13. Editor and preview additions (Phase C)
+
+- **Mirror:** `ImageCropper` shows a Mirror button when given `onMirror` (KB resizer, PAN
+  photo, name/date photo and passport maker; not the signature tool). The engine flips the
+  output with `mirror` in `ProcessImageOptions`; `mirrorCrop` keeps the crop on the region
+  shown on screen. Reset turns Mirror off.
+- **Watermark preview:** the preview can show any added file and any page of a PDF
+  (file picker plus Previous/Next page). It still renders one canvas at a time.
+- **Keyboard focus on uploads:** upload inputs are visually hidden, so `globals.css` outlines
+  the wrapping label or the `.upload-zone` label when the input has keyboard focus. Space or
+  Enter opens the file picker. The watermark logo input is reached through its button only.
+- **Deferred:** background removal needs a licensing, privacy and quality review of an
+  on-device model before it ships.
+- **E2E coverage:** `e2e/editor-and-preview.spec.js`.
