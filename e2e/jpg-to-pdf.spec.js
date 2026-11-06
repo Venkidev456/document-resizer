@@ -100,6 +100,8 @@ test('keeps the PDF under a 200KB limit', async ({ page }) => {
 });
 
 test('?size=50 starts at 50KB and fits a grainy photo by lowering resolution', async ({ page }) => {
+  // The 5MB photo keeps WebKit busy; without smooth scrolling the tap can't land mid-scroll.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/tools/jpg-to-pdf?size=50');
   await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
   await expect(page.getByRole('button', { name: '50KB', exact: true })).toHaveAttribute('aria-pressed', 'true');

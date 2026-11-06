@@ -29,6 +29,8 @@ test('KB resizer uploads, crops, and processes a custom output', async ({ page }
     if (
       message.type() === 'error' &&
       !message.text().includes('/_next/hmr') &&
+      // Preconnect hints to ad/analytics hosts fail when the test machine has no DNS.
+      !message.text().startsWith('Failed to preconnect') &&
       isFirstParty(message.location()?.url)
     ) {
       consoleErrors.push(message.text());

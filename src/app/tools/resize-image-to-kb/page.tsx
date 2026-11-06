@@ -129,6 +129,8 @@ export default function ResizeImageToKBPage() {
       <section className="border-b border-gray-200 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-5xl px-4">
           <nav className="mb-5 text-sm text-gray-600" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true" className="mx-2">/</span>
             <Link href="/tools">Tools</Link>
             <span aria-hidden="true" className="mx-2">/</span>
             <span>Resize Image to KB</span>

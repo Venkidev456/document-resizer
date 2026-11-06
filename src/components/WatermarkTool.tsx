@@ -8,6 +8,7 @@ import OutputPreview from './tool-ui/OutputPreview';
 import MobileActionBar from './tool-ui/MobileActionBar';
 import ShareFileButton from './tool-ui/ShareFileButton';
 import ToolProgress from './tool-ui/ToolProgress';
+import HeavyJobNotice from './tool-ui/HeavyJobNotice';
 import { MAX_MERGE_FILES, MergeInputError, readMergeFile, type MergeItem } from '@/processing/pdfMerge';
 import { createImageItem, validateImageForPdf } from '@/processing/imagesToPdf';
 import { renderPdfPagesEach } from '@/processing/pdfCompressor';
@@ -656,6 +657,15 @@ export default function WatermarkTool() {
             <input type="checkbox" checked={style.angle !== 0} onChange={(event) => edit({ angle: event.target.checked ? 30 : 0 })} />
             Tilt the watermark
           </label>
+
+          {/* PDFs are stamped without rendering; only photos are redrawn, so only they count as rendered. */}
+          <HeavyJobNotice
+            job={
+              items.length > 0
+                ? { totalBytes: items.reduce((sum, item) => sum + item.size, 0), pages: items.filter((item) => item.type === 'image').length, rendersPages: true, unit: 'images' }
+                : null
+            }
+          />
 
           <button
             ref={actionRef}

@@ -64,7 +64,8 @@ async function resizeSignature(page, { preset, cleanup, png, threshold }) {
   if (cleanup && threshold) await page.getByLabel(/Cleanup threshold/).fill(String(threshold));
   await page.getByRole('button', { name: /^Resize to \d+KB max$/ }).click();
   const result = page.getByTestId('tool-result');
-  await expect(result).toContainText('Ready to download');
+  // WebKit's JPEG encoding can take several seconds when the suite runs many browsers at once.
+  await expect(result).toContainText('Ready to download', { timeout: 30_000 });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     result.getByRole('button', { name: 'Download JPG' }).click(),
@@ -74,7 +75,7 @@ async function resizeSignature(page, { preset, cleanup, png, threshold }) {
 }
 
 const presets = [
-  { name: /IBPS/, width: 140, height: 60, maxKB: 20 },
+  { name: /Small signature/, width: 140, height: 60, maxKB: 20 },
   { name: /Wide signature/, width: 350, height: 150, maxKB: 50 },
   { name: /Square signature/, width: 400, height: 400, maxKB: 100 },
 ];

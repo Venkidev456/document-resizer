@@ -101,7 +101,7 @@ export default function SignatureResizePage() {
       <section className="border-b border-gray-200 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-5xl px-4">
           <nav className="mb-5 text-sm text-gray-600" aria-label="Breadcrumb">
-            <Link href="/tools">Tools</Link><span aria-hidden="true" className="mx-2">/</span><span>Signature Resizer</span>
+            <Link href="/">Home</Link><span aria-hidden="true" className="mx-2">/</span><Link href="/tools">Tools</Link><span aria-hidden="true" className="mx-2">/</span><span>Signature Resizer</span>
           </nav>
           <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">
             Signature Resizer for Exams and Forms

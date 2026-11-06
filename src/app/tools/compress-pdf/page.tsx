@@ -89,6 +89,8 @@ export default function CompressPdfPage() {
         <section className="-order-2 bg-white pb-6 pt-6 sm:pt-14 md:order-none md:pb-0">
           <div className="mx-auto max-w-5xl px-4">
             <nav className="mb-5 text-sm text-gray-600" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span aria-hidden="true" className="mx-2">/</span>
               <Link href="/tools">Tools</Link>
               <span aria-hidden="true" className="mx-2">/</span>
               <span>Compress PDF</span>
