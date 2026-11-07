@@ -13,6 +13,8 @@ export interface HeavyJob {
   pages: number;
   /** True when every page is drawn to a canvas (compress, PDF to JPG), which costs far more memory than copying. */
   rendersPages: boolean;
+  /** What `pages` counts, for the warning text. Defaults to pages. */
+  unit?: 'pages' | 'images';
 }
 
 /** `navigator.deviceMemory` (Chromium only), or undefined. */
@@ -29,6 +31,7 @@ export function heavyJobWarning(job: HeavyJob, deviceMemoryGB?: number): string 
   const tooManyPages = job.rendersPages && job.pages > memory * RENDERED_PAGES_PER_GB;
   if (!tooBig && !tooManyPages) return '';
   const size = mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
-  const what = tooManyPages ? `${job.pages} pages` : size;
-  return `${what} is a big job for this device. It may be slow or run out of memory. Close other apps and tabs, or process fewer pages at a time.`;
+  const unit = job.unit ?? 'pages';
+  const what = tooManyPages ? `${job.pages} ${unit}` : size;
+  return `${what} is a big job for this device. It may be slow or run out of memory. Close other apps and tabs, or process fewer ${unit} at a time.`;
 }

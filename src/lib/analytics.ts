@@ -70,16 +70,62 @@ export function reportFailure({ tool, stage, code, err, meta }: FailureReport) {
   }
 }
 
+/**
+ * Tool funnel events (names kept stable so GA4 history stays comparable):
+ * tool_view → upload_started (files chosen) → processing_started → processing_completed |
+ * processing_failed | processing_cancelled → download_completed (download clicked); workflow_reset.
+ */
+const FUNNEL_EVENTS = new Set([
+  'tool_view',
+  'upload_started',
+  'processing_started',
+  'processing_completed',
+  'processing_failed',
+  'processing_cancelled',
+  'download_completed',
+  'workflow_reset',
+]);
+const JOB_END_EVENTS = new Set(['processing_completed', 'processing_failed', 'processing_cancelled']);
+const jobStarts = new Map<string, number>();
+
+export function durationBucket(ms: number): string {
+  if (ms < 2000) return 'under_2s';
+  if (ms < 10_000) return '2s_10s';
+  if (ms < 30_000) return '10s_30s';
+  if (ms < 60_000) return '30s_60s';
+  return 'over_60s';
+}
+
+/** Adds the shared, privacy-safe funnel parameters: tool_name, duration_bucket, error_category, batch_or_single. */
+export function enrichEventParams(name: string, params: Record<string, unknown>, now = Date.now()): Record<string, unknown> {
+  if (!FUNNEL_EVENTS.has(name)) return params;
+  const tool = typeof params.tool === 'string' ? params.tool : undefined;
+  const enriched: Record<string, unknown> = { ...params };
+  if (tool && enriched.tool_name === undefined) enriched.tool_name = tool;
+  if (name === 'processing_started' && tool) jobStarts.set(tool, now);
+  if (JOB_END_EVENTS.has(name) && tool && jobStarts.has(tool)) {
+    if (enriched.duration_bucket === undefined) enriched.duration_bucket = durationBucket(now - jobStarts.get(tool)!);
+    jobStarts.delete(tool);
+  }
+  if (name === 'processing_failed' && enriched.error_category === undefined) enriched.error_category = enriched.error_type ?? 'unknown';
+  if (name === 'download_completed' && enriched.batch_or_single === undefined) {
+    const count = typeof enriched.file_count === 'number' ? enriched.file_count : 1;
+    enriched.batch_or_single = enriched.zip === true || count > 1 ? 'batch' : 'single';
+  }
+  return enriched;
+}
+
 // GA4 event helper for tool interactions. Never pass file contents or file names.
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (typeof window === 'undefined') return;
+  const enriched = enrichEventParams(name, params);
   if (name === 'processing_failed') {
-    const errorType = typeof params.error_type === 'string' ? params.error_type : 'unknown';
-    const tool = typeof params.tool === 'string' ? params.tool : 'unknown';
-    reportFailure({ tool, stage: 'unknown', code: errorType, meta: params });
+    const errorType = typeof enriched.error_type === 'string' ? enriched.error_type : 'unknown';
+    const tool = typeof enriched.tool === 'string' ? enriched.tool : 'unknown';
+    reportFailure({ tool, stage: 'unknown', code: errorType, meta: enriched });
   }
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (typeof gtag === 'function') gtag('event', name, params);
+  if (typeof gtag === 'function') gtag('event', name, enriched);
 }
 
 export function sizeBucket(bytes: number): string {

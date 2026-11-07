@@ -38,7 +38,9 @@ export async function convertPdfToImages(
   file: File,
   options: PdfToImagesOptions,
   onProgress?: (done: number, total: number) => void,
-  onPageReady?: (image: PageImage) => void
+  onPageReady?: (image: PageImage) => void,
+  /** Stops before the next page; pages already delivered through onPageReady stay usable. */
+  signal?: AbortSignal
 ): Promise<PageImage[]> {
   const mime: OutputMime = options.format === 'png' ? 'image/png' : 'image/jpeg';
   const mode: CompressMode = options.maxKB ? { kind: 'target', maxKB: options.maxKB } : { kind: 'quality', quality: 0.9 };
@@ -52,6 +54,6 @@ export async function convertPdfToImages(
     results.push(image);
     onPageReady?.(image);
     onProgress?.(index + 1, options.pages.length);
-  });
+  }, signal);
   return results;
 }

@@ -246,6 +246,7 @@ export default function WatermarkTool() {
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL, file_count: items.length });
     setItems([]);
     setResults([]);
     setErrors([]);

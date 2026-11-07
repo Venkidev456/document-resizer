@@ -50,7 +50,7 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
         sizes: [50, 100, 200, 300, 500].map((kb) => ({ href: `/tools/compress-pdf?size=${kb}`, label: `${kb}KB` })),
       },
       { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', description: 'Combine images into one PDF, optionally under a KB limit.' },
-      { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file, losslessly.' },
+      { href: '/tools/merge-pdf', label: 'Merge PDF', description: 'Combine PDFs and photos into one file in any order.' },
       { href: '/tools/split-pdf', label: 'Split PDF', description: 'Extract pages or split a PDF into parts.' },
       { href: '/tools/organize-pdf', label: 'Organize PDF', description: 'Reorder, remove and rotate pages with previews.' },
       { href: '/tools/pdf-to-jpg', label: 'PDF to JPG', description: 'Turn PDF pages into JPG or PNG images.' },

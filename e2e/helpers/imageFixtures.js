@@ -22,15 +22,19 @@ function chunk(type, data) {
   return Buffer.concat([length, typeAndData, crc]);
 }
 
-/** Returns a valid RGB PNG buffer of the given size. `noise` adds photo-like grain that resists compression. */
-export function createPngBuffer(width, height, [r, g, b] = [30, 90, 200], { noise = 0 } = {}) {
+/**
+ * Returns a valid PNG buffer of the given size. `noise` adds photo-like grain that resists compression.
+ * `alpha` (0–255) makes an RGBA PNG whose alternate stripes have that opacity; 255 is RGBA but fully opaque.
+ */
+export function createPngBuffer(width, height, [r, g, b] = [30, 90, 200], { noise = 0, alpha = null } = {}) {
+  const channels = alpha === null ? 3 : 4;
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
   header[8] = 8; // bit depth
-  header[9] = 2; // colour type RGB
+  header[9] = channels === 4 ? 6 : 2; // colour type RGBA or RGB
 
-  const row = 1 + width * 3;
+  const row = 1 + width * channels;
   const raw = Buffer.alloc(row * height);
   let seed = 12345;
   const grain = () => {
@@ -43,10 +47,11 @@ export function createPngBuffer(width, height, [r, g, b] = [30, 90, 200], { nois
     raw[y * row] = 0; // filter: none
     for (let x = 0; x < width; x += 1) {
       const stripe = Math.floor(x / 20) % 2 === 0;
-      const offset = y * row + 1 + x * 3;
+      const offset = y * row + 1 + x * channels;
       raw[offset] = clamp((stripe ? r : 255 - r) + grain());
       raw[offset + 1] = clamp((stripe ? g : 255 - g) + grain());
       raw[offset + 2] = clamp((stripe ? b : 255 - b) + grain());
+      if (channels === 4) raw[offset + 3] = stripe ? 255 : alpha;
     }
   }
 

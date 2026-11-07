@@ -51,7 +51,7 @@ export const PAGE_META = {
   '/tools/merge-pdf': {
     title: withBrand('Merge PDF and JPG Online Free — Optional KB Limit'),
     description:
-      'Combine PDFs and JPG, PNG or HEIC photos into one PDF in any order. Lossless merge in your browser, with an optional 100KB–1MB size limit. Free.',
+      'Combine PDFs and JPG, PNG or HEIC photos into one PDF in any order. PDF pages are copied unchanged, with an optional 100KB–1MB size limit. Free.',
   },
   '/tools/pdf-to-jpg': {
     title: withBrand('PDF to JPG Converter — Under 100KB or 300 DPI'),

@@ -72,7 +72,10 @@ export default function PassportPhotoTool() {
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(300);
 
-  useEffect(() => setIsHydrated(true), []);
+  useEffect(() => {
+    setIsHydrated(true);
+    trackEvent('tool_view', { tool: TOOL });
+  }, []);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   useEffect(() => {
     const container = previewContainerRef.current;
@@ -243,6 +246,7 @@ export default function PassportPhotoTool() {
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL });
     setFile(null);
     setPreviewUrl('');
     setNaturalSize({ w: 0, h: 0 });

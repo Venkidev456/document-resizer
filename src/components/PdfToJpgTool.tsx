@@ -29,6 +29,7 @@ import { parsePageSelection } from '@/lib/pageSelection';
 import { smartNameFromFile } from '@/lib/fileNames';
 import { downloadBlob, formatBytes } from '@/lib/download';
 import { errorTypeOf, fileTypeOf, sizeBucket, trackEvent } from '@/lib/analytics';
+import { isCancelled } from '@/lib/cancel';
 
 const TOOL = 'pdf-to-jpg';
 const SIZE_LIMITS: { label: string; value: number | null }[] = [
@@ -72,6 +73,8 @@ export default function PdfToJpgTool({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<ResultImage[]>([]);
   const actionRef = useRef<HTMLButtonElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const [stopped, setStopped] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
     setIsHydrated(true);
@@ -82,11 +85,14 @@ export default function PdfToJpgTool({
     resultsRef.current = results;
   }, [results]);
 
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   function clearResults() {
     setResults((current) => {
       current.forEach((image) => URL.revokeObjectURL(image.url));
       return [];
     });
+    setStopped(null);
   }
 
   async function handleFile(selected: File | null) {
@@ -145,12 +151,19 @@ export default function PdfToJpgTool({
     setError('');
     setFailure(null);
     trackEvent('processing_started', { tool: TOOL, page_count: pages.length, dpi, format, max_kb: maxKB ?? 'none' });
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let finished = 0;
     try {
       const images = await convertPdfToImages(
         file,
         { pages, dpi, format, maxKB },
         (done, total) => setProgress({ done, total }),
-        (image) => setResults((current) => [...current, { ...image, url: URL.createObjectURL(image.blob) }])
+        (image) => {
+          finished += 1;
+          setResults((current) => [...current, { ...image, url: URL.createObjectURL(image.blob) }]);
+        },
+        controller.signal
       );
       trackEvent('processing_completed', {
         tool: TOOL,
@@ -158,9 +171,15 @@ export default function PdfToJpgTool({
         output_size_bucket: sizeBucket(images.reduce((sum, image) => sum + image.blob.size, 0)),
       });
     } catch (caught) {
-      setFailure(errorTypeOf(caught));
-      trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(caught), file_type: fileTypeOf(file) });
+      if (isCancelled(caught)) {
+        setStopped({ done: finished, total: pages.length });
+        trackEvent('processing_cancelled', { tool: TOOL, page_count: pages.length, done_count: finished });
+      } else {
+        setFailure(errorTypeOf(caught));
+        trackEvent('processing_failed', { tool: TOOL, error_type: errorTypeOf(caught), file_type: fileTypeOf(file) });
+      }
     } finally {
+      if (abortRef.current === controller) abortRef.current = null;
       setProgress(null);
     }
   }
@@ -181,6 +200,7 @@ export default function PdfToJpgTool({
   }
 
   function resetAll() {
+    trackEvent('workflow_reset', { tool: TOOL, page_count: pageCount ?? 0 });
     clearResults();
     setFile(null);
     setPageCount(null);
@@ -277,7 +297,16 @@ export default function PdfToJpgTool({
               label={`Converting page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}...`}
               done={progress.done}
               total={progress.total}
+              onCancel={progress.total > 1 ? () => abortRef.current?.abort() : undefined}
+              cancelLabel="Stop converting"
             />
+          )}
+
+          {stopped && !progress && (
+            <p role="status" data-testid="job-stopped" className="mt-6 border-l-4 border-gray-400 bg-gray-50 p-3 text-sm text-gray-800">
+              Stopped. {stopped.done} of {stopped.total} pages converted
+              {stopped.done > 0 ? ' and ready to download below.' : '.'} Convert again to finish the rest.
+            </p>
           )}
 
           {results.length > 0 && (

@@ -278,6 +278,7 @@ export default function PageNumbersTool() {
             <button
               type="button"
               onClick={() => {
+                trackEvent('workflow_reset', { tool: TOOL, page_count: source?.pageCount ?? 0 });
                 pdf.clear();
                 setResult(null);
                 setFailure(null);

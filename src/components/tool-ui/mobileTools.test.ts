@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canShareFiles, dropIndexForY, isBottomAnchorAd, progressPercent, shouldShowActionBar } from './mobileTools';
+import { canShareFiles, dropIndexForPoint, dropIndexForY, isBottomAnchorAd, progressPercent, shouldShowActionBar } from './mobileTools';
 import { moveInArray } from './FileQueue';
 
 describe('progressPercent', () => {
@@ -104,5 +104,28 @@ describe('dropIndexForY', () => {
   it('clamps to the list and handles an empty list', () => {
     expect(dropIndexForY(mids, 0, 9999)).toBe(3);
     expect(dropIndexForY([], 0, 10)).toBe(0);
+  });
+});
+
+describe('dropIndexForPoint', () => {
+  // A 2-column grid of 100×140 cards with 10px gaps.
+  const boxes = [0, 1, 2, 3, 4].map((i) => ({ left: (i % 2) * 110, top: Math.floor(i / 2) * 150, width: 100, height: 140 }));
+
+  it('returns the card under the pointer', () => {
+    expect(dropIndexForPoint(boxes, 50, 70)).toBe(0);
+    expect(dropIndexForPoint(boxes, 160, 70)).toBe(1);
+    expect(dropIndexForPoint(boxes, 160, 220)).toBe(3);
+    expect(dropIndexForPoint(boxes, 20, 310)).toBe(4);
+  });
+
+  it('falls back to the nearest card in gaps and outside the grid', () => {
+    expect(dropIndexForPoint(boxes, 104, 70)).toBe(0);
+    expect(dropIndexForPoint(boxes, 500, 220)).toBe(3);
+    expect(dropIndexForPoint(boxes, 160, 900)).toBe(4);
+    expect(dropIndexForPoint(boxes, -50, -50)).toBe(0);
+  });
+
+  it('handles an empty grid', () => {
+    expect(dropIndexForPoint([], 10, 10)).toBe(0);
   });
 });
