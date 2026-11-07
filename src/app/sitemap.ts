@@ -4,6 +4,7 @@ import type { MetadataRoute } from 'next';
 import {
   ABOUT_PAGE_UPDATED,
   COMPRESS_PDF_UPDATED,
+  IMAGE_FORMAT_TOOLS_UPDATED,
   CONTENT_UPDATED,
   LEGAL_PAGES_UPDATED,
   SITE_URL,
@@ -31,6 +32,8 @@ const STATIC_PAGES: [path: string, updated: string][] = [
   ['/tools/organize-pdf', TOOL_PAGES_UPDATED],
   ['/tools/rotate-pdf', TOOL_PAGES_UPDATED],
   ['/tools/add-page-numbers', TOOL_PAGES_UPDATED],
+  ['/tools/tiff-to-jpg', IMAGE_FORMAT_TOOLS_UPDATED],
+  ['/tools/gif-compressor', IMAGE_FORMAT_TOOLS_UPDATED],
   ['/guides', SIGNATURE_GUIDES_UPDATED],
   ['/faq', SIZE_PRESET_PAGES_UPDATED],
   ['/contact', CONTENT_UPDATED],

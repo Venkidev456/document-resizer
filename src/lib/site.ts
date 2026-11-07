@@ -18,6 +18,9 @@ export const ABOUT_PAGE_UPDATED = '2026-11-05';
 /** Date the signature resizer and the /guides hub were last edited (signature size and declaration guides added). */
 export const SIGNATURE_GUIDES_UPDATED = '2026-11-05';
 
+/** Date the TIFF to JPG converter and GIF compressor pages were published or last edited. */
+export const IMAGE_FORMAT_TOOLS_UPDATED = '2026-11-07';
+
 /** Date the parent tools that absorbed the removed size pages were last edited. */
 export const SIZE_PRESET_PAGES_UPDATED = '2026-10-29';
 

@@ -73,6 +73,16 @@ export const PAGE_META = {
     description:
       'Rotate one page or every page of a PDF by 90° or 180° and save it permanently. Lossless, works on phones, runs in your browser — nothing uploaded.',
   },
+  '/tools/tiff-to-jpg': {
+    title: withBrand('TIFF to JPG Converter — Multi-Page TIFF, No Upload'),
+    description:
+      'Convert single or multi-page TIFF scans and faxes to JPG or PNG. Preview and pick pages, download them as a ZIP. Runs in your browser; nothing uploaded.',
+  },
+  '/tools/gif-compressor': {
+    title: withBrand('GIF Compressor — Reduce Animated GIF Size Online'),
+    description:
+      'Shrink animated GIFs by cutting colours, size or frames while keeping the timing and loop. Compare before and after in your browser; nothing uploaded.',
+  },
   '/tools/add-page-numbers': {
     title: withBrand('Add Page Numbers to PDF Online Free — No Upload'),
     description:

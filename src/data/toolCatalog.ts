@@ -27,6 +27,8 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/webp-to-jpg', label: 'WebP to JPG', description: 'Make downloaded WebP images upload-friendly.' },
       { href: '/tools/webp-to-png', label: 'WebP to PNG', description: 'Lossless PNG that keeps transparent areas.' },
       { href: '/tools/jpg-to-webp', label: 'JPG to WebP', description: 'Smaller images for websites and apps.' },
+      { href: '/tools/tiff-to-jpg', label: 'TIFF to JPG', description: 'Convert single or multi-page TIFF scans to JPG or PNG.' },
+      { href: '/tools/gif-compressor', label: 'GIF Compressor', description: 'Shrink animated GIFs and keep their timing.' },
       { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print your name and date of photo below the photo, at the exact size.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },

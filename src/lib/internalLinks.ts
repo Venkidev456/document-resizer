@@ -21,6 +21,8 @@ const STATIC_TOOL_LABELS: Record<string, string> = {
   '/tools/organize-pdf': 'Organize PDF',
   '/tools/rotate-pdf': 'Rotate PDF',
   '/tools/add-page-numbers': 'Add Page Numbers',
+  '/tools/tiff-to-jpg': 'TIFF to JPG',
+  '/tools/gif-compressor': 'GIF compressor',
 };
 
 const landingSlug = (href: string) => href.replace(/^\/tools\//, '');
