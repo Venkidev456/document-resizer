@@ -274,3 +274,20 @@ plan and approval before implementation begins, per the phased rollout the user 
 - **Deferred:** background removal needs a licensing, privacy and quality review of an
   on-device model before it ships.
 - **E2E coverage:** `e2e/editor-and-preview.spec.js`.
+
+## 14. Reliability and SEO fixes (Phase D)
+
+- **CSP reports:** the report-only policy now names `report-uri /api/csp-report` and
+  `report-to csp-endpoint` (`Reporting-Endpoints` header), which also stops Safari's console
+  warning on every page. `src/app/api/csp-report/route.ts` logs each distinct violation once
+  per instance as directive, blocked origin and page path only (`src/lib/cspReport.ts`). Switch
+  the header to enforcing once those logs stay quiet.
+- **Breadcrumbs:** tool pages show Home / Tools / page, matching their `BreadcrumbList` data.
+- **Home hero:** the task grid ends with "See all tools", so it fills both the 2- and 4-column
+  layouts.
+- **Watermark memory warning:** `HeavyJobNotice` counts the photos (PDFs are stamped without
+  redrawing pages).
+- **Reduced motion:** smooth page scrolling is turned off under `prefers-reduced-motion: reduce`.
+- **E2E:** `e2e/site-reliability.spec.js`. Stale expectations were updated: the phone action
+  check accepts the real button when it already fits on screen (the sticky bar then hides),
+  the signature preset is "Small signature", and offline DNS preconnect errors are ignored.

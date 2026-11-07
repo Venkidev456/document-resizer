@@ -110,7 +110,9 @@ test("No console errors across all routes", async ({ page }) => {
   page.on("console", (msg) => {
     const source = msg.location()?.url;
     const firstParty = !source || new URL(source).hostname === "localhost";
-    if (msg.type() === "error" && firstParty) errors.push(msg.text());
+    // Preconnect hints to ad/analytics hosts fail when the test machine has no DNS; that isn't a page error.
+    const offlinePreconnect = msg.text().startsWith("Failed to preconnect");
+    if (msg.type() === "error" && firstParty && !offlinePreconnect) errors.push(msg.text());
   });
 
   page.on("pageerror", (err) => {

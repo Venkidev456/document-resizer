@@ -28,6 +28,9 @@ export function getHostRedirects(pathRedirects = []) {
 // Report-only until a deploy shows zero console violations for GA, JSON-LD, AdSense, and the contact form,
 // then switch the key to Content-Security-Policy (enforcing). *.adtrafficquality.google is AdSense's
 // invalid-traffic check; fundingchoicesmessages.google.com serves Google's consent message (EEA/UK/CH).
+export const CSP_REPORT_PATH = '/api/csp-report';
+const CSP_REPORT_GROUP = 'csp-endpoint';
+
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
   // 'wasm-unsafe-eval' lets the MozJPEG encoder compile its WebAssembly; it doesn't allow eval().
@@ -41,6 +44,9 @@ const CSP_REPORT_ONLY = [
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
+  // Violations go to /api/csp-report. report-uri for Safari and Firefox, report-to for Chromium.
+  `report-uri ${CSP_REPORT_PATH}`,
+  `report-to ${CSP_REPORT_GROUP}`,
 ].join('; ');
 
 // Next.js sets Cache-Control for hashed /_next/static assets itself, so only the files that must
@@ -56,6 +62,7 @@ export function getSecurityHeaders() {
         { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
         { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
         { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Reporting-Endpoints', value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` },
         { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY },
       ],
     },

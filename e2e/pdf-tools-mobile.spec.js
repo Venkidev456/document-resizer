@@ -14,46 +14,58 @@ const pdf = async (name, pages) => ({ name, mimeType: 'application/pdf', buffer:
 const TOOLS = [
   {
     path: '/tools/compress-pdf',
+    action: /^Compress to/,
     files: async () => [await pdf('sample.pdf', 3)],
     download: 'Download PDF',
   },
   {
     path: '/tools/merge-pdf',
+    action: 'Merge 2 files',
     files: async () => [await pdf('a.pdf', 1), await pdf('b.pdf', 2)],
     download: 'Download merged PDF',
   },
   {
     path: '/tools/split-pdf',
+    action: 'Split PDF',
     files: async () => [await pdf('long.pdf', 4)],
     download: 'Download PDF',
   },
   {
     path: '/tools/pdf-to-jpg',
+    action: /^Convert/,
     files: async () => [await pdf('one.pdf', 1)],
     download: 'Download JPG',
   },
-  ...['/tools/organize-pdf', '/tools/rotate-pdf'].map((path) => ({
+  ...[
+    ['/tools/organize-pdf', 'Save PDF'],
+    ['/tools/rotate-pdf', 'Save rotated PDF'],
+  ].map(([path, action]) => ({
     path,
+    action,
     files: async () => [await pdf('pages.pdf', 3)],
     download: 'Download PDF',
   })),
   {
     path: '/tools/add-page-numbers',
+    action: 'Add page numbers',
     files: async () => [await pdf('report.pdf', 3)],
     download: 'Download numbered PDF',
   },
   {
     path: '/tools/jpg-to-pdf',
+    action: /^Convert|^Create/,
     files: async () => [{ name: 'scan.png', mimeType: 'image/png', buffer: createPngBuffer(300, 400) }],
     download: 'Download PDF',
   },
   ...['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/pan-card-photo-resize'].map((path) => ({
     path,
+    action: /^Resize to/,
     files: async () => [{ name: 'photo.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800) }],
     download: 'Download JPG',
   })),
   {
     path: '/tools/image-compressor',
+    action: /^Compress/,
     files: async () => [{ name: 'photo.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800) }],
     download: 'Download image',
   },
@@ -63,6 +75,30 @@ test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'Mobile Chrome', 'Phone layout checks run once, at explicit viewport sizes.');
   await page.addInitScript(() => localStorage.setItem('document-resizer-consent', 'rejected'));
 });
+
+/**
+ * The main action a thumb can reach without scrolling: the sticky bar's button while the real button
+ * is scrolled away, or the real button itself when it already fits on screen (the bar then hides).
+ * Waits until the two agree, because the bar only learns where the real button is a frame later.
+ */
+async function onScreenAction(page, tool) {
+  const bar = page.getByTestId('mobile-action-bar').locator('button');
+  // The bar is aria-hidden, so a role query only finds the real button.
+  const real = page.locator('[data-tool-hydrated="true"]').getByRole('button', { name: tool.action, exact: typeof tool.action === 'string' }).first();
+  await expect(real).toBeAttached();
+  const settled = async () => {
+    const barShown = (await bar.count()) > 0;
+    const realOnScreen = await real.evaluate((el) => {
+      // Same 60% visibility threshold the bar's IntersectionObserver uses.
+      const rect = el.getBoundingClientRect();
+      const shown = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      return el.offsetParent !== null && rect.height > 0 && shown / rect.height >= 0.6;
+    });
+    return barShown !== realOnScreen ? (barShown ? 'bar' : 'real') : 'pending';
+  };
+  await expect.poll(settled).not.toBe('pending');
+  return (await settled()) === 'bar' ? bar : real;
+}
 
 async function pageWidth(page) {
   return page.evaluate(() => Math.max(document.body.scrollWidth, document.documentElement.scrollWidth));
@@ -78,7 +114,7 @@ for (const tool of TOOLS) {
         expect(await pageWidth(page)).toBeLessThanOrEqual(width + 1);
 
         await page.getByTestId('tool-file-input').setInputFiles(await tool.files());
-        await expect(page.getByTestId('mobile-action-bar')).toBeVisible();
+        await onScreenAction(page, tool);
         expect(await pageWidth(page)).toBeLessThanOrEqual(width + 1);
       });
     }
@@ -89,10 +125,9 @@ for (const tool of TOOLS) {
       await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
       await page.getByTestId('tool-file-input').setInputFiles(await tool.files());
 
-      const bar = page.getByTestId('mobile-action-bar');
-      await expect(bar).toBeVisible();
-      await expect(bar.locator('button')).toBeInViewport();
-      await expect(bar.locator('button')).toBeEnabled();
+      const action = await onScreenAction(page, tool);
+      await expect(action).toBeInViewport();
+      await expect(action).toBeEnabled();
 
       const tooSmall = await page.locator('[data-tool-hydrated="true"] button').evaluateAll((buttons) =>
         buttons
@@ -103,13 +138,13 @@ for (const tool of TOOLS) {
       expect(tooSmall).toEqual([]);
     });
 
-    test('processing from the sticky bar reveals the download button', async ({ page }) => {
+    test('processing from the on-screen action reveals the download button', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: HEIGHT });
       await page.goto(tool.path);
       await expect(page.locator('[data-tool-hydrated="true"]')).toBeVisible();
       await page.getByTestId('tool-file-input').setInputFiles(await tool.files());
 
-      await page.getByTestId('mobile-action-bar').locator('button').click();
+      await (await onScreenAction(page, tool)).click();
       await expect(page.getByTestId('tool-result')).toBeVisible({ timeout: 20_000 });
       const download = page.getByRole('button', { name: tool.download, exact: true });
       await expect(download).toBeInViewport();

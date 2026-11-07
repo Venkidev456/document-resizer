@@ -111,6 +111,10 @@ canvas {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .download-ready-pulse {
     animation: none;
   }

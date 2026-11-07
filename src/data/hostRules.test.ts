@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import nextConfig from '../../next.config.js';
 import { SITE_URL } from '@/lib/site';
-import { getHostRedirects, getSecurityHeaders } from './hostRules.js';
+import { CSP_REPORT_PATH, getHostRedirects, getSecurityHeaders } from './hostRules.js';
 import { getLegacyRedirects } from './legacyRedirects.js';
 
 describe('host rules', () => {
@@ -43,5 +43,14 @@ describe('host rules', () => {
     expect(keys).toContain('Strict-Transport-Security');
     expect(keys).toContain('Content-Security-Policy-Report-Only');
     expect(keys).not.toContain('Cache-Control');
+  });
+
+  it('sends CSP violation reports to the report endpoint', () => {
+    const all = getSecurityHeaders().find((entry) => entry.source === '/:path*')!;
+    const header = (key: string) => all.headers.find((entry) => entry.key === key)?.value ?? '';
+    const csp = header('Content-Security-Policy-Report-Only');
+    expect(csp).toContain(`report-uri ${CSP_REPORT_PATH}`);
+    expect(csp).toContain('report-to csp-endpoint');
+    expect(header('Reporting-Endpoints')).toBe(`csp-endpoint="${CSP_REPORT_PATH}"`);
   });
 });
