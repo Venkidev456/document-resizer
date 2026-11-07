@@ -22,6 +22,8 @@ export interface ProcessImageOptions {
   minKB: number;
   maxKB: number;
   rotation?: number;
+  /** Flip left to right (e.g. a selfie-camera photo). Applied before rotation, like the cropper preview. */
+  mirror?: boolean;
   brightness?: number;
   contrast?: number;
   cleanupEnabled?: boolean;
@@ -237,6 +239,14 @@ export async function loadImageBitmap(file: File): Promise<ImageBitmap> {
 }
 
 /**
+ * The cropper picks its area from the unflipped image, but the preview shows it mirrored, so the
+ * region on screen is the horizontal mirror of that area.
+ */
+export function mirrorCrop(crop: ProcessImageOptions['crop'], imageWidth: number): ProcessImageOptions['crop'] {
+  return { ...crop, x: Math.max(0, imageWidth - crop.x - crop.width) };
+}
+
+/**
  * Decode, crop, rotate, and apply adjustments onto a canvas sized to the target dimensions.
  * Shared by processImage (JPEG output) and processImageToPdf (PDF output).
  */
@@ -257,28 +267,29 @@ function prepareCanvas(imageBitmap: ImageBitmap, options: ProcessImageOptions): 
 
   const area = getPhotoArea(canvas.width, canvas.height, options.overlay);
 
-  // Apply rotation if needed
-  if (options.rotation) {
+  const transformed = Boolean(options.rotation || options.mirror);
+  if (transformed) {
     ctx.save();
     ctx.translate(area.x + area.width / 2, area.y + area.height / 2);
-    ctx.rotate((options.rotation * Math.PI) / 180);
+    if (options.rotation) ctx.rotate((options.rotation * Math.PI) / 180);
+    if (options.mirror) ctx.scale(-1, 1);
     ctx.translate(-(area.x + area.width / 2), -(area.y + area.height / 2));
   }
 
-  // Draw cropped region
+  const crop = options.mirror ? mirrorCrop(options.crop, imageBitmap.width) : options.crop;
   ctx.drawImage(
     imageBitmap,
-    options.crop.x,
-    options.crop.y,
-    options.crop.width,
-    options.crop.height,
+    crop.x,
+    crop.y,
+    crop.width,
+    crop.height,
     area.x,
     area.y,
     area.width,
     area.height
   );
 
-  if (options.rotation) {
+  if (transformed) {
     ctx.restore();
   }
 

@@ -4,6 +4,7 @@ import {
   compressToTarget,
   getSizeState,
   isHeicFile,
+  mirrorCrop,
   validateImageFile,
 } from './processingEngine.ts';
 
@@ -73,5 +74,15 @@ describe('TypeScript processing engine', () => {
     expect(isHeicFile({ type: '', name: 'IMG_1234.heic' })).toBe(true);
     expect(isHeicFile({ type: 'image/jpeg', name: 'IMG_1234.heic' })).toBe(false);
     expect(isHeicFile({ type: '', name: 'photo.jpg' })).toBe(false);
+  });
+});
+describe('mirrorCrop', () => {
+  it('picks the horizontally mirrored area of the image', () => {
+    expect(mirrorCrop({ x: 0, y: 40, width: 300, height: 400 }, 1000)).toEqual({ x: 700, y: 40, width: 300, height: 400 });
+    expect(mirrorCrop({ x: 650, y: 0, width: 350, height: 500 }, 1000)).toEqual({ x: 0, y: 0, width: 350, height: 500 });
+  });
+
+  it('leaves a centred crop where it is', () => {
+    expect(mirrorCrop({ x: 250, y: 0, width: 500, height: 500 }, 1000).x).toBe(250);
   });
 });

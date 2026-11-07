@@ -29,6 +29,13 @@ select {
   @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
 }
 
+/* Upload inputs are visually hidden, so show keyboard focus on the visible drop zone or button instead */
+label:has(input[type='file'].sr-only:focus-visible),
+input[type='file'].sr-only:focus-visible ~ * .upload-zone {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
 /* iOS Safari zooms the page when a focused field's text is under 16px */
 @media (max-width: 1023px) {
   input[type='text'],

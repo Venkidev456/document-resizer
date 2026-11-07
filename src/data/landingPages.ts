@@ -629,6 +629,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'How many passport photos fit on an A4 sheet?', a: 'Thirty 35×45 mm photos fit on A4 with margins and gaps. You can also choose fewer copies.' },
       { q: 'Can I print 4×6 inch photo sheets?', a: 'Yes. Choose “4×6 inch photo paper” — six 35×45 mm photos fit on one sheet.' },
       { q: 'Can I get a passport photo under 50KB for an online form?', a: 'Yes. Pick 50KB under “Digital photo” and press Create photo.' },
+      { q: 'My selfie looks flipped. Can I fix it?', a: 'Yes. Front cameras often save a mirror image. Press Mirror under the preview to flip it back before you create the photo or print sheet.' },
       { q: 'Does it remove or change the background?', a: 'No. Take the photo against a plain white or light wall; the brightness slider can lighten it slightly.' },
       { q: 'Is my photo uploaded?', a: 'No. The photo and print sheet are created in your browser.' },
     ],
