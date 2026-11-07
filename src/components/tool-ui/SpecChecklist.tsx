@@ -94,7 +94,7 @@ export default function SpecChecklist({ output, rules, ruleSource, verified = fa
         </p>
       )}
       {!verified && (
-        <p className="mt-2 text-xs text-gray-600">These limits come from KbSnap&apos;s preset. Confirm them in the official notification.</p>
+        <p className="mt-2 text-xs text-gray-600">These limits come from KbSnap&apos;s preset. Confirm them in the official instructions.</p>
       )}
     </div>
   );

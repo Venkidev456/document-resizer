@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           <h2 className="mb-3 text-2xl font-bold text-gray-900">1. Who we are</h2>
           <p>
             KbSnap.in (&quot;KbSnap&quot;, &quot;we&quot;, &quot;us&quot;) provides free browser-based tools to resize photos
-            and signatures, compress images and PDFs, and convert files for online application forms. This policy explains
+            and signatures, compress images and PDFs, and convert and organize image and PDF files. This policy explains
             what information is handled when you use{' '}
             <Link href="/" className="text-blue-700 underline">www.kbsnap.in</Link> and the choices you have. KbSnap is
             run by {OWNER.name}, based in {OWNER.city}, {OWNER.region}, {OWNER.country}, who is responsible for this
@@ -76,6 +76,17 @@ export default function PrivacyPage() {
             . You can opt out of Google Analytics with the{' '}
             <a href="https://tools.google.com/dlpage/gaoptout" className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
               Google Analytics opt-out browser add-on
+            </a>
+            .
+          </p>
+          <p className="mt-2">
+            When a page or tool fails, we may send a technical error report to <strong>Sentry</strong>, our error-monitoring
+            service, so we can fix the problem. A report contains the error message and code location, the page address,
+            the tool and processing step that failed, browser and device type, and approximate device memory. It never
+            contains your files or their contents; error messages that mention a file name are replaced before sending,
+            and cookies, form data and user identifiers are removed. Sentry processes this data under the{' '}
+            <a href="https://sentry.io/privacy/" className="text-blue-700 underline" rel="noopener noreferrer" target="_blank">
+              Sentry Privacy Policy
             </a>
             .
           </p>
@@ -156,8 +167,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-3 text-2xl font-bold text-gray-900">7. Children</h2>
           <p>
-            Our tools are general-audience tools used by students and job applicants. We do not knowingly collect personal
-            information from children.
+            Our tools are general-audience utilities. We do not knowingly collect personal information from children.
           </p>
         </section>
 

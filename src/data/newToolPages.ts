@@ -101,7 +101,7 @@ export const NEW_TOOL_PAGES: LandingPage[] = [
       { q: 'What DPI should I choose?', a: 'For screens and online forms DPI does not matter, only pixels do. For photo prints use 300 DPI. The chosen value is saved in the JPG or PNG file.' },
       { q: 'Will resizing stretch my photo?', a: 'Not unless you pick Stretch. With Keep proportions on, height follows width. With it off, Crop to fit trims the edges and Add border fills the gap.' },
       { q: 'Can I make a small photo bigger?', a: 'You can, but no tool can add detail that was never captured, so the enlarged picture looks softer. Use the original file when you can.' },
-      { q: 'How is this different from Resize Image to KB?', a: 'This tool changes dimensions. Resize Image to KB changes dimensions and also reduces the file to a KB limit, which is what many exam and job forms ask for.' },
+      { q: 'How is this different from Resize Image to KB?', a: 'This tool changes dimensions. Resize Image to KB changes dimensions and also reduces the file to a KB limit, which is what many upload forms ask for.' },
       { q: 'Can I resize several images at once?', a: 'Yes, up to 20 images, each up to 20MB, downloaded individually or as a ZIP.' },
       { q: 'Does it work with iPhone HEIC photos?', a: 'Yes. HEIC photos are converted when you add them, and the result is saved as JPG unless you choose another format.' },
       PRIVACY_FAQ,
@@ -274,7 +274,7 @@ export const NEW_TOOL_PAGES: LandingPage[] = [
     why: {
       heading: 'Why watermark a copy before you send it',
       paragraphs: [
-        'Banks, landlords, SIM sellers and job portals often ask for a photo or scan of an identity or address proof. Once you send it, the copy can travel further than you intended. A watermark that states the purpose, such as “Copy for XYZ Bank KYC only”, makes it obvious when the same copy is used somewhere else.',
+        'Banks, landlords, phone shops and employers often ask for a photo or scan of an identity or address proof. Once you send it, the copy can travel further than you intended. A watermark that states the purpose, such as “Copy for XYZ Bank KYC only”, makes it obvious when the same copy is used somewhere else.',
         'The same tool works for draft documents, confidential reports and photos you publish online. Text watermarks work in any language your device can display, and a logo or stamp image works as well when you want a branded look.',
       ],
     },

@@ -15,7 +15,7 @@ export interface Guide {
   /** ISO dates; `updated` defaults to CONTENT_UPDATED. */
   published?: string;
   updated?: string;
-  /** Official documents the guide's exam rules were checked against. */
+  /** Official documents the guide's requirements were checked against. */
   sources?: GuideSource[];
   content?: string;
 }
@@ -23,25 +23,25 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     slug: 'passport-vs-exam-photo',
-    title: 'Passport Size Photo vs Exam Photo: mm, Pixels & KB',
-    shortTitle: 'Passport vs Exam Photo',
-    description: 'A printed passport photo and an exam upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
+    title: 'Printed Passport Photo vs Upload Photo: mm, Pixels & KB',
+    shortTitle: 'Passport vs Upload Photo',
+    description: 'A printed passport photo and an upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
     category: 'comparison',
     relatedTools: ['/tools/passport-size-photo-maker', '/tools/resize-image-to-kb', '/tools/add-name-date-on-photo'],
-    updated: '2026-10-29',
-    content: `# Passport vs. Exam Photo: What's the Difference?
+    updated: '2026-11-07',
+    content: `# Printed Passport Photo vs. Upload Photo: What's the Difference?
 
-Many candidates assume the passport-size photo they had printed at a studio is also what an exam portal wants. It usually isn't. A printed passport photo is measured in **millimetres**; an exam upload is measured in **pixels and kilobytes (KB)**. Mixing up the two is one of the most common reasons an upload is rejected.
+Many people assume the passport-size photo they had printed at a studio is also what an online form wants. It usually isn't. A printed passport photo is measured in **millimetres**; a photo upload is measured in **pixels and kilobytes (KB)**. Mixing up the two is one of the most common reasons an upload is rejected.
 
 ## The Short Version
 
-| Feature | Printed passport photo | Exam / job portal upload |
+| Feature | Printed passport photo | Online form upload |
 |---|---|---|
 | Measured in | Millimetres (e.g. 35×45 mm) | Pixels (e.g. 200×230 px) |
 | What matters | Physical size on paper | Pixel width, height and file size |
 | File size | Not relevant | Strict KB range (e.g. 20–50KB) |
 | Format | Glossy/matte print | JPG/JPEG file |
-| Checked by | A person looking at the print | Software on the portal, then a person |
+| Checked by | A person looking at the print | Software on the website, often followed by a person |
 
 ## Millimetres, Pixels and DPI
 
@@ -50,98 +50,99 @@ DPI (dots per inch) links the two worlds. It tells a printer how many pixels to 
 - 35 mm ÷ 25.4 × 300 ≈ 413 px wide
 - 45 mm ÷ 25.4 × 300 ≈ 531 px tall
 
-Exam portals do not print anything, so for an upload **DPI does not matter at all** — only the pixel width, pixel height and file size do. A 200×230 px photo is the same file whether its metadata says 72 DPI or 300 DPI. If a form mentions DPI, it is usually just a hint about the expected pixel count; follow the pixel and KB numbers.
+Upload forms do not print anything, so for an upload **DPI does not matter at all** — only the pixel width, pixel height and file size do. A 200×230 px photo is the same file whether its metadata says 72 DPI or 300 DPI. If a form mentions DPI, it is usually just a hint about the expected pixel count; follow the pixel and KB numbers.
 
 ## Why a Studio Photo Often Fails Online
 
-- **Too many pixels.** A phone photo is usually 3000–4000 pixels wide; a scanned studio print can be 1000+ pixels. The portal wants a small, exact size.
+- **Too many pixels.** A phone photo is usually 3000–4000 pixels wide; a scanned studio print can be 1000+ pixels. Many upload forms want a small, exact size.
 - **Too many kilobytes.** A 2–5 MB file is 50–100 times bigger than a typical 20–50KB limit.
-- **Wrong shape.** The portal may want a different aspect ratio than 35×45 mm. For example, a square 1:1 box or a 3:4 box. Stretching a photo to fit makes faces look wide or thin, so it must be **cropped**, not stretched.
+- **Wrong shape.** The form may want a different aspect ratio than 35×45 mm. For example, a square 1:1 box or a 3:4 box. Stretching a photo to fit makes faces look wide or thin, so it must be **cropped**, not stretched.
 - **Scan quality.** Scanning a print adds paper texture, glare and colour casts. A fresh digital photo against a plain wall is almost always better.
 
 ## Turning One Into the Other
 
-**From a digital photo to an exam upload:**
+**From a digital photo to an online upload:**
 
 1. Take a front-facing photo in daylight against a plain light wall.
-2. Open [Resize Image in KB](/tools/resize-image-to-kb) and enter the pixel size and KB limit from your notification.
+2. Open [Resize Image in KB](/tools/resize-image-to-kb) and enter the pixel size and KB limit from the form's upload instructions.
 3. Crop so your face and the top of your shoulders fill the frame, then download and check the size shown.
 
 **From a digital photo to prints:** use the [Passport Size Photo Maker](/tools/passport-size-photo-maker). It makes a 300 DPI photo (for example 413×531 px for 35×45 mm) and an A4 or 4×6 inch sheet you can print at any photo shop. Ask for "actual size" printing, not "fit to page".
 
 ## Things That Are the Same
 
-Both kinds of photo usually expect a recent photo (often taken within the last 3–6 months), a neutral expression, both ears and eyebrows visible, no caps or dark glasses, even lighting and a plain light background. If your exam also wants your name and the date of photo printed on it, see [Add Name & Date on Photo](/tools/add-name-date-on-photo).
+Both kinds of photo usually expect a recent photo (often taken within the last 3–6 months), a neutral expression, both ears and eyebrows visible, no caps or dark glasses, even lighting and a plain light background. If a form also wants your name and the date of photo printed on it, see [Add Name & Date on Photo](/tools/add-name-date-on-photo).
 
-## Always Check the Notification
+## Always Check the Form's Instructions
 
-Sizes change between recruitment cycles, and different posts under the same body can use different rules. Treat any preset — including ours — as a starting point and confirm the pixel size, KB range and background colour in the official notification before you upload.
+Sizes differ from one website to another and can change over time, and even one organisation can use different rules on different forms. Treat any preset — including ours — as a starting point and confirm the pixel size, KB range and background colour in the upload instructions of the form you are filling in before you upload.
 `,
   },
   {
     slug: 'photo-rejection-reasons',
-    title: 'Exam Photo Rejected? 10 Common Reasons and How to Fix Each',
+    title: 'Photo Upload Rejected? 10 Common Reasons and How to Fix Each',
     shortTitle: 'Photo Rejection Reasons',
-    description: 'Wrong pixel size, a file outside the KB range, HEIC instead of JPG, a sideways photo: 10 reasons portals reject photos and signatures, with a fix for each.',
+    description: 'Wrong pixel size, a file outside the KB range, HEIC instead of JPG, a sideways photo: 10 reasons upload forms reject photos and signatures, with a fix for each.',
     category: 'guidance',
     relatedTools: ['/tools/photo-size-checker', '/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
-    updated: '2026-09-29',
-    content: `# Exam Photo Rejected? 10 Common Reasons and How to Fix Each
+    updated: '2026-11-07',
+    content: `# Photo Upload Rejected? 10 Common Reasons and How to Fix Each
 
-Most rejections come from a short list of predictable problems. Some are caught by the portal the moment you upload; others are caught later by a person checking your application, which is worse because you may not find out until the admit card stage. Work through this list before you submit.
+Most rejections come from a short list of predictable problems. Some are caught by the upload form the moment you upload; others are caught later by a person reviewing your submission, which is worse because you may not find out until much later. Work through this list before you submit.
 
-## Problems the Portal Catches Immediately
+## Problems the Upload Form Catches Immediately
 
-1. **Wrong pixel size.** The notification asks for, say, 200×230 pixels and the file is 413×531. Crop to the exact size, and crop rather than stretch — stretching makes faces look too wide or too thin.
+1. **Wrong pixel size.** The form asks for, say, 200×230 pixels and the file is 413×531. Crop to the exact size, and crop rather than stretch — stretching makes faces look too wide or too thin.
 
 2. **File size outside the KB range.** A 150KB file for a 20–50KB slot is rejected, and so is a 12KB file when the minimum is 20KB. Aim for the middle of the range, not the edge.
 
-3. **Not a real JPG.** Renaming \`photo.png\` to \`photo.jpg\` does not change the format inside the file, and many portals check the contents. Re-save or convert the image instead.
+3. **Not a real JPG.** Renaming \`photo.png\` to \`photo.jpg\` does not change the format inside the file, and many upload forms check the contents. Re-save or convert the image instead.
 
-4. **iPhone HEIC files.** iPhones save photos as HEIC by default, which most portals do not accept. Convert to JPG first — see [HEIC vs JPG on iPhone](/guides/heic-to-jpg-iphone-photo-uploads).
+4. **iPhone HEIC files.** iPhones save photos as HEIC by default, which many upload forms do not accept. Convert to JPG first — see [HEIC vs JPG on iPhone](/guides/heic-to-jpg-iphone-photo-uploads).
 
-5. **Sideways or upside-down photo.** Phones store rotation as a tag that some portals ignore, so a photo that looks upright on your phone arrives sideways. Re-save it with a tool that applies the rotation to the pixels.
+5. **Sideways or upside-down photo.** Phones store rotation as a tag that some websites ignore, so a photo that looks upright on your phone arrives sideways. Re-save it with a tool that applies the rotation to the pixels.
 
-## Problems a Verifier Catches Later
+## Problems a Reviewer Catches Later
 
 6. **Face too small, cut off or tilted.** Your face and the top of your shoulders should fill most of the frame, looking straight at the camera.
 
-7. **Too dark, too bright or harsh shadows.** Take the photo in daylight facing a window, not under a ceiling light and not with the window behind you. See [Taking Exam Photos at Home](/guides/live-photo-capture-guide).
+7. **Too dark, too bright or harsh shadows.** Take the photo in daylight facing a window, not under a ceiling light and not with the window behind you. See [Taking an ID-Style Photo at Home](/guides/live-photo-capture-guide).
 
-8. **Background not plain.** Most notifications ask for a plain white or light background. A patterned wall, a door frame or a visible room behind you is a common reason for rejection at verification.
+8. **Background not plain.** Many forms ask for a plain white or light background. A patterned wall, a door frame or a visible room behind you is a common reason for rejection when a person reviews the photo.
 
-9. **Glare on glasses, caps, dark glasses.** Remove anything that hides your eyes or forehead unless your notification allows it.
+9. **Glare on glasses, caps, dark glasses.** Remove anything that hides your eyes or forehead unless the form's instructions allow it.
 
-10. **Old or wrong requirements.** Rules change between recruitment cycles, and different posts under the same body can differ. A size copied from last year's form, or from a website, can be out of date. Always check the current notification.
+10. **Old or wrong requirements.** Rules differ between websites and can change over time. A size copied from an old form, or from another website, can be out of date. Always check the current upload instructions.
 
 ## Signature Problems
 
-- **Wrong ink colour.** Many notifications specify black ink (some allow dark blue). Follow the wording in yours.
+- **Wrong ink colour.** Many forms specify black ink (some allow dark blue). Follow the wording in yours.
 - **Signature too small in the box.** A tiny signature surrounded by empty paper is hard to read at 140×60 pixels. Crop close so the signature fills most of the box.
 - **Faint or grey ink.** Light pressure or a scan in poor light makes the signature fade. Sign firmly and scan in daylight, then increase contrast if needed.
-- **Signature in CAPITAL letters.** Several recruitment bodies, including IBPS, do not accept block-letter signatures. Use your normal running signature.
+- **Signature in CAPITAL letters.** Some forms do not accept block-letter signatures. Use your normal running signature.
 - **Wrong shape.** Signature boxes are wide rectangles. Squeezing a signature into a square, or a square scan into a wide box, distorts it.
 
 ## Before You Click Submit
 
 - Open the downloaded file and check its pixel size and KB size.
 - Look at it at 100% zoom: is your face sharp and is the signature readable?
-- Compare every number with the current notification, not a guide or preset.
-- Keep the original photo so you can make a new copy if the portal still refuses it.
+- Compare every number with the form's current instructions, not a guide or preset.
+- Keep the original photo so you can make a new copy if the website still refuses it.
 
-KbSnap's tools crop to an exact pixel size, compress to a KB range, convert HEIC and fix rotation in your browser, and show the final size before you download — but the requirement you enter should always come from your notification.
+KbSnap's tools crop to an exact pixel size, compress to a KB range, convert HEIC and fix rotation in your browser, and show the final size before you download — but the requirement you enter should always come from the form you are filling in.
 `,
   },
   {
     slug: 'how-to-scan-signature',
-    title: 'How to Scan a Signature Properly for Exam Upload',
+    title: 'How to Scan a Signature Properly for Online Upload',
     shortTitle: 'Scan a Signature',
-    description: 'Get your signature right: hardware tips, lighting, and best practices for scanning or photographing signatures for exam portals.',
+    description: 'Get your signature right: hardware tips, lighting, and best practices for scanning or photographing a signature for online forms.',
     category: 'technique',
     relatedTools: ['/tools/signature-resize', '/tools/photo-size-checker'],
-    content: `# How to Scan a Signature Properly for Exam Upload
+    updated: '2026-11-07',
+    content: `# How to Scan a Signature Properly for Online Upload
 
-Signatures are often the hardest document to get right for exam upload — lighting, ink visibility, and cropping are all critical. Here's how to do it correctly.
+Signatures are often the hardest document to get right for an online upload — lighting, ink visibility, and cropping are all critical. Here's how to do it correctly.
 
 ## Hardware Options
 
@@ -153,7 +154,7 @@ Signatures are often the hardest document to get right for exam upload — light
 
 ### Recommended: Smartphone + Lighting
 
-Most candidates have a smartphone but no scanner. If your phone's camera is decent (any modern iPhone or Android), you can get a valid signature with proper setup:
+Most people have a smartphone but no scanner. If your phone's camera is decent (any modern iPhone or Android), you can get a valid signature with proper setup:
 
 1. **Lighting:** Place your signature under a bright lamp or window (daylight). Shadows make signatures too light.
 2. **Angle:** Hold the phone camera perpendicular (straight down), not at an angle.
@@ -162,7 +163,7 @@ Most candidates have a smartphone but no scanner. If your phone's camera is dece
 
 ## Step-by-Step: Smartphone Scanning
 
-1. **Write your signature** in black ink on white paper (same ink you'll use on exam day).
+1. **Write your signature** in black ink on white paper (or the ink colour the form asks for).
 2. **Place under bright light** (lamp, window, or daylight).
 3. **Open a scanning app** if available (iPhone: Notes → Scan Documents; Android: Google Drive → Scan), or use the normal camera.
 4. **Align the phone** so the signature fills the viewfinder with a 1cm margin.
@@ -172,10 +173,10 @@ Most candidates have a smartphone but no scanner. If your phone's camera is dece
 
 ## Common Smartphone Mistakes
 
-- ❌ **Bad lighting (shadow on signature):** Signature appears too light, fails portal's contrast check → **Rejected**
+- ❌ **Bad lighting (shadow on signature):** Signature appears too light, fails the upload form's contrast check → **Rejected**
 - ❌ **Angle (phone held at 45°):** Signature appears skewed or distorted → **Rejected**
 - ❌ **Too far away:** Signature is small in the frame; cropping to 400×200px loses detail → **Rejected**
-- ❌ **Colored paper (cream, yellow):** Portal's contrast check fails (expects white background) → **Rejected**
+- ❌ **Colored paper (cream, yellow):** The upload form's contrast check fails (expects a white background) → **Rejected**
 - ❌ **Glare or reflection:** White areas blow out, signature details lost → **Rejected**
 
 ## Adjustments After Capture
@@ -187,24 +188,24 @@ Use kbsnap.in's adjustment sliders:
 
 ## Pro Tip: Use a Signature Reference
 
-Some candidates sign differently every time. For exam upload:
-1. Practice your signature 5–10 times on paper with your exam-day pen.
+Some people sign differently every time. For an online upload:
+1. Practice your signature 5–10 times on paper with the pen you normally sign with.
 2. Pick the one that looks best and most professional.
 3. Scan that one signature.
-4. Use the same signature when you sign documents at the exam center (consistency matters for fraud prevention).
+4. Use the same signature when you later sign paper documents for the same purpose (consistency matters for fraud prevention).
 `,
   },
   {
     slug: 'live-photo-capture-guide',
-    title: 'Take an Exam Photo at Home: Light, Background, Framing',
+    title: 'Take an ID-Style Photo at Home: Light, Background, Framing',
     shortTitle: 'Taking the Photo Yourself',
-    description: 'Where to stand, which light to use, how far away the camera should be and how to frame your face, so a photo taken at home passes the portal check first time.',
+    description: 'Where to stand, which light to use, how far away the camera should be and how to frame your face, so a photo taken at home passes an upload check first time.',
     category: 'technique',
     relatedTools: ['/tools/resize-image-to-kb', '/tools/heic-to-jpg', '/tools/add-name-date-on-photo'],
-    updated: '2026-10-29',
-    content: `# Taking Exam Photos at Home: Camera Settings and Lighting
+    updated: '2026-11-07',
+    content: `# Taking an ID-Style Photo at Home: Camera Settings and Lighting
 
-Most candidates take exam photos at home using a smartphone. Here's how to get it right on the first try, without a visit to a professional photo studio.
+Many people take the photo for an online form at home using a smartphone. Here's how to get it right on the first try, without a visit to a professional photo studio.
 
 ## Setup: Room & Background
 
@@ -236,7 +237,7 @@ Light should come **from above and in front** — mimic a professional studio se
 ## Pose & Framing
 
 - **Head position:** Look straight at the camera, chin parallel to the ground.
-- **Expression:** Neutral (not smiling for most exams; check your exam's guidelines).
+- **Expression:** Neutral (many forms ask for no smile; check the guidelines for yours).
 - **Framing:** Face should take up 60–70% of the frame; margin of background all around.
 - **Eyes:** Open and looking directly at the lens (not down or to the side).
 - **Shoulders:** Both in the frame; not tilted.
@@ -257,7 +258,7 @@ Light should come **from above and in front** — mimic a professional studio se
 - ❌ **Dark face (too dim):** Caused by backlighting or dim room → **Rejected**
 - ❌ **Face too small (far from camera):** Cropping to 275×354px loses face detail → **Rejected**
 - ❌ **Tilted or off-center:** Camera held at an angle → **Rejected**
-- ❌ **Expressions (smiling, frowning, eyes closed):** Check your exam rules; most require neutral/serious → **Rejected**
+- ❌ **Expressions (smiling, frowning, eyes closed):** Check the form's rules; many require a neutral expression → **Rejected**
 
 ## Post-Processing (Before Upload)
 
@@ -286,10 +287,10 @@ A studio photo (usually ₹50–150 for a set) is a safe fallback, but not neces
     category: 'technique',
     relatedTools: ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/image-compressor'],
     published: '2026-09-27',
-    updated: '2026-10-29',
+    updated: '2026-11-07',
     content: `# How to Reduce Photo Size in KB on Your Phone
 
-A photo from a modern phone is usually **2–6 MB** and **3000–4000 pixels** wide. Most application forms want something like **20–50KB** at a few hundred pixels. That is a 50–100× reduction, and how you do it decides whether the result looks sharp or blocky.
+A photo from a modern phone is usually **2–6 MB** and **3000–4000 pixels** wide. Many online forms want something like **20–50KB** at a few hundred pixels. That is a 50–100× reduction, and how you do it decides whether the result looks sharp or blocky.
 
 ## Why File Size Depends on Two Things
 
@@ -298,12 +299,12 @@ The KB size of a JPG depends mainly on:
 1. **Pixel dimensions** — a 4000×3000 photo has 12 million pixels; a 200×230 photo has 46 thousand. Fewer pixels means far fewer bytes.
 2. **JPEG quality** — lower quality throws away fine detail to save bytes.
 
-The right order is: **first set the exact pixel size the form asks for, then lower quality only as much as needed.** Doing it the other way round — squeezing a full-size photo down with very low quality — produces the blotchy, smudged faces that portals and verifiers reject.
+The right order is: **first set the exact pixel size the form asks for, then lower quality only as much as needed.** Doing it the other way round — squeezing a full-size photo down with very low quality — produces the blotchy, smudged faces that upload forms and reviewers reject.
 
 ## Step by Step
 
 1. **Take a fresh photo.** Stand facing a plain light wall, about an arm's length from a window. Avoid night mode and zoom; both add noise that costs bytes.
-2. **Find the exact requirement** in your notification: width × height in pixels and the minimum–maximum KB. If the form only gives a maximum (for example "under 50KB"), aim for 60–90% of it.
+2. **Find the exact requirement** in the form's upload instructions: width × height in pixels and the minimum–maximum KB. If the form only gives a maximum (for example "under 50KB"), aim for 60–90% of it.
 3. **Open a resizer that works in your browser.** On [Resize Image in KB](/tools/resize-image-to-kb), pick the KB limit, enter the pixel size, and choose your photo. Nothing is uploaded, so it works for ID documents too.
 4. **Crop, don't stretch.** Drag the frame so your face and the top of your shoulders fill it. Stretching a photo into a different shape makes faces look too wide or too thin.
 5. **Download and check** the size and dimensions shown before you upload. A good result is inside the range with a small margin, not exactly on the limit.
@@ -314,40 +315,40 @@ For common targets, choose a limit from [Resize Image in KB](/tools/resize-image
 
 - **Sending the photo to yourself on WhatsApp.** It shrinks the file but to an unpredictable size and shape, and often not below the limit.
 - **Screenshotting the photo.** A screenshot adds your screen's resolution and status bar, and is usually a PNG — a different format.
-- **Renaming the file extension.** Changing \`photo.png\` to \`photo.jpg\` does not convert it; many portals check the real format and reject it.
+- **Renaming the file extension.** Changing \`photo.png\` to \`photo.jpg\` does not convert it; many upload forms check the real format and reject it.
 - **Using the phone's "Small" camera setting.** It lowers pixels but not to the exact size, and quality settings vary by phone.
 
 ## iPhone Notes
 
-iPhones save photos as **HEIC** by default. Many portals accept only JPG/JPEG. Either convert first with [HEIC to JPG](/tools/heic-to-jpg), or use a resizer that reads HEIC directly (the KbSnap tools do). To avoid HEIC in future: Settings → Camera → Formats → **Most Compatible**.
+iPhones save photos as **HEIC** by default. Many upload forms accept only JPG/JPEG. Either convert first with [HEIC to JPG](/tools/heic-to-jpg), or use a resizer that reads HEIC directly (the KbSnap tools do). To avoid HEIC in future: Settings → Camera → Formats → **Most Compatible**.
 
 ## Android Notes
 
-Some Android galleries show "Edit → Resize", but the result is a fixed percentage, not an exact pixel size, and it does not let you choose a KB limit. The camera app may also add a watermark ("Shot on…") — turn it off in camera settings before taking an exam photo.
+Some Android galleries show "Edit → Resize", but the result is a fixed percentage, not an exact pixel size, and it does not let you choose a KB limit. The camera app may also add a watermark ("Shot on…") — turn it off in camera settings before taking a photo for a form.
 
 ## If the Photo Still Won't Fit
 
-- **Too big at the lowest sensible quality?** The pixel size is probably larger than required — check the notification again. A plain background also helps a lot.
+- **Too big at the lowest sensible quality?** The pixel size is probably larger than required — check the form's instructions again. A plain background also helps a lot.
 - **Too small (below the minimum KB)?** Rare, but it happens with very small pixel sizes. Increase the pixel size slightly, or for a signature use the [10–20KB signature preset](/tools/signature-resize?min=10&max=20), which keeps the file above the minimum.
-- **Portal still says "invalid"?** Read [Why Was My Exam Photo Rejected?](/guides/photo-rejection-reasons) for the other common causes.
+- **Upload form still says "invalid"?** Read [Why Was My Photo Upload Rejected?](/guides/photo-rejection-reasons) for the other common causes.
 `,
   },
   {
     slug: 'kb-pixels-dpi-explained',
     title: 'KB vs Pixels vs DPI: What Photo Upload Forms Check',
     shortTitle: 'KB vs Pixels vs DPI',
-    description: 'Does 200 DPI change the KB? How many pixels is 3.5×4.5 cm? Which number does the portal check? KB, pixels and DPI explained with worked examples.',
+    description: 'Does 200 DPI change the KB? How many pixels is 3.5×4.5 cm? Which number does an upload form check? KB, pixels and DPI explained with worked examples.',
     category: 'guidance',
     relatedTools: ['/tools/resize-image-to-kb', '/tools/image-compressor'],
     published: '2026-09-27',
-    updated: '2026-10-29',
+    updated: '2026-11-07',
     content: `# KB, Pixels and DPI Explained
 
-Application forms describe photos with a mix of units — pixels, centimetres, KB and sometimes DPI. Understanding what each one means makes almost every upload problem easy to fix.
+Online forms describe photos with a mix of units — pixels, centimetres, KB and sometimes DPI. Understanding what each one means makes almost every upload problem easy to fix.
 
 ## Pixels: the Size of the Image
 
-A digital image is a grid of coloured dots called pixels. "200×230 pixels" means 200 dots wide and 230 dots tall. This is the number most portals check first. If the form says the photo must be exactly 200×230, a 201×230 image can be rejected.
+A digital image is a grid of coloured dots called pixels. "200×230 pixels" means 200 dots wide and 230 dots tall. This is the number most upload forms check first. If the form says the photo must be exactly 200×230, a 201×230 image can be rejected.
 
 **Aspect ratio** is the shape: width divided by height. 200×230 is a slightly tall rectangle; 400×400 is a square; a signature box such as 140×60 is wide and short. If you resize a photo to a different shape without cropping, it gets stretched.
 
@@ -355,7 +356,7 @@ A digital image is a grid of coloured dots called pixels. "200×230 pixels" mean
 
 KB (kilobytes) is how much storage the file takes. 1 KB = 1,024 bytes, and 1 MB = 1,024 KB. File size depends on the number of pixels, the JPEG quality, and how much detail the picture contains — a plain background compresses far better than a busy one.
 
-Forms usually give a **range**, for example 20–50KB. Both ends matter: some portals reject files that are *too small* as well as too large, because a tiny file often means a blurry photo.
+Forms usually give a **range**, for example 20–50KB. Both ends matter: some upload forms reject files that are *too small* as well as too large, because a tiny file often means a blurry photo.
 
 ## DPI: Only for Printing
 
@@ -380,15 +381,15 @@ So "3.5×4.5 cm at 200 DPI" ≈ **276×354 pixels**. Enter that pixel size in a 
 
 ## JPG, JPEG, PNG and HEIC
 
-- **JPG and JPEG** are the same format with two spellings. Most portals require it.
-- **PNG** is lossless and much larger for photos. Convert with [PNG to JPG](/tools/png-to-jpg) if the portal wants JPG.
+- **JPG and JPEG** are the same format with two spellings. Many upload forms require it.
+- **PNG** is lossless and much larger for photos. Convert with [PNG to JPG](/tools/png-to-jpg) if the form wants JPG.
 - **HEIC** is the iPhone default and is rarely accepted. Convert with [HEIC to JPG](/tools/heic-to-jpg).
 
 Changing only the file extension does not change the format. Always re-save the image.
 
 ## PDFs Follow Similar Rules
 
-Document uploads (certificates, caste or income certificates, marksheets) are often PDFs with a KB limit. A scanned page is mostly an image, so the same ideas apply: fewer pixels and lower image quality mean a smaller file. See [How to Compress a PDF for an Online Application](/guides/compress-pdf-for-online-application).
+Document uploads (certificates, ID proofs and other scanned papers) are often PDFs with a KB limit. A scanned page is mostly an image, so the same ideas apply: fewer pixels and lower image quality mean a smaller file. See [How to Compress a PDF for Online Forms and Uploads](/guides/compress-pdf-for-online-application).
 
 ## Quick Checklist
 
@@ -398,26 +399,27 @@ Document uploads (certificates, caste or income certificates, marksheets) are of
 - Correct shape — cropped, not stretched
 - Plain background and sharp face
 
-Sizes differ between forms and change between years, so always take the numbers from the current notification and type them into the tool.
+Sizes differ between forms and can change over time, so always take the numbers from the form's current instructions and type them into the tool.
 `,
   },
   {
     slug: 'compress-pdf-for-online-application',
-    title: 'How to Compress a PDF for an Online Application',
+    title: 'How to Compress a PDF for Online Forms and Uploads',
     shortTitle: 'Compress PDF for Forms',
-    description: 'Why certificate PDFs are too large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when a portal has a strict limit.',
+    description: 'Why scanned PDFs are so large, how to get them under 100KB, 200KB or 500KB, and how to keep the text readable when an upload form has a strict limit.',
     category: 'technique',
     relatedTools: ['/tools/compress-pdf', '/tools/split-pdf', '/tools/merge-pdf', '/tools/pdf-to-jpg'],
     published: '2026-09-27',
-    content: `# How to Compress a PDF for an Online Application
+    updated: '2026-11-07',
+    content: `# How to Compress a PDF for Online Forms and Uploads
 
-Recruitment, admission and scholarship portals often ask for certificates, marksheets or ID proofs as a PDF under a limit like **100KB, 200KB or 500KB**. A phone scan of a single page can easily be 2–3 MB. Here is how to bring it down without making it unreadable.
+Online forms often ask for certificates, ID proofs or other documents as a PDF under a limit like **100KB, 200KB or 500KB**. A phone scan of a single page can easily be 2–3 MB. Here is how to bring it down without making it unreadable.
 
 ## Why Your PDF Is So Big
 
 There are two very different kinds of PDF:
 
-1. **Digital PDFs** — downloaded from DigiLocker, a university site or created from Word. The text is real text, which takes very little space. These are often already small; if not, the size usually comes from embedded images or fonts.
+1. **Digital PDFs** — downloaded from a website or app, or created from Word. The text is real text, which takes very little space. These are often already small; if not, the size usually comes from embedded images or fonts.
 2. **Scanned PDFs** — made by a scanner app or by turning photos into a PDF. Every page is a big photo. This is why they are large, and why they compress well.
 
 ## Step by Step
@@ -425,11 +427,11 @@ There are two very different kinds of PDF:
 1. **Start from the best source.** If you can download the official digital PDF, use it instead of scanning a printout.
 2. **Remove what the form doesn't need.** Blank back pages, instructions pages and duplicates all cost bytes. Use [Split PDF](/tools/split-pdf) to keep only the pages you need.
 3. **Compress to your limit.** Open [Compress PDF](/tools/compress-pdf), pick the limit the form demands, and check the final file size before you upload.
-4. **Check the result.** Open the downloaded file and zoom into small print — roll numbers, dates and seals must still be readable.
+4. **Check the result.** Open the downloaded file and zoom into small print — reference numbers, dates and seals must still be readable.
 
 ## How KbSnap Compresses (and When Text Stays Selectable)
 
-KbSnap first shrinks only the **images inside** the PDF and leaves the text untouched, so digital certificates keep sharp, selectable text. If that is not enough to reach a very small limit, it converts each page into a compressed image and lowers the resolution step by step. The result tells you which method was used, and the file never leaves your device.
+KbSnap first shrinks only the **images inside** the PDF and leaves the text untouched, so digital documents keep sharp, selectable text. If that is not enough to reach a very small limit, it converts each page into a compressed image and lowers the resolution step by step. The result tells you which method was used, and the file never leaves your device.
 
 ## How Many Pages Fit?
 
@@ -443,11 +445,11 @@ These are rough guides for phone scans of black text on white paper. Coloured do
 
 ## Several Documents in One File
 
-When a form has one slot for "all educational certificates", combine them with [Merge PDF](/tools/merge-pdf), which also accepts JPG photos of documents. Put the pages in the order the form lists them and set the size cap inside the tool before you download.
+When a form has one slot for "all supporting documents", combine them with [Merge PDF](/tools/merge-pdf), which also accepts JPG photos of documents. Put the pages in the order the form lists them and set the size cap inside the tool before you download.
 
-## When the Portal Wants JPG, Not PDF
+## When the Form Wants JPG, Not PDF
 
-Some portals only accept images. Use [PDF to JPG](/tools/pdf-to-jpg) to turn each page into a JPG, with an optional KB limit per image.
+Some upload forms only accept images. Use [PDF to JPG](/tools/pdf-to-jpg) to turn each page into a JPG, with an optional KB limit per image.
 
 ## Scanning Tips That Save the Most Space
 
@@ -461,21 +463,22 @@ See [How to Scan Documents With Your Phone](/guides/scan-documents-with-phone) f
 ## Common Mistakes
 
 - Compressing a PDF again and again — each round reduces quality further. Always start from the original.
-- Using password-protected PDFs — most portals cannot open them. Remove the password first in your PDF viewer.
-- Uploading a PDF that is just under the limit but unreadable — the verifier may still reject it.
+- Using password-protected PDFs — most upload forms cannot open them. Remove the password first in your PDF viewer.
+- Uploading a PDF that is just under the limit but unreadable — the person reviewing it may still reject it.
 `,
   },
   {
     slug: 'scan-documents-with-phone',
-    title: 'How to Scan Documents With Your Phone for Government Forms',
+    title: 'How to Scan Documents With Your Phone for Online Forms',
     shortTitle: 'Scan Documents With Phone',
-    description: 'Get clean, readable, small scans of certificates, ID cards and marksheets using only your phone — lighting, framing, cropping and file-size tips.',
+    description: 'Get clean, readable, small scans of certificates, ID cards and letters using only your phone — lighting, framing, cropping and file-size tips.',
     category: 'technique',
     relatedTools: ['/tools/jpg-to-pdf', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
+    updated: '2026-11-07',
     content: `# How to Scan Documents With Your Phone
 
-You do not need a scanner to prepare documents for an online application. A phone camera and a few habits give scans that are sharp, readable and small enough for strict upload limits.
+You do not need a scanner to prepare documents for an online form. A phone camera and a few habits give scans that are sharp, readable and small enough for strict upload limits.
 
 ## 1. Set Up the Page
 
@@ -508,14 +511,14 @@ Crop exactly to the edges of the paper. The desk around a page is wasted space a
 
 ## 5. Check Before Uploading
 
-Zoom into the smallest text on the final file: roll numbers, dates, certificate numbers and seals must be readable. If they are not, try a slightly larger KB limit (if the form allows it) or rescan in better light. A file that is under the limit but unreadable can still be rejected at document verification.
+Zoom into the smallest text on the final file: reference numbers, dates, certificate numbers and seals must be readable. If they are not, try a slightly larger KB limit (if the form allows it) or rescan in better light. A file that is under the limit but unreadable can still be rejected when someone reviews it.
 
 ## Special Cases
 
-- **Laminated cards (Aadhaar, PAN, driving licence):** tilt the card slightly away from the window to remove glare, or take the photo in shade.
+- **Laminated cards (ID cards, driving licence):** tilt the card slightly away from the window to remove glare, or take the photo in shade.
 - **Stamps and signatures in colour:** keep colour mode on; black-and-white mode can make blue stamps disappear.
 - **Handwritten declarations:** write in black ink on plain white paper, and scan it the same way as a signature — see [How to Scan a Signature](/guides/how-to-scan-signature).
-- **Photographs of photos:** avoid them for your applicant photo. Take a fresh digital photo instead.
+- **Photographs of photos:** avoid them when a form asks for a photo of you. Take a fresh digital photo instead.
 
 ## Privacy
 
@@ -526,23 +529,23 @@ Documents contain personal details. Be careful with apps that upload files to a 
     slug: 'heic-to-jpg-iphone-photo-uploads',
     title: 'iPhone Photos Rejected? HEIC vs JPG and How to Fix It',
     shortTitle: 'HEIC vs JPG on iPhone',
-    description: 'Why application portals reject iPhone photos, how to convert HEIC to JPG in seconds, and the camera setting that stops the problem for good.',
+    description: 'Why some upload forms reject iPhone photos, how to convert HEIC to JPG in seconds, and the camera setting that stops the problem for good.',
     category: 'technique',
     relatedTools: ['/tools/heic-to-jpg', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
-    updated: '2026-10-29',
+    updated: '2026-11-07',
     content: `# iPhone Photos Rejected? HEIC vs JPG and How to Fix It
 
 If you took your photo on an iPhone, the most common reason an upload fails is simple: the file is **HEIC**, not JPG.
 
 ## What Is HEIC?
 
-HEIC (High Efficiency Image Container) is the default photo format on iPhones since iOS 11. It keeps photos about half the size of a JPG at the same quality, which saves storage. But many exam, bank and government portals — and older Windows computers — only accept **JPG/JPEG**.
+HEIC (High Efficiency Image Container) is the default photo format on iPhones since iOS 11. It keeps photos about half the size of a JPG at the same quality, which saves storage. But many upload forms and websites — and older Windows computers — only accept **JPG/JPEG**.
 
 Signs your file is HEIC:
 
 - The file name ends in \`.heic\` or \`.heif\`.
-- The portal says "invalid file type" even though the photo looks normal.
+- The upload form says "invalid file type" even though the photo looks normal.
 - The file opens on your iPhone but not on a Windows PC.
 
 ## Convert HEIC to JPG
@@ -560,43 +563,43 @@ Go to **Settings → Camera → Formats → Most Compatible**. New photos will b
 
 ## Other iPhone Pitfalls
 
-- **Rotation.** iPhones store rotation as a tag instead of rotating the pixels. Some portals ignore the tag and show your photo sideways. Converting with a tool that applies the rotation (KbSnap does) fixes this.
+- **Rotation.** iPhones store rotation as a tag instead of rotating the pixels. Some websites ignore the tag and show your photo sideways. Converting with a tool that applies the rotation (KbSnap does) fixes this.
 - **Live Photos and Portrait mode.** Only a still frame is uploaded, but Portrait mode's blurred background can look unnatural in an ID photo. Use the normal Photo mode.
 - **Front camera mirroring.** The selfie camera may mirror the image, which flips any text you are holding (for example a name slate). Turn off Settings → Camera → Mirror Front Camera, or use the rear camera with someone's help.
-- **Size.** Even after converting to JPG, a 12-megapixel photo is 2–4 MB. You still need to resize it to the pixel size and KB range in your notification — see [How to Reduce Photo Size in KB](/guides/reduce-photo-size-in-kb-on-phone).
+- **Size.** Even after converting to JPG, a 12-megapixel photo is 2–4 MB. You still need to resize it to the pixel size and KB range the form asks for — see [How to Reduce Photo Size in KB](/guides/reduce-photo-size-in-kb-on-phone).
 
 ## Why Not Just Rename the File?
 
-Renaming \`IMG_1234.HEIC\` to \`IMG_1234.jpg\` does not change the format inside the file. Many portals read the file's actual contents, detect HEIC, and reject it — or accept it and then fail to display it to the verifier. Always convert.
+Renaming \`IMG_1234.HEIC\` to \`IMG_1234.jpg\` does not change the format inside the file. Many upload forms read the file's actual contents, detect HEIC, and reject it — or accept it and then fail to display it to the person reviewing it. Always convert.
 `,
   },
   {
     slug: 'name-and-date-on-exam-photo',
-    title: 'How to Add Name and Date on an Exam Photo (the Right Way)',
+    title: 'How to Add Name and Date on a Photo for Upload',
     shortTitle: 'Name & Date on Photo',
-    description: 'When exams ask for your name and "date of photo" on the photograph, what they usually expect, how to add it neatly, and mistakes that lead to rejection.',
+    description: 'When a form asks for your name and "date of photo" on the photograph, what it usually expects, how to add it neatly, and mistakes that lead to rejection.',
     category: 'guidance',
     relatedTools: ['/tools/add-name-date-on-photo', '/tools/resize-image-to-kb'],
     published: '2026-09-27',
-    updated: '2026-10-29',
-    content: `# How to Add Name and Date on an Exam Photo
+    updated: '2026-11-07',
+    content: `# How to Add Name and Date on a Photo for Upload
 
-Some exams ask for the candidate's **name** and the **date the photo was taken** to appear on the photograph itself. The aim is to make sure the photo is recent and belongs to you. The exact rules differ by exam and change between years, so treat this guide as practical advice and follow your notification wherever it differs.
+Some online forms ask for your **name** and the **date the photo was taken** to appear on the photograph itself. The aim is to make sure the photo is recent and belongs to you. The exact rules differ from form to form and can change over time, so treat this guide as practical advice and follow the form's instructions wherever they differ.
 
 ## What Is Usually Expected
 
 - **Where:** a plain strip at the bottom of the photo, below your face. Your face must not be covered.
-- **What:** your name as written in the application, and the date of photo in a numeric format such as DD/MM/YYYY.
+- **What:** your name as written in the form, and the date of photo in a numeric format such as DD/MM/YYYY.
 - **How it looks:** dark text on a white or light strip, large enough to read at the small upload size.
-- **When:** the date is the day the photo was taken — not the day you apply. Many exams also want the photo to be recent (for example taken within the last few months).
+- **When:** the date is the day the photo was taken — not the day you apply. Many forms also want the photo to be recent (for example taken within the last few months).
 
-Some exams instead want the name and date **handwritten on a slate** or placard that you hold while being photographed, or **printed on the physical photo** you paste on an admit card. Check which one your notification describes.
+Some forms instead want the name and date **handwritten on a slate** or placard that you hold while being photographed, or **printed on a physical photo** you hand in on paper. Check which one your form describes.
 
 ## Adding It Digitally
 
 1. Take a fresh photo against a plain light wall.
 2. Open [Add Name & Date on Photo](/tools/add-name-date-on-photo) and enter the pixel size and KB limit from your form, or start from one of its presets.
-3. Enter your name exactly as in your application and the date the photo was taken.
+3. Enter your name exactly as in the form and the date the photo was taken.
 4. Choose **"strip below the photo"** so your face is not covered.
 5. Crop, download, and check that the text is readable and the size is inside the KB range.
 
@@ -605,19 +608,19 @@ The tool makes the photo area slightly shorter so the final image is still the e
 ## Common Mistakes
 
 - **Using today's date instead of the photo date.** If you took the photo two weeks ago, use that date.
-- **Text over the face or chin.** Verifiers may reject a photo where the text hides any part of the face.
+- **Text over the face or chin.** Reviewers may reject a photo where the text hides any part of the face.
 - **Tiny or light text.** At 200 pixels wide, thin grey text becomes unreadable. Use bold, dark text.
-- **Different name spelling.** Match the name in your application form, including initials.
-- **Editing only one copy.** If the exam also needs a printed photo (for example on an admit card or at counselling), use the same photo with the same name and date.
-- **Adding the date when the exam does not ask for it.** Extra text can itself be a reason for rejection on some portals. Only add it when your notification asks.
+- **Different name spelling.** Match the name in the form you are filling in, including initials.
+- **Editing only one copy.** If you also need a printed photo for the same purpose, use the same photo with the same name and date.
+- **Adding the date when the form does not ask for it.** Extra text can itself be a reason for rejection on some websites. Only add it when the form asks.
 
 ## Handwritten Versions
 
-If the notification asks for handwriting, print the photo or hold a slate, write clearly in black marker in capital letters, and photograph it in good light. Keep the slate below your chin so your face stays fully visible.
+If the instructions ask for handwriting, print the photo or hold a slate, write clearly in black marker in capital letters, and photograph it in good light. Keep the slate below your chin so your face stays fully visible.
 
 ## Keep the Original
 
-Save the original photo without text. If a later stage — document verification, counselling or a different exam — asks for the photo without a name and date, you can make a clean copy without taking a new photo.
+Save the original photo without text. If a later step or a different form asks for the photo without a name and date, you can make a clean copy without taking a new photo.
 `,
   },
   {
@@ -628,12 +631,12 @@ Save the original photo without text. If a later stage — document verification
     category: 'guidance',
     relatedTools: ['/tools/signature-resize', '/tools/photo-size-checker', '/tools/photo-signature-joiner'],
     published: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-11-07',
     content: `# Signature Size for Online Forms: Pixels, cm and KB
 
-There is no single "correct" signature size. Every application form sets its own numbers, and they are written in different ways: some give exact pixels, some give a maximum width and height, some give centimetres, and almost all give a KB limit. This guide explains how to read each kind of rule and turn it into a file the portal accepts. Always take the actual numbers from the notice for the form you are filling in.
+There is no single "correct" signature size. Every application form sets its own numbers, and they are written in different ways: some give exact pixels, some give a maximum width and height, some give centimetres, and almost all give a KB limit. This guide explains how to read each kind of rule and turn it into a file the form accepts. Always take the actual numbers from the instructions for the form you are filling in.
 
-## The Three Numbers a Portal Checks
+## The Three Numbers an Upload Form Checks
 
 | What the form says | What it means | Where you set it in KbSnap |
 |---|---|---|
@@ -641,7 +644,7 @@ There is no single "correct" signature size. Every application form sets its own
 | Centimetres (e.g. 6 cm × 2 cm) | A printed size; you convert it to pixels | Convert first (table below), then enter the pixels |
 | File size (e.g. 10–20KB) | How big the JPG file is on disk | Target KB, or the 10–20KB preset |
 
-DPI is only a link between centimetres and pixels. A portal that checks the upload looks at the pixel size and the file size, not at the DPI written inside the file. Our [KB, pixels and DPI guide](/guides/kb-pixels-dpi-explained) explains this in more detail.
+DPI is only a link between centimetres and pixels. A form that checks the upload looks at the pixel size and the file size, not at the DPI written inside the file. Our [KB, pixels and DPI guide](/guides/kb-pixels-dpi-explained) explains this in more detail.
 
 ## "Max Width 450px and Max Height 200px": What It Means
 
@@ -659,7 +662,7 @@ If the form gives a **minimum** size too (for example "min 200×80, max 450×200
 
 ## Converting Centimetres to Pixels
 
-Some notices describe the signature box in centimetres, for example **"6 cm × 2 cm"** or **"3.5 cm × 1.5 cm"**. To turn centimetres into pixels you need a DPI value: pixels = cm ÷ 2.54 × DPI. If the notice states a DPI, use it. If it does not, 200 DPI is a reasonable starting point for an online upload, because it keeps the file small while staying readable.
+Some forms describe the signature box in centimetres, for example **"6 cm × 2 cm"** or **"3.5 cm × 1.5 cm"**. To turn centimetres into pixels you need a DPI value: pixels = cm ÷ 2.54 × DPI. If the form states a DPI, use it. If it does not, 200 DPI is a reasonable starting point for an online upload, because it keeps the file small while staying readable.
 
 | Size in cm | Pixels at 200 DPI | Pixels at 300 DPI |
 |---|---|---|
@@ -668,7 +671,7 @@ Some notices describe the signature box in centimetres, for example **"6 cm × 2
 | 4 × 2 cm | 315 × 157 px | 472 × 236 px |
 | 3.5 × 1.5 cm | 276 × 118 px | 413 × 177 px |
 
-Enter the pixel numbers in the [Signature Resizer](/tools/signature-resize), then set the KB limit from the same notice.
+Enter the pixel numbers in the [Signature Resizer](/tools/signature-resize), then set the KB limit from the same instructions.
 
 ## Hitting a KB Range Such as 10–20KB
 
@@ -681,7 +684,7 @@ A signature is mostly white paper, so it compresses very easily. That is why a s
 
 ## Writing the Signature Itself
 
-- Sign on plain, unlined white paper with a dark pen. Most forms ask for black or blue ink; follow your notice.
+- Sign on plain, unlined white paper with a dark pen. Most forms ask for black or blue ink; follow the form's instructions.
 - Use your normal running signature. Many forms state that a signature written in capital letters will not be accepted.
 - Sign once, large and clear. A signature squeezed into a small corner loses detail when it is cropped.
 - Photograph it in daylight with the phone held flat above the paper, or use a scanner. Our [signature scanning guide](/guides/how-to-scan-signature) covers lighting and angles.
@@ -715,10 +718,10 @@ If one form asks for a combined image of your photo and signature on one page, u
     category: 'technique',
     relatedTools: ['/tools/signature-resize', '/tools/resize-image-to-kb', '/tools/photo-size-checker'],
     published: '2026-11-05',
-    updated: '2026-11-05',
+    updated: '2026-11-07',
     content: `# Handwritten Declaration & Thumb Impression Upload Guide
 
-Most online applications ask for a photo and a signature. Some recruitment forms — bank recruitment applications are the best-known example — also ask for two more images: a **left thumb impression** and a **handwritten declaration**. Both are handwritten or inked on paper, so they behave much more like a signature than a photo when you resize them. This guide explains how to prepare each one so it passes the upload check and stays readable. The exact wording, pixel size and KB range always come from the notice for your form.
+Many online forms ask for a photo and a signature. A few also ask for two more images: a **left thumb impression** and a **handwritten declaration**. Both are handwritten or inked on paper, so they behave much more like a signature than a photo when you resize them. This guide explains how to prepare each one so it passes the upload check and stays readable. The exact wording, pixel size and KB range always come from the instructions for your form.
 
 ## What Each Document Is
 
@@ -728,24 +731,24 @@ Most online applications ask for a photo and a signature. Some recruitment forms
 | Left thumb impression | An ink print of your left thumb on white paper | Square or close to square |
 | Signature | Your normal running signature | Wide, short rectangle |
 
-Notices give each one its own pixel size and KB range. A declaration is usually allowed a larger file than a signature, because it contains several lines of writing. For example, a form might ask for a declaration of around 800×400 px and a thumb impression of around 240×240 px — but use the numbers in your own notice, not these examples.
+Forms that ask for these usually give each one its own pixel size and KB range. A declaration is usually allowed a larger file than a signature, because it contains several lines of writing. For example, a form might ask for a declaration of around 800×400 px and a thumb impression of around 240×240 px — but use the numbers in your own form's instructions, not these examples.
 
 ## Writing the Handwritten Declaration
 
-1. **Copy the exact text from your notice.** The declaration wording is printed in the instructions. Write it word for word, with your name where the notice shows a blank.
+1. **Copy the exact text from the instructions.** The declaration wording is given in the form's instructions. Write it word for word, with your name where the instructions show a blank.
 2. **Use your own handwriting.** The declaration is meant to be a handwriting sample. Do not type it, print it, or ask someone else to write it.
-3. **Write in normal running handwriting.** Many notices say a declaration written in capital letters will not be accepted.
-4. **Use black or blue ink on plain white paper,** as the notice asks. Avoid lined notebook paper; the lines show up in the image and make the text harder to read.
+3. **Write in normal running handwriting.** Some forms say a declaration written in capital letters will not be accepted.
+4. **Use black or blue ink on plain white paper,** as the instructions ask. Avoid lined notebook paper; the lines show up in the image and make the text harder to read.
 5. **Leave space around the text.** Write in the middle of the page with a margin on all sides, so cropping does not cut letters off.
 6. **Keep it to a neat block.** Large, even writing across 3–5 lines resizes far better than small writing squeezed into one corner.
 
 ## Making the Left Thumb Impression
 
-1. Use a stamp-pad with **blue or black ink**, as the notice asks.
+1. Use a stamp-pad with **blue or black ink**, as the instructions ask.
 2. Press your **left thumb** lightly onto the pad so it is evenly covered, not soaked.
 3. Press it onto plain white paper with steady pressure and lift it straight up. Do not slide it; a smudged print may be rejected.
 4. Make two or three prints on the same sheet and choose the clearest one, where the ridge lines are visible.
-5. If you cannot give a left thumb impression, follow the notice — forms usually explain what to do instead. Do not substitute another finger on your own.
+5. If you cannot give a left thumb impression, follow the instructions — forms usually explain what to do instead. Do not substitute another finger on your own.
 
 ## Photographing or Scanning Them
 
@@ -758,10 +761,10 @@ If the image comes out as HEIC on an iPhone, convert it first with [HEIC to JPG]
 
 ## Resizing to the Pixel Size and KB Range
 
-Because both documents are dark ink on white paper, the [Signature Resizer](/tools/signature-resize) is the best fit for them: its background cleanup turns grey paper white and makes the ink darker, which is exactly what a verifier needs to read.
+Because both documents are dark ink on white paper, the [Signature Resizer](/tools/signature-resize) is the best fit for them: its background cleanup turns grey paper white and makes the ink darker, which is exactly what a reviewer needs to read.
 
 1. Open the Signature Resizer and upload the declaration (or the thumb impression).
-2. Enter the width and height in pixels from your notice. For a thumb impression, use a square size if the notice gives one.
+2. Enter the width and height in pixels from the form's instructions. For a thumb impression, use a square size if the instructions give one.
 3. Enter the maximum KB as the target.
 4. Crop around the text or the print, keeping a small white margin.
 5. Process and check the final pixels and KB on the result screen.
@@ -773,17 +776,17 @@ Because both documents are dark ink on white paper, the [Signature Resizer](/too
 ## Common Reasons These Uploads Are Rejected
 
 - The declaration is typed, printed or written by someone else.
-- The declaration is written in capital letters when the notice asks for normal handwriting.
-- The wording differs from the text in the notice, or your name is missing.
+- The declaration is written in capital letters when the instructions ask for normal handwriting.
+- The wording differs from the text in the instructions, or your name is missing.
 - The thumb impression is smudged, too faint or too heavily inked to show ridges.
-- The right thumb (or a finger) was used without the notice allowing it.
+- The right thumb (or a finger) was used without the instructions allowing it.
 - The image is sideways, upside down or cropped through the text.
 - The file is outside the pixel size or the KB range, including a file that is too small.
 - The four images were uploaded in the wrong boxes — for example the signature in the declaration slot.
 
 ## Before You Submit
 
-Open each downloaded file once more and read it at the size the portal will show. Check the pixel size and KB with the [Photo Size Checker](/tools/photo-size-checker), and keep the original photos so you can make a new copy if the portal asks you to upload again. For the photo and signature themselves, see [signature sizes in pixels, cm and KB](/guides/signature-size-for-online-forms) and [common photo rejection reasons](/guides/photo-rejection-reasons).
+Open each downloaded file once more and read it at the size the website will show. Check the pixel size and KB with the [Photo Size Checker](/tools/photo-size-checker), and keep the original photos so you can make a new copy if the website asks you to upload again. For the photo and signature themselves, see [signature sizes in pixels, cm and KB](/guides/signature-size-for-online-forms) and [common photo rejection reasons](/guides/photo-rejection-reasons).
 `,
   },
 ];

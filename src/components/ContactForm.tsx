@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 const SUBJECTS = [
-  { value: 'rejected-upload', label: 'A portal rejected my file' },
+  { value: 'rejected-upload', label: 'A website rejected my file' },
   { value: 'technical-issue', label: 'Technical issue / bug' },
   { value: 'feature-request', label: 'Feature request' },
   { value: 'feedback', label: 'General feedback' },

@@ -36,7 +36,7 @@ export default function ToolsPage() {
       <div className="mb-10 text-center">
         <h1 className="mb-4 text-3xl font-bold sm:text-4xl">Free Image, PDF &amp; Utility Tools</h1>
         <p className="text-lg text-gray-600">
-          Resize, compress and convert files for online forms, job portals and government applications. Everything runs in your browser.
+          Resize, compress, convert and organize images, signatures and PDFs. Every tool runs in your browser, so your files stay on your device.
         </p>
       </div>
 
@@ -60,7 +60,7 @@ export default function ToolsPage() {
 
       <section className="mb-12 border-y border-gray-200 py-8" aria-labelledby="tools-by-size">
         <h2 id="tools-by-size" className="mb-4 text-2xl font-bold">Start with a size limit</h2>
-        <p className="mb-5 text-gray-600">Pick the limit printed on your form; the tool opens with it already selected.</p>
+        <p className="mb-5 text-gray-600">Already know the maximum file size you need? Pick it and the tool opens with that limit selected.</p>
         <div className="space-y-4">
           {SIZE_SHORTCUTS.map((group) => (
             <div key={group.href} className="flex flex-wrap items-center gap-2">

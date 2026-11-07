@@ -104,7 +104,7 @@ export default function SignatureResizePage() {
             <Link href="/tools">Tools</Link><span aria-hidden="true" className="mx-2">/</span><span>Signature Resizer</span>
           </nav>
           <h1 className="max-w-4xl text-3xl font-bold text-gray-950 sm:text-5xl">
-            Signature Resizer for Exams and Forms
+            Signature Resizer for Online Forms and Documents
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
             Crop a handwritten signature, clean the paper background, and resize it to the pixels and KB limit printed in your application instructions.

@@ -89,13 +89,13 @@ const CONVERTER_PAGES: LandingPage[] = [
     keywords: ['heic to jpg', 'heic to jpg converter', 'convert heic to jpg', 'iphone photo to jpg', 'heif to jpg'],
     h1: 'HEIC to JPG Converter',
     intro:
-      'iPhones save photos as HEIC, which most government portals and Windows apps can’t open. Add your HEIC photos and get standard JPGs that upload anywhere.',
+      'iPhones save photos as HEIC, which many websites, upload forms and Windows apps can’t open. Add your HEIC photos and get standard JPGs that upload anywhere.',
     tool: { kind: 'image-convert', output: 'jpeg', inputLabel: 'HEIC', urlPreset: HEIC_TO_JPG_PRESETS },
     toolNote: 'Conversion runs on your device, so large batches may take a few seconds per photo on older phones.',
     why: {
       heading: 'Why HEIC photos get rejected',
       paragraphs: [
-        'HEIC (High Efficiency Image Container) keeps iPhone photos small, but exam, bank and government upload forms usually accept only JPG or JPEG. Uploading a HEIC file often fails or shows “invalid format”.',
+        'HEIC (High Efficiency Image Container) keeps iPhone photos small, but many websites and upload forms accept only JPG or JPEG. Uploading a HEIC file often fails or shows “invalid format”.',
         'KbSnap decodes HEIC in the browser, applies the photo’s rotation, and saves a JPG at the quality you choose. You can also cap the size in KB when a form has a limit.',
       ],
     },
@@ -145,7 +145,7 @@ const CONVERTER_PAGES: LandingPage[] = [
       items: [
         'To stop HEIC in future, set Settings → Camera → Formats → Most Compatible.',
         'Sharing by Mail or AirDrop sometimes converts to JPG — but not always.',
-        'For exam forms that need exact pixels, use Resize Image in KB after converting.',
+        'For uploads that need exact pixels, use Resize Image in KB after converting.',
         'Live Photos convert to a still JPG.',
       ],
     },
@@ -189,7 +189,7 @@ const CONVERTER_PAGES: LandingPage[] = [
       {
         heading: 'Situations where converting helps',
         paragraphs: [
-          'Use it when an upload form accepts only JPG or JPEG but your scanner app or photo editor exported a PNG, or when a screenshot of a payment receipt, admit card or booking confirmation has to fit under a KB limit. It is also handy before emailing a batch of screenshots, since smaller attachments send faster and are less likely to bounce.',
+          'Use it when an upload form accepts only JPG or JPEG but your scanner app or photo editor exported a PNG, or when a screenshot of a payment receipt, ticket or booking confirmation has to fit under a KB limit. It is also handy before emailing a batch of screenshots, since smaller attachments send faster and are less likely to bounce.',
           'Each conversion re-draws the picture on a white background and saves it fresh, so text-only information hidden inside the PNG, such as the name of the software that created it, is not carried over.',
         ],
       },
@@ -333,7 +333,7 @@ const CONVERTER_PAGES: LandingPage[] = [
     why: {
       heading: 'Why convert WebP?',
       paragraphs: [
-        'WebP is a modern web format that keeps images small, and browsers use it heavily. But government portals, office software and some phones still expect JPG.',
+        'WebP is a modern web format that keeps images small, and browsers use it heavily. But many upload forms, office programs and some phones still expect JPG.',
         'KbSnap decodes the WebP locally and saves a JPG at the quality you choose. Transparent WebP areas are filled white.',
       ],
     },
@@ -426,7 +426,7 @@ export const LANDING_PAGES: LandingPage[] = [
     why: {
       heading: 'Which forms need the name and date on the photo?',
       paragraphs: [
-        'Some recruitment and admission forms ask for the applicant’s name and the date of photograph printed below the photo. It shows the photo is recent and belongs to you. Always follow the current instructions — rules change between years and between forms.',
+        'Some forms ask for your name and the date the photo was taken printed below the photo. It shows the photo is recent and belongs to you. Always follow the current instructions — rules change between years and between forms.',
         'Many application portals now capture the photo live with your webcam or phone instead of asking for a file. If your form still asks for an uploaded photo with a name and date, enter the pixel size and KB limit it gives, or start from a preset below.',
       ],
     },
@@ -477,7 +477,7 @@ export const LANDING_PAGES: LandingPage[] = [
     title: 'Photo & Signature Joiner — Merge Into One JPG in KB | KbSnap',
     updated: '2026-11-05',
     description:
-      'Join your photo and signature into one JPG for exam and bank forms. Stack or place side by side, set exact pixels, and compress to your KB limit. No upload.',
+      'Join a photo and a signature into one JPG for forms with a single upload box. Stack or place side by side, set exact pixels and a KB limit. No upload.',
     keywords: ['photo and signature joiner', 'merge photo and signature', 'join photo and signature online', 'photo signature combine', 'photo and sign merger'],
     h1: 'Photo and Signature Joiner',
     intro:
@@ -487,7 +487,7 @@ export const LANDING_PAGES: LandingPage[] = [
     why: {
       heading: 'When do forms ask for a combined photo and signature?',
       paragraphs: [
-        'Some recruitment, admission, and bank forms have a single upload box for “photo with signature”. The file must contain both images and still meet the pixel size and KB limit.',
+        'Some online forms have a single upload box for “photo with signature”. The file must contain both images and still meet the pixel size and KB limit.',
         'Joining them yourself in a photo editor is slow and often breaks the size limit. KbSnap places the signature neatly below or beside the photo, cleans the paper background, and compresses the result in one step.',
       ],
     },
@@ -544,7 +544,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { q: 'Can I place the signature beside the photo?', a: 'Yes. Choose “Photo beside signature” in Layout.' },
       { q: 'Will my signature be stretched?', a: 'No. The signature is scaled to fit its area while keeping its shape; the photo is cropped from the centre to fill its area.' },
       { q: 'Can I compress the combined image to 50KB?', a: 'Yes. Set “Maximum file size (KB)” to 50 and KbSnap finds the best quality under that limit.' },
-      { q: 'Which format is the result?', a: 'A JPG, which almost every exam and bank portal accepts.' },
+      { q: 'Which format is the result?', a: 'A JPG, the format almost every upload form accepts.' },
       { q: 'Are my photo and signature uploaded?', a: 'No. They are combined on your device and never sent to KbSnap.' },
     ],
     related: [

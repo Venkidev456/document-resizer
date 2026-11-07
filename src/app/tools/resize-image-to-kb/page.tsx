@@ -137,7 +137,7 @@ export default function ResizeImageToKBPage() {
             Resize Image in KB — Reduce Photo Size Online
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">
-            Pick a maximum file size from 10KB to 200KB (or type your own), crop the image, and download a JPEG prepared for government forms and exam applications. No signup or server upload.
+            Pick a maximum file size from 10KB to 200KB (or type your own), crop the image, and download a JPEG at the exact pixel size you set. No signup or server upload.
           </p>
         </div>
       </section>
@@ -203,7 +203,7 @@ export default function ResizeImageToKBPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit printed in your current form or notification.</p>
+        <p className="mt-4 text-sm text-gray-600">Always use the dimensions and KB limit given in the current upload instructions.</p>
         <p className="mt-2 text-sm text-gray-600">
           Many images and no pixel requirement?{' '}
           <Link href="/tools/image-compressor" className="font-semibold text-blue-700 hover:underline">

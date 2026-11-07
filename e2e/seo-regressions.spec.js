@@ -237,7 +237,7 @@ test('unknown URLs get a real 404 with full navigation and no ads', async ({ pag
   await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
 });
 
-test('tool pages carry server-rendered help, and the official-limit note only where form limits apply', async ({ request }, testInfo) => {
+test('tool pages carry server-rendered help, and the upload-limit note only where form limits apply', async ({ request }, testInfo) => {
   desktopOnly(testInfo);
 
   const words = (html) =>
@@ -249,12 +249,12 @@ test('tool pages carry server-rendered help, and the official-limit note only wh
 
   for (const path of ['/tools/png-to-jpg', '/tools/jpg-to-png', '/tools/webp-to-jpg', '/tools/heic-to-jpg', '/tools/rotate-pdf', '/tools/split-pdf', '/tools/organize-pdf', '/tools/add-page-numbers']) {
     const html = await (await request.get(path)).text();
-    expect(html, path).not.toContain('latest official notification');
+    expect(html, path).not.toContain('latest upload instructions');
     expect(words(html), `${path} needs substantial static text`).toBeGreaterThan(700);
   }
 
   for (const path of ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/photo-signature-joiner']) {
     const html = await (await request.get(path)).text();
-    expect(html, path).toContain('latest official notification');
+    expect(html, path).toContain('latest upload instructions');
   }
 });
