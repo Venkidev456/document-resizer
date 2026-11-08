@@ -74,7 +74,7 @@ export default function GuidesPage() {
             <p className="text-sm text-gray-700 mb-4">
               Print sizes are measured in millimetres, uploads in pixels and KB. Learn how they relate and how to resize to exact numbers.
             </p>
-            <Link href="/guides/passport-vs-exam-photo" className="text-blue-600 font-semibold text-sm">
+            <Link href="/guides/printed-passport-photo-vs-upload-photo" className="text-blue-600 font-semibold text-sm">
               Compare printed and upload photo sizes →
             </Link>
           </div>

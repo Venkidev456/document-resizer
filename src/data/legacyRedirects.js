@@ -101,7 +101,7 @@ const STATIC_LEGACY = {
   '/features': '/',
   '/search': '/tools',
   // Guides from the old SPA that no longer exist — send to the closest current guide.
-  '/guides/getting-started': '/guides/passport-vs-exam-photo',
+  '/guides/getting-started': '/guides/printed-passport-photo-vs-upload-photo',
   '/guides/exam-prep-tips': '/guides',
   '/guides/common-mistakes': '/guides/photo-rejection-reasons',
   '/guides/mobile-vs-desktop': '/guides/live-photo-capture-guide',
@@ -109,7 +109,10 @@ const STATIC_LEGACY = {
   '/guides/ssc-signature-guidelines': '/guides/signature-size-for-online-forms',
   '/guides/upsc-photo-resize': '/tools/resize-image-to-kb',
   '/guides/rrb-photo-resize': '/guides/photo-rejection-reasons',
-  '/guides/neet-jee-photo-guidelines': '/guides/name-and-date-on-exam-photo',
+  '/guides/neet-jee-photo-guidelines': '/guides/add-name-and-date-on-photo',
+  // Guides renamed to general-purpose slugs.
+  '/guides/passport-vs-exam-photo': '/guides/printed-passport-photo-vs-upload-photo',
+  '/guides/name-and-date-on-exam-photo': '/guides/add-name-and-date-on-photo',
 };
 
 export function getLegacyRedirectMap() {
@@ -138,6 +141,7 @@ export function getLegacyRedirectMap() {
   map['/guides/category'] = '/guides';
   map['/guides/category/:slug'] = '/guides';
   map['/tools/ssc-photo-resizer'] = '/tools/signature-resize?min=10&max=20';
+  map['/tools/pan-card-photo-resize'] = '/tools/resize-image-to-kb';
   map['/guides/bank-exam-document-upload'] = '/guides/handwritten-declaration-thumb-impression';
   return map;
 }

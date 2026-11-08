@@ -9,7 +9,7 @@ export interface Guide {
   /** Short label for navigation lists. */
   shortTitle?: string;
   description: string;
-  category: 'comparison' | 'exam-specific' | 'technique' | 'guidance';
+  category: 'comparison' | 'form-rules' | 'technique' | 'guidance';
   /** /tools paths shown as "Tools for this guide"; noindexed tools are skipped. */
   relatedTools?: string[];
   /** ISO dates; `updated` defaults to CONTENT_UPDATED. */
@@ -22,7 +22,7 @@ export interface Guide {
 
 export const GUIDES: Guide[] = [
   {
-    slug: 'passport-vs-exam-photo',
+    slug: 'printed-passport-photo-vs-upload-photo',
     title: 'Printed Passport Photo vs Upload Photo: mm, Pixels & KB',
     shortTitle: 'Passport vs Upload Photo',
     description: 'A printed passport photo and an upload photo follow different rules. Learn how millimetres, pixels, DPI and KB relate, and how to turn one into the other.',
@@ -574,7 +574,7 @@ Renaming \`IMG_1234.HEIC\` to \`IMG_1234.jpg\` does not change the format inside
 `,
   },
   {
-    slug: 'name-and-date-on-exam-photo',
+    slug: 'add-name-and-date-on-photo',
     title: 'How to Add Name and Date on a Photo for Upload',
     shortTitle: 'Name & Date on Photo',
     description: 'When a form asks for your name and "date of photo" on the photograph, what it usually expects, how to add it neatly, and mistakes that lead to rejection.',

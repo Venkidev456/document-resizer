@@ -48,7 +48,7 @@ The canonical host is **https://www.kbsnap.in**. `kbsnap.in` URLs 301 to it (`sr
 5. URL Inspection → Request indexing for the homepage, one tool page (e.g. `/tools/compress-pdf`) and one exam page (e.g. `/resize/ssc-selection-post`)
 6. Search `site:kbsnap.in` in Google and compare with the URLs in the sitemap
 
-`/tools/pan-card-photo-resize` is intentionally `noindex` (and not in the sitemap) until its sizes are checked against Protean/UTIITSL; see `NOINDEX_STATIC_TOOL_PATHS` in `src/lib/indexing.ts`.
+`/tools/pan-card-photo-resize` was removed and 301-redirects to `/tools/resize-image-to-kb`. The guides `/guides/passport-vs-exam-photo` and `/guides/name-and-date-on-exam-photo` were renamed to `/guides/printed-passport-photo-vs-upload-photo` and `/guides/add-name-and-date-on-photo` (301). Old URLs showing as "Page with redirect" in GSC is expected.
 
 **Actions in GSC:**
 ```

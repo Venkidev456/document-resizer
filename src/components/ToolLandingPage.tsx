@@ -22,7 +22,7 @@ const TOOL_GUIDES: Partial<Record<LandingPage['tool']['kind'], string[]>> = {
   'resize-image': ['kb-pixels-dpi-explained', 'reduce-photo-size-in-kb-on-phone'],
   watermark: ['compress-pdf-for-online-application', 'scan-documents-with-phone'],
   'photo-signature-joiner': ['how-to-scan-signature', 'kb-pixels-dpi-explained'],
-  'passport-photo': ['passport-vs-exam-photo', 'kb-pixels-dpi-explained'],
+  'passport-photo': ['printed-passport-photo-vs-upload-photo', 'kb-pixels-dpi-explained'],
 };
 
 export default function ToolLandingPage({ page }: { page: LandingPage }) {

@@ -47,7 +47,7 @@ const TOOLS = [
     files: async () => [{ name: 'scan.png', mimeType: 'image/png', buffer: createPngBuffer(300, 400) }],
     download: 'Download PDF',
   },
-  ...['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/pan-card-photo-resize'].map((path) => ({
+  ...['/tools/resize-image-to-kb', '/tools/signature-resize'].map((path) => ({
     path,
     files: async () => [{ name: 'photo.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800) }],
     download: 'Download JPG',

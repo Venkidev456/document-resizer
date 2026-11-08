@@ -52,12 +52,8 @@ test('ads load only on content pages: not on 404, contact, privacy or terms', as
   }
 });
 
-test('noindexed tools are ad-free; removed exam guides and pages redirect', async ({ page, request }, testInfo) => {
+test('removed exam guides and pages redirect', async ({ request }, testInfo) => {
   desktopOnly(testInfo);
-
-  await page.goto('/tools/pan-card-photo-resize');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
-  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
 
   for (const [source, target] of [
     ['/guides/upsc-photo-resize', '/tools/resize-image-to-kb'],
@@ -65,6 +61,9 @@ test('noindexed tools are ad-free; removed exam guides and pages redirect', asyn
     ['/guides/bank-exam-document-upload', '/guides/handwritten-declaration-thumb-impression'],
     ['/resize/ssc-selection-post', '/tools/resize-image-to-kb'],
     ['/exams/police', '/tools'],
+    ['/tools/pan-card-photo-resize', '/tools/resize-image-to-kb'],
+    ['/guides/passport-vs-exam-photo', '/guides/printed-passport-photo-vs-upload-photo'],
+    ['/guides/name-and-date-on-exam-photo', '/guides/add-name-and-date-on-photo'],
   ]) {
     const response = await request.get(source);
     expect(new URL(response.url()).pathname, source).toBe(target);

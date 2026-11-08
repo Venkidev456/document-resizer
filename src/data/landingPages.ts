@@ -468,7 +468,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { href: '/tools/resize-image-to-kb', label: 'Resize image in KB', description: 'Set the pixels and KB limit without adding text.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport size photo maker', description: '35×45 mm photos and printable sheets.' },
       { href: '/tools/photo-size-checker', label: 'Photo size checker', description: 'Check the finished file before you upload it.' },
-      { href: '/guides/name-and-date-on-exam-photo', label: 'Name and date on photo guide', description: 'Formats and common mistakes.' },
+      { href: '/guides/add-name-and-date-on-photo', label: 'Name and date on photo guide', description: 'Formats and common mistakes.' },
     ],
   },
   {

@@ -1,5 +1,5 @@
 // Single source of truth for the tool menus (navbar, /tools hub, 404 page). Only list live, indexable,
-// general-purpose tools; noindexed legacy routes (NOINDEX_STATIC_TOOL_PATHS) stay reachable by URL only.
+// general-purpose tools; noindexed routes (NOINDEX_STATIC_TOOL_PATHS) stay reachable by URL only.
 
 export interface CatalogTool {
   href: string;

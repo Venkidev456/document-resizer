@@ -254,7 +254,7 @@ export default function ResizeImageToKBPage() {
           </div>
         </div>
       </section>
-      <ToolGuides slugs={['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'photo-rejection-reasons', 'passport-vs-exam-photo']} />
+      <ToolGuides slugs={['reduce-photo-size-in-kb-on-phone', 'kb-pixels-dpi-explained', 'photo-rejection-reasons', 'printed-passport-photo-vs-upload-photo']} />
     </main>
   );
 }
