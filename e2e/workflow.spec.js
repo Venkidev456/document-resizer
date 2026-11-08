@@ -39,7 +39,7 @@ test.describe('KbSnap - Tool Workflow', () => {
   });
 
   test('should handle guide page navigation', async ({ page }) => {
-    await page.goto('/guides/passport-vs-exam-photo');
+    await page.goto('/guides/printed-passport-photo-vs-upload-photo');
     await page.waitForLoadState('networkidle');
 
     await expect(page.locator('h1').filter({ hasText: 'Passport' })).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('KbSnap - Tool Workflow', () => {
 
   test('should display multiple guides', async ({ page }) => {
     const guides = [
-      '/guides/passport-vs-exam-photo',
+      '/guides/printed-passport-photo-vs-upload-photo',
       '/guides/photo-rejection-reasons',
       '/guides/how-to-scan-signature'
     ];

@@ -73,7 +73,7 @@ function checkFormat(facts: UploadFacts): UploadCheck {
     level: 'fail',
     label: namedJpg
       ? `Named .${ext} but the file is really ${kind}. Portals that read the contents reject it.`
-      : `${kind} file. Most exam and job portals accept only JPG/JPEG.`,
+      : `${kind} file. Many upload forms accept only JPG/JPEG.`,
     fix: CONVERT_FIX[facts.kind],
   };
 }

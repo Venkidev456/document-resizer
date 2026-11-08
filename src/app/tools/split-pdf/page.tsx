@@ -112,7 +112,7 @@ const ARTICLE: ArticleSection[] = [
   {
     heading: 'When splitting helps',
     paragraphs: [
-      'Upload forms often ask for one specific document, such as a single marksheet, while your scanner app saved every certificate into one long PDF. Extract only the page the form wants instead of rescanning.',
+      'Upload forms often ask for one specific document, such as a single certificate, while your scanner app saved every certificate into one long PDF. Extract only the page the form wants instead of rescanning.',
       'Splitting also helps with per-file size limits. In a scanned PDF almost all of the size comes from the page images, so the size is spread roughly evenly across pages: a 12-page scan of 6MB averages about 0.5MB per page, and splitting it every 4 pages gives files of roughly 2MB each. Check the size shown for each part before uploading.',
     ],
   },
@@ -173,8 +173,8 @@ export default function SplitPdfPage() {
         <div>
           <h2 className="text-2xl font-bold">Common uses</h2>
           <ul className="mt-5 list-disc space-y-3 pl-5 text-gray-700">
-            <li>Upload only the marksheet page from a combined certificate PDF.</li>
-            <li>Separate Aadhaar front and back into two files for a form.</li>
+            <li>Upload only the one page a form asks for from a combined scan.</li>
+            <li>Separate the front and back of a scanned ID card into two files for a form.</li>
             <li>Remove blank or extra pages before submitting.</li>
             <li>Break a large scan into parts that fit a portal’s size limit.</li>
           </ul>

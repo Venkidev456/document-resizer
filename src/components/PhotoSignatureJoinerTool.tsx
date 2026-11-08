@@ -18,7 +18,7 @@ import { joinPhotoAndSignature, type JoinLayout } from '@/processing/photoSignat
 const TOOL = 'photo-signature-joiner';
 const JOINER_NEXT_STEPS = [
   { href: '/tools/compress-pdf', label: 'Compress a certificate PDF' },
-  { href: '/tools/jpg-to-pdf', label: 'Convert a marksheet JPG to PDF' },
+  { href: '/tools/jpg-to-pdf', label: 'Convert a document photo to PDF' },
   { href: '/tools/add-name-date-on-photo', label: 'Add name and date on a photo' },
 ];
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';

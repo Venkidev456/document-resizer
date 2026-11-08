@@ -6,8 +6,8 @@ function formatMonthYear(isoDate: string): string {
 }
 
 /**
- * Privacy and independence notes shown under every tool. `formLimits` adds the freshness + "confirm the official
- * limit" note, which only belongs on tools used to meet a form's size rules (not on converters or PDF page tools).
+ * Privacy and independence notes shown under every tool. `formLimits` adds the freshness + "check the upload
+ * instructions" note, which only belongs on tools used to meet a form's size rules (not on converters or PDF page tools).
  */
 export default function TrustBlock({ updated = CONTENT_UPDATED, formLimits = false }: { updated?: string; formLimits?: boolean }) {
   return (
@@ -30,7 +30,7 @@ export default function TrustBlock({ updated = CONTENT_UPDATED, formLimits = fal
             <strong className="block text-gray-900">
               Updated <time dateTime={updated}>{formatMonthYear(updated)}</time>
             </strong>
-            Always confirm the size limit in the latest official notification.
+            Always check the size limit in the latest upload instructions you were given.
           </p>
         </div>
       )}
@@ -38,7 +38,7 @@ export default function TrustBlock({ updated = CONTENT_UPDATED, formLimits = fal
         <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-gray-700" aria-hidden="true" />
         <p>
           <strong className="block text-gray-900">Independent tool</strong>
-          KbSnap is not affiliated with any government body, exam authority or recruiter.
+          KbSnap is not affiliated with any website or organisation that asks you to upload files.
         </p>
       </div>
     </aside>

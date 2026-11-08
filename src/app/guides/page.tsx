@@ -9,7 +9,7 @@ const DESCRIPTION = PAGE_META['/guides'].description;
 export const metadata: Metadata = {
   title: PAGE_META['/guides'].title,
   description: DESCRIPTION,
-  keywords: 'photo rejected, photo size guide, compress pdf guide, scan documents with phone',
+  keywords: 'photo size in kb, kb vs pixels vs dpi, compress pdf guide, scan documents with phone, heic to jpg',
   alternates: {
     canonical: '/guides',
   },
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 const TOPICS: { category: Guide['category']; heading: string; intro: string }[] = [
   { category: 'technique', heading: 'How-to guides', intro: 'Step-by-step techniques for photos, signatures, scans and PDFs.' },
-  { category: 'guidance', heading: 'Understand the rules', intro: 'What upload requirements mean and why files get rejected.' },
-  { category: 'comparison', heading: 'Comparisons', intro: 'Differences that often confuse applicants.' },
+  { category: 'guidance', heading: 'Understand file sizes and formats', intro: 'What pixel, KB and format requirements mean, and why uploads get rejected.' },
+  { category: 'comparison', heading: 'Comparisons', intro: 'Differences between print and digital sizes that are easy to mix up.' },
 ];
 
 export default function GuidesPage() {
@@ -35,7 +35,7 @@ export default function GuidesPage() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Guides & Tutorials</h1>
           <p className="text-lg text-blue-100">
-            Practical, tested advice for preparing photos, signatures and documents for online applications
+            Practical, tested advice for resizing, compressing, converting and scanning photos, signatures and PDFs
           </p>
         </div>
       </section>
@@ -72,17 +72,17 @@ export default function GuidesPage() {
           <div className="bg-blue-50 border-l-4 border-blue-600 rounded-lg p-6">
             <h3 className="font-bold text-lg mb-3">📐 Photo Dimensions</h3>
             <p className="text-sm text-gray-700 mb-4">
-              Forms ask for different photo sizes. Learn how millimetres, pixels and KB relate, and how to resize to the exact numbers.
+              Print sizes are measured in millimetres, uploads in pixels and KB. Learn how they relate and how to resize to exact numbers.
             </p>
-            <Link href="/guides/passport-vs-exam-photo" className="text-blue-600 font-semibold text-sm">
-              Compare passport and exam photo requirements →
+            <Link href="/guides/printed-passport-photo-vs-upload-photo" className="text-blue-600 font-semibold text-sm">
+              Compare printed and upload photo sizes →
             </Link>
           </div>
 
           <div className="bg-red-50 border-l-4 border-red-600 rounded-lg p-6">
             <h3 className="font-bold text-lg mb-3">🚫 Rejection Reasons</h3>
             <p className="text-sm text-gray-700 mb-4">
-              Understand why photos get rejected and how to avoid common mistakes that delay your application.
+              Understand why uploaded photos get rejected and how to fix the most common problems before you submit.
             </p>
             <Link href="/guides/photo-rejection-reasons" className="text-red-600 font-semibold text-sm">
               See common photo rejection reasons →
@@ -92,7 +92,7 @@ export default function GuidesPage() {
           <div className="bg-green-50 border-l-4 border-green-600 rounded-lg p-6">
             <h3 className="font-bold text-lg mb-3">✍️ Signature Guidelines</h3>
             <p className="text-sm text-gray-700 mb-4">
-              Many exams require signatures. Learn the right format and how to prepare your signature image.
+              Photograph or scan a handwritten signature so it stays clear and sharp at small sizes and low KB limits.
             </p>
             <Link href="/guides/how-to-scan-signature" className="text-green-600 font-semibold text-sm">
               Get signature scanning tips →
@@ -102,7 +102,7 @@ export default function GuidesPage() {
           <div className="bg-purple-50 border-l-4 border-purple-600 rounded-lg p-6">
             <h3 className="font-bold text-lg mb-3">🛠️ File Size</h3>
             <p className="text-sm text-gray-700 mb-4">
-              Each exam requires a specific file size range. Discover how compression works without losing quality.
+              File size, pixel size and DPI are three different things. Learn which one an upload actually checks.
             </p>
             <Link href="/guides/kb-pixels-dpi-explained" className="text-purple-600 font-semibold text-sm">
               Learn how KB, pixels and DPI relate →

@@ -163,7 +163,7 @@ export default function ImageCompressorPage() {
       <section className="mx-auto max-w-5xl px-4 pb-10">
         <h2 className="text-2xl font-bold">Compress to an exact size for a form</h2>
         <p className="mt-3 max-w-3xl leading-7 text-gray-700">
-          Government and exam portals usually need exact pixels as well as a KB limit. Resize Image in KB crops to
+          Some upload forms need exact pixels as well as a KB limit. Resize Image in KB crops to
           the pixels and compresses to the limit in one step. Pick the limit to start with it selected:
         </p>
         <div className="mt-5 flex flex-wrap gap-3">

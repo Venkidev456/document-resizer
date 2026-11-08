@@ -137,8 +137,8 @@ export default function MergePdfPage() {
         <div>
           <h2 className="text-2xl font-bold">Common uses</h2>
           <ul className="mt-5 list-disc space-y-3 pl-5 text-gray-700">
-            <li>All 10th/12th and degree marksheets in one upload for a job application.</li>
-            <li>Aadhaar front and back, or ID and address proof, as a single PDF.</li>
+            <li>Several certificates or receipts in one file for a single upload box.</li>
+            <li>The front and back of an ID card, or an ID and an address proof, as a single PDF.</li>
             <li>Salary slips or bank statements for a loan application.</li>
             <li>Assignment pages photographed on a phone, submitted as one file.</li>
           </ul>

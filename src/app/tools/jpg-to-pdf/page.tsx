@@ -56,7 +56,7 @@ const faqItems = [
   },
   {
     question: 'Which page size should I choose?',
-    answer: 'A4 suits most Indian government and exam portals. "Same as image" keeps each page exactly the size of its image. Images are always fitted without stretching.',
+    answer: 'A4 suits most printing and document uploads; choose Letter if the recipient uses US paper sizes. "Same as image" keeps each page exactly the size of its image. Images are always fitted without stretching.',
   },
   {
     question: 'Will the PDF be exactly 200KB?',
@@ -158,9 +158,9 @@ export default function JpgToPdfPage() {
           </ol>
         </div>
         <div className="border-l-4 border-amber-500 bg-amber-50 p-6">
-          <h2 className="text-xl font-bold text-amber-950">Combining certificates or marksheets?</h2>
+          <h2 className="text-xl font-bold text-amber-950">Combining scanned documents?</h2>
           <p className="mt-3 leading-7 text-amber-900">
-            Put the pages in the order the form expects and check the official application instructions for the required file size. If you already have a large PDF, use{' '}
+            Put the pages in the order the form expects and check the upload instructions for the required file size. If you already have a large PDF, use{' '}
             <Link href="/tools/compress-pdf" className="font-semibold underline">Compress PDF</Link> instead.
           </p>
         </div>

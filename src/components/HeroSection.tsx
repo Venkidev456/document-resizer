@@ -8,6 +8,7 @@ const TASKS = [
   { href: '/tools/compress-pdf', label: 'Compress PDF' },
   { href: '/tools/merge-pdf', label: 'Merge PDF' },
   { href: '/tools/jpg-to-pdf', label: 'JPG to PDF' },
+  { href: '/tools', label: 'All tools' },
 ];
 
 export default function HeroSection() {
@@ -37,7 +38,7 @@ export default function HeroSection() {
           ))}
         </ul>
 
-        <div role="group" aria-label="Popular tasks" className="mb-6 sm:mb-8">
+        <div role="group" aria-label="Popular tasks">
           <ul className="grid auto-rows-fr grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
             {TASKS.map((task, index) => (
               <li key={task.href} className="flex">
@@ -54,29 +55,6 @@ export default function HeroSection() {
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white border-opacity-20 bg-white bg-opacity-10 p-4 backdrop-blur-sm sm:p-6">
-          <p className="text-center text-xs text-blue-100 mb-3">Popular choices:</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {['Resize image in KB', 'Signature resize', 'Compress PDF', 'JPG to PDF'].map((label) => (
-              <a
-                key={label}
-                href={
-                  label === 'Resize image in KB'
-                    ? '/tools/resize-image-to-kb'
-                    : label === 'Signature resize'
-                      ? '/tools/signature-resize'
-                      : label === 'Compress PDF'
-                        ? '/tools/compress-pdf'
-                        : '/tools/jpg-to-pdf'
-                }
-                className="whitespace-nowrap rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs text-white transition hover:bg-opacity-30"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
         </div>
       </div>
     </section>

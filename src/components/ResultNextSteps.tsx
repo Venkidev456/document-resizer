@@ -13,10 +13,10 @@ export interface NextStep {
 export const EXAM_NEXT_STEPS: NextStep[] = [
   { href: '/tools/photo-signature-joiner', label: 'Join photo + signature in one image' },
   { href: '/tools/compress-pdf', label: 'Compress a certificate PDF' },
-  { href: '/tools/jpg-to-pdf', label: 'Convert a marksheet JPG to PDF' },
+  { href: '/tools/jpg-to-pdf', label: 'Convert a document photo to PDF' },
 ];
 
-const DEFAULT_SHARE_TEXT = 'Resize exam photos, signatures and PDFs to the exact KB size. Free, and files stay on your phone:';
+const DEFAULT_SHARE_TEXT = 'Resize photos, signatures and PDFs to the exact KB size. Free, and files stay on your phone:';
 
 /**
  * Shown on a successful result: "next step" links to the tool usually needed after this one,

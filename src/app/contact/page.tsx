@@ -54,7 +54,7 @@ export default function ContactPage() {
           <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
             <h3 className="font-bold text-lg mb-2 text-gray-900">📄 Rejected Upload</h3>
             <p className="text-sm text-gray-700">
-              Tell us when a portal rejected a file made with KbSnap.
+              Tell us when a website rejected a file made with KbSnap.
             </p>
           </div>
           <div className="bg-amber-50 p-6 rounded-lg border border-amber-200">
@@ -75,7 +75,7 @@ export default function ContactPage() {
         <section className="mb-12 rounded-lg border border-gray-200 bg-gray-50 p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-3">What We Can Help With</h2>
           <p className="text-gray-700 mb-3">
-            Contact us about technical problems, files a portal rejected, tool ideas and improvements to KbSnap. Include the tool you used, your browser or device, the size limit your form gives, and any error message so we can reproduce the issue.
+            Contact us about technical problems, files a website rejected, tool ideas and improvements to KbSnap. Include the tool you used, your browser or device, the size limit you were given, and any error message so we can reproduce the issue.
           </p>
           <p className="text-gray-700">
             For photo and document preparation advice, browse our <a href="/guides" className="text-blue-600 hover:underline">photo, signature and PDF guides</a> first. They cover common rejection reasons, signature scanning and PDF compression.

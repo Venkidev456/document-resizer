@@ -22,7 +22,7 @@ const ROUTES = [
   '/tools/jpg-to-webp',
   '/tools/add-watermark',
   '/tools/resize-image-to-kb?size=50',
-  '/guides/passport-vs-exam-photo',
+  '/guides/printed-passport-photo-vs-upload-photo',
 ];
 
 test.beforeEach(async ({ page }) => {

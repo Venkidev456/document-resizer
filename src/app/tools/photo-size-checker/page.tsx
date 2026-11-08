@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     'image size checker',
     'signature size checker',
     'check photo pixel size online',
-    'exam photo checker',
+    'photo upload checker',
   ],
   alternates: { canonical: '/tools/photo-size-checker' },
   openGraph: {

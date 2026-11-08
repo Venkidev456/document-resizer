@@ -52,12 +52,8 @@ test('ads load only on content pages: not on 404, contact, privacy or terms', as
   }
 });
 
-test('noindexed tools are ad-free; removed exam guides and pages redirect', async ({ page, request }, testInfo) => {
+test('removed exam guides and pages redirect', async ({ request }, testInfo) => {
   desktopOnly(testInfo);
-
-  await page.goto('/tools/pan-card-photo-resize');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
-  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
 
   for (const [source, target] of [
     ['/guides/upsc-photo-resize', '/tools/resize-image-to-kb'],
@@ -65,6 +61,9 @@ test('noindexed tools are ad-free; removed exam guides and pages redirect', asyn
     ['/guides/bank-exam-document-upload', '/guides/handwritten-declaration-thumb-impression'],
     ['/resize/ssc-selection-post', '/tools/resize-image-to-kb'],
     ['/exams/police', '/tools'],
+    ['/tools/pan-card-photo-resize', '/tools/resize-image-to-kb'],
+    ['/guides/passport-vs-exam-photo', '/guides/printed-passport-photo-vs-upload-photo'],
+    ['/guides/name-and-date-on-exam-photo', '/guides/add-name-and-date-on-photo'],
   ]) {
     const response = await request.get(source);
     expect(new URL(response.url()).pathname, source).toBe(target);
@@ -237,7 +236,7 @@ test('unknown URLs get a real 404 with full navigation and no ads', async ({ pag
   await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
 });
 
-test('tool pages carry server-rendered help, and the official-limit note only where form limits apply', async ({ request }, testInfo) => {
+test('tool pages carry server-rendered help, and the upload-limit note only where form limits apply', async ({ request }, testInfo) => {
   desktopOnly(testInfo);
 
   const words = (html) =>
@@ -249,12 +248,12 @@ test('tool pages carry server-rendered help, and the official-limit note only wh
 
   for (const path of ['/tools/png-to-jpg', '/tools/jpg-to-png', '/tools/webp-to-jpg', '/tools/heic-to-jpg', '/tools/rotate-pdf', '/tools/split-pdf', '/tools/organize-pdf', '/tools/add-page-numbers']) {
     const html = await (await request.get(path)).text();
-    expect(html, path).not.toContain('latest official notification');
+    expect(html, path).not.toContain('latest upload instructions');
     expect(words(html), `${path} needs substantial static text`).toBeGreaterThan(700);
   }
 
   for (const path of ['/tools/resize-image-to-kb', '/tools/signature-resize', '/tools/photo-signature-joiner']) {
     const html = await (await request.get(path)).text();
-    expect(html, path).toContain('latest official notification');
+    expect(html, path).toContain('latest upload instructions');
   }
 });

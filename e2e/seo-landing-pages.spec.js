@@ -22,7 +22,7 @@ const LANDING_SLUGS = [
 ];
 
 const LEGACY_REDIRECTS = [
-  ['/guides/getting-started', '/guides/passport-vs-exam-photo'],
+  ['/guides/getting-started', '/guides/printed-passport-photo-vs-upload-photo'],
   ['/resizer/ssc-cgl-signature/', '/tools/signature-resize'],
   ['/resizer/maharashtra-police-signature/', '/tools/signature-resize'],
   ['/resizer/upsc-ias-photo', '/tools/resize-image-to-kb'],

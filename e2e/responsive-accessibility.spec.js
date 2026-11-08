@@ -68,7 +68,7 @@ test.describe('KbSnap - Responsive & Accessibility', () => {
   });
 
   test('guide pages should be properly structured', async ({ page }) => {
-    await page.goto('/guides/passport-vs-exam-photo');
+    await page.goto('/guides/printed-passport-photo-vs-upload-photo');
     await page.waitForLoadState('networkidle');
     
     // Check for main content

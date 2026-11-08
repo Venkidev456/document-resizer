@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     'reduce pdf size',
     'compress pdf to 100kb',
     'compress pdf to 200kb',
-    'compress pdf for exam form',
+    'compress pdf for upload',
     'reduce pdf size for online application',
   ],
   alternates: {
@@ -156,8 +156,8 @@ export default function CompressPdfPage() {
             <li><strong>4. Download:</strong> check the actual compressed size before saving.</li>
           </ol>
           <p className="mt-6 text-sm text-gray-600">
-            Need to reduce a certificate PDF before uploading? This tool works well for exam and
-            government application forms with strict size limits.
+            Need to reduce a scanned PDF before uploading or emailing it? Set the limit the website or mail
+            service gives, and the tool shows whether the result fits before you download.
           </p>
         </div>
         <div className="border-l-4 border-amber-500 bg-amber-50 p-6">
