@@ -262,8 +262,8 @@ async function GuidePage({ params }: GuidePageProps) {
 
               {!isGuideIndexable(guide) && (
                 <p className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="guide-unverified">
-                  This guide has not yet been re-checked against the current official notification. Rules change between
-                  recruitment cycles, so confirm every size and rule in your notification before you upload.
+                  This guide has not yet been re-checked against the current official instructions. Rules change over
+                  time, so confirm every size and rule in the instructions you were given before you upload.
                 </p>
               )}
 

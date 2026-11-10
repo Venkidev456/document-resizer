@@ -14,9 +14,9 @@ export const PAGE_META = {
       'Resize photos and signatures to the exact KB and pixels, compress, merge and convert PDFs, and check a file before you upload it. Free, nothing uploaded.',
   },
   '/tools': {
-    title: withBrand('Free Photo, Signature & PDF Tools for Online Forms'),
+    title: withBrand('Free Online Image, Signature & PDF Tools'),
     description:
-      'Resize images in KB, compress PDFs, make JPG to PDF, convert HEIC and WebP, and prepare photos and signatures for online forms. Files stay on your device.',
+      'Resize images in KB, compress, merge and split PDFs, convert HEIC, PNG and WebP, and clean up signatures. Every tool runs in your browser; nothing is uploaded.',
   },
   '/tools/resize-image-to-kb': {
     title: withBrand('Reduce Image Size in KB — Resize Photo to Any KB'),
@@ -36,7 +36,7 @@ export const PAGE_META = {
   '/tools/signature-resize': {
     title: withBrand('Signature Resize Online — Clean Paper, Exact KB'),
     description:
-      'Resize, crop and clean a handwritten signature for exam and government forms. Turn grey paper white and set exact pixels and KB, without uploading it.',
+      'Resize, crop and clean a photographed or scanned signature. Turn grey paper white and set the exact pixels and KB you need, without uploading it.',
   },
   '/tools/jpg-to-pdf': {
     title: withBrand('JPG to PDF Under 50KB, 100KB, 300KB or 500KB'),
@@ -91,17 +91,17 @@ export const PAGE_META = {
   '/guides': {
     title: withBrand('Photo, Signature & Document Upload Guides'),
     description:
-      'Practical guides for online application uploads: reduce photo size in KB, scan documents with your phone, compress PDFs, fix HEIC photos and avoid rejections.',
+      'Practical guides for image and PDF files: reduce photo size in KB, scan documents with your phone, compress PDFs, convert HEIC photos and fix rejected uploads.',
   },
   '/faq': {
     title: withBrand('Photo, Signature & PDF FAQ: Sizes, KB, Privacy'),
     description:
-      'Answers about photo and signature sizes, KB limits, image privacy, JPG conversion and PDF compression for online application forms.',
+      'Answers about how KbSnap processes files, supported formats and limits, KB targets, transparency, PDF compression and how to report a problem.',
   },
   '/about': {
     title: 'About KbSnap — Free, Private Photo and PDF Tools',
     description:
-      'Who builds KbSnap and how it works: free, privacy-first tools that resize photos, signatures and PDFs to the size online forms ask for, in your browser.',
+      'Who builds KbSnap and how it works: free, privacy-first tools that resize, compress and convert images, signatures and PDFs in your browser.',
   },
   '/contact': {
     title: 'Contact KbSnap — Report a Problem or Get Help',

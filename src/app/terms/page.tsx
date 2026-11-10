@@ -61,9 +61,9 @@ export default function TermsPage() {
               the Service.
             </p>
             <p className="text-gray-700 mt-2">
-              <strong>No Guarantee of Pass/Fail:</strong> While we strive for accuracy, KbSnap.in does not guarantee that
-              processed images will be accepted by exam portals. Exam requirements may change, and portal systems vary. We
-              recommend verifying your exam's requirements independently.
+              <strong>No Guarantee of Acceptance:</strong> While we strive for accuracy, KbSnap.in does not guarantee that
+              processed files will be accepted by any website, form or recipient. Upload requirements differ between sites
+              and may change, so check the requirements you were given before submitting a file.
             </p>
           </section>
 
@@ -78,9 +78,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-bold mb-3">5. Accuracy of Materials</h2>
             <p className="text-gray-700">
-              We strive to provide accurate exam specifications, but we do not guarantee the completeness or accuracy of
-              all information. Exam requirements change frequently. Always verify specifications on official exam portals
-              before submitting documents.
+              We strive to keep our tool descriptions and guides accurate, but we do not guarantee the completeness or
+              accuracy of all information. KbSnap does not publish the requirements of any particular website or
+              organisation; always confirm sizes and formats in the official instructions you were given before submitting
+              documents.
             </p>
           </section>
 

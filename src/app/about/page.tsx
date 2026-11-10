@@ -56,13 +56,13 @@ export default function AboutPage() {
     },
     {
       icon: '⚡',
-      title: 'Fast',
-      description: 'Most photos are ready in a second or two. No waiting, no queues, no registration needed.',
+      title: 'No Upload Queue',
+      description: 'Processing starts on your device as soon as you add a file. There is no server queue and no registration.',
     },
     {
       icon: '💯',
       title: 'Checked Before Download',
-      description: 'Every output is checked against the pixel size and KB range you choose, with a clear pass/fail result before you download.',
+      description: 'The size tools show the final pixel size and KB of every result, with a pass/fail check against the limits you set, before you download.',
     },
     {
       icon: '🎁',
@@ -83,7 +83,7 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">About KbSnap.in</h1>
           <p className="text-lg text-blue-100 mb-4">
-            Helping people prepare photos, signatures and documents that meet the size rules of online forms.
+            Free, private tools to resize, compress and convert images, signatures and PDFs, right in your browser.
           </p>
         </div>
       </section>
@@ -97,10 +97,10 @@ export default function AboutPage() {
             passionate about building simple tools that are genuinely useful to people in their everyday tasks.
           </p>
           <p>
-            I built KbSnap after seeing how often applicants lose time — and sometimes a deadline — because a photo or
-            signature upload was rejected for being a few pixels or kilobytes outside the portal&apos;s rules. I wanted a
-            tool that keeps documents on your own device and shows the exact pixel and KB size before you download, so I
-            built one that runs entirely in your browser.
+            I built KbSnap after seeing how often people lose time because a photo, signature or PDF is a few pixels or
+            kilobytes outside a website&apos;s upload rules, and how often the usual fix means sending personal documents
+            to an unknown server. I wanted a tool that keeps documents on your own device and shows the exact pixel and
+            KB size before you download, so I built one that runs entirely in your browser.
           </p>
           <p>
             I write the guides, test every tool with real photos and documents, and fix every reported problem myself.
@@ -115,10 +115,10 @@ export default function AboutPage() {
         <div className="bg-blue-50 border-l-4 border-blue-600 rounded-lg p-8 mb-12">
           <h2 className="text-2xl font-bold mb-4">Our Mission</h2>
           <p className="text-gray-700 text-lg leading-relaxed mb-4">
-            A rejected upload shouldn&apos;t cost you a deadline. Many applications get stuck not because of the applicant, but because a photo, signature or PDF is a few pixels or kilobytes outside the form&apos;s rules.
+            A file that is too big, in the wrong format or the wrong shape shouldn&apos;t hold you up. Upload boxes, email attachments and websites all have limits, and a photo, signature or PDF is often a few pixels or kilobytes outside them.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
-            KbSnap.in exists to solve this problem. It is a free, privacy-first set of tools that resizes and compresses photos, signatures and PDFs to the exact pixel size and KB limit your form gives, so you can get back to the application itself.
+            KbSnap.in exists to solve this problem. It is a free, privacy-first set of tools that resizes, compresses and converts images, signatures and PDFs to the exact pixel size, KB limit and format you need, without sending your files anywhere.
           </p>
         </div>
       </section>
@@ -160,7 +160,7 @@ export default function AboutPage() {
             <div>
               <h3 className="text-lg font-bold mb-2">Client-Side Processing</h3>
               <p className="text-gray-700">
-                We use modern Web APIs (Canvas API, ImageData) to process images entirely in your browser. Your photos never leave your device.
+                Images are decoded and re-encoded with the browser&apos;s Canvas API, PDF pages are rendered with pdf.js, and PDFs are assembled with pdf-lib. Heavy jobs run in Web Workers so the page stays responsive. Your files never leave your device.
               </p>
             </div>
             <div>
@@ -178,7 +178,7 @@ export default function AboutPage() {
             <div>
               <h3 className="text-lg font-bold mb-2">Responsive Design</h3>
               <p className="text-gray-700">
-                Works seamlessly on mobile, tablet, and desktop — upload from your phone and download ready for submission.
+                Works on mobile, tablet and desktop. Pick a file from your phone and save the result straight back to it.
               </p>
             </div>
           </div>
@@ -190,8 +190,8 @@ export default function AboutPage() {
         <h2 className="text-3xl font-bold mb-6">How We Build and Maintain the Tools and Guides</h2>
         <div className="space-y-4 text-gray-700 leading-relaxed">
           <p>
-            Upload rules differ from form to form and change from year to year, so KbSnap does not tell you what your
-            form requires. Instead, every tool lets you type the exact numbers from your own instructions and shows
+            Upload rules differ from site to site and change over time, so KbSnap does not tell you what a particular
+            website requires. Instead, every tool lets you type the exact numbers from your own instructions and shows
             whether the finished file meets them. Here is how we keep the site useful:
           </p>
           <ul className="list-disc pl-6 space-y-2">
@@ -204,13 +204,13 @@ export default function AboutPage() {
               <time dateTime={CONTENT_UPDATED}>{reviewedOn}</time>. Each guide shows the date it was last updated.
             </li>
             <li>
-              <strong>Corrections:</strong> if a portal rejects a file made with KbSnap, or a guide is wrong or out of
+              <strong>Corrections:</strong> if a website rejects a file made with KbSnap, or a guide is wrong or out of
               date, please <a href="/contact" className="text-blue-700 underline">tell us</a>. We read every report and
               fix the tool or the guide.
             </li>
             <li>
-              <strong>Independence:</strong> KbSnap is not affiliated with any government body, exam authority or
-              recruiter. Always confirm the final requirement in your form&apos;s official instructions.
+              <strong>Independence:</strong> KbSnap is not affiliated with any website or organisation whose upload
+              rules you may be following. Always confirm the final requirement in the instructions you were given.
             </li>
           </ul>
         </div>
@@ -253,19 +253,19 @@ export default function AboutPage() {
         <h2 className="text-3xl font-bold mb-8">Who Uses KbSnap</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border-l-4 border-blue-600">
-            <div className="text-3xl mb-3">🎓</div>
-            <h3 className="font-bold mb-2">Applicants</h3>
-            <p className="text-sm text-gray-700">Job, exam, admission and scholarship forms with strict photo and document limits.</p>
+            <div className="text-3xl mb-3">📤</div>
+            <h3 className="font-bold mb-2">Uploads with size limits</h3>
+            <p className="text-sm text-gray-700">Any upload box that asks for a set pixel size, file format or maximum KB for a photo, signature or document.</p>
           </div>
           <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border-l-4 border-green-600">
-            <div className="text-3xl mb-3">🏛️</div>
-            <h3 className="font-bold mb-2">Citizen services</h3>
-            <p className="text-sm text-gray-700">ID, certificate and KYC uploads where every file has a KB limit.</p>
+            <div className="text-3xl mb-3">✉️</div>
+            <h3 className="font-bold mb-2">Email and sharing</h3>
+            <p className="text-sm text-gray-700">Shrinking photos and scanned PDFs so they fit attachment limits and open on any device.</p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border-l-4 border-purple-600">
             <div className="text-3xl mb-3">💼</div>
             <h3 className="font-bold mb-2">Everyday documents</h3>
-            <p className="text-sm text-gray-700">Shrinking, converting and merging PDFs and photos for email and sharing.</p>
+            <p className="text-sm text-gray-700">Converting image formats and merging, splitting, rotating and numbering PDF pages.</p>
           </div>
         </div>
       </section>
@@ -278,7 +278,7 @@ export default function AboutPage() {
             We're here to help! Check our guides or reach out with feedback about improving KbSnap.
           </p>
           <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <a href="/guides/passport-vs-exam-photo" className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">
+            <a href="/guides" className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">
               Read Guides
             </a>
             <a href="/" className="px-8 py-3 bg-gray-700 text-white rounded-lg font-semibold hover:bg-gray-600 transition">

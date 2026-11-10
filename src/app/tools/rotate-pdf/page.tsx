@@ -25,7 +25,7 @@ const faqItems = [
   },
   {
     question: 'Is the rotation saved permanently?',
-    answer: 'Yes. The new PDF stores the rotation, so it opens the right way up in any viewer and in exam or job portals.',
+    answer: 'Yes. The new PDF stores the rotation, so it opens the right way up in any viewer and on any website you upload it to.',
   },
   {
     question: 'Can I rotate just one page?',

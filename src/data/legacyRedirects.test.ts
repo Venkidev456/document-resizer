@@ -69,6 +69,12 @@ describe('legacy redirects', () => {
     }
     expect(map['/guides/ssc-signature-guidelines']).toBe('/guides/signature-size-for-online-forms');
     expect(map['/guides/bank-exam-document-upload']).toBe('/guides/handwritten-declaration-thumb-impression');
+    expect(map['/guides/passport-vs-exam-photo']).toBe('/guides/printed-passport-photo-vs-upload-photo');
+    expect(map['/guides/name-and-date-on-exam-photo']).toBe('/guides/add-name-and-date-on-photo');
+  });
+
+  it('sends the removed PAN card page to the general resizer', () => {
+    expect(map['/tools/pan-card-photo-resize']).toBe('/tools/resize-image-to-kb');
   });
 
   it('produces permanent Next.js redirect rules', () => {

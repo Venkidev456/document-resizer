@@ -3,14 +3,14 @@ export const COMPRESS_PDF_GUIDE: { heading: string; paragraphs: string[] }[] = [
   {
     heading: 'Why a PDF is too big — and what actually shrinks it',
     paragraphs: [
-      'Almost all the weight in a document PDF comes from images: scanned pages, phone photos of certificates, or a signature pasted in at full camera resolution. The text itself takes very little space. That is why a one-page marksheet photographed on a modern phone can be 3–5MB, while a ten-page typed report is often under 200KB.',
+      'Almost all the weight in a document PDF comes from images: scanned pages, phone photos of certificates, or a signature pasted in at full camera resolution. The text itself takes very little space. That is why a one-page document photographed on a modern phone can be 3–5MB, while a ten-page typed report is often under 200KB.',
       'KbSnap first recompresses only the images inside the PDF and leaves the text layer alone, so typed text stays sharp and selectable. If that is not enough to reach your limit, it renders each page as an image and compresses the pages instead. The result panel tells you which method was used, so you know whether the text can still be selected or searched.',
     ],
   },
   {
-    heading: 'Picking a target size for an application portal',
+    heading: 'Picking a target size for an upload or email limit',
     paragraphs: [
-      'Read the upload rules in the notification and choose the limit it states, not a smaller number. A certificate squeezed far below the limit can become hard to read, and the verifying officer still has to read it. For a single-page certificate or marksheet, 100KB or 200KB usually keeps the text clear. For a document with several pages, give each page roughly 30–60KB; if the total limit is too tight, upload only the pages the form asks for.',
+      'Read the upload rules and choose the limit they state, not a smaller number. A document squeezed far below the limit can become hard to read, and the person receiving it still has to read it. For a single scanned page, 100KB or 200KB usually keeps the text clear. For a document with several pages, give each page roughly 30–60KB; if the total limit is too tight, upload only the pages the form asks for.',
       'If the result says the target was not reached, try the next size up, or remove blank and duplicate pages before compressing. Password-protected PDFs have to be unlocked in your PDF viewer first.',
     ],
   },
@@ -24,8 +24,8 @@ export const COMPRESS_PDF_GUIDE: { heading: string; paragraphs: string[] }[] = [
 
 // Short answer box at the top of /tools/compress-pdf: which limit to pick and what usually fits.
 export const COMPRESS_PDF_QUICK_ANSWER: { limit: string; fits: string; href?: string }[] = [
-  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or a marksheet front and back', href: '/tools/compress-pdf?size=100' },
-  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a degree with marksheets or a multi-page letter', href: '/tools/compress-pdf?size=200' },
+  { limit: 'Up to 100KB', fits: '1–2 scanned pages, e.g. a single certificate or both sides of an ID card', href: '/tools/compress-pdf?size=100' },
+  { limit: 'Up to 200KB', fits: '3–5 scanned pages, e.g. a short contract or a multi-page letter', href: '/tools/compress-pdf?size=200' },
   { limit: 'Any other limit', fits: 'Pick 50KB, 300KB or 500KB in the tool, or type a custom size' },
 ];
 

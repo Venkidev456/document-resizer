@@ -10,11 +10,11 @@ import { getNoindexPaths, isGuideIndexable, isLandingIndexable } from './indexin
 const sitemapPaths = () => new Set(sitemap().map((entry) => entry.url.replace(SITE_URL, '') || '/'));
 
 describe('indexing rules', () => {
-  it('indexes exam-specific guides only when they cite a source', () => {
-    for (const guide of GUIDES.filter((g) => g.category === 'exam-specific')) {
+  it('indexes form-rules guides only when they cite a source', () => {
+    for (const guide of GUIDES.filter((g) => g.category === 'form-rules')) {
       expect(isGuideIndexable(guide), guide.slug).toBe((guide.sources?.length ?? 0) > 0);
     }
-    for (const guide of GUIDES.filter((g) => g.category !== 'exam-specific')) {
+    for (const guide of GUIDES.filter((g) => g.category !== 'form-rules')) {
       expect(isGuideIndexable(guide), guide.slug).toBe(true);
     }
   });

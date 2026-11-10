@@ -34,9 +34,9 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
       { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
       { href: '/tools/image-compressor', label: 'Image Compressor (Bulk)', description: 'Compress up to 20 JPG, PNG, WebP or HEIC images at once.' },
-      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Will your photo be accepted? Check it before you upload.' },
+      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Check pixels, KB and the real file format before you upload.' },
       { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
-      { href: '/tools/pan-card-photo-resize', label: 'PAN Card Photo Resize', description: 'Photo and signature for PAN applications.' },
+      { href: '/tools/resize-image', label: 'Resize Image (px, cm, inch)', description: 'Set an exact size in pixels, cm, mm, inches or percent.' },
     ],
   },
   {
@@ -60,10 +60,10 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
     id: 'size',
     heading: 'By size',
     tools: [
-      { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Set the exact photo size and KB limit for your form.' },
+      { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Set an exact pixel size and a maximum KB.' },
       { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Crop, clean and trim signatures to the required box.' },
       { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Verify the pixel and KB size before uploading.' },
-      { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink documents to the limit the form accepts.' },
+      { href: '/tools/compress-pdf', label: 'Compress PDF', description: 'Shrink a PDF to a KB limit for email or upload.' },
     ],
   },
 ].map((group) => ({
@@ -72,10 +72,10 @@ const TOOL_GROUPS: { id: string; heading: string; tools: HomeTool[] }[] = [
 }));
 
 const HOME_GUIDE_SLUGS = [
-  'passport-vs-exam-photo',
-  'photo-rejection-reasons',
-  'compress-pdf-for-online-application',
+  'kb-pixels-dpi-explained',
   'reduce-photo-size-in-kb-on-phone',
+  'compress-pdf-for-online-application',
+  'heic-to-jpg-iphone-photo-uploads',
 ];
 
 export default function Home() {
@@ -89,8 +89,8 @@ export default function Home() {
       a: 'No. Every KbSnap tool, for photos, signatures and PDFs, works in your browser. Cropping, resizing, compressing and merging all happen on your device, and your files are never uploaded.',
     },
     {
-      q: 'Will this work for my form or portal?',
-      a: `Yes. KbSnap works for application forms, government portals, university uploads, and other services that specify a pixel size, file format, or KB limit. If the form gives a precise rule, enter it in the tool and check the preview before you download.`,
+      q: 'What if a website asks for a specific size or format?',
+      a: 'Enter the exact width, height and maximum KB the site states, then check the result panel before you download: it shows the final pixel size, file size and format. KbSnap does not guess requirements for you, so always use the numbers from the upload instructions you were given.',
     },
     {
       q: 'Can I adjust brightness and contrast?',
@@ -98,19 +98,19 @@ export default function Home() {
     },
     {
       q: 'What file format do I get?',
-      a: 'A real JPEG file at or below the KB limit you choose. If you upload PNG, HEIC, or WebP, it is re-encoded to JPEG automatically.',
+      a: 'It depends on the tool. Resize Image in KB and the signature tools save a real JPEG at or below your KB limit, re-encoding PNG, HEIC or WebP input. The converters save the format in their name (for example JPG to PNG or JPG to WebP), and the PDF tools save PDF. JPG cannot store transparency, so transparent areas are filled with a solid colour, usually white.',
     },
     {
       q: 'How do I resize a photo to 20KB or 50KB?',
-      a: 'Open Resize Image in KB, add your photo, type 20 or 50 as the KB limit and set the pixel size your form asks for. The tool shows the final file size before you download. If a photo will not go that low at full size, use a smaller pixel size.',
+      a: 'Open Resize Image in KB, add your photo, type 20 or 50 as the KB limit and set the pixel size you need. The tool shows the final file size before you download. If a photo will not go that low at full size, use a smaller pixel size.',
     },
     {
       q: 'How do I compress a PDF to 100KB or 200KB?',
       a: 'Open Compress PDF, add the file and pick 100KB, 200KB or a custom limit. Compression is best effort: text-heavy and short PDFs shrink easily, while long scanned PDFs may need fewer pages or a lower scan quality to fit.',
     },
     {
-      q: 'Does KbSnap work for PDFs and images, not only photos for forms?',
-      a: 'Yes. Besides photo and signature resizing, there are general tools to compress images, convert HEIC, PNG and WebP to JPG, make passport size photos, add watermarks, and compress, merge, split, organize and convert PDFs.',
+      q: 'What else can KbSnap do besides resizing photos?',
+      a: 'There are tools to compress images in bulk, convert between HEIC, PNG, WebP and JPG, make passport size photo sheets, add watermarks, and compress, merge, split, organize, rotate, number and convert PDFs.',
     },
     {
       q: 'Is KbSnap free?',
@@ -146,7 +146,7 @@ export default function Home() {
     name: 'KbSnap.in',
     url: 'https://www.kbsnap.in',
     logo: 'https://www.kbsnap.in/kbsnap-logo.svg',
-    description: 'Free photo, signature and PDF tools for forms, uploads and document checks. Files are processed in your browser.',
+    description: 'Free image, signature and PDF tools. Files are processed in your browser and are not uploaded.',
     founder: OWNER_PERSON_SCHEMA,
     contactPoint: {
       '@type': 'ContactPoint',
@@ -235,7 +235,7 @@ export default function Home() {
           ))}
         </div>
         <a href="/tools" className="mt-6 sm:mt-8 inline-block font-semibold text-blue-700 hover:underline">
-          Browse image tools →
+          Browse all tools →
         </a>
       </section>
 
@@ -265,31 +265,34 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="bg-gray-50">
-        <section className="max-w-6xl mx-auto px-3 sm:px-4 py-8 sm:py-12">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Popular utility tools</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[
-              { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', desc: 'Exact pixels and KB target' },
-              { href: '/tools/signature-resize', label: 'Signature Resizer', desc: 'Clean and resize signatures' },
-              { href: '/tools/compress-pdf', label: 'Compress PDF', desc: 'Reduce PDF size for forms' },
-              { href: '/tools/jpg-to-pdf', label: 'JPG to PDF', desc: 'Turn images into a single PDF' },
-            ].map((tool) => (
-              <a
-                key={tool.href}
-                href={tool.href}
-                className="border rounded-lg bg-white p-4 sm:p-6 hover:shadow-lg transition hover:border-blue-400 min-h-32 sm:min-h-36 flex flex-col justify-between"
-              >
-                <div>
-                  <h3 className="font-bold text-base sm:text-lg mb-2">{tool.label}</h3>
-                  <p className="text-sm text-gray-600 mb-3 sm:mb-4">{tool.desc}</p>
-                </div>
-                <span className="text-blue-600 font-semibold text-sm">Launch Tool →</span>
-              </a>
-            ))}
+      {/* How files are processed */}
+      <section className="bg-gray-50" aria-labelledby="how-files-are-processed">
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-10 sm:py-12">
+          <h2 id="how-files-are-processed" className="text-2xl sm:text-3xl font-bold mb-4">
+            How your files are processed
+          </h2>
+          <div className="space-y-3 text-gray-700 leading-relaxed">
+            <p>
+              Every tool runs inside your browser tab. Photos are decoded and re-encoded with the browser&apos;s own canvas,
+              and bulk compression runs in a background worker so the page stays responsive. PDF pages are rendered with
+              pdf.js, and merge, split, organize and page-number jobs run with pdf-lib in a worker. The file you choose is
+              never sent to KbSnap or to anyone else.
+            </p>
+            <p>
+              What does leave your device is ordinary site traffic: Google Analytics usage events (the tool name and a rough
+              output-size range, never file names or contents), technical error reports that name the tool and step but not
+              your file, Google ads on content pages, and anything you choose to send through the contact form. Details are
+              in the{' '}
+              <a href="/privacy" className="font-semibold text-blue-700 underline">privacy policy</a>.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>Images: JPG, PNG, WebP and iPhone HEIC up to 20MB each; up to 20 at once in the Image Compressor.</li>
+              <li>PDFs: one file up to 50MB; PDF to JPG or PNG converts up to 100 pages per run.</li>
+              <li>Because the work happens on your device, very large files can be slow on older phones.</li>
+            </ul>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* Comparison Table */}
       <ComparisonTable />

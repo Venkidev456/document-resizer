@@ -39,7 +39,7 @@ export const TUTORIAL_GUIDES: Record<string, HowToStep[]> = {
   'how-to-scan-signature': [
     {
       name: 'Prepare Your Signature',
-      description: 'Write your signature in black ink on white paper (same ink you\'ll use on exam day).',
+      description: 'Write your normal signature in black or dark blue ink on plain white paper.',
     },
     {
       name: 'Set Up Lighting',
@@ -77,7 +77,7 @@ export const TUTORIAL_GUIDES: Record<string, HowToStep[]> = {
     },
     {
       name: 'Process on KbSnap',
-      description: 'Upload to kbsnap.in, crop to your exam\'s dimensions, and adjust brightness if needed.',
+      description: 'Upload to kbsnap.in, crop to the dimensions you need, and adjust brightness if needed.',
     },
   ],
 };

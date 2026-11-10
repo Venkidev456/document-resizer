@@ -66,11 +66,11 @@ test.describe('KbSnap - Home Page', () => {
     await page.waitForLoadState('networkidle');
     
     // Click on first guide card
-    const firstGuide = page.locator('a[href="/guides/passport-vs-exam-photo"]').first();
+    const firstGuide = page.locator('a[href="/guides/kb-pixels-dpi-explained"]').first();
     await firstGuide.click();
     
     // Should be redirected to guide page
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveURL('/guides/passport-vs-exam-photo');
+    await expect(page).toHaveURL('/guides/kb-pixels-dpi-explained');
   });
 });

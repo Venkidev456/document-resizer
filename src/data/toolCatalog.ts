@@ -1,4 +1,5 @@
-// Single source of truth for the tool menus (navbar, /tools hub). Only list live routes.
+// Single source of truth for the tool menus (navbar, /tools hub, 404 page). Only list live, indexable,
+// general-purpose tools; noindexed routes (NOINDEX_STATIC_TOOL_PATHS) stay reachable by URL only.
 
 export interface CatalogTool {
   href: string;
@@ -20,7 +21,7 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/resize-image-to-kb', label: 'Resize Image in KB', description: 'Crop and resize to exact pixels and a KB limit.' },
       { href: '/tools/resize-image', label: 'Resize Image (px, cm, inch)', description: 'Set an exact size in pixels, cm, mm, inches or percent.' },
       { href: '/tools/image-compressor', label: 'Image Compressor', description: 'Compress up to 20 JPG, PNG, WebP or HEIC images at once.' },
-      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Check a photo or signature before you upload it.' },
+      { href: '/tools/photo-size-checker', label: 'Photo Size Checker', description: 'Check pixels, KB and the real format before you upload.' },
       { href: '/tools/heic-to-jpg', label: 'HEIC to JPG', description: 'Convert iPhone photos to JPG.' },
       { href: '/tools/png-to-jpg', label: 'PNG to JPG', description: 'Smaller JPGs from PNGs and screenshots.' },
       { href: '/tools/jpg-to-png', label: 'JPG to PNG', description: 'Lossless PNG copies of JPG images.' },
@@ -29,11 +30,10 @@ export const TOOL_CATALOG: CatalogGroup[] = [
       { href: '/tools/jpg-to-webp', label: 'JPG to WebP', description: 'Smaller images for websites and apps.' },
       { href: '/tools/tiff-to-jpg', label: 'TIFF to JPG', description: 'Convert single or multi-page TIFF scans to JPG or PNG.' },
       { href: '/tools/gif-compressor', label: 'GIF Compressor', description: 'Shrink animated GIFs and keep their timing.' },
-      { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print your name and date of photo below the photo, at the exact size.' },
+      { href: '/tools/add-name-date-on-photo', label: 'Add Name & Date on Photo', description: 'Print a name and date below or on a photo, at the exact size.' },
       { href: '/tools/passport-size-photo-maker', label: 'Passport Size Photo Maker', description: '35×45mm photos and printable A4 / 4×6 sheets.' },
       { href: '/tools/photo-signature-joiner', label: 'Photo & Signature Joiner', description: 'Combine photo and signature into one JPG.' },
       { href: '/tools/signature-resize', label: 'Signature Resizer', description: 'Clean paper shadows and resize signatures.' },
-      { href: '/tools/pan-card-photo-resize', label: 'PAN Card Photo Resize', description: 'Photo and signature for PAN applications.' },
     ],
   },
   {
