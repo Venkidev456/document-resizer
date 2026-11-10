@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { createValidPdfBuffer } from './helpers/pdfFixtures.js';
 import { createPngBuffer } from './helpers/imageFixtures.js';
+import { makeTiff } from './helpers/tiffFixtures.js';
+import { makeGif, solidFrame } from './helpers/gifFixtures.js';
 
 // The CSP is report-only, but browsers still fire `securitypolicyviolation` for it. Running each tool
 // end to end and collecting those events shows what an enforced policy would block (workers, blob:
@@ -8,6 +10,19 @@ import { createPngBuffer } from './helpers/imageFixtures.js';
 // are out of reach in tests, so violations for them aren't covered here.
 
 const png = () => ({ name: 'photo.png', mimeType: 'image/png', buffer: createPngBuffer(600, 800, [30, 90, 200], { noise: 40 }) });
+const tiff = () => ({ name: 'scan.tif', mimeType: 'image/tiff', buffer: Buffer.from(makeTiff({ pages: [{ width: 120, height: 80 }, { width: 80, height: 120 }] })) });
+const gif = () => ({
+  name: 'loop.gif',
+  mimeType: 'image/gif',
+  buffer: Buffer.from(
+    makeGif({
+      width: 40,
+      height: 40,
+      palette: [[255, 255, 255], [200, 30, 30]],
+      frames: [0, 1, 2].map((i) => ({ width: 40, height: 40, pixels: solidFrame(40, 40, 0, { x: i * 10, y: 5, w: 10, h: 10, index: 1 }) })),
+    }),
+  ),
+});
 const pdf = async (name, pages) => ({ name, mimeType: 'application/pdf', buffer: await createValidPdfBuffer(pages) });
 
 const RUNS = [
@@ -21,6 +36,8 @@ const RUNS = [
   { path: '/tools/jpg-to-pdf', files: async () => [png()], action: /^Convert|^Create/ },
   { path: '/tools/image-compressor', files: async () => [png()], action: 'Compress image' },
   { path: '/tools/resize-image-to-kb', files: async () => [png()], action: /^Resize to/ },
+  { path: '/tools/tiff-to-jpg', files: async () => [tiff()], action: /^Convert 2 pages/ },
+  { path: '/tools/gif-compressor', files: async () => [gif()], action: 'Compress GIF' },
 ];
 
 test.beforeEach(async ({ page }, testInfo) => {

@@ -13,6 +13,7 @@ never uploaded.
 - `pdf-lib` / `pdfjs-dist` for PDFs, `heic2any` for iPhone photos
 - `@jsquash/jpeg` (MozJPEG WASM, lazy-loaded, canvas fallback) for smaller JPEGs
 - `fflate` for in-browser ZIP downloads
+- `utif2` for TIFF decoding, `gifuct-js` / `gifenc` for GIF decoding and encoding (all run in Web Workers)
 
 ## Project layout
 
